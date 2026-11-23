@@ -1,0 +1,6 @@
+GET /api/users 200
+POST /api/pay 500
+GET /api/health 200
+POST /api/pay 500
+GET /api/orders 404
+POST /api/checkout 500
