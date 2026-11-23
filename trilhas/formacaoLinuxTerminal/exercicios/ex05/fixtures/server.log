@@ -1,0 +1,6 @@
+08:00 INFO boot iniciado
+08:01 INFO db conectado
+08:02 INFO cache pronto
+08:03 INFO api escutando 8080
+08:05 WARN latencia alta
+08:06 ERROR timeout redis
