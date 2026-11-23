@@ -524,7 +524,7 @@ export function CodePlayground({
       </div>
 
       {/* Monaco Editor */}
-      <div className="min-h-[240px] sm:min-h-[300px] flex-1">
+      <div className="h-[320px] sm:h-[400px] lg:min-h-[320px] lg:flex-1">
         <Editor
           height="100%"
           language={activeEditorLanguage}

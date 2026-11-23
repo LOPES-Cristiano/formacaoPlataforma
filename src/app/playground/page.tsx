@@ -181,7 +181,7 @@ function PlaygroundContent() {
         </div>
       </div>
 
-      <div className="flex-1 min-h-[540px]">
+      <div className="flex-1 h-[calc(100dvh-14rem)] min-h-[560px]">
         <CodePlayground
           key={`${modo}:${matchedSnippet?.id ?? "default"}`}
           language={modo}
