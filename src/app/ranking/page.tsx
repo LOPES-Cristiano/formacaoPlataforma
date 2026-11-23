@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Award, Crown, LogIn, Sparkles, Trophy } from "lucide-react";
+import { motion } from "motion/react";
+import { Award, Crown, LogIn, Sparkles } from "lucide-react";
 import {
   Avatar,
   Badge,
@@ -15,6 +16,7 @@ import {
 } from "lopes-ui";
 import { usePlatform } from "@/context/PlatformContext";
 import { getLevelInfo, LEVELS } from "@/lib/gamification";
+import { SpotlightCard } from "@/components/tech/SpotlightCard";
 
 interface RankingEntry {
   posicao: number;
@@ -70,10 +72,6 @@ export default function RankingPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-brand-border bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-soft-foreground mb-2">
-            <Trophy className="h-3.5 w-3.5" />
-            Hall da Fama
-          </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
             Ranking de Alunos
           </h1>
@@ -150,14 +148,19 @@ export default function RankingPage() {
             </div>
 
             <div className="divide-y divide-border">
-              {ranking.map((item) => {
+              {ranking.map((item, idx) => {
                 const lvl = getLevelInfo(item.xp);
                 const isMe = perfil?.id === item.id;
                 return (
-                  <div
+                  <motion.div
                     key={item.id}
-                    className={`flex items-center justify-between gap-3 px-4 py-3.5 transition ${
-                      isMe ? "bg-brand-soft/40" : "hover:bg-surface-hover/50"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.24, delay: Math.min(idx * 0.03, 0.35) }}
+                    className={`flex items-center justify-between gap-3 px-4 py-3.5 transition-colors ${
+                      isMe
+                        ? "border-l-2 border-l-brand bg-brand-soft/40"
+                        : "hover:bg-surface-hover/50"
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
@@ -205,7 +208,7 @@ export default function RankingPage() {
                       <Sparkles className="mr-1 h-3 w-3 inline" />
                       {item.xp} XP
                     </Badge>
-                  </div>
+                  </motion.div>
                 );
               })}
             </div>
@@ -223,24 +226,24 @@ export default function RankingPage() {
           {LEVELS.map((lvl) => {
             const reached = xp >= lvl.minXp;
             return (
-              <Card
+              <SpotlightCard
                 key={lvl.level}
-                variant="default"
-                radius="xl"
-                className={`p-4 space-y-1.5 ${
+                className={`scroll-reveal-card rounded-xl p-4 ${
                   reached ? "border-brand-border bg-brand-soft/20" : "opacity-80"
                 }`}
               >
-                <div className="flex items-center justify-between">
-                  <Badge variant={lvl.badgeVariant} className="px-2 py-0.5 text-[11px]">
-                    Nível {lvl.level}
-                  </Badge>
-                  <span className="text-xs font-semibold tabular-nums text-muted-foreground">
-                    {lvl.minXp}+ XP
-                  </span>
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <Badge variant={lvl.badgeVariant} className="px-2 py-0.5 text-[11px]">
+                      Nível {lvl.level}
+                    </Badge>
+                    <span className="text-xs font-semibold tabular-nums text-muted-foreground">
+                      {lvl.minXp}+ XP
+                    </span>
+                  </div>
+                  <p className="text-sm font-bold text-foreground">{lvl.title}</p>
                 </div>
-                <p className="text-sm font-bold text-foreground">{lvl.title}</p>
-              </Card>
+              </SpotlightCard>
             );
           })}
         </div>
