@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { motion } from "motion/react";
 import {
   BookOpen,
   Code2,
@@ -15,7 +16,6 @@ import {
   Menu,
   Moon,
   Puzzle,
-  Sparkles,
   Sun,
   Terminal,
   Trophy,
@@ -65,6 +65,9 @@ const TRACK_SHORTCUTS = [
   { href: "/trilha/js", label: "JavaScript", badge: "50 ex" },
   { href: "/trilha/html-css", label: "HTML5 & CSS3", badge: "15 ex" },
   { href: "/trilha/web", label: "Web Completo", badge: "25 ex" },
+  { href: "/trilha/linux-terminal", label: "Linux & Bash", badge: "20 ex" },
+  { href: "/trilha/devops", label: "DevOps", badge: "15 ex" },
+  { href: "/trilha/seguranca", label: "Segurança", badge: "20 ex" },
 ];
 
 export function Header() {
@@ -192,22 +195,17 @@ export function Header() {
   return (
     <>
       <header className="sticky top-0 z-40 h-16 border-b border-header-border bg-header/90 text-header-foreground backdrop-blur-md transition-colors">
-        <div className="mx-auto flex h-full w-full items-center justify-between gap-4 px-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-full w-full items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 lg:px-8">
           {/* Brand + Desktop Nav */}
-          <div className="flex min-w-0 items-center gap-3 lg:gap-6">
+          <div className="flex min-w-0 items-center gap-2.5 lg:gap-6">
             <Link
               href="/"
-              className="flex shrink-0 items-center gap-2.5 font-semibold text-foreground hover:opacity-90 transition"
+              className="group flex min-w-0 items-center gap-2 font-semibold text-foreground hover:opacity-95 transition"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand text-brand-foreground shadow-xs">
+              <span className="tech-spring-hover flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand text-brand-foreground shadow-xs group-hover:scale-105 group-hover:-rotate-3">
                 <Code2 className="h-4 w-4" aria-hidden="true" />
               </span>
-              <div className="flex flex-col leading-none">
-                <span className="text-sm font-bold tracking-tight">Formação Dev</span>
-                <span className="text-[10px] font-medium text-muted-foreground hidden sm:inline">
-                  Lopes Software
-                </span>
-              </div>
+              <span className="truncate text-sm font-bold tracking-tight">Formação Dev</span>
             </Link>
 
             <nav aria-label="Navegação principal" className="hidden lg:flex items-center gap-1">
@@ -222,22 +220,29 @@ export function Header() {
                     key={item.href}
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                    className={`relative inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                       active
-                        ? "bg-brand-soft text-brand-soft-foreground border border-brand-border font-semibold"
-                        : "text-muted-foreground hover:bg-surface-hover hover:text-foreground border border-transparent"
+                        ? "text-brand-soft-foreground font-semibold"
+                        : "text-muted-foreground hover:bg-surface-hover/70 hover:text-foreground"
                     }`}
                   >
-                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                    {item.label}
+                    {active && (
+                      <motion.span
+                        layoutId="header-active-nav"
+                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded-lg border border-brand-border bg-brand-soft"
+                      />
+                    )}
+                    <Icon className="relative z-[1] h-3.5 w-3.5" aria-hidden="true" />
+                    <span className="relative z-[1]">{item.label}</span>
                   </Link>
                 );
               })}
             </nav>
           </div>
 
-          {/* Right Controls: Command Search, XP, Notifications, ThemeToggle, Profile, Mobile Burger */}
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {/* Right Controls: Command Search, Notifications, ThemeToggle, Profile, Mobile Burger */}
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <div className="hidden sm:block">
               <CommandMenu
                 items={commandItems}
@@ -246,18 +251,6 @@ export function Header() {
                 recentStorageKey="formacao_recent_search"
               />
             </div>
-
-            {/* XP Pill */}
-            {!loading && (
-              <Link
-                href="/perfil"
-                title={`Nível ${levelInfo.level}: ${levelInfo.title}`}
-                className="inline-flex items-center gap-1.5 rounded-full border border-brand-border bg-brand-soft px-2.5 py-1 text-xs font-semibold text-brand-soft-foreground hover:opacity-90 transition"
-              >
-                <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span className="tabular-nums">{xp} XP</span>
-              </Link>
-            )}
 
             {/* Pomodoro Focus Timer */}
             <FocusTimerPopover />
