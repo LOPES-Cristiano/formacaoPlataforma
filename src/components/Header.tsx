@@ -55,12 +55,9 @@ interface BuscaPayload {
 const MAIN_NAV = [
   { href: "/", label: "Trilhas", icon: Compass },
   { href: "/desafios", label: "Desafios", icon: Puzzle },
-  { href: "/roadmap", label: "Mapa", icon: MapIcon },
-  { href: "/cola", label: "Cola Dev", icon: Lightbulb },
   { href: "/playground", label: "Playground", icon: Terminal },
   { href: "/ranking", label: "Ranking", icon: Trophy },
   { href: "/comunidade", label: "Comunidade", icon: Users },
-  { href: "/perfil", label: "Meu Painel", icon: User },
 ];
 
 const TRACK_SHORTCUTS = [
@@ -195,7 +192,7 @@ export function Header() {
   return (
     <>
       <header className="sticky top-0 z-40 h-16 border-b border-header-border bg-header/90 text-header-foreground backdrop-blur-md transition-colors">
-        <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-4 px-3 sm:px-6 lg:px-8">
           {/* Brand + Desktop Nav */}
           <div className="flex min-w-0 items-center gap-3 lg:gap-6">
             <Link
