@@ -1,0 +1,6 @@
+pagamentos
+auth
+pagamentos
+catalogo
+auth
+pagamentos
