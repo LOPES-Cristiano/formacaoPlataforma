@@ -142,7 +142,7 @@ export default function PerfilPage() {
     (isAuthenticated ? "Aluno" : "Modo Visitante");
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 py-6 sm:py-10 space-y-8">
+    <main className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
       {/* Profile Hero Card */}
       <Card variant="default" radius="2xl" className="p-5 sm:p-8">
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">

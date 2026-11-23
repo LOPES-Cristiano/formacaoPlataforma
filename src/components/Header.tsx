@@ -193,7 +193,7 @@ export function Header() {
   return (
     <>
       <header className="sticky top-0 z-40 h-16 border-b border-header-border bg-header/90 text-header-foreground backdrop-blur-md transition-colors">
-        <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-2 px-3 sm:px-6">
+        <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
           {/* Brand + Desktop Nav */}
           <div className="flex min-w-0 items-center gap-3 lg:gap-6">
             <Link
@@ -223,7 +223,7 @@ export function Header() {
                     key={item.href}
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                    className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                       active
                         ? "bg-brand-soft text-brand-soft-foreground border border-brand-border font-semibold"
                         : "text-muted-foreground hover:bg-surface-hover hover:text-foreground border border-transparent"
