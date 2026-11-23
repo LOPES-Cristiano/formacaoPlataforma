@@ -31,7 +31,7 @@ export function TechTerminalArt() {
           <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
           <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
         </div>
-        <span className="text-[10px] text-muted-foreground">sandbox@cloud-run:~</span>
+        <span className="text-[10px] text-muted-foreground">dev@formacao:~</span>
       </div>
 
       {/* ASCII Art Tech Emblem */}

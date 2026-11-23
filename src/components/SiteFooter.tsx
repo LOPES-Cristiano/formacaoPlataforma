@@ -61,7 +61,7 @@ export function SiteFooter() {
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-border bg-brand-soft px-2.5 py-1 text-[11px] font-semibold text-brand-soft-foreground">
                 <Terminal className="h-3 w-3" aria-hidden="true" />
-                Sandbox Cloud Run
+                Execução no Navegador
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
                 <Sparkles className="h-3 w-3 text-brand" aria-hidden="true" />
