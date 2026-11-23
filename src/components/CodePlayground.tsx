@@ -3,30 +3,41 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Editor, { type OnMount } from "@monaco-editor/react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
+  Bug,
   Check,
   CheckCircle2,
+  ChevronFirst,
+  ChevronLeft,
+  ChevronRight,
   Code2,
   Eye,
+  FastForward,
   Maximize2,
   Minimize2,
   Minus,
+  Pause,
   Play,
   Plus,
   RotateCcw,
   Save,
   SplitSquareHorizontal,
+  Square,
   Terminal,
 } from "lucide-react";
-import { Badge, Button, Confirm, Kbd, KbdGroup, toast, useTheme } from "lopes-ui";
+import { Badge, Button, Confirm, Kbd, KbdGroup, SplitPane, toast, useTheme } from "lopes-ui";
 import { usePlatform } from "@/context/PlatformContext";
+import { runBashScript } from "@/lib/bash-simulator";
+import type { DebugResult, DebugStep } from "@/lib/java-debugger";
 
 interface CodePlaygroundProps {
-  language: "java" | "javascript" | "html";
+  language: "java" | "javascript" | "html" | "bash";
   starterCode: string;
   starterCss?: string;
   starterJs?: string;
+  fixtures?: Record<string, string>;
   expectedOutput?: string;
   nextExerciseHref?: string | null;
   trilhaSlug?: string;
@@ -36,8 +47,58 @@ interface CodePlaygroundProps {
 
 type WebTab = "html" | "css" | "js";
 
-const QUICK_SYMBOLS = ["{", "}", "(", ")", ";", "=", '"', "'", "<", ">", "=>"];
+const QUICK_SYMBOLS_CODE = ["{", "}", "(", ")", ";", "=", '"', "'", "[", "]", "=>", "|"];
+const QUICK_SYMBOLS_WEB = ["<", ">", "/", "=", '"', ":", ";", "{", "}", ".", "#", "-"];
 const FONT_SIZE_KEY = "formacao_editor_fontsize_v1";
+
+function buildWebSrcDoc(html: string, css: string, js: string): string {
+  const safeCss = css.replace(/<\/style/gi, "<\\/style");
+  const safeJs = js.replace(/<\/script/gi, "<\\/script");
+  const styleTag = safeCss.trim()
+    ? `<style data-source="style.css">\n${safeCss}\n</style>`
+    : "";
+  const scriptTag = safeJs.trim()
+    ? `<script data-source="script.js">\n${safeJs}\n</script>`
+    : "";
+
+  let cssReplaced = false;
+  let doc = html.replace(
+    /<link\b[^>]*\bhref\s*=\s*["'](?:\.\/)?style\.css["'][^>]*\/?>/gi,
+    () => {
+      if (cssReplaced) return "";
+      cssReplaced = true;
+      return styleTag;
+    }
+  );
+
+  if (!cssReplaced && styleTag) {
+    if (/<\/head>/i.test(doc)) {
+      doc = doc.replace(/<\/head>/i, `${styleTag}\n</head>`);
+    } else {
+      doc = `${styleTag}\n${doc}`;
+    }
+  }
+
+  let jsReplaced = false;
+  doc = doc.replace(
+    /<script\b[^>]*\bsrc\s*=\s*["'](?:\.\/)?script\.js["'][^>]*>\s*<\/script>/gi,
+    () => {
+      if (jsReplaced) return "";
+      jsReplaced = true;
+      return scriptTag;
+    }
+  );
+
+  if (!jsReplaced && scriptTag) {
+    if (/<\/body>/i.test(doc)) {
+      doc = doc.replace(/<\/body>/i, `${scriptTag}\n</body>`);
+    } else {
+      doc = `${doc}\n${scriptTag}`;
+    }
+  }
+
+  return doc;
+}
 
 function normalizeOutput(text: string): string {
   return text
@@ -62,7 +123,21 @@ function formatExecutionError(raw: string): string {
   } else if (lower.includes("';' expected")) {
     tip = "💡 Dica: Faltou ponto e vírgula `;` no final da instrução na linha indicada.";
   } else if (lower.includes("cannot find symbol")) {
-    tip = "💡 Dica: Variável, método ou classe não encontrada. Verifique a ortografia (Java diferencia maiúsculas de minúsculas).";
+    tip = "💡 Dica: Variável, método ou classe não encontrada. Verifique a ortografia (Java diferencia maiúsculas de minúsculas) e se o `import` foi feito (ex: `import java.util.ArrayList;`).";
+  } else if (lower.includes("incompatible types")) {
+    tip = "💡 Dica: Tipos incompatíveis. Verifique se você não está tentando guardar um `double` em um `int` (use cast `(int)`) ou uma `String` em um número.";
+  } else if (lower.includes("missing return statement")) {
+    tip = "💡 Dica: Seu método declara um tipo de retorno (não é `void`), mas algum caminho não tem `return`.";
+  } else if (lower.includes("nullpointerexception")) {
+    tip = "💡 Dica: Você tentou usar um objeto que está `null` (ainda não foi criado com `new`).";
+  } else if (lower.includes("indexoutofbounds") || lower.includes("arrayindexoutofbounds")) {
+    tip = "💡 Dica: Índice fora dos limites do array/lista! Lembre que os índices vão de `0` até `length - 1` (use `<`, não `<=`).";
+  } else if (lower.includes("is not defined")) {
+    tip = "💡 Dica: Variável ou função não definida. Confira se você declarou com `const`/`let` antes de usar e se o nome está escrito exatamente igual.";
+  } else if (lower.includes("assignment to constant variable")) {
+    tip = "💡 Dica: Você tentou alterar o valor de uma variável `const`. Troque `const` por `let` se esse valor precisar mudar (como contadores e somas).";
+  } else if (lower.includes("cannot read properties of undefined") || lower.includes("cannot read properties of null")) {
+    tip = "💡 Dica: Você tentou acessar uma propriedade de algo que veio vazio (`undefined` ou `null`). Confira o seletor ou se o item existe no array.";
   } else if (lower.includes("unexpected token") || lower.includes("syntaxerror")) {
     tip = "💡 Dica: Erro de sintaxe. Verifique parênteses `()`, chaves `{}` ou aspas abertas.";
   }
@@ -75,6 +150,7 @@ export function CodePlayground({
   starterCode,
   starterCss,
   starterJs,
+  fixtures,
   expectedOutput,
   nextExerciseHref,
   trilhaSlug,
@@ -85,26 +161,54 @@ export function CodePlayground({
   const { getExerciseProgress, recordCodeExecution, saveExerciseProgress } = usePlatform();
 
   const isWeb = language === "html";
+  const isBash = language === "bash";
+  const isJava = language === "java";
   const hasCssTab = isWeb && starterCss !== undefined;
   const hasJsTab = isWeb && starterJs !== undefined;
+
+  const visibleFixtureKeys = useMemo(
+    () => Object.keys(fixtures ?? {}).filter((k) => k !== "__modes__").sort(),
+    [fixtures]
+  );
 
   const [code, setCode] = useState(starterCode);
   const [cssCode, setCssCode] = useState(starterCss ?? "");
   const [jsCode, setJsCode] = useState(starterJs ?? "");
   const [webTab, setWebTab] = useState<WebTab>("html");
+  const [activeFixture, setActiveFixture] = useState<string | null>(null);
   const [output, setOutput] = useState("");
   const [hasError, setHasError] = useState(false);
   const [execDurationMs, setExecDurationMs] = useState<number | null>(null);
   const [showCompare, setShowCompare] = useState(false);
   const [running, setRunning] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [mobileOutputOpen, setMobileOutputOpen] = useState(true);
+  const [mobileView, setMobileView] = useState<"editor" | "output">("editor");
+  const [isDesktop, setIsDesktop] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    setIsDesktop(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
   const [fontSize, setFontSize] = useState(14);
   const [draftSavedAt, setDraftSavedAt] = useState<string | null>(null);
   const [hydratedKey, setHydratedKey] = useState<string | null>(null);
 
+  // Estado do Modo Debug (Java JDI Time-Travel)
+  const [breakpoints, setBreakpoints] = useState<number[]>([]);
+  const [debugSteps, setDebugSteps] = useState<DebugStep[] | null>(null);
+  const [debugIdx, setDebugIdx] = useState(0);
+  const [debugging, setDebugging] = useState(false);
+  const [debugTruncated, setDebugTruncated] = useState(false);
+  const [debugAutoPlaying, setDebugAutoPlaying] = useState(false);
+
   const runRef = useRef<() => void>(() => {});
+  const editorInstanceRef = useRef<Parameters<OnMount>[0] | null>(null);
+  const monacoInstanceRef = useRef<Parameters<OnMount>[1] | null>(null);
+  const decorationsRef = useRef<string[]>([]);
 
   const exerciseKey = trilhaSlug && exercicioSlug ? `${trilhaSlug}:${exercicioSlug}` : null;
   const draftStorageKey = exerciseKey ? `formacao_draft_v1_${exerciseKey}` : null;
@@ -216,7 +320,7 @@ export function CodePlayground({
 
   const handleRun = useCallback(async () => {
     if (isWeb) {
-      setMobileOutputOpen(true);
+      setMobileView("output");
       if (trilhaSlug && exercicioSlug) {
         recordCodeExecution(trilhaSlug, exercicioSlug, serializedSubmission);
       }
@@ -224,10 +328,40 @@ export function CodePlayground({
       return;
     }
 
+    if (isBash) {
+      setRunning(true);
+      setHasError(false);
+      setMobileView("output");
+      const t0 = performance.now();
+      try {
+        const data = runBashScript(code, fixtures);
+        setExecDurationMs(Math.max(1, Math.round(performance.now() - t0)));
+        if (data.code !== 0 && data.stderr) {
+          setHasError(true);
+          setOutput([data.stdout, data.stderr].filter(Boolean).join("\n").trim());
+        } else {
+          setHasError(Boolean(data.stderr));
+          const cleanOut = data.stderr
+            ? `${data.stdout}\n${data.stderr}`.trim()
+            : data.stdout || "(Sem saída no terminal)";
+          setOutput(cleanOut);
+          if (trilhaSlug && exercicioSlug) {
+            recordCodeExecution(trilhaSlug, exercicioSlug, code);
+          }
+        }
+      } catch (err) {
+        setHasError(true);
+        setOutput(err instanceof Error ? err.message : "Erro ao executar script Bash.");
+      } finally {
+        setRunning(false);
+      }
+      return;
+    }
+
     setRunning(true);
     setHasError(false);
     setExecDurationMs(null);
-    setMobileOutputOpen(true);
+    setMobileView("output");
     setOutput("Compilando e executando no Sandbox...");
     const t0 = performance.now();
 
@@ -263,7 +397,7 @@ export function CodePlayground({
     } finally {
       setRunning(false);
     }
-  }, [code, exercicioSlug, isWeb, language, recordCodeExecution, serializedSubmission, trilhaSlug]);
+  }, [code, exercicioSlug, fixtures, isBash, isWeb, language, recordCodeExecution, serializedSubmission, trilhaSlug]);
 
   useEffect(() => {
     runRef.current = handleRun;
@@ -284,10 +418,187 @@ export function CodePlayground({
   }, [isFullscreen]);
 
   const handleEditorMount: OnMount = (editor, monaco) => {
+    editorInstanceRef.current = editor;
+    monacoInstanceRef.current = monaco;
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
       runRef.current();
     });
+    editor.onMouseDown((e) => {
+      if (language !== "java") return;
+      const lineNum = e.target.position?.lineNumber;
+      if (!lineNum) return;
+      if (
+        e.target.type === monaco.editor.MouseTargetType.GUTTER_GLYPH_MARGIN ||
+        e.target.type === monaco.editor.MouseTargetType.GUTTER_LINE_NUMBERS
+      ) {
+        setBreakpoints((prev) =>
+          prev.includes(lineNum) ? prev.filter((l) => l !== lineNum) : [...prev, lineNum]
+        );
+      }
+    });
   };
+
+  const activeDebugStep = debugSteps ? debugSteps[debugIdx] ?? null : null;
+  const prevDebugStep = debugSteps && debugIdx > 0 ? debugSteps[debugIdx - 1] : null;
+
+  // Sincroniza decorações de breakpoints e linha ativa no Monaco Editor
+  useEffect(() => {
+    const editor = editorInstanceRef.current;
+    const monaco = monacoInstanceRef.current;
+    if (!editor || !monaco || !isJava) return;
+
+    const nextDecorations: Parameters<typeof editor.deltaDecorations>[1] = [];
+
+    for (const bpLine of breakpoints) {
+      nextDecorations.push({
+        range: new monaco.Range(bpLine, 1, bpLine, 1),
+        options: {
+          isWholeLine: false,
+          glyphMarginClassName: "monaco-debug-breakpoint",
+          glyphMarginHoverMessage: { value: `Breakpoint na linha ${bpLine} (clique para remover)` },
+        },
+      });
+    }
+
+    if (activeDebugStep && activeDebugStep.line > 0) {
+      nextDecorations.push({
+        range: new monaco.Range(activeDebugStep.line, 1, activeDebugStep.line, 1),
+        options: {
+          isWholeLine: true,
+          className: "monaco-debug-current-line",
+          glyphMarginClassName: "monaco-debug-current-glyph",
+        },
+      });
+      editor.revealLineInCenterIfOutsideViewport(activeDebugStep.line);
+    }
+
+    decorationsRef.current = editor.deltaDecorations(decorationsRef.current, nextDecorations);
+  }, [activeDebugStep, breakpoints, isJava]);
+
+  // Atualiza a saída do console conforme o passo atual do debug
+  useEffect(() => {
+    if (!activeDebugStep) return;
+    setOutput(activeDebugStep.stdout || "(Nenhuma saída impressa até esta linha)");
+  }, [activeDebugStep]);
+
+  async function handleDebug() {
+    if (!isJava) return;
+    setDebugging(true);
+    setHasError(false);
+    setDebugSteps(null);
+    setDebugTruncated(false);
+    setExecDurationMs(null);
+    setMobileView("output");
+    setOutput("Iniciando sessão de Debug (JDK JDI)...");
+    const t0 = performance.now();
+
+    try {
+      const res = await fetch("/api/execute", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ language: "java", code, mode: "debug" }),
+      });
+      const data = (await res.json()) as DebugResult;
+      setExecDurationMs(Math.round(performance.now() - t0));
+
+      if (data.error) {
+        setHasError(true);
+        setOutput(formatExecutionError(`Erro: ${data.error}`));
+      } else if (!data.steps || data.steps.length === 0) {
+        setHasError(Boolean(data.code && data.code !== 0));
+        const raw = [data.stdout, data.stderr].filter(Boolean).join("\n") || "Nenhum passo capturado.";
+        setOutput(formatExecutionError(raw));
+      } else {
+        setDebugSteps(data.steps);
+        setDebugTruncated(Boolean(data.truncated));
+        const firstBpIdx =
+          breakpoints.length > 0
+            ? data.steps.findIndex((s) => breakpoints.includes(s.line))
+            : -1;
+        setDebugIdx(firstBpIdx >= 0 ? firstBpIdx : 0);
+        if (trilhaSlug && exercicioSlug) {
+          recordCodeExecution(trilhaSlug, exercicioSlug, code);
+        }
+        toast.info("Modo Debug iniciado!", {
+          description: `${data.steps.length} passos capturados. Use os controles para avançar ou voltar.`,
+        });
+      }
+    } catch {
+      setHasError(true);
+      setOutput("Erro ao iniciar o modo Debug.");
+    } finally {
+      setDebugging(false);
+    }
+  }
+
+  function handleContinueToBreakpoint() {
+    if (!debugSteps) return;
+    const nextBp = debugSteps.findIndex(
+      (s, i) => i > debugIdx && breakpoints.includes(s.line)
+    );
+    if (nextBp !== -1) {
+      setDebugIdx(nextBp);
+    } else {
+      setDebugIdx(debugSteps.length - 1);
+    }
+  }
+
+  function handleStopDebug() {
+    setDebugAutoPlaying(false);
+    if (debugSteps && debugSteps.length > 0) {
+      const finalOut = debugSteps[debugSteps.length - 1]?.stdout ?? "";
+      setOutput(finalOut || "(Sem saída no console)");
+    }
+    setDebugSteps(null);
+    setDebugIdx(0);
+    setDebugTruncated(false);
+  }
+
+  // Auto-Play do Modo Debug (avança 1 passo a cada 700ms)
+  useEffect(() => {
+    if (!debugAutoPlaying || !debugSteps) return;
+    if (debugIdx >= debugSteps.length - 1) {
+      setDebugAutoPlaying(false);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setDebugIdx((prev) => {
+        const next = Math.min(debugSteps.length - 1, prev + 1);
+        if (next >= debugSteps.length - 1) setDebugAutoPlaying(false);
+        return next;
+      });
+    }, 700);
+    return () => window.clearTimeout(timer);
+  }, [debugAutoPlaying, debugIdx, debugSteps]);
+
+  // Atalhos de teclado do Modo Debug: F10 (próximo), Shift+F10 (voltar), F5 (breakpoint), Esc (sair)
+  useEffect(() => {
+    if (!debugSteps) return;
+    function onDebugKey(e: KeyboardEvent) {
+      if (e.key === "F10") {
+        e.preventDefault();
+        setDebugAutoPlaying(false);
+        if (e.shiftKey) {
+          setDebugIdx((i) => Math.max(0, i - 1));
+        } else {
+          setDebugIdx((i) => Math.min(debugSteps!.length - 1, i + 1));
+        }
+      } else if (e.key === "F5") {
+        e.preventDefault();
+        setDebugAutoPlaying(false);
+        const nextBp = debugSteps!.findIndex(
+          (s, i) => i > debugIdx && breakpoints.includes(s.line)
+        );
+        setDebugIdx(nextBp !== -1 ? nextBp : debugSteps!.length - 1);
+      } else if (e.key === "Escape" && !isFullscreen) {
+        e.preventDefault();
+        setDebugAutoPlaying(false);
+        setDebugSteps(null);
+      }
+    }
+    window.addEventListener("keydown", onDebugKey);
+    return () => window.removeEventListener("keydown", onDebugKey);
+  }, [breakpoints, debugIdx, debugSteps, isFullscreen]);
 
   async function handleSaveSolution() {
     if (!trilhaSlug || !exercicioSlug) {
@@ -327,6 +638,21 @@ export function CodePlayground({
   }
 
   function insertSymbol(sym: string) {
+    const editor = editorInstanceRef.current;
+    if (editor && !activeFixture) {
+      const selection = editor.getSelection();
+      if (selection) {
+        editor.executeEdits("quick-symbol", [
+          {
+            range: selection,
+            text: sym,
+            forceMoveMarkers: true,
+          },
+        ]);
+        editor.focus();
+        return;
+      }
+    }
     if (isWeb && webTab === "css") {
       setCssCode((prev) => `${prev}${sym}`);
     } else if (isWeb && webTab === "js") {
@@ -336,23 +662,51 @@ export function CodePlayground({
     }
   }
 
-  const activeEditorLanguage =
-    !isWeb ? language : webTab === "css" ? "css" : webTab === "js" ? "javascript" : "html";
+  const activeEditorLanguage = useMemo(() => {
+    if (activeFixture) {
+      if (activeFixture.endsWith(".json")) return "json";
+      if (activeFixture.endsWith(".yml") || activeFixture.endsWith(".yaml")) return "yaml";
+      if (activeFixture.endsWith(".sh")) return "shell";
+      if (activeFixture.endsWith(".js")) return "javascript";
+      return "plaintext";
+    }
+    if (isBash) return "shell";
+    if (!isWeb) return language;
+    return webTab === "css" ? "css" : webTab === "js" ? "javascript" : "html";
+  }, [activeFixture, isBash, isWeb, language, webTab]);
 
-  const activeEditorValue =
-    !isWeb ? code : webTab === "css" ? cssCode : webTab === "js" ? jsCode : code;
+  const activeEditorValue = activeFixture
+    ? (fixtures?.[activeFixture] ?? "")
+    : !isWeb
+      ? code
+      : webTab === "css"
+        ? cssCode
+        : webTab === "js"
+          ? jsCode
+          : code;
 
   function handleEditorChange(val: string | undefined) {
+    if (activeFixture) return;
+    if (debugSteps) setDebugSteps(null);
     const safe = val ?? "";
     if (!isWeb || webTab === "html") setCode(safe);
     else if (webTab === "css") setCssCode(safe);
     else setJsCode(safe);
   }
 
-  const webSrcDoc = useMemo(
-    () => `${code}<style>${cssCode}</style><script>${jsCode}</script>`,
-    [code, cssCode, jsCode]
+  const [webSrcDoc, setWebSrcDoc] = useState(() =>
+    isWeb ? buildWebSrcDoc(starterCode, starterCss ?? "", starterJs ?? "") : ""
   );
+
+  useEffect(() => {
+    if (!isWeb) return;
+    const timer = window.setTimeout(() => {
+      setWebSrcDoc(buildWebSrcDoc(code, cssCode, jsCode));
+    }, 240);
+    return () => window.clearTimeout(timer);
+  }, [code, cssCode, isWeb, jsCode]);
+
+  const quickSymbols = isWeb && webTab !== "js" ? QUICK_SYMBOLS_WEB : QUICK_SYMBOLS_CODE;
 
   const outputMatchesExpected = useMemo(() => {
     if (!expectedOutput || !output || hasError || running) return null;
@@ -367,19 +721,22 @@ export function CodePlayground({
       className={`flex flex-col overflow-hidden border border-border bg-card shadow-[var(--shadow-card)] ${
         isFullscreen
           ? "fixed inset-0 z-50 h-dvh w-dvw rounded-none"
-          : "h-full min-h-[460px] rounded-xl"
+          : "h-full min-h-0 lg:min-h-[460px] rounded-xl"
       }`}
     >
       {/* Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-muted/50 px-3 py-2">
-        <div className="flex items-center gap-2 overflow-x-auto">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-muted/50 px-2.5 sm:px-3 py-1.5 sm:py-2 shrink-0">
+        <div className="no-scrollbar flex items-center gap-1.5 sm:gap-2 overflow-x-auto max-w-full">
           {isWeb && (hasCssTab || hasJsTab) ? (
-            <div className="inline-flex items-center gap-1 rounded-lg bg-surface p-0.5 border border-border">
+            <div className="inline-flex items-center gap-0.5 rounded-lg bg-surface p-0.5 border border-border shrink-0">
               <button
                 type="button"
-                onClick={() => setWebTab("html")}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
-                  webTab === "html"
+                onClick={() => {
+                  setWebTab("html");
+                  setMobileView("editor");
+                }}
+                className={`rounded-md px-2 sm:px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
+                  webTab === "html" && (isDesktop || mobileView === "editor")
                     ? "bg-brand text-brand-foreground"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
@@ -389,9 +746,12 @@ export function CodePlayground({
               {hasCssTab && (
                 <button
                   type="button"
-                  onClick={() => setWebTab("css")}
-                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
-                    webTab === "css"
+                  onClick={() => {
+                    setWebTab("css");
+                    setMobileView("editor");
+                  }}
+                  className={`rounded-md px-2 sm:px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
+                    webTab === "css" && (isDesktop || mobileView === "editor")
                       ? "bg-brand text-brand-foreground"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
@@ -402,9 +762,12 @@ export function CodePlayground({
               {hasJsTab && (
                 <button
                   type="button"
-                  onClick={() => setWebTab("js")}
-                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
-                    webTab === "js"
+                  onClick={() => {
+                    setWebTab("js");
+                    setMobileView("editor");
+                  }}
+                  className={`rounded-md px-2 sm:px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
+                    webTab === "js" && (isDesktop || mobileView === "editor")
                       ? "bg-brand text-brand-foreground"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
@@ -412,12 +775,135 @@ export function CodePlayground({
                   script.js
                 </button>
               )}
+              <button
+                type="button"
+                onClick={() => {
+                  setWebSrcDoc(buildWebSrcDoc(code, cssCode, jsCode));
+                  setMobileView("output");
+                }}
+                className={`inline-flex items-center gap-1 rounded-md px-2 sm:px-2.5 py-1 text-xs font-medium transition cursor-pointer lg:hidden ${
+                  mobileView === "output"
+                    ? "bg-brand text-brand-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Preview</span>
+              </button>
+            </div>
+          ) : isWeb ? (
+            <div className="inline-flex items-center gap-0.5 rounded-lg bg-surface p-0.5 border border-border shrink-0">
+              <button
+                type="button"
+                onClick={() => setMobileView("editor")}
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
+                  isDesktop || mobileView === "editor"
+                    ? "bg-brand text-brand-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                index.html
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setWebSrcDoc(buildWebSrcDoc(code, cssCode, jsCode));
+                  setMobileView("output");
+                }}
+                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition cursor-pointer lg:hidden ${
+                  mobileView === "output"
+                    ? "bg-brand text-brand-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Preview</span>
+              </button>
+            </div>
+          ) : !isWeb && visibleFixtureKeys.length > 0 ? (
+            <div className="inline-flex items-center gap-1 rounded-lg bg-surface p-0.5 border border-border max-w-full overflow-x-auto">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveFixture(null);
+                  setMobileView("editor");
+                }}
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition cursor-pointer shrink-0 ${
+                  activeFixture === null && (isDesktop || mobileView === "editor")
+                    ? "bg-brand text-brand-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {isBash ? "script.sh" : "solucao.js"}
+              </button>
+              {visibleFixtureKeys.map((fileKey) => (
+                <button
+                  key={fileKey}
+                  type="button"
+                  onClick={() => {
+                    setActiveFixture(fileKey);
+                    setMobileView("editor");
+                  }}
+                  title="Arquivo de cenário (somente leitura)"
+                  className={`rounded-md px-2.5 py-1 text-xs font-mono transition cursor-pointer shrink-0 ${
+                    activeFixture === fileKey && (isDesktop || mobileView === "editor")
+                      ? "bg-brand text-brand-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {fileKey}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => setMobileView("output")}
+                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition cursor-pointer shrink-0 lg:hidden ${
+                  mobileView === "output"
+                    ? "bg-brand text-brand-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Console</span>
+              </button>
             </div>
           ) : (
-            <Badge variant="neutral" className="px-2.5 py-1 text-[11px] uppercase font-mono">
-              <Code2 className="mr-1 h-3 w-3 inline" aria-hidden="true" />
-              {language === "java" ? "Java 25" : language === "javascript" ? "Node.js" : "HTML5"}
-            </Badge>
+            <div className="inline-flex items-center gap-1">
+              <Badge variant="neutral" className="hidden lg:inline-flex px-2.5 py-1 text-[11px] uppercase font-mono">
+                <Code2 className="mr-1 h-3 w-3 inline" aria-hidden="true" />
+                {language === "java"
+                  ? "Java 25"
+                  : language === "javascript"
+                    ? "Node.js"
+                    : "Bash / Linux"}
+              </Badge>
+              <div className="inline-flex items-center gap-0.5 rounded-lg bg-surface p-0.5 border border-border lg:hidden">
+                <button
+                  type="button"
+                  onClick={() => setMobileView("editor")}
+                  className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
+                    mobileView === "editor"
+                      ? "bg-brand text-brand-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Código</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMobileView("output")}
+                  className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
+                    mobileView === "output"
+                      ? "bg-brand text-brand-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Console</span>
+                </button>
+              </div>
+            </div>
           )}
 
           {/* Font Size Controls */}
@@ -470,6 +956,20 @@ export function CodePlayground({
               <span className="hidden sm:inline">Resetar</span>
             </Button>
           </Confirm>
+
+          {isJava && (
+            <Button
+              variant={debugSteps ? "primary" : "outline"}
+              size="sm"
+              loading={debugging}
+              loadingText="Debug..."
+              leftIcon={<Bug className="h-3.5 w-3.5" />}
+              onClick={handleDebug}
+              tooltip="Executar passo a passo (clique nos números de linha para Breakpoints)"
+            >
+              <span className="hidden sm:inline">Debugar</span>
+            </Button>
+          )}
 
           {!isWeb && (
             <Button
@@ -529,176 +1029,405 @@ export function CodePlayground({
         </div>
       </div>
 
-      {/* Mobile Quick-Insert Symbols Bar */}
-      <div className="flex items-center gap-1 overflow-x-auto border-b border-border bg-surface px-2.5 py-1.5 md:hidden">
-        <span className="text-[10px] font-medium text-muted-foreground pr-1 shrink-0">
-          Inserir:
-        </span>
-        {QUICK_SYMBOLS.map((sym) => (
-          <button
-            key={sym}
-            type="button"
-            onClick={() => insertSymbol(sym)}
-            className="shrink-0 min-h-7 min-w-7 rounded border border-border bg-surface-muted px-2 py-0.5 font-mono text-xs font-medium text-foreground active:bg-brand active:text-brand-foreground"
-          >
-            {sym}
-          </button>
-        ))}
-      </div>
-
-      {/* Split Area: Editor (Esquerda) + Console / Preview (Direita) */}
-      <div className="flex flex-1 min-h-0 flex-col lg:grid lg:grid-cols-2">
-        {/* Monaco Editor */}
-        <div className="relative w-full h-[360px] sm:h-[420px] lg:h-full lg:min-h-[360px]">
-          <div className="absolute inset-0">
-            <Editor
-              height="100%"
-              language={activeEditorLanguage}
-              theme={theme === "dark" ? "vs-dark" : "light"}
-              value={activeEditorValue}
-              onChange={handleEditorChange}
-              onMount={handleEditorMount}
-              options={{
-                minimap: { enabled: false },
-                fontSize,
-                lineNumbersMinChars: 3,
-                padding: { top: 12, bottom: 12 },
-                scrollBeyondLastLine: false,
-                wordWrap: "on",
-                automaticLayout: true,
-              }}
-            />
-          </div>
-        </div>
-
-        {/* Console / Live Web Preview + Smart Output Validation */}
-        <div className="flex flex-col border-t lg:border-t-0 lg:border-l border-border bg-surface-muted/60 min-h-0">
-          <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 shrink-0">
+      {/* Mobile Quick-Insert Symbols Bar (only when editing code) */}
+      {mobileView === "editor" && !activeFixture && (
+        <div className="no-scrollbar flex items-center gap-1 overflow-x-auto border-b border-border bg-surface px-2.5 py-1.5 lg:hidden shrink-0">
+          {quickSymbols.map((sym) => (
             <button
+              key={sym}
               type="button"
-              onClick={() => setMobileOutputOpen((v) => !v)}
-              className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground hover:text-foreground transition cursor-pointer"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => insertSymbol(sym)}
+              className="shrink-0 min-h-7 min-w-8 rounded-md border border-border bg-surface-muted px-2 py-0.5 font-mono text-xs font-medium text-foreground active:bg-brand active:text-brand-foreground cursor-pointer"
             >
-              {isWeb ? (
-                <>
-                  <Eye className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-                  <span>Preview ao Vivo</span>
-                </>
-              ) : (
-                <>
-                  <Terminal className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-                  <span>Saída do Console</span>
-                </>
-              )}
-              {execDurationMs !== null && !isWeb && (
-                <span className="rounded bg-surface px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground border border-border">
-                  {execDurationMs}ms
-                </span>
-              )}
-              {outputMatchesExpected === true && (
-                <Badge variant="success" className="px-2 py-0.5 text-[10px]">
-                  Saída Exata ✓
-                </Badge>
-              )}
+              {sym}
             </button>
+          ))}
+        </div>
+      )}
 
-            <div className="flex items-center gap-2">
-              {expectedOutput && !isWeb && output && !running && (
-                <button
-                  type="button"
-                  onClick={() => setShowCompare((v) => !v)}
-                  className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2 py-0.5 text-[11px] font-medium text-muted-foreground hover:text-foreground transition cursor-pointer"
-                >
-                  <SplitSquareHorizontal className="h-3 w-3" aria-hidden="true" />
-                  <span>{showCompare ? "Ver só console" : "Comparar esperado"}</span>
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setMobileOutputOpen((v) => !v)}
-                className="text-[11px] text-muted-foreground hover:text-foreground cursor-pointer lg:hidden"
-              >
-                {mobileOutputOpen ? "Ocultar" : "Expandir"}
-              </button>
-            </div>
-          </div>
-
-          {mobileOutputOpen && (
-            <div className="h-44 sm:h-48 lg:h-auto lg:flex-1 min-h-0 border-t border-border p-3 bg-surface dark:bg-zinc-950/90 flex flex-col gap-2">
-              {outputMatchesExpected === true && trilhaSlug && exercicioSlug && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-success-border bg-success-soft px-3 py-1.5 text-xs text-success-soft-foreground shrink-0">
-                  <span className="font-medium">
-                    Excelente! A saída corresponde exatamente ao exemplo esperado.
+      {/* Java Debug Control Bar (Animated + Auto-Play + Timeline Scrubber) */}
+      <AnimatePresence initial={false}>
+        {isJava && debugSteps && activeDebugStep && (
+          <motion.div
+            key="java-debug-bar"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="overflow-hidden border-b border-brand-border bg-brand-soft/45 shrink-0"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 text-xs">
+              <div className="flex items-center gap-2 min-w-0">
+                <Badge variant="primary" className="px-2 py-0.5 text-[10px] font-mono shrink-0">
+                  <Bug className="mr-1 inline h-3 w-3" />
+                  Linha {activeDebugStep.line}
+                </Badge>
+                <span className="font-mono text-[11px] text-muted-foreground tabular-nums truncate">
+                  Passo {debugIdx + 1}/{debugSteps.length}
+                  {activeDebugStep.method !== "main" ? ` · ${activeDebugStep.method}()` : ""}
+                </span>
+                {debugTruncated && (
+                  <span className="text-[10px] text-warning-soft-foreground shrink-0">
+                    (limite 200)
                   </span>
-                  <div className="flex items-center gap-2">
-                    {!isCompleted && (
-                      <button
-                        type="button"
-                        onClick={handleSaveSolution}
-                        className="font-bold underline cursor-pointer"
-                      >
-                        Salvar +25 XP
-                      </button>
-                    )}
-                    {nextExerciseHref && (
-                      <Link
-                        href={nextExerciseHref}
-                        className="inline-flex items-center gap-1 font-bold underline"
-                      >
-                        Próximo
-                        <ArrowRight className="h-3 w-3" />
-                      </Link>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              <div className="flex-1 min-h-0 overflow-auto">
-                {isWeb ? (
-                  <iframe
-                    title="Preview do Exercício Web"
-                    sandbox="allow-scripts"
-                    srcDoc={webSrcDoc}
-                    className="h-full w-full rounded-lg border border-border bg-white"
-                  />
-                ) : showCompare && expectedOutput ? (
-                  <div className="grid h-full grid-cols-1 sm:grid-cols-2 gap-2">
-                    <div className="rounded-lg border border-border bg-surface-muted/50 p-2.5 overflow-auto">
-                      <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                        Sua Saída
-                      </p>
-                      <pre
-                        className={`font-mono text-xs whitespace-pre-wrap ${
-                          hasError ? "text-danger" : "text-foreground"
-                        }`}
-                      >
-                        {output || "(Vazio)"}
-                      </pre>
-                    </div>
-                    <div className="rounded-lg border border-brand-border/60 bg-brand-soft/20 p-2.5 overflow-auto">
-                      <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-brand">
-                        Exemplo Esperado
-                      </p>
-                      <pre className="font-mono text-xs whitespace-pre-wrap text-foreground">
-                        {expectedOutput}
-                      </pre>
-                    </div>
-                  </div>
-                ) : (
-                  <pre
-                    className={`font-mono text-xs leading-relaxed whitespace-pre-wrap ${
-                      hasError ? "text-danger" : "text-foreground"
-                    }`}
-                  >
-                    {output ||
-                      "Pressione Ctrl+Enter ou clique em 'Executar' para testar seu código no Sandbox."}
-                  </pre>
                 )}
               </div>
+
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {/* Timeline Scrubber */}
+                {debugSteps.length > 1 && (
+                  <input
+                    type="range"
+                    min={0}
+                    max={debugSteps.length - 1}
+                    value={debugIdx}
+                    onChange={(e) => {
+                      setDebugAutoPlaying(false);
+                      setDebugIdx(Number(e.target.value));
+                    }}
+                    aria-label="Linha do tempo da execução"
+                    title="Arraste para viajar entre os passos"
+                    className="hidden xl:block w-28 accent-[var(--brand)] cursor-pointer"
+                  />
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDebugAutoPlaying(false);
+                    setDebugIdx(0);
+                  }}
+                  disabled={debugIdx === 0}
+                  title="Voltar ao início"
+                  className="inline-flex h-7 items-center gap-1 rounded-md border border-border bg-surface px-2 text-[11px] font-medium text-foreground hover:bg-surface-hover disabled:opacity-40 transition cursor-pointer"
+                >
+                  <ChevronFirst className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDebugAutoPlaying(false);
+                    setDebugIdx((i) => Math.max(0, i - 1));
+                  }}
+                  disabled={debugIdx === 0}
+                  title="Voltar 1 passo (Shift + F10)"
+                  className="inline-flex h-7 items-center gap-1 rounded-md border border-border bg-surface px-2 text-[11px] font-medium text-foreground hover:bg-surface-hover disabled:opacity-40 transition cursor-pointer"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Voltar</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (debugIdx >= debugSteps.length - 1) {
+                      setDebugIdx(0);
+                      setDebugAutoPlaying(true);
+                    } else {
+                      setDebugAutoPlaying((v) => !v);
+                    }
+                  }}
+                  title={debugAutoPlaying ? "Pausar reprodução automática" : "Reproduzir passo a passo"}
+                  className="inline-flex h-7 items-center gap-1 rounded-md border border-border bg-surface px-2 text-[11px] font-medium text-foreground hover:bg-surface-hover transition cursor-pointer"
+                >
+                  {debugAutoPlaying ? (
+                    <Pause className="h-3.5 w-3.5 text-brand" />
+                  ) : (
+                    <Play className="h-3.5 w-3.5 text-brand" />
+                  )}
+                  <span className="hidden lg:inline">{debugAutoPlaying ? "Pausar" : "Auto"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDebugAutoPlaying(false);
+                    setDebugIdx((i) => Math.min(debugSteps.length - 1, i + 1));
+                  }}
+                  disabled={debugIdx >= debugSteps.length - 1}
+                  title="Próximo passo (F10)"
+                  className="inline-flex h-7 items-center gap-1 rounded-md border border-brand-border bg-brand text-brand-foreground px-2.5 text-[11px] font-semibold hover:bg-brand-hover disabled:opacity-40 transition cursor-pointer"
+                >
+                  <span>Próximo</span>
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDebugAutoPlaying(false);
+                    handleContinueToBreakpoint();
+                  }}
+                  disabled={debugIdx >= debugSteps.length - 1}
+                  title="Avançar até o próximo breakpoint (F5)"
+                  className="inline-flex h-7 items-center gap-1 rounded-md border border-border bg-surface px-2 text-[11px] font-medium text-foreground hover:bg-surface-hover disabled:opacity-40 transition cursor-pointer"
+                >
+                  <FastForward className="h-3.5 w-3.5" />
+                  <span className="hidden md:inline">Breakpoint</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleStopDebug}
+                  title="Encerrar modo Debug (Esc)"
+                  className="inline-flex h-7 items-center gap-1 rounded-md border border-danger-border bg-danger-soft px-2 text-[11px] font-medium text-danger-soft-foreground hover:opacity-90 transition cursor-pointer"
+                >
+                  <Square className="h-3 w-3 fill-current" />
+                  <span className="hidden sm:inline">Sair</span>
+                </button>
+              </div>
             </div>
-          )}
-        </div>
-      </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Split Area: Editor (Esquerda) + Console / Preview (Direita) */}
+      {(() => {
+        const editorPane = (
+          <div className="relative w-full flex-1 min-h-0 lg:h-full lg:min-h-[360px]">
+            <div className="absolute inset-0">
+              <Editor
+                height="100%"
+                language={activeEditorLanguage}
+                theme={theme === "dark" ? "vs-dark" : "light"}
+                value={activeEditorValue}
+                onChange={handleEditorChange}
+                onMount={handleEditorMount}
+                options={{
+                  minimap: { enabled: false },
+                  glyphMargin: isDesktop ? isJava : isJava && Boolean(debugSteps),
+                  fontSize: isDesktop ? fontSize : Math.min(fontSize, 13),
+                  readOnly: Boolean(activeFixture),
+                  lineNumbersMinChars: isDesktop ? 3 : 2,
+                  lineDecorationsWidth: isDesktop ? 10 : 4,
+                  folding: isDesktop,
+                  overviewRulerLanes: isDesktop ? 2 : 0,
+                  overviewRulerBorder: isDesktop,
+                  scrollbar: {
+                    verticalScrollbarSize: isDesktop ? 10 : 6,
+                    horizontalScrollbarSize: isDesktop ? 10 : 6,
+                  },
+                  padding: { top: isDesktop ? 12 : 8, bottom: 16 },
+                  scrollBeyondLastLine: false,
+                  wordWrap: "on",
+                  automaticLayout: true,
+                }}
+              />
+            </div>
+          </div>
+        );
+
+        const outputPane = (
+          <div className="flex flex-1 lg:h-full flex-col border-t lg:border-t-0 border-border bg-surface-muted/60 min-h-0">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 shrink-0">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+                {isWeb ? (
+                  <>
+                    <Eye className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+                    <span>Preview ao Vivo</span>
+                  </>
+                ) : (
+                  <>
+                    <Terminal className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+                    <span>Saída do Console</span>
+                  </>
+                )}
+                {execDurationMs !== null && !isWeb && (
+                  <span className="rounded bg-surface px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground border border-border">
+                    {execDurationMs}ms
+                  </span>
+                )}
+                {outputMatchesExpected === true && (
+                  <Badge variant="success" className="px-2 py-0.5 text-[10px]">
+                    Saída Exata ✓
+                  </Badge>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                {expectedOutput && !isWeb && output && !running && (
+                  <button
+                    type="button"
+                    onClick={() => setShowCompare((v) => !v)}
+                    className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2 py-0.5 text-[11px] font-medium text-muted-foreground hover:text-foreground transition cursor-pointer"
+                  >
+                    <SplitSquareHorizontal className="h-3 w-3" aria-hidden="true" />
+                    <span>{showCompare ? "Ver só console" : "Comparar esperado"}</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setMobileView("editor")}
+                  className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2 py-0.5 text-[11px] font-semibold text-foreground hover:bg-surface-hover cursor-pointer lg:hidden"
+                >
+                  <Code2 className="h-3 w-3 text-brand" aria-hidden="true" />
+                  <span>Voltar ao Código</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="flex-1 min-h-0 border-t border-border p-2.5 sm:p-3 bg-surface dark:bg-zinc-950/90 flex flex-col gap-2">
+                <AnimatePresence initial={false}>
+                  {activeDebugStep && (
+                    <motion.div
+                      key="debug-vars-panel"
+                      initial={{ opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.18, ease: "easeOut" }}
+                      className="rounded-lg border border-border bg-surface-muted/70 p-2.5 shrink-0 max-h-48 overflow-auto"
+                    >
+                      <div className="flex items-center justify-between mb-1.5">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-brand">
+                          Variáveis na Memória (Linha {activeDebugStep.line})
+                        </span>
+                        <span className="text-[10px] text-muted-foreground">
+                          {activeDebugStep.vars.length}{" "}
+                          {activeDebugStep.vars.length === 1 ? "variável" : "variáveis"}
+                        </span>
+                      </div>
+                      {activeDebugStep.vars.length === 0 ? (
+                        <p className="text-[11px] text-muted-foreground font-mono">
+                          (Nenhuma variável local declarada neste escopo ainda)
+                        </p>
+                      ) : (
+                        <div className="space-y-1">
+                          {activeDebugStep.vars.map((v) => {
+                            const prevVal = prevDebugStep?.vars.find((pv) => pv.name === v.name)?.value;
+                            const changed = prevDebugStep !== null && prevVal !== v.value;
+                            return (
+                              <motion.div
+                                key={`${v.name}:${v.value}`}
+                                initial={changed ? { scale: 0.98, opacity: 0.65 } : false}
+                                animate={{ scale: 1, opacity: 1 }}
+                                transition={{ type: "spring", stiffness: 420, damping: 28 }}
+                                className={`flex items-baseline justify-between gap-2 rounded px-2 py-1 font-mono text-xs transition ${
+                                  changed
+                                    ? "bg-brand-soft/75 border border-brand-border/70"
+                                    : "bg-surface/60 border border-transparent"
+                                }`}
+                              >
+                                <div className="flex items-baseline gap-1.5 min-w-0">
+                                  <span className="font-semibold text-foreground">{v.name}</span>
+                                  <span className="text-[10px] text-muted-foreground">{v.type}</span>
+                                </div>
+                                <span
+                                  className="truncate text-brand-soft-foreground font-medium"
+                                  title={v.value}
+                                >
+                                  {v.value}
+                                </span>
+                              </motion.div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                <AnimatePresence>
+                  {outputMatchesExpected === true && trilhaSlug && exercicioSlug && (
+                    <motion.div
+                      key="exact-output-banner"
+                      initial={{ opacity: 0, y: -8, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ type: "spring", stiffness: 380, damping: 26 }}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-success-border bg-success-soft px-3 py-1.5 text-xs text-success-soft-foreground shrink-0"
+                    >
+                      <span className="font-medium">
+                        Excelente! A saída corresponde exatamente ao exemplo esperado.
+                      </span>
+                      <div className="flex items-center gap-2">
+                        {!isCompleted && (
+                          <button
+                            type="button"
+                            onClick={handleSaveSolution}
+                            className="font-bold underline cursor-pointer"
+                          >
+                            Salvar +25 XP
+                          </button>
+                        )}
+                        {nextExerciseHref && (
+                          <Link
+                            href={nextExerciseHref}
+                            className="inline-flex items-center gap-1 font-bold underline"
+                          >
+                            Próximo
+                            <ArrowRight className="h-3 w-3" />
+                          </Link>
+                        )}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                <div className="flex-1 min-h-0 overflow-auto">
+                  {isWeb ? (
+                    <iframe
+                      title="Preview do Exercício Web"
+                      sandbox="allow-scripts"
+                      srcDoc={webSrcDoc}
+                      className="h-full w-full rounded-lg border border-border bg-white"
+                    />
+                  ) : showCompare && expectedOutput ? (
+                    <div className="grid h-full grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div className="rounded-lg border border-border bg-surface-muted/50 p-2.5 overflow-auto">
+                        <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                          Sua Saída
+                        </p>
+                        <pre
+                          className={`font-mono text-xs whitespace-pre-wrap ${
+                            hasError ? "text-danger" : "text-foreground"
+                          }`}
+                        >
+                          {output || "(Vazio)"}
+                        </pre>
+                      </div>
+                      <div className="rounded-lg border border-brand-border/60 bg-brand-soft/20 p-2.5 overflow-auto">
+                        <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-brand">
+                          Exemplo Esperado
+                        </p>
+                        <pre className="font-mono text-xs whitespace-pre-wrap text-foreground">
+                          {expectedOutput}
+                        </pre>
+                      </div>
+                    </div>
+                  ) : (
+                    <pre
+                      className={`font-mono text-xs leading-relaxed whitespace-pre-wrap ${
+                        hasError ? "text-danger" : "text-foreground"
+                      }`}
+                    >
+                      {output ||
+                        "Pressione Ctrl+Enter ou clique em 'Executar' para testar seu código no Sandbox."}
+                    </pre>
+                  )}
+                </div>
+              </div>
+          </div>
+        );
+
+        if (isDesktop) {
+          return (
+            <SplitPane
+              direction="horizontal"
+              defaultSplit={60}
+              minFirst={25}
+              maxFirst={82}
+              withHandle
+              storageKey="formacao_playground_split_v1"
+              className="flex-1 min-h-0"
+              first={editorPane}
+              second={outputPane}
+            />
+          );
+        }
+
+        return (
+          <div className="flex flex-1 min-h-0 flex-col">
+            {mobileView === "editor" ? editorPane : outputPane}
+          </div>
+        );
+      })()}
     </div>
   );
 }
