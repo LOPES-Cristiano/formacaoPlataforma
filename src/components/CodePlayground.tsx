@@ -48,6 +48,28 @@ function normalizeOutput(text: string): string {
     .trim();
 }
 
+function formatExecutionError(raw: string): string {
+  const cleaned = raw
+    .replace(/\/tmp\/sandbox-[^/]+\//g, "")
+    .replace(/[A-Za-z]:\\[^\s:]+\\formacao-exec-[^\\]+\\/g, "")
+    .trim();
+
+  const lower = cleaned.toLowerCase();
+  let tip = "";
+
+  if (lower.includes("reached end of file while parsing")) {
+    tip = "💡 Dica: Faltou fechar alguma chave `}` no seu código. Confira se toda `{` tem uma `}` correspondente.";
+  } else if (lower.includes("';' expected")) {
+    tip = "💡 Dica: Faltou ponto e vírgula `;` no final da instrução na linha indicada.";
+  } else if (lower.includes("cannot find symbol")) {
+    tip = "💡 Dica: Variável, método ou classe não encontrada. Verifique a ortografia (Java diferencia maiúsculas de minúsculas).";
+  } else if (lower.includes("unexpected token") || lower.includes("syntaxerror")) {
+    tip = "💡 Dica: Erro de sintaxe. Verifique parênteses `()`, chaves `{}` ou aspas abertas.";
+  }
+
+  return tip ? `${cleaned}\n\n${tip}` : cleaned;
+}
+
 export function CodePlayground({
   language,
   starterCode,
@@ -220,10 +242,11 @@ export function CodePlayground({
 
       if (data.error) {
         setHasError(true);
-        setOutput(`Erro: ${data.error}`);
+        setOutput(formatExecutionError(`Erro: ${data.error}`));
       } else if (data.code && data.code !== 0) {
         setHasError(true);
-        setOutput([data.stdout, data.stderr].filter(Boolean).join("\n") || "Erro na execução.");
+        const rawErr = [data.stdout, data.stderr].filter(Boolean).join("\n") || "Erro na execução.";
+        setOutput(formatExecutionError(rawErr));
       } else {
         setHasError(Boolean(data.stderr));
         const cleanOut = data.stderr
