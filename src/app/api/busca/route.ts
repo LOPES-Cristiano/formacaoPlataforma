@@ -16,6 +16,7 @@ export async function GET() {
       id: `${t.slug}:${ex.slug}`,
       trackSlug: t.slug,
       trackTitle: t.title,
+      topicTitle: ex.topic.title,
       slug: ex.slug,
       number: index + 1,
       title: ex.title,
