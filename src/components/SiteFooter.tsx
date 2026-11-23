@@ -12,6 +12,9 @@ const FOOTER_COLUMNS = [
       { label: "JavaScript Node.js", href: "/trilha/js" },
       { label: "HTML5 & CSS3", href: "/trilha/html-css" },
       { label: "Web Completo", href: "/trilha/web" },
+      { label: "Linux & Terminal (Bash)", href: "/trilha/linux-terminal" },
+      { label: "DevOps & Infraestrutura", href: "/trilha/devops" },
+      { label: "Segurança & AppSec", href: "/trilha/seguranca" },
     ],
   },
   {
@@ -55,8 +58,8 @@ export function SiteFooter() {
               <span className="text-base tracking-tight">Formação Dev</span>
             </Link>
             <p className="max-w-sm text-xs sm:text-sm leading-relaxed text-muted-foreground">
-              Plataforma prática e gratuita para aprender Java 25, JavaScript, HTML5, CSS3 e
-              desenvolvimento Web moderno escrevendo código real no navegador.
+              Plataforma prática e gratuita para aprender Java 25, JavaScript, HTML5, CSS3, Web,
+              Linux/Bash, DevOps e Segurança escrevendo código real no navegador.
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-border bg-brand-soft px-2.5 py-1 text-[11px] font-semibold text-brand-soft-foreground">
@@ -65,14 +68,14 @@ export function SiteFooter() {
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
                 <Sparkles className="h-3 w-3 text-brand" aria-hidden="true" />
-                140+ Desafios
+                195+ Exercícios
               </span>
             </div>
           </div>
 
           {/* Link Columns */}
           {FOOTER_COLUMNS.map((col) => (
-            <div key={col.title} className="space-y-3">
+            <nav key={col.title} aria-label={col.title} className="space-y-3">
               <p className="text-xs font-bold uppercase tracking-wider text-foreground">
                 {col.title}
               </p>
@@ -88,12 +91,12 @@ export function SiteFooter() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </nav>
           ))}
         </div>
 
         <div className="mt-8 pt-6 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span>© {year} Formação Dev — Lopes Software. Todos os direitos reservados.</span>
+          <span>© {year} Formação Dev. Todos os direitos reservados.</span>
           <span>Feito para aprender programação na prática.</span>
         </div>
       </div>
