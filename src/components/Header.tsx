@@ -1,153 +1,488 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Code2, LogIn, LogOut, Sparkles, Compass } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  BookOpen,
+  Code2,
+  Compass,
+  Laptop,
+  LogIn,
+  LogOut,
+  Map as MapIcon,
+  Menu,
+  Moon,
+  Sparkles,
+  Sun,
+  Terminal,
+  Trophy,
+  User,
+  Users,
+} from "lucide-react";
+import {
+  Avatar,
+  Badge,
+  Button,
+  CommandMenu,
+  Drawer,
+  NotificationBell,
+  Progress,
+  SegmentedControl,
+  ThemeToggle,
+  useTheme,
+  type CommandItem,
+} from "lopes-ui";
+import { usePlatform } from "@/context/PlatformContext";
+import { getLevelInfo } from "@/lib/gamification";
 
-interface PerfilResumo {
-  github_usuario: string | null;
-  nome_completo: string | null;
-  avatar_url: string | null;
-  xp: number;
+interface BuscaPayload {
+  trilhas: { slug: string; title: string; description: string; badge: string }[];
+  exercicios: {
+    id: string;
+    trackSlug: string;
+    trackTitle: string;
+    slug: string;
+    number: number;
+    title: string;
+    href: string;
+  }[];
 }
 
-const NAV_LINKS = [
-  { href: "/", label: "Trilhas" },
-  { href: "/trilha/java", label: "Java" },
-  { href: "/trilha/js", label: "JavaScript" },
-  { href: "/trilha/html-css", label: "HTML & CSS" },
-  { href: "/trilha/web", label: "Web" },
+const MAIN_NAV = [
+  { href: "/", label: "Trilhas", icon: Compass },
+  { href: "/roadmap", label: "Mapa", icon: MapIcon },
+  { href: "/playground", label: "Playground", icon: Terminal },
+  { href: "/ranking", label: "Ranking", icon: Trophy },
+  { href: "/comunidade", label: "Comunidade", icon: Users },
+  { href: "/perfil", label: "Meu Painel", icon: User },
+];
+
+const TRACK_SHORTCUTS = [
+  { href: "/trilha/java", label: "Java 25", badge: "50 ex" },
+  { href: "/trilha/js", label: "JavaScript", badge: "50 ex" },
+  { href: "/trilha/html-css", label: "HTML5 & CSS3", badge: "15 ex" },
+  { href: "/trilha/web", label: "Web Completo", badge: "25 ex" },
 ];
 
 export function Header() {
-  const supabase = createClient();
   const pathname = usePathname();
-  const [perfil, setPerfil] = useState<PerfilResumo | null>(null);
-  const [carregando, setCarregando] = useState(true);
+  const router = useRouter();
+  const { mode, setTheme, toggle } = useTheme();
+  const {
+    loading,
+    isAuthenticated,
+    perfil,
+    xp,
+    notifications,
+    markNotificationRead,
+    markAllNotificationsRead,
+    dismissNotification,
+    logout,
+  } = usePlatform();
+
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [buscaData, setBuscaData] = useState<BuscaPayload | null>(null);
 
   useEffect(() => {
-    async function carregarUsuario() {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+    fetch("/api/busca")
+      .then((r) => r.json())
+      .then((d: BuscaPayload) => setBuscaData(d))
+      .catch(() => {});
+  }, []);
 
-      if (user) {
-        const { data } = await supabase
-          .from("perfil")
-          .select("github_usuario, nome_completo, avatar_url, xp")
-          .eq("id", user.id)
-          .maybeSingle();
+  const levelInfo = useMemo(() => getLevelInfo(xp), [xp]);
 
-        setPerfil(
-          data ?? {
-            github_usuario: user.user_metadata?.user_name ?? null,
-            nome_completo: user.user_metadata?.full_name ?? user.email ?? "Aluno",
-            avatar_url: user.user_metadata?.avatar_url ?? null,
-            xp: 0,
-          }
-        );
-      } else {
-        setPerfil(null);
-      }
-      setCarregando(false);
-    }
+  const commandItems = useMemo<CommandItem[]>(() => {
+    const baseItems: CommandItem[] = [
+      {
+        id: "nav-home",
+        label: "Início & Trilhas",
+        description: "Visão geral das trilhas práticas e seu progresso",
+        icon: Compass,
+        href: "/",
+        group: "Navegação",
+      },
+      {
+        id: "nav-roadmap",
+        label: "Mapa de Estudos Full-Stack",
+        description: "Ordem recomendada do HTML/CSS ao Java 25 Backend",
+        icon: MapIcon,
+        href: "/roadmap",
+        group: "Navegação",
+      },
+      {
+        id: "nav-playground",
+        label: "Playground Livre",
+        description: "Teste códigos Java 25, Node.js ou HTML/CSS/JS livremente",
+        icon: Terminal,
+        href: "/playground",
+        group: "Navegação",
+      },
+      {
+        id: "nav-ranking",
+        label: "Ranking & Pódio",
+        description: "Veja os alunos com mais XP na plataforma",
+        icon: Trophy,
+        href: "/ranking",
+        group: "Navegação",
+      },
+      {
+        id: "nav-comunidade",
+        label: "Resoluções da Comunidade",
+        description: "Explore soluções reais enviadas por outros alunos",
+        icon: Users,
+        href: "/comunidade",
+        group: "Navegação",
+      },
+      {
+        id: "nav-perfil",
+        label: "Meu Painel & Conquistas",
+        description: "Veja seu nível, medalhas e histórico de estudos",
+        icon: User,
+        href: "/perfil",
+        group: "Navegação",
+      },
+      {
+        id: "action-theme",
+        label: "Alternar Tema Claro / Escuro",
+        description: "Muda imediatamente a aparência da plataforma",
+        icon: Sun,
+        onSelect: () => toggle(),
+        group: "Preferências",
+      },
+    ];
 
-    carregarUsuario();
-  }, [supabase]);
+    const trackItems: CommandItem[] = (buscaData?.trilhas ?? []).map((t) => ({
+      id: `track-${t.slug}`,
+      label: `Trilha: ${t.title}`,
+      description: `${t.badge} · ${t.description}`,
+      icon: BookOpen,
+      href: `/trilha/${t.slug}`,
+      group: "Trilhas",
+      keywords: [t.slug, t.title],
+    }));
 
-  async function handleLogout() {
-    await supabase.auth.signOut();
-    window.location.reload();
-  }
+    const exerciseItems: CommandItem[] = (buscaData?.exercicios ?? []).map((ex) => ({
+      id: `ex-${ex.id}`,
+      label: `${ex.title}`,
+      description: `${ex.trackTitle} · ${ex.slug.toUpperCase()}`,
+      icon: Code2,
+      href: ex.href,
+      group: `Exercícios — ${ex.trackTitle}`,
+      keywords: [ex.trackSlug, ex.slug, `ex${ex.number}`, ex.trackTitle],
+    }));
+
+    return [...baseItems, ...trackItems, ...exerciseItems];
+  }, [buscaData, toggle]);
+
+  const displayName =
+    perfil?.nome_completo || perfil?.github_usuario || (isAuthenticated ? "Aluno" : "Visitante");
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-800/80 bg-zinc-950/85 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
-        <div className="flex items-center gap-6">
-          <Link
-            href="/"
-            className="flex items-center gap-2 font-semibold text-zinc-100 hover:text-white transition"
-          >
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600/20 border border-indigo-500/30 text-indigo-400">
-              <Code2 className="h-4 w-4" />
-            </span>
-            <span>Formação Dev</span>
-          </Link>
-
-          <nav className="hidden md:flex items-center gap-1">
-            {NAV_LINKS.map((item) => {
-              const active =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
-                    active
-                      ? "bg-indigo-500/15 text-indigo-300 border border-indigo-500/30"
-                      : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200 border border-transparent"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
-
-        <div className="flex items-center gap-3">
-          {carregando ? (
-            <div className="h-8 w-28 animate-pulse rounded-lg bg-zinc-800" />
-          ) : perfil ? (
-            <>
-              <div className="flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-300">
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>{perfil.xp} XP</span>
-              </div>
-
-              <div className="flex items-center gap-2 text-sm text-zinc-200">
-                {perfil.avatar_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={perfil.avatar_url}
-                    alt={perfil.nome_completo ?? "Avatar"}
-                    className="h-7 w-7 rounded-full border border-zinc-700"
-                  />
-                ) : (
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-zinc-800 text-xs font-semibold text-zinc-300">
-                    <Compass className="h-3.5 w-3.5" />
-                  </span>
-                )}
-                <span className="hidden sm:inline max-w-[140px] truncate">
-                  {perfil.nome_completo ?? perfil.github_usuario ?? "Aluno"}
+    <>
+      <header className="sticky top-0 z-40 h-16 border-b border-header-border bg-header/90 text-header-foreground backdrop-blur-md transition-colors">
+        <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-2 px-3 sm:px-6">
+          {/* Brand + Desktop Nav */}
+          <div className="flex min-w-0 items-center gap-3 lg:gap-6">
+            <Link
+              href="/"
+              className="flex shrink-0 items-center gap-2.5 font-semibold text-foreground hover:opacity-90 transition"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand text-brand-foreground shadow-xs">
+                <Code2 className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div className="flex flex-col leading-none">
+                <span className="text-sm font-bold tracking-tight">Formação Dev</span>
+                <span className="text-[10px] font-medium text-muted-foreground hidden sm:inline">
+                  Lopes Software
                 </span>
               </div>
-
-              <button
-                type="button"
-                onClick={handleLogout}
-                title="Sair"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 px-2.5 py-1.5 text-xs text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200 transition cursor-pointer"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Sair</span>
-              </button>
-            </>
-          ) : (
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-500 transition"
-            >
-              <LogIn className="h-3.5 w-3.5" />
-              Entrar para salvar XP
             </Link>
-          )}
+
+            <nav aria-label="Navegação principal" className="hidden lg:flex items-center gap-1">
+              {MAIN_NAV.map((item) => {
+                const active =
+                  item.href === "/"
+                    ? pathname === "/" || pathname.startsWith("/trilha")
+                    : pathname.startsWith(item.href);
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                      active
+                        ? "bg-brand-soft text-brand-soft-foreground border border-brand-border font-semibold"
+                        : "text-muted-foreground hover:bg-surface-hover hover:text-foreground border border-transparent"
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+
+          {/* Right Controls: Command Search, XP, Notifications, ThemeToggle, Profile, Mobile Burger */}
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <div className="hidden sm:block">
+              <CommandMenu
+                items={commandItems}
+                triggerLabel="Buscar exercício..."
+                placeholder="Digite o nome de uma trilha, exercício (ex: ex01) ou página..."
+                recentStorageKey="formacao_recent_search"
+              />
+            </div>
+
+            {/* XP Pill */}
+            {!loading && (
+              <Link
+                href="/perfil"
+                title={`Nível ${levelInfo.level}: ${levelInfo.title}`}
+                className="inline-flex items-center gap-1.5 rounded-full border border-brand-border bg-brand-soft px-2.5 py-1 text-xs font-semibold text-brand-soft-foreground hover:opacity-90 transition"
+              >
+                <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="tabular-nums">{xp} XP</span>
+              </Link>
+            )}
+
+            {/* Notification Bell (Lopes UI) */}
+            <NotificationBell
+              notifications={notifications}
+              onMarkRead={markNotificationRead}
+              onMarkAllRead={markAllNotificationsRead}
+              onDismiss={dismissNotification}
+              onNotificationClick={(n) => {
+                if (n.href) router.push(n.href);
+              }}
+            />
+
+            {/* Theme Toggle (Lopes UI) */}
+            <ThemeToggle />
+
+            {/* Desktop User / Login */}
+            <div className="hidden md:flex items-center gap-2 pl-1">
+              {loading ? (
+                <div className="h-8 w-24 animate-pulse rounded-lg bg-surface-muted" />
+              ) : isAuthenticated && perfil ? (
+                <div className="flex items-center gap-2">
+                  <Link
+                    href="/perfil"
+                    className="flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-surface-hover transition"
+                  >
+                    <Avatar
+                      src={perfil.avatar_url ?? undefined}
+                      name={displayName}
+                      size="sm"
+                    />
+                    <div className="hidden xl:flex flex-col text-left leading-tight">
+                      <span className="max-w-[120px] truncate text-xs font-semibold text-foreground">
+                        {displayName}
+                      </span>
+                      <span className="text-[10px] text-muted-foreground">
+                        Nv. {levelInfo.level} · {levelInfo.title}
+                      </span>
+                    </div>
+                  </Link>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    square
+                    tooltip="Sair da conta"
+                    tooltipPosition="bottom"
+                    aria-label="Sair da conta"
+                    onClick={logout}
+                  >
+                    <LogOut className="h-4 w-4" />
+                  </Button>
+                </div>
+              ) : (
+                <Button
+                  variant="brand"
+                  size="sm"
+                  leftIcon={<LogIn className="h-3.5 w-3.5" />}
+                  onClick={() => router.push("/login")}
+                >
+                  Entrar
+                </Button>
+              )}
+            </div>
+
+            {/* Mobile Hamburger Button */}
+            <button
+              type="button"
+              aria-label="Abrir menu de navegação"
+              aria-expanded={mobileMenuOpen}
+              onClick={() => setMobileMenuOpen(true)}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-foreground hover:bg-surface-hover transition lg:hidden cursor-pointer"
+            >
+              <Menu className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+
+      {/* Mobile Navigation Drawer (Lopes UI) */}
+      <Drawer
+        open={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        side="right"
+        size="sm"
+        title="Formação Dev"
+        description="Navegação, trilhas e preferências"
+        footer={
+          isAuthenticated ? (
+            <Button
+              variant="danger-outline"
+              fullWidth
+              leftIcon={<LogOut className="h-4 w-4" />}
+              onClick={() => {
+                setMobileMenuOpen(false);
+                logout();
+              }}
+            >
+              Sair da conta
+            </Button>
+          ) : (
+            <Button
+              variant="brand"
+              fullWidth
+              leftIcon={<LogIn className="h-4 w-4" />}
+              onClick={() => {
+                setMobileMenuOpen(false);
+                router.push("/login");
+              }}
+            >
+              Entrar ou Criar Conta
+            </Button>
+          )
+        }
+      >
+        <div className="space-y-6">
+          {/* User Summary Card */}
+          <div className="rounded-xl border border-border bg-surface-muted/60 p-3.5 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Avatar
+                  src={perfil?.avatar_url ?? undefined}
+                  name={displayName}
+                  size="md"
+                />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-foreground">
+                    {displayName}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Nível {levelInfo.level} · {levelInfo.title}
+                  </p>
+                </div>
+              </div>
+              <Badge variant="primary" className="shrink-0 px-2.5 py-1 text-xs">
+                {xp} XP
+              </Badge>
+            </div>
+            <div>
+              <div className="mb-1 flex items-center justify-between text-[11px] text-muted-foreground">
+                <span>Progresso para o próximo nível</span>
+                <span>{levelInfo.progressPct}%</span>
+              </div>
+              <Progress value={levelInfo.progressPct} size="sm" tone="primary" />
+            </div>
+          </div>
+
+          {/* Mobile Quick Search */}
+          <div className="sm:hidden">
+            <CommandMenu
+              items={commandItems}
+              triggerLabel="Pesquisar trilha ou exercício..."
+              placeholder="Ex.: Java, Flexbox, ex05..."
+              className="w-full"
+            />
+          </div>
+
+          {/* Main Navigation */}
+          <div className="space-y-1">
+            <p className="px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Menu Principal
+            </p>
+            <nav aria-label="Menu mobile" className="flex flex-col gap-1">
+              {MAIN_NAV.map((item) => {
+                const active =
+                  item.href === "/"
+                    ? pathname === "/"
+                    : pathname.startsWith(item.href);
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+                      active
+                        ? "bg-brand-soft text-brand-soft-foreground font-semibold border border-brand-border"
+                        : "text-foreground hover:bg-surface-hover border border-transparent"
+                    }`}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+
+          {/* Tracks Direct Shortcuts */}
+          <div className="space-y-1.5">
+            <p className="px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Trilhas Práticas
+            </p>
+            <div className="grid grid-cols-1 gap-1">
+              {TRACK_SHORTCUTS.map((t) => {
+                const active = pathname.startsWith(t.href);
+                return (
+                  <Link
+                    key={t.href}
+                    href={t.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`flex items-center justify-between rounded-lg px-3 py-2 text-xs font-medium transition ${
+                      active
+                        ? "bg-brand-soft text-brand-soft-foreground border border-brand-border"
+                        : "text-muted-foreground hover:bg-surface-hover hover:text-foreground border border-transparent"
+                    }`}
+                  >
+                    <span>{t.label}</span>
+                    <Badge variant="neutral" className="px-2 py-0.5 text-[10px]">
+                      {t.badge}
+                    </Badge>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Theme Switcher (3-state in settings drawer per Modern Web Guidance) */}
+          <div className="space-y-2 pt-2 border-t border-border">
+            <p className="px-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Aparência (Tema)
+            </p>
+            <SegmentedControl
+              fullWidth
+              size="sm"
+              value={mode}
+              onChange={(val) => setTheme(val as "light" | "dark" | "system")}
+              data={[
+                { value: "light", label: "Claro", icon: <Sun className="h-3.5 w-3.5" /> },
+                { value: "dark", label: "Escuro", icon: <Moon className="h-3.5 w-3.5" /> },
+                { value: "system", label: "Auto", icon: <Laptop className="h-3.5 w-3.5" /> },
+              ]}
+            />
+          </div>
+        </div>
+      </Drawer>
+    </>
   );
 }

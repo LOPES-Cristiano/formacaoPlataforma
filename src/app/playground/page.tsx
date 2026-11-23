@@ -1,0 +1,156 @@
+"use client";
+
+import { useState } from "react";
+import { Sparkles, Terminal } from "lucide-react";
+import { SegmentedControl } from "lopes-ui";
+import { CodePlayground } from "@/components/CodePlayground";
+
+type SandboxMode = "java" | "javascript" | "html";
+
+const TEMPLATES: Record<
+  SandboxMode,
+  { starterCode: string; starterCss?: string; starterJs?: string }
+> = {
+  java: {
+    starterCode: `import java.util.List;
+
+public class Main {
+    public record Dev(String nome, String trilha, int xp) {}
+
+    public static void main(String[] args) {
+        var devs = List.of(
+            new Dev("Ana", "Java 25", 320),
+            new Dev("Carlos", "Web Completo", 450),
+            new Dev("Marina", "JavaScript", 280)
+        );
+
+        System.out.println("=== Top Devs no Sandbox Java 25 ===");
+        devs.stream()
+            .sorted((a, b) -> Integer.compare(b.xp(), a.xp()))
+            .forEach(d -> System.out.printf("%s (%s) -> %d XP%n", d.nome(), d.trilha(), d.xp()));
+    }
+}
+`,
+  },
+  javascript: {
+    starterCode: `const linguagens = [
+  { nome: "Java 25", exercicios: 50 },
+  { nome: "JavaScript", exercicios: 50 },
+  { nome: "HTML5 & CSS3", exercicios: 15 },
+  { nome: "Web Completo", exercicios: 25 },
+];
+
+const total = linguagens.reduce((soma, item) => soma + item.exercicios, 0);
+console.log("Total de desafios na Formação Dev:", total);
+
+for (const item of linguagens) {
+  console.log(\`- \${item.nome}: \${item.exercicios} exercícios\`);
+}
+`,
+  },
+  html: {
+    starterCode: `<main class="card">
+  <span class="tag">Sandbox Web ao Vivo</span>
+  <h1>Olá, Formação Dev!</h1>
+  <p>Edite o HTML, CSS e JavaScript nas abas acima e veja o resultado em tempo real.</p>
+  <button id="btn">Clique para testar (+1)</button>
+  <p id="contador">Cliques: 0</p>
+</main>`,
+    starterCss: `body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #f8fafc;
+  color: #0f172a;
+  display: grid;
+  place-items: center;
+  min-height: 90vh;
+  margin: 0;
+}
+
+.card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 24px;
+  max-width: 380px;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+}
+
+.tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #4f46e5;
+  background: #eef2ff;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+button {
+  background: #4f46e5;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #4338ca;
+}`,
+    starterJs: `let cliques = 0;
+const btn = document.getElementById("btn");
+const contador = document.getElementById("contador");
+
+btn?.addEventListener("click", () => {
+  cliques++;
+  contador.textContent = "Cliques: " + cliques;
+});`,
+  },
+};
+
+export default function PlaygroundLivrePage() {
+  const [modo, setModo] = useState<SandboxMode>("java");
+  const tpl = TEMPLATES[modo];
+
+  return (
+    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 sm:px-6 py-5 sm:py-8 gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-brand-border bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand-soft-foreground mb-1.5">
+            <Sparkles className="h-3 w-3" />
+            Execução Instantânea
+          </div>
+          <h1 className="flex items-center gap-2 text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+            <Terminal className="h-5 w-5 text-brand" />
+            Playground Livre
+          </h1>
+          <p className="text-xs sm:text-sm text-muted-foreground">
+            Experimente ideias, algoritmos e layouts em Java 25, Node.js ou HTML/CSS/JS.
+          </p>
+        </div>
+
+        <SegmentedControl
+          size="sm"
+          value={modo}
+          onChange={(val) => setModo(val as SandboxMode)}
+          data={[
+            { value: "java", label: "Java 25" },
+            { value: "javascript", label: "JavaScript" },
+            { value: "html", label: "HTML / CSS / JS" },
+          ]}
+        />
+      </div>
+
+      <div className="flex-1 min-h-[540px]">
+        <CodePlayground
+          key={modo}
+          language={modo}
+          starterCode={tpl.starterCode}
+          starterCss={tpl.starterCss}
+          starterJs={tpl.starterJs}
+        />
+      </div>
+    </main>
+  );
+}

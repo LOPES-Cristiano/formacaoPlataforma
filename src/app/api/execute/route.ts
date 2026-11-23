@@ -67,8 +67,8 @@ export async function POST(req: NextRequest) {
       code: 1,
     });
   } finally {
-    if (tmpDir && fs.existsSync(tmpDir)) {
-      fs.rmSync(tmpDir, { recursive: true, force: true });
+    if (tmpDir && fs.existsSync(/*turbopackIgnore: true*/ tmpDir)) {
+      fs.rmSync(/*turbopackIgnore: true*/ tmpDir, { recursive: true, force: true });
     }
   }
 }

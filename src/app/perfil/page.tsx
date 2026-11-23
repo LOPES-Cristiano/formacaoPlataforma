@@ -1,0 +1,361 @@
+"use client";
+
+import { useMemo } from "react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  Award,
+  CheckCircle2,
+  Crown,
+  Flame,
+  Globe,
+  Laptop,
+  Layers,
+  Lock,
+  LogIn,
+  Moon,
+  Rocket,
+  Sparkles,
+  Sun,
+  Terminal,
+} from "lucide-react";
+import {
+  Avatar,
+  Badge,
+  Button,
+  Card,
+  KpiCarousel,
+  Progress,
+  SegmentedControl,
+  useTheme,
+} from "lopes-ui";
+import { TRACKS } from "@/lib/track-meta";
+import { usePlatform } from "@/context/PlatformContext";
+import { ACHIEVEMENTS, getLevelInfo, type AchievementDef } from "@/lib/gamification";
+
+const TRACK_TOTALS: Record<string, number> = {
+  java: 50,
+  js: 50,
+  "html-css": 15,
+  web: 25,
+};
+
+const ICON_MAP: Record<AchievementDef["iconName"], typeof Rocket> = {
+  Terminal,
+  Rocket,
+  Flame,
+  Award,
+  Layers,
+  Globe,
+  Sparkles,
+  Crown,
+};
+
+export default function PerfilPage() {
+  const { mode, setTheme } = useTheme();
+  const {
+    isAuthenticated,
+    perfil,
+    xp,
+    progressMap,
+    unlockedAchievements,
+    hasExecutedCode,
+    getTrackCompletedCount,
+  } = usePlatform();
+
+  const levelInfo = useMemo(() => getLevelInfo(xp), [xp]);
+
+  const completedEntries = useMemo(
+    () =>
+      Object.values(progressMap)
+        .filter((p) => p.situacao === "concluido")
+        .sort((a, b) =>
+          (b.data_conclusao ?? "").localeCompare(a.data_conclusao ?? "")
+        ),
+    [progressMap]
+  );
+
+  const tracksStarted = useMemo(() => {
+    const s = new Set(Object.values(progressMap).map((p) => p.trilha_slug));
+    return s.size;
+  }, [progressMap]);
+
+  const unlockedSet = useMemo(() => {
+    const s = new Set(unlockedAchievements);
+    const stats = {
+      completedCount: completedEntries.length,
+      tracksStartedCount: new Set(completedEntries.map((c) => c.trilha_slug)).size,
+      tracksCompletedCount: 0,
+      xp,
+      hasExecutedCode,
+    };
+    for (const ach of ACHIEVEMENTS) {
+      if (ach.check(stats)) s.add(ach.id);
+    }
+    return s;
+  }, [completedEntries, hasExecutedCode, unlockedAchievements, xp]);
+
+  const displayName =
+    perfil?.nome_completo || perfil?.github_usuario || (isAuthenticated ? "Aluno" : "Modo Visitante");
+
+  return (
+    <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 py-6 sm:py-10 space-y-8">
+      {/* Profile Hero Card */}
+      <Card variant="default" radius="2xl" className="p-5 sm:p-8">
+        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+            <Avatar
+              src={perfil?.avatar_url ?? undefined}
+              name={displayName}
+              size="lg"
+            />
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl sm:text-2xl font-bold text-foreground">
+                  {displayName}
+                </h1>
+                <Badge variant={levelInfo.badgeVariant} className="px-2.5 py-0.5 text-xs">
+                  Nível {levelInfo.level} · {levelInfo.title}
+                </Badge>
+                {isAuthenticated ? (
+                  <Badge variant="success" className="px-2.5 py-0.5 text-xs">
+                    Sincronizado na Nuvem
+                  </Badge>
+                ) : (
+                  <Badge variant="warning" className="px-2.5 py-0.5 text-xs">
+                    Progresso Local
+                  </Badge>
+                )}
+              </div>
+
+              <p className="text-xs sm:text-sm text-muted-foreground">
+                {isAuthenticated
+                  ? "Seus exercícios, XP e resoluções ficam salvos automaticamente na sua conta."
+                  : "Você está praticando sem login. Entre na sua conta para salvar seu XP na nuvem e aparecer no Ranking!"}
+              </p>
+
+              {!isAuthenticated && (
+                <div className="pt-1">
+                  <Link href="/login">
+                    <Button
+                      variant="brand"
+                      size="sm"
+                      leftIcon={<LogIn className="h-3.5 w-3.5" />}
+                    >
+                      Conectar conta gratuita
+                    </Button>
+                  </Link>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="w-full md:w-72 rounded-xl border border-border bg-surface-muted/60 p-4 space-y-2.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold text-muted-foreground">XP Total</span>
+              <span className="font-extrabold text-base text-foreground tabular-nums">
+                {xp} XP
+              </span>
+            </div>
+            <Progress value={levelInfo.progressPct} size="sm" tone="primary" />
+            <p className="text-[11px] text-muted-foreground">
+              {levelInfo.nextXp
+                ? `${levelInfo.progressPct}% rumo a ${levelInfo.nextXp} XP`
+                : "Nível máximo atingido!"}
+            </p>
+          </div>
+        </div>
+      </Card>
+
+      {/* KPI Summary */}
+      <KpiCarousel
+        desktopColumns={4}
+        mobileCardWidth="half"
+        items={[
+          {
+            id: "perfil-xp",
+            title: "XP Acumulado",
+            numericValue: xp,
+            numberFormat: "integer",
+            suffix: " XP",
+          },
+          {
+            id: "perfil-concluidos",
+            title: "Exercícios Resolvidos",
+            numericValue: completedEntries.length,
+            numberFormat: "integer",
+          },
+          {
+            id: "perfil-conquistas",
+            title: "Medalhas Desbloqueadas",
+            numericValue: unlockedSet.size,
+            numberFormat: "integer",
+            suffix: ` / ${ACHIEVEMENTS.length}`,
+          },
+          {
+            id: "perfil-trilhas",
+            title: "Trilhas Exploradas",
+            numericValue: tracksStarted,
+            numberFormat: "integer",
+            suffix: " / 4",
+          },
+        ]}
+      />
+
+      {/* Progresso por Trilha */}
+      <section className="space-y-4">
+        <h2 className="text-lg font-bold tracking-tight text-foreground">
+          Desempenho por Trilha
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {TRACKS.map((track) => {
+            const total = TRACK_TOTALS[track.slug] ?? 20;
+            const done = getTrackCompletedCount(track.slug);
+            const pct = Math.min(100, Math.round((done / total) * 100));
+            return (
+              <Card
+                key={track.slug}
+                variant="default"
+                radius="xl"
+                className="p-4 flex flex-col items-center text-center gap-3"
+              >
+                <Progress
+                  variant="circular"
+                  value={pct}
+                  size="md"
+                  tone={pct === 100 ? "success" : "primary"}
+                  showValue
+                />
+                <div>
+                  <h3 className="text-sm font-bold text-foreground">{track.title}</h3>
+                  <p className="text-xs text-muted-foreground tabular-nums">
+                    {done} de {total} exercícios
+                  </p>
+                </div>
+                <Link
+                  href={`/trilha/${track.slug}`}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
+                >
+                  Abrir trilha
+                  <ArrowRight className="h-3 w-3" />
+                </Link>
+              </Card>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Galeria de Conquistas */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-lg font-bold tracking-tight text-foreground">
+              Conquistas & Medalhas
+            </h2>
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              Desbloqueie medalhas conforme avança nos desafios práticos.
+            </p>
+          </div>
+          <Badge variant="primary" className="px-2.5 py-1 text-xs">
+            {unlockedSet.size}/{ACHIEVEMENTS.length}
+          </Badge>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {ACHIEVEMENTS.map((ach) => {
+            const unlocked = unlockedSet.has(ach.id);
+            const Icon = ICON_MAP[ach.iconName] ?? Award;
+            return (
+              <Card
+                key={ach.id}
+                variant="default"
+                radius="xl"
+                className={`p-4 space-y-2.5 transition ${
+                  unlocked
+                    ? "border-brand-border bg-brand-soft/20"
+                    : "opacity-65 bg-surface-muted/30"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span
+                    className={`flex h-9 w-9 items-center justify-center rounded-xl border ${
+                      unlocked
+                        ? "bg-brand text-brand-foreground border-brand"
+                        : "bg-surface-muted text-muted-foreground border-border"
+                    }`}
+                  >
+                    {unlocked ? <Icon className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
+                  </span>
+                  <Badge
+                    variant={unlocked ? "success" : "neutral"}
+                    className="px-2 py-0.5 text-[10px]"
+                  >
+                    {unlocked ? "Desbloqueada" : `+${ach.xpBonus} XP`}
+                  </Badge>
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-foreground">{ach.title}</h3>
+                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                    {ach.description}
+                  </p>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Preferências & Histórico Recente */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card variant="default" radius="xl" className="p-5 space-y-4">
+          <div>
+            <h2 className="text-base font-bold text-foreground">Aparência do Sistema</h2>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Escolha entre tema claro, escuro ou sincronizado com seu dispositivo.
+            </p>
+          </div>
+          <SegmentedControl
+            fullWidth
+            size="sm"
+            value={mode}
+            onChange={(val) => setTheme(val as "light" | "dark" | "system")}
+            data={[
+              { value: "light", label: "Claro", icon: <Sun className="h-3.5 w-3.5" /> },
+              { value: "dark", label: "Escuro", icon: <Moon className="h-3.5 w-3.5" /> },
+              { value: "system", label: "Sistema", icon: <Laptop className="h-3.5 w-3.5" /> },
+            ]}
+          />
+        </Card>
+
+        <Card variant="default" radius="xl" className="p-5 lg:col-span-2 space-y-3">
+          <h2 className="text-base font-bold text-foreground">
+            Últimos Exercícios Concluídos
+          </h2>
+          {completedEntries.length === 0 ? (
+            <p className="text-xs text-muted-foreground py-4">
+              Você ainda não concluiu nenhum exercício. Escolha uma trilha e comece agora!
+            </p>
+          ) : (
+            <div className="divide-y divide-border">
+              {completedEntries.slice(0, 6).map((item) => (
+                <Link
+                  key={`${item.trilha_slug}:${item.exercicio_slug}`}
+                  href={`/trilha/${item.trilha_slug}/${item.exercicio_slug}`}
+                  className="flex items-center justify-between gap-3 py-2.5 hover:text-brand transition"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-success" />
+                    <span className="truncate text-xs sm:text-sm font-medium text-foreground">
+                      {item.trilha_slug.toUpperCase()} · {item.exercicio_slug.toUpperCase()}
+                    </span>
+                  </div>
+                  <span className="text-xs font-semibold text-brand shrink-0">Revisar →</span>
+                </Link>
+              ))}
+            </div>
+          )}
+        </Card>
+      </div>
+    </main>
+  );
+}

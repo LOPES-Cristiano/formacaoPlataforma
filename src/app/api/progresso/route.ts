@@ -16,7 +16,9 @@ export async function GET(req: NextRequest) {
   const trilhaSlug = req.nextUrl.searchParams.get("trilha");
   let query = supabase
     .from("progresso_exercicio")
-    .select("trilha_slug, exercicio_slug, situacao, quiz_aprovado, tentativas, codigo_enviado, data_conclusao")
+    .select(
+      "trilha_slug, exercicio_slug, situacao, quiz_aprovado, tentativas, codigo_enviado, data_conclusao"
+    )
     .eq("usuario_id", user.id);
 
   if (trilhaSlug) {
@@ -47,6 +49,7 @@ export async function POST(req: NextRequest) {
     codigo_enviado?: string;
     quiz_aprovado?: boolean;
     concluir?: boolean;
+    xp_bonus?: number;
   };
 
   if (!body.trilha_slug || !body.exercicio_slug) {
@@ -55,6 +58,21 @@ export async function POST(req: NextRequest) {
       { status: 400 }
     );
   }
+
+  // Garante que o registro em `perfil` exista mesmo para contas antigas
+  await supabase.from("perfil").upsert(
+    {
+      id: user.id,
+      github_usuario: user.user_metadata?.user_name ?? null,
+      nome_completo:
+        user.user_metadata?.full_name ??
+        user.user_metadata?.name ??
+        user.email?.split("@")[0] ??
+        "Aluno",
+      avatar_url: user.user_metadata?.avatar_url ?? null,
+    },
+    { onConflict: "id", ignoreDuplicates: true }
+  );
 
   const { data: existente } = await supabase
     .from("progresso_exercicio")
@@ -91,17 +109,22 @@ export async function POST(req: NextRequest) {
   }
 
   let xpGanho = 0;
-  if (concluirAgora && !jaConcluido) {
+  let xpTotal: number | undefined;
+  const bonusExtra = Math.max(0, Math.min(200, Number(body.xp_bonus) || 0));
+
+  if ((concluirAgora && !jaConcluido) || bonusExtra > 0) {
+    const incremento = (concluirAgora && !jaConcluido ? XP_POR_EXERCICIO : 0) + bonusExtra;
     const { data: perfil } = await supabase
       .from("perfil")
       .select("xp")
       .eq("id", user.id)
-      .single();
+      .maybeSingle();
 
-    const novoXp = (perfil?.xp ?? 0) + XP_POR_EXERCICIO;
+    const novoXp = (perfil?.xp ?? 0) + incremento;
     await supabase.from("perfil").update({ xp: novoXp }).eq("id", user.id);
-    xpGanho = XP_POR_EXERCICIO;
+    xpGanho = incremento;
+    xpTotal = novoXp;
   }
 
-  return NextResponse.json({ progresso: salvo, xpGanho });
+  return NextResponse.json({ progresso: salvo, xpGanho, xpTotal });
 }

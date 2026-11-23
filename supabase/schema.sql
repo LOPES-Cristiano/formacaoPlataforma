@@ -8,9 +8,14 @@ create table if not exists public.perfil (
   nome_completo text,
   avatar_url text,
   xp integer not null default 0 check (xp >= 0),
+  tema_preferido text not null default 'system' check (tema_preferido in ('light', 'dark', 'system')),
   data_cadastro timestamptz not null default now(),
   data_atualizacao timestamptz not null default now()
 );
+
+alter table public.perfil
+  add column if not exists tema_preferido text not null default 'system'
+  check (tema_preferido in ('light', 'dark', 'system'));
 
 -- 2. Progresso nos exercícios
 create table if not exists public.progresso_exercicio (
@@ -28,14 +33,32 @@ create table if not exists public.progresso_exercicio (
   unique (usuario_id, trilha_slug, exercicio_slug)
 );
 
--- 3. Índices para consultas frequentes
+-- 3. Notificações do aluno
+create table if not exists public.notificacao (
+  id uuid default gen_random_uuid() primary key,
+  usuario_id uuid references public.perfil(id) on delete cascade not null,
+  titulo text not null,
+  descricao text,
+  tipo text not null default 'info' check (tipo in ('default', 'info', 'success', 'warning', 'danger')),
+  href text,
+  lida boolean not null default false,
+  data_cadastro timestamptz not null default now()
+);
+
+-- 4. Índices para consultas frequentes
 create index if not exists idx_progresso_exercicio_usuario_trilha
   on public.progresso_exercicio (usuario_id, trilha_slug);
+
+create index if not exists idx_progresso_exercicio_concluidos
+  on public.progresso_exercicio (situacao, data_conclusao desc);
 
 create index if not exists idx_perfil_xp
   on public.perfil (xp desc);
 
--- 4. Função e triggers para atualizar data_atualizacao automaticamente
+create index if not exists idx_notificacao_usuario_data
+  on public.notificacao (usuario_id, data_cadastro desc);
+
+-- 5. Função e triggers para atualizar data_atualizacao automaticamente
 create or replace function public.atualizar_data_atualizacao()
 returns trigger
 language plpgsql
@@ -56,7 +79,7 @@ create trigger trg_progresso_exercicio_data_atualizacao
   before update on public.progresso_exercicio
   for each row execute function public.atualizar_data_atualizacao();
 
--- 5. Trigger para criar perfil automaticamente no cadastro (GitHub OAuth / Email)
+-- 6. Trigger para criar perfil + notificação de boas-vindas no cadastro
 create or replace function public.ao_criar_usuario()
 returns trigger
 language plpgsql
@@ -72,6 +95,16 @@ begin
     new.raw_user_meta_data ->> 'avatar_url'
   )
   on conflict (id) do nothing;
+
+  insert into public.notificacao (usuario_id, titulo, descricao, tipo, href)
+  values (
+    new.id,
+    'Bem-vindo à Formação Dev!',
+    'Sua conta foi conectada. Conclua exercícios e quizzes para acumular XP e subir no ranking.',
+    'success',
+    '/'
+  );
+
   return new;
 end;
 $$;
@@ -81,15 +114,17 @@ create trigger trg_auth_usuario_criado
   after insert on auth.users
   for each row execute function public.ao_criar_usuario();
 
--- 6. Row Level Security (RLS)
+-- 7. Row Level Security (RLS)
 alter table public.perfil enable row level security;
 alter table public.progresso_exercicio enable row level security;
+alter table public.notificacao enable row level security;
 
--- Policies: perfil
+-- Policies: perfil (leitura pública para ranking/comunidade, escrita apenas do próprio dono)
 drop policy if exists "Usuário vê próprio perfil" on public.perfil;
-create policy "Usuário vê próprio perfil"
+drop policy if exists "Perfis visíveis para comunidade e ranking" on public.perfil;
+create policy "Perfis visíveis para comunidade e ranking"
   on public.perfil for select
-  using (auth.uid() = id);
+  using (true);
 
 drop policy if exists "Usuário cria próprio perfil" on public.perfil;
 create policy "Usuário cria próprio perfil"
@@ -106,7 +141,7 @@ create policy "Usuário atualiza próprio perfil"
 drop policy if exists "Usuário vê próprio progresso" on public.progresso_exercicio;
 create policy "Usuário vê próprio progresso"
   on public.progresso_exercicio for select
-  using (auth.uid() = usuario_id);
+  using (auth.uid() = usuario_id or situacao = 'concluido');
 
 drop policy if exists "Usuário registra próprio progresso" on public.progresso_exercicio;
 create policy "Usuário registra próprio progresso"
@@ -122,4 +157,26 @@ create policy "Usuário atualiza próprio progresso"
 drop policy if exists "Usuário remove próprio progresso" on public.progresso_exercicio;
 create policy "Usuário remove próprio progresso"
   on public.progresso_exercicio for delete
+  using (auth.uid() = usuario_id);
+
+-- Policies: notificacao
+drop policy if exists "Usuário vê próprias notificações" on public.notificacao;
+create policy "Usuário vê próprias notificações"
+  on public.notificacao for select
+  using (auth.uid() = usuario_id);
+
+drop policy if exists "Usuário cria próprias notificações" on public.notificacao;
+create policy "Usuário cria próprias notificações"
+  on public.notificacao for insert
+  with check (auth.uid() = usuario_id);
+
+drop policy if exists "Usuário atualiza próprias notificações" on public.notificacao;
+create policy "Usuário atualiza próprias notificações"
+  on public.notificacao for update
+  using (auth.uid() = usuario_id)
+  with check (auth.uid() = usuario_id);
+
+drop policy if exists "Usuário remove próprias notificações" on public.notificacao;
+create policy "Usuário remove próprias notificações"
+  on public.notificacao for delete
   using (auth.uid() = usuario_id);

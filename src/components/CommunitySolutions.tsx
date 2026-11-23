@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Users, ChevronDown, ChevronUp } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Copy, Users } from "lucide-react";
+import { Avatar, Badge, toast } from "lopes-ui";
 
 interface SolucaoItem {
   id: number;
@@ -18,39 +19,70 @@ interface SolucaoItem {
 export function CommunitySolutions({
   trilhaSlug,
   exercicioSlug,
+  defaultOpen = false,
 }: {
   trilhaSlug: string;
   exercicioSlug: string;
+  defaultOpen?: boolean;
 }) {
   const [solucoes, setSolucoes] = useState<SolucaoItem[]>([]);
-  const [aberta, setAberta] = useState(false);
+  const [aberta, setAberta] = useState(defaultOpen);
   const [carregando, setCarregando] = useState(false);
+  const [copiedId, setCopiedId] = useState<number | null>(null);
 
   useEffect(() => {
     if (!aberta) return;
+    let active = true;
     setCarregando(true);
-    fetch(`/api/solucoes?trilha=${encodeURIComponent(trilhaSlug)}&exercicio=${encodeURIComponent(exercicioSlug)}`)
+    fetch(
+      `/api/solucoes?trilha=${encodeURIComponent(trilhaSlug)}&exercicio=${encodeURIComponent(
+        exercicioSlug
+      )}`
+    )
       .then((r) => r.json())
-      .then((d) => setSolucoes(d.solucoes ?? []))
-      .catch(() => setSolucoes([]))
-      .finally(() => setCarregando(false));
+      .then((d) => {
+        if (active) setSolucoes(d.solucoes ?? []);
+      })
+      .catch(() => {
+        if (active) setSolucoes([]);
+      })
+      .finally(() => {
+        if (active) setCarregando(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [aberta, trilhaSlug, exercicioSlug]);
 
+  function handleCopy(id: number, code: string) {
+    navigator.clipboard?.writeText(code).then(() => {
+      setCopiedId(id);
+      toast.info("Código copiado para a área de transferência.");
+      setTimeout(() => setCopiedId(null), 1800);
+    });
+  }
+
   return (
-    <div className="rounded-lg border border-zinc-800 bg-zinc-900/50">
+    <div className="rounded-xl border border-border bg-card shadow-[var(--shadow-card)] overflow-hidden">
       <button
         type="button"
+        aria-expanded={aberta}
         onClick={() => setAberta(!aberta)}
-        className="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-medium text-zinc-200 hover:bg-zinc-900 transition cursor-pointer"
+        className="flex w-full items-center justify-between px-4 py-3.5 text-left text-sm font-semibold text-foreground hover:bg-surface-hover transition cursor-pointer"
       >
         <span className="inline-flex items-center gap-2">
-          <Users className="h-4 w-4 text-indigo-400" />
-          Resoluções da comunidade
+          <Users className="h-4 w-4 text-brand" aria-hidden="true" />
+          <span>Resoluções da Comunidade</span>
+          {solucoes.length > 0 && (
+            <Badge variant="neutral" className="px-2 py-0.5 text-[10px]">
+              {solucoes.length}
+            </Badge>
+          )}
         </span>
         {aberta ? (
-          <ChevronUp className="h-4 w-4 text-zinc-400" />
+          <ChevronUp className="h-4 w-4 text-muted-foreground" />
         ) : (
-          <ChevronDown className="h-4 w-4 text-zinc-400" />
+          <ChevronDown className="h-4 w-4 text-muted-foreground" />
         )}
       </button>
 
@@ -60,40 +92,64 @@ export function CommunitySolutions({
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.25, ease: "easeInOut" }}
+            transition={{ duration: 0.22, ease: "easeInOut" }}
             className="overflow-hidden"
           >
-            <div className="border-t border-zinc-800 p-4 space-y-3">
+            <div className="border-t border-border p-4 space-y-3">
               {carregando ? (
-                <p className="text-xs text-zinc-400">Carregando resoluções...</p>
+                <div className="space-y-2">
+                  <div className="h-20 animate-pulse rounded-lg bg-surface-muted" />
+                  <div className="h-20 animate-pulse rounded-lg bg-surface-muted" />
+                </div>
               ) : solucoes.length === 0 ? (
-                <p className="text-xs text-zinc-400">
-                  Nenhuma resolução compartilhada ainda. Seja o primeiro a concluir!
+                <p className="text-xs text-muted-foreground py-2">
+                  Nenhuma resolução compartilhada ainda neste exercício. Conclua e salve seu
+                  código para ser o primeiro!
                 </p>
               ) : (
-                solucoes.map((s) => (
-                  <div
-                    key={s.id}
-                    className="rounded-md border border-zinc-800 bg-zinc-950 p-3 space-y-2"
-                  >
-                    <div className="flex items-center gap-2 text-xs text-zinc-300">
-                      {s.perfil?.avatar_url && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={s.perfil.avatar_url}
-                          alt={s.perfil.nome_completo ?? "Aluno"}
-                          className="h-5 w-5 rounded-full"
-                        />
-                      )}
-                      <span className="font-medium">
-                        {s.perfil?.nome_completo ?? s.perfil?.github_usuario ?? "Aluno"}
-                      </span>
+                solucoes.map((s) => {
+                  const nome =
+                    s.perfil?.nome_completo ?? s.perfil?.github_usuario ?? "Aluno Formação Dev";
+                  return (
+                    <div
+                      key={s.id}
+                      className="rounded-lg border border-border bg-surface p-3 space-y-2.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Avatar
+                            src={s.perfil?.avatar_url ?? undefined}
+                            name={nome}
+                            size="xs"
+                          />
+                          <span className="truncate text-xs font-semibold text-foreground">
+                            {nome}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleCopy(s.id, s.codigo_enviado)}
+                          className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-muted px-2 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground transition cursor-pointer"
+                        >
+                          {copiedId === s.id ? (
+                            <>
+                              <Check className="h-3 w-3 text-success" />
+                              <span>Copiado</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-3 w-3" />
+                              <span>Copiar</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                      <pre className="max-h-56 overflow-auto rounded-lg border border-border bg-surface-muted/70 dark:bg-zinc-950 p-3 font-mono text-xs text-foreground">
+                        <code>{s.codigo_enviado}</code>
+                      </pre>
                     </div>
-                    <pre className="overflow-x-auto rounded bg-zinc-900 p-2.5 text-xs text-zinc-200">
-                      <code>{s.codigo_enviado}</code>
-                    </pre>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           </motion.div>

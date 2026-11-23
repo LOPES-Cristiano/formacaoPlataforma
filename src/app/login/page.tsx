@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Github, Mail, ArrowLeft } from "lucide-react";
+import { ArrowLeft, Github, Mail, Sparkles } from "lucide-react";
+import { Alert, Button, Card } from "lopes-ui";
 import { createClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
@@ -44,7 +45,7 @@ export default function LoginPage() {
         },
       });
       if (error) setError(error.message);
-      else setMessage("Conta criada! Verifique seu e-mail para confirmar.");
+      else setMessage("Conta criada! Verifique seu e-mail para confirmar o acesso.");
     } else {
       const { error } = await supabase.auth.signInWithPassword({
         email,
@@ -57,91 +58,102 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-zinc-950 text-zinc-100 px-4">
-      <div className="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-900/70 p-8 shadow-xl">
+    <main className="flex-1 flex items-center justify-center px-4 py-10 bg-background">
+      <Card variant="default" radius="2xl" shadow="md" className="w-full max-w-md p-6 sm:p-8">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-sm text-zinc-400 hover:text-zinc-200 mb-6"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground mb-5 transition"
         >
           <ArrowLeft className="w-4 h-4" />
-          Voltar para trilhas
+          Continuar sem conta
         </Link>
 
-        <h1 className="text-2xl font-bold tracking-tight">
-          {isSignUp ? "Criar conta" : "Entrar na Formação Dev"}
+        <div className="inline-flex items-center gap-1.5 rounded-full border border-brand-border bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand-soft-foreground mb-3">
+          <Sparkles className="w-3 h-3" />
+          Sincronização na Nuvem
+        </div>
+
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+          {isSignUp ? "Criar conta gratuita" : "Entrar na Formação Dev"}
         </h1>
-        <p className="text-sm text-zinc-400 mt-1">
-          Salve seu progresso, ganhe XP e compartilhe suas resoluções com outros alunos.
+        <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+          Sincronize seu XP entre dispositivos, apareça no ranking e compartilhe suas resoluções.
         </p>
 
-        <button
-          type="button"
-          onClick={handleGitHubLogin}
-          disabled={loading}
-          className="mt-6 w-full flex items-center justify-center gap-2 rounded-lg bg-zinc-100 text-zinc-950 font-medium py-2.5 px-4 hover:bg-zinc-200 transition disabled:opacity-50 cursor-pointer"
-        >
-          <Github className="w-5 h-5" />
-          Continuar com GitHub
-        </button>
+        <div className="mt-6">
+          <Button
+            type="button"
+            variant="primary"
+            fullWidth
+            loading={loading}
+            leftIcon={<Github className="w-4 h-4" />}
+            onClick={handleGitHubLogin}
+          >
+            Continuar com GitHub
+          </Button>
+        </div>
 
-        <div className="my-6 flex items-center gap-3 text-xs text-zinc-500">
-          <div className="h-px flex-1 bg-zinc-800" />
-          ou com e-mail
-          <div className="h-px flex-1 bg-zinc-800" />
+        <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
+          <div className="h-px flex-1 bg-border" />
+          <span>ou com e-mail</span>
+          <div className="h-px flex-1 bg-border" />
         </div>
 
         <form onSubmit={handleEmailAuth} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-zinc-400 mb-1">
+            <label
+              htmlFor="login-email"
+              className="block text-xs font-medium text-foreground mb-1.5"
+            >
               E-mail
             </label>
             <input
+              id="login-email"
               type="email"
               required
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="voce@exemplo.com"
-              className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-indigo-500"
+              className="w-full rounded-lg border border-input-border bg-input px-3 py-2 text-sm text-input-foreground placeholder:text-input-placeholder focus:outline-none focus:ring-2 focus:ring-brand/40"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-zinc-400 mb-1">
+            <label
+              htmlFor="login-password"
+              className="block text-xs font-medium text-foreground mb-1.5"
+            >
               Senha
             </label>
             <input
+              id="login-password"
               type="password"
               required
               minLength={6}
+              autoComplete={isSignUp ? "new-password" : "current-password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••"
-              className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-indigo-500"
+              placeholder="Mínimo 6 caracteres"
+              className="w-full rounded-lg border border-input-border bg-input px-3 py-2 text-sm text-input-foreground placeholder:text-input-placeholder focus:outline-none focus:ring-2 focus:ring-brand/40"
             />
           </div>
 
-          {error && (
-            <p className="text-xs text-red-400 bg-red-950/40 border border-red-900/50 rounded-lg p-2.5">
-              {error}
-            </p>
-          )}
-          {message && (
-            <p className="text-xs text-indigo-400 bg-indigo-950/40 border border-indigo-900/50 rounded-lg p-2.5">
-              {message}
-            </p>
-          )}
+          {error && <Alert variant="danger" title="Não foi possível autenticar">{error}</Alert>}
+          {message && <Alert variant="success" title="Quase lá!">{message}</Alert>}
 
-          <button
+          <Button
             type="submit"
-            disabled={loading}
-            className="w-full flex items-center justify-center gap-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2.5 px-4 transition disabled:opacity-50 cursor-pointer"
+            variant="brand"
+            fullWidth
+            loading={loading}
+            leftIcon={<Mail className="w-4 h-4" />}
           >
-            <Mail className="w-4 h-4" />
-            {isSignUp ? "Criar conta" : "Entrar"}
-          </button>
+            {isSignUp ? "Criar conta" : "Entrar com e-mail"}
+          </Button>
         </form>
 
-        <p className="mt-5 text-center text-xs text-zinc-400">
+        <p className="mt-5 text-center text-xs text-muted-foreground">
           {isSignUp ? "Já tem conta?" : "Ainda não tem conta?"}{" "}
           <button
             type="button"
@@ -150,12 +162,12 @@ export default function LoginPage() {
               setError(null);
               setMessage(null);
             }}
-            className="text-indigo-400 hover:underline cursor-pointer"
+            className="font-semibold text-brand hover:underline cursor-pointer"
           >
-            {isSignUp ? "Entrar" : "Criar agora"}
+            {isSignUp ? "Fazer login" : "Criar agora"}
           </button>
         </p>
-      </div>
-    </div>
+      </Card>
+    </main>
   );
 }
