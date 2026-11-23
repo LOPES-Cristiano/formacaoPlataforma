@@ -74,7 +74,7 @@ interface PlatformContextValue {
     exercicioTitulo: string,
     content: string
   ) => void;
-  awardFocusSessionXp: (minutes: number) => void;
+  awardFocusSessionXp: (minutes: number, silent?: boolean) => void;
   exportBackupJson: () => string;
   importBackupJson: (rawJson: string) => boolean;
   addNotification: (item: {
@@ -582,8 +582,8 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
   );
 
   const awardFocusSessionXp = useCallback(
-    (minutes: number) => {
-      const focusBonus = 15;
+    (minutes: number, silent = false) => {
+      const focusBonus = silent ? minutes : 15;
       const novoXp = xp + focusBonus;
       if (perfil) {
         setPerfil((p) => (p ? { ...p, xp: p.xp + focusBonus } : p));
@@ -591,16 +591,18 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
         setGuestXp(novoXp);
         writeJsonStorage(GUEST_XP_KEY, novoXp);
       }
-      toast.success(`Ciclo de foco concluído! +${focusBonus} XP`, {
-        description: `Excelente concentração durante ${minutes} minutos de estudo.`,
-        closeButton: true,
-      });
-      pushLocalNotification({
-        title: `Sessão Pomodoro concluída (+${focusBonus} XP)`,
-        description: `${minutes} minutos de estudo focado completados.`,
-        type: "success",
-        href: "/perfil",
-      });
+      if (!silent) {
+        toast.success(`Ciclo de foco concluído! +${focusBonus} XP`, {
+          description: `Excelente concentração durante ${minutes} minutos de estudo.`,
+          closeButton: true,
+        });
+        pushLocalNotification({
+          title: `Sessão Pomodoro concluída (+${focusBonus} XP)`,
+          description: `${minutes} minutos de estudo focado completados.`,
+          type: "success",
+          href: "/perfil",
+        });
+      }
     },
     [perfil, pushLocalNotification, xp]
   );

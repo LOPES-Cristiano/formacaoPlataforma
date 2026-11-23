@@ -45,7 +45,7 @@ export default function DesafiosPage() {
     setRespostas((prev) => ({ ...prev, [item.id]: idx }));
     if (idx === item.correctIndex && !resolvidos[item.id]) {
       setResolvidos((prev) => ({ ...prev, [item.id]: true }));
-      awardFocusSessionXp(item.xp);
+      awardFocusSessionXp(item.xp, true);
       toast.success(`Acertou! +${item.xp} XP`, {
         description: item.title,
       });
