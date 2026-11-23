@@ -19,6 +19,7 @@ import { Badge, Button, Card, KpiCarousel, Progress } from "lopes-ui";
 import type { TrackMeta } from "@/lib/tracks";
 import { usePlatform } from "@/context/PlatformContext";
 import { getLevelInfo } from "@/lib/gamification";
+import { TechTerminalArt } from "@/components/TechTerminalArt";
 
 const TRACK_COUNTS: Record<string, number> = {
   java: 50,
@@ -120,6 +121,9 @@ export function TracksGrid({ tracks }: { tracks: TrackMeta[] }) {
               </Link>
             </div>
           </div>
+
+          {/* Animated ASCII / Terminal Tech Art (Desktop xl+) */}
+          <TechTerminalArt />
 
           {/* Personal Progress Summary Card */}
           <div className="w-full lg:w-72 shrink-0 rounded-xl border border-border bg-surface-muted/60 p-4 space-y-3">
