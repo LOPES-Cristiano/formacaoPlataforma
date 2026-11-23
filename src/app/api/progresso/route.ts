@@ -1,7 +1,50 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createClient as createAdminClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { ACHIEVEMENTS } from "@/lib/gamification";
 
 const XP_POR_EXERCICIO = 25;
+
+function getAdminClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !serviceKey) return null;
+  return createAdminClient(url, serviceKey);
+}
+
+function calcularXpAutoritativo(
+  progressoRows: { trilha_slug: string; situacao: string }[]
+): number {
+  const completedRows = progressoRows.filter((r) => r.situacao === "concluido");
+  const completedCount = completedRows.length;
+  const tracksStartedCount = new Set(completedRows.map((r) => r.trilha_slug)).size;
+  const hasExecutedCode = progressoRows.length > 0;
+
+  let xp = completedCount * XP_POR_EXERCICIO;
+  const unlocked = new Set<string>();
+
+  // Executa até estabilizar para incluir conquistas que dependem do XP acumulado
+  let changed = true;
+  while (changed) {
+    changed = false;
+    const stats = {
+      completedCount,
+      tracksStartedCount,
+      tracksCompletedCount: 0,
+      xp,
+      hasExecutedCode,
+    };
+    for (const ach of ACHIEVEMENTS) {
+      if (!unlocked.has(ach.id) && ach.check(stats)) {
+        unlocked.add(ach.id);
+        xp += ach.xpBonus;
+        changed = true;
+      }
+    }
+  }
+
+  return xp;
+}
 
 export async function GET(req: NextRequest) {
   const supabase = await createClient();
@@ -66,8 +109,11 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const adminSupabase = getAdminClient();
+  const perfilClient = adminSupabase ?? supabase;
+
   // Garante que o registro em `perfil` exista mesmo para contas antigas
-  await supabase.from("perfil").upsert(
+  await perfilClient.from("perfil").upsert(
     {
       id: user.id,
       github_usuario: user.user_metadata?.user_name ?? null,
@@ -115,22 +161,26 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  let xpGanho = 0;
-  let xpTotal: number | undefined;
-  const bonusExtra = Math.max(0, Math.min(200, Number(body.xp_bonus) || 0));
-
-  if ((concluirAgora && !jaConcluido) || bonusExtra > 0) {
-    const incremento = (concluirAgora && !jaConcluido ? XP_POR_EXERCICIO : 0) + bonusExtra;
-    const { data: perfil } = await supabase
+  // Calcula XP autoritativamente no servidor (ignora xp_bonus enviado pelo cliente)
+  const [{ data: todoProgresso }, { data: perfil }] = await Promise.all([
+    supabase
+      .from("progresso_exercicio")
+      .select("trilha_slug, situacao")
+      .eq("usuario_id", user.id),
+    perfilClient
       .from("perfil")
       .select("xp")
       .eq("id", user.id)
-      .maybeSingle();
+      .maybeSingle(),
+  ]);
 
-    const novoXp = (perfil?.xp ?? 0) + incremento;
-    await supabase.from("perfil").update({ xp: novoXp }).eq("id", user.id);
-    xpGanho = incremento;
-    xpTotal = novoXp;
+  const xpAtual = perfil?.xp ?? 0;
+  const xpCalculado = calcularXpAutoritativo(todoProgresso ?? []);
+  const xpTotal = Math.max(xpAtual, xpCalculado);
+  const xpGanho = Math.max(0, xpTotal - xpAtual);
+
+  if (xpGanho > 0) {
+    await perfilClient.from("perfil").update({ xp: xpTotal }).eq("id", user.id);
   }
 
   return NextResponse.json({ progresso: salvo, xpGanho, xpTotal });
