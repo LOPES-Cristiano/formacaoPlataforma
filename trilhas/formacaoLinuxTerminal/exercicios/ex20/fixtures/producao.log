@@ -1,0 +1,5 @@
+INFO boot ok
+ERROR falha db
+INFO retry ok
+WARN cpu 85%
+ERROR timeout api
