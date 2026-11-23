@@ -1,4 +1,4 @@
-﻿# Exercício 35 — Método Calcular Área
+# Exercício 35 — Método Calcular Área
 
 ## 🎯 Objetivo
 Calcular área de um retângulo via método.

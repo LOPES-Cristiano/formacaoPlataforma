@@ -1,4 +1,4 @@
-﻿# Exercício 04 — Resto da Divisão (Módulo)
+# Exercício 04 — Resto da Divisão (Módulo)
 
 ## 🎯 Objetivo
 Entender o operador % (resto da divisão).

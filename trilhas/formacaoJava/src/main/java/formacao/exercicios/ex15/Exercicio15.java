@@ -1,4 +1,4 @@
-﻿package formacao.exercicios.ex15;
+package formacao.exercicios.ex15;
 
 public class Exercicio15 {
 

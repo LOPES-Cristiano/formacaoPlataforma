@@ -1,4 +1,4 @@
-﻿# Exercício 39 — Filtrar Pessoas Maiores de Idade
+# Exercício 39 — Filtrar Pessoas Maiores de Idade
 
 ## 🎯 Objetivo
 Percorrer lista de objetos com condição.

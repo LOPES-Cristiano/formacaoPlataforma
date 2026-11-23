@@ -1,4 +1,4 @@
-﻿# Exercício 16 — Calculadora Simples com switch
+# Exercício 16 — Calculadora Simples com switch
 
 ## 🎯 Objetivo
 Simular uma calculadora usando switch e char.

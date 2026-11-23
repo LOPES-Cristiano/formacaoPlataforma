@@ -123,7 +123,7 @@ public class Main {
     playgroundLang: "javascript",
     category: "Fundamentos",
     title: "const, let e Template Literals",
-    summary: "Interpolação de strings com crases (`) e comparação estrita (===).",
+    summary: "Declaração de variáveis modernas e interpolação de strings com crases (`).",
     code: `const curso = "Formação Dev";
 let concluidos = 5;
 concluidos += 1;

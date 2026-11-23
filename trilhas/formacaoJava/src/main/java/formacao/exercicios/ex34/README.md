@@ -1,4 +1,4 @@
-﻿# Exercício 34 — Método EhPar
+# Exercício 34 — Método EhPar
 
 ## 🎯 Objetivo
 Criar método que retorna boolean.

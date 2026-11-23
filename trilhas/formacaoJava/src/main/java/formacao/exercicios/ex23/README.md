@@ -1,4 +1,4 @@
-﻿# Exercício 23 — Fatorial de um Número
+# Exercício 23 — Fatorial de um Número
 
 ## 🎯 Objetivo
 Calcular fatorial usando laço.

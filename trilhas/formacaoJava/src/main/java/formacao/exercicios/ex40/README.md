@@ -1,4 +1,4 @@
-﻿# Exercício 40 — Estado do Carro
+# Exercício 40 — Estado do Carro
 
 ## 🎯 Objetivo
 Manipular atributos boolean e BigDecimal em Carro.

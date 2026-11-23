@@ -1,4 +1,4 @@
-﻿# Exercício 22 — Contagem com while
+# Exercício 22 — Contagem com while
 
 ## 🎯 Objetivo
 Praticar o laço while.

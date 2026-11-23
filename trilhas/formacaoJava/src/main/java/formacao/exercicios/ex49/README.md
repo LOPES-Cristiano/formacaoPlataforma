@@ -1,4 +1,4 @@
-﻿# Exercício 49 — Desafio: Simulador de Corrida
+# Exercício 49 — Desafio: Simulador de Corrida
 
 ## 🎯 Objetivo
 Simular incremento de velocidade em laço.

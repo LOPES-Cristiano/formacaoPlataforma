@@ -1,4 +1,4 @@
-﻿# Exercício 48 — Desafio: Validador de CPF Simples
+# Exercício 48 — Desafio: Validador de CPF Simples
 
 ## 🎯 Objetivo
 Validar tamanho de String.

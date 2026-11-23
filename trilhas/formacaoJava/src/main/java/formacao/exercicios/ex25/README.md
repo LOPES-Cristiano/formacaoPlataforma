@@ -1,4 +1,4 @@
-﻿# Exercício 25 — Primeiro Array
+# Exercício 25 — Primeiro Array
 
 ## 🎯 Objetivo
 Criar e percorrer um array de inteiros.

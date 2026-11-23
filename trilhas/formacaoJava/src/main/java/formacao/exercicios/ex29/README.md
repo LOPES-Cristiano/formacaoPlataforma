@@ -1,4 +1,4 @@
-﻿# Exercício 29 — Buscar Nome na Lista
+# Exercício 29 — Buscar Nome na Lista
 
 ## 🎯 Objetivo
 Verificar se um elemento existe no ArrayList.

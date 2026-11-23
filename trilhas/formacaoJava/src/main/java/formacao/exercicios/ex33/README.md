@@ -1,4 +1,4 @@
-﻿# Exercício 33 — Método com Retorno
+# Exercício 33 — Método com Retorno
 
 ## 🎯 Objetivo
 Criar um método que retorna um valor.

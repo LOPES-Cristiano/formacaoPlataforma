@@ -1,4 +1,4 @@
-﻿# Exercício 20 — Tabuada
+# Exercício 20 — Tabuada
 
 ## 🎯 Objetivo
 Gerar a tabuada de um número.

@@ -1,4 +1,4 @@
-﻿# Exercício 09 — Maioridade com if/else
+# Exercício 09 — Maioridade com if/else
 
 ## 🎯 Objetivo
 Usar estrutura condicional if/else.

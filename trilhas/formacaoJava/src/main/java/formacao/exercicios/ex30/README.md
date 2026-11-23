@@ -1,4 +1,4 @@
-﻿# Exercício 30 — Remover Item da Lista
+# Exercício 30 — Remover Item da Lista
 
 ## 🎯 Objetivo
 Remover elementos de um ArrayList.

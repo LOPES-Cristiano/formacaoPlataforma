@@ -1,4 +1,4 @@
-﻿# Exercício 32 — Método com Parâmetros
+# Exercício 32 — Método com Parâmetros
 
 ## 🎯 Objetivo
 Passar argumentos para um método.

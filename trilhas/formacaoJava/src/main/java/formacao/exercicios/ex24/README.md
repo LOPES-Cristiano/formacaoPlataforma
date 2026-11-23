@@ -1,4 +1,4 @@
-﻿# Exercício 24 — Múltiplos de 3
+# Exercício 24 — Múltiplos de 3
 
 ## 🎯 Objetivo
 Filtrar números em um intervalo.

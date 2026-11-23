@@ -1,4 +1,4 @@
-﻿# Exercício 45 — Desafio: Média da Turma
+# Exercício 45 — Desafio: Média da Turma
 
 ## 🎯 Objetivo
 Calcular média de idades de uma lista de Pessoa.

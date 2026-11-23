@@ -1,4 +1,4 @@
-﻿# Exercício 03 — Operações Matemáticas Básicas
+# Exercício 03 — Operações Matemáticas Básicas
 
 ## 🎯 Objetivo
 Praticar soma, subtração, multiplicação e divisão com int e double.

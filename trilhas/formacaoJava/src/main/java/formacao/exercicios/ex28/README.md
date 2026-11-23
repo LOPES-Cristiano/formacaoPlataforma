@@ -1,4 +1,4 @@
-﻿# Exercício 28 — Lista de Nomes com ArrayList
+# Exercício 28 — Lista de Nomes com ArrayList
 
 ## 🎯 Objetivo
 Introduzir ArrayList<String>.

@@ -1,4 +1,4 @@
-﻿# Exercício 14 — Desconto na Compra
+# Exercício 14 — Desconto na Compra
 
 ## 🎯 Objetivo
 Aplicar desconto condicional.

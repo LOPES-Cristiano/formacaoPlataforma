@@ -1,4 +1,4 @@
-﻿# Exercício 31 — Primeiro Método
+# Exercício 31 — Primeiro Método
 
 ## 🎯 Objetivo
 Criar e chamar um método void sem parâmetros.

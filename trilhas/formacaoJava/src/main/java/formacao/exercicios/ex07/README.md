@@ -1,4 +1,4 @@
-﻿# Exercício 07 — Média de Notas
+# Exercício 07 — Média de Notas
 
 ## 🎯 Objetivo
 Calcular a média aritmética de 3 notas.

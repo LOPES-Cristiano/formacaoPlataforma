@@ -1,4 +1,4 @@
-﻿# Exercício 18 — Contagem Regressiva
+# Exercício 18 — Contagem Regressiva
 
 ## 🎯 Objetivo
 Usar o laço for decrementando.

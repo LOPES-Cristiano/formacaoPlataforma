@@ -192,7 +192,7 @@ export function Header() {
   return (
     <>
       <header className="sticky top-0 z-40 h-16 border-b border-header-border bg-header/90 text-header-foreground backdrop-blur-md transition-colors">
-        <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-4 px-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-full w-full items-center justify-between gap-4 px-3 sm:px-6 lg:px-8">
           {/* Brand + Desktop Nav */}
           <div className="flex min-w-0 items-center gap-3 lg:gap-6">
             <Link

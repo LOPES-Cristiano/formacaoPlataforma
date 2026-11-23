@@ -1,4 +1,4 @@
-﻿# Exercício 42 — Comparando Dois Carros
+# Exercício 42 — Comparando Dois Carros
 
 ## 🎯 Objetivo
 Comparar atributos entre dois objetos Carro.

@@ -1,4 +1,4 @@
-﻿package formacao.exercicios.ex32;
+package formacao.exercicios.ex32;
 
 public class Exercicio32 {
 

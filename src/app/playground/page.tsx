@@ -142,7 +142,7 @@ function PlaygroundContent() {
   }, [matchedSnippet, modo]);
 
   return (
-    <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-4 sm:px-6 lg:px-8 py-5 sm:py-6 gap-4">
+    <main className="mx-auto flex w-full w-full flex-1 flex-col px-4 sm:px-6 lg:px-8 py-5 sm:py-6 gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="inline-flex items-center gap-1.5 rounded-full border border-brand-border bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand-soft-foreground mb-1.5">

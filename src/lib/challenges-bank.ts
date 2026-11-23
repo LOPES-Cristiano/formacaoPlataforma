@@ -39,7 +39,7 @@ export const CHALLENGES_BANK: ChallengeItem[] = [
     prompt: "Qual é a principal característica de um `record` em Java?",
     options: [
       "É uma classe mutável que exige getters escritos manualmente",
-      "É uma classe imutável concisa que gera construtor, getters, equals, hashCode e toString",
+      "É uma classe imutável concisa que gera construtor, métodos de acesso, equals, hashCode e toString",
       "Só pode ser usada para conectar com bancos de dados SQL",
     ],
     correctIndex: 1,
@@ -258,7 +258,7 @@ console.log(pontos);`,
     track: "js",
     title: "Retorno implícito de objeto",
     prompt: "Por que a arrow function abaixo retorna `undefined`?",
-    code: `const criarUsuario = (nome) => { nome: nome, ativo: true };
+    code: `const criarUsuario = (nome) => { nome: nome };
 console.log(criarUsuario("Ana"));`,
     options: [
       "As chaves `{}` são interpretadas como bloco de função; para retornar objeto direto, envolva em parênteses `({ ... })`",
@@ -266,7 +266,7 @@ console.log(criarUsuario("Ana"));`,
       "Faltou a palavra `var` antes de `nome`",
     ],
     correctIndex: 0,
-    explanation: "Sem parênteses `({ nome, ativo: true })`, o JS acha que `{}` é o corpo da função sem `return`.",
+    explanation: "Sem parênteses `({ nome })`, o JS interpreta `{}` como corpo da função (com `nome:` como label) sem `return`, retornando `undefined`.",
     xp: 20,
   },
   {
@@ -274,7 +274,7 @@ console.log(criarUsuario("Ana"));`,
     category: "erro",
     track: "web",
     title: "Seletor sem cerquilha (#)",
-    prompt: "Por que `btn` retorna `null` no código abaixo?",
+    prompt: "Por que `document.querySelector(\"salvar\")` retorna `null` no código abaixo?",
     code: `// HTML: <button id="salvar">Salvar</button>
 const btn = document.querySelector("salvar");
 btn.addEventListener("click", () => alert("Oi"));`,

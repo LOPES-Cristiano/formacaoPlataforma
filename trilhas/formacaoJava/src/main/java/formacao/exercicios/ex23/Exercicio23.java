@@ -1,4 +1,4 @@
-﻿package formacao.exercicios.ex23;
+package formacao.exercicios.ex23;
 
 public class Exercicio23 {
 

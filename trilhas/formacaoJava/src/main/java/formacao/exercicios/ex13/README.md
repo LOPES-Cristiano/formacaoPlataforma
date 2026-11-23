@@ -1,4 +1,4 @@
-﻿# Exercício 13 — Aprovação Escolar
+# Exercício 13 — Aprovação Escolar
 
 ## 🎯 Objetivo
 Usar operadores lógicos (&&) em condições.
