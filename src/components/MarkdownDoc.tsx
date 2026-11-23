@@ -1,39 +1,60 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 
 function CodeSnippetBlock({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
+  const [statusMsg, setStatusMsg] = useState("");
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   function handleCopy() {
-    navigator.clipboard?.writeText(code).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    });
+    if (timerRef.current) clearTimeout(timerRef.current);
+    navigator.clipboard
+      ?.writeText(code)
+      .then(() => {
+        setCopied(true);
+        setStatusMsg("Código copiado");
+        timerRef.current = setTimeout(() => {
+          setCopied(false);
+          setStatusMsg("");
+        }, 2000);
+      })
+      .catch(() => {
+        setStatusMsg("Falha ao copiar");
+        timerRef.current = setTimeout(() => setStatusMsg(""), 2000);
+      });
   }
 
   return (
-    <div className="group relative my-3 overflow-hidden rounded-xl border border-border bg-surface-muted/80 dark:bg-zinc-950">
-      <button
-        type="button"
-        onClick={handleCopy}
-        aria-label="Copiar trecho de código"
-        className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2 py-1 text-[11px] font-medium text-muted-foreground opacity-90 sm:opacity-0 sm:group-hover:opacity-100 hover:text-foreground transition cursor-pointer"
+    <div className="code-copy-wrap relative my-3 overflow-hidden rounded-xl border border-border bg-surface-muted/80 dark:bg-zinc-950">
+      <div className="absolute right-2.5 top-2.5 flex items-center gap-1.5">
+        <span role="status" className="sr-only">
+          {statusMsg}
+        </span>
+        <button
+          type="button"
+          onClick={handleCopy}
+          {...(copied ? { "data-copied": "" } : {})}
+          className="code-copy-btn inline-flex min-h-6 min-w-6 items-center gap-1 rounded-md border border-border bg-surface/95 px-2 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground transition cursor-pointer"
+        >
+          {copied ? (
+            <>
+              <Check className="h-3 w-3 text-success" aria-hidden="true" />
+              <span>Copiado</span>
+            </>
+          ) : (
+            <>
+              <Copy className="h-3 w-3" aria-hidden="true" />
+              <span>Copiar</span>
+            </>
+          )}
+        </button>
+      </div>
+      <pre
+        tabIndex={0}
+        className="overflow-x-auto p-3.5 pr-20 font-mono text-xs leading-relaxed text-foreground"
       >
-        {copied ? (
-          <>
-            <Check className="h-3 w-3 text-success" />
-            <span>Copiado</span>
-          </>
-        ) : (
-          <>
-            <Copy className="h-3 w-3" />
-            <span>Copiar</span>
-          </>
-        )}
-      </button>
-      <pre className="overflow-x-auto p-3.5 pr-16 font-mono text-xs leading-relaxed text-foreground">
         <code>{code}</code>
       </pre>
     </div>
@@ -114,7 +135,10 @@ export function MarkdownDoc({ content }: { content: string }) {
     } else if (/^\d+\.\s/.test(line.trim())) {
       const match = line.trim().match(/^(\d+)\.\s+(.*)$/);
       blocks.push(
-        <div key={`ol-${i}`} className="my-1.5 flex items-start gap-2.5 text-sm leading-relaxed text-foreground/90">
+        <div
+          key={`ol-${i}`}
+          className="my-1.5 flex items-start gap-2.5 text-sm leading-relaxed text-foreground/90"
+        >
           <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-soft text-[11px] font-bold text-brand-soft-foreground">
             {match?.[1]}
           </span>
@@ -123,7 +147,10 @@ export function MarkdownDoc({ content }: { content: string }) {
       );
     } else if (line.trim().startsWith("- ")) {
       blocks.push(
-        <div key={`ul-${i}`} className="my-1 flex items-start gap-2 pl-1 text-sm leading-relaxed text-foreground/90">
+        <div
+          key={`ul-${i}`}
+          className="my-1 flex items-start gap-2 pl-1 text-sm leading-relaxed text-foreground/90"
+        >
           <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden="true" />
           <span className="flex-1">{formatInline(line.trim().slice(2))}</span>
         </div>

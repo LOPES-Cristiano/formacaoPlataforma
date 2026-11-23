@@ -15,6 +15,8 @@ export interface ExerciseData {
   number: number;
   title: string;
   readme: string;
+  steps: string[];
+  expectedOutput?: string;
   starterCode: string;
   starterCss?: string;
   starterJs?: string;

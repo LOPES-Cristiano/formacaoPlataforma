@@ -35,6 +35,53 @@ export function getTrackExercises(slug: string): { slug: string; title: string }
     });
 }
 
+function extractStepsAndExpectedOutput(readme: string): {
+  steps: string[];
+  expectedOutput?: string;
+} {
+  const lines = readme.replace(/\r\n/g, "\n").split("\n");
+  const steps: string[] = [];
+  let inTodoSection = false;
+  let inExpectedSection = false;
+  let expectedOutput: string | undefined;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+
+    if (line.startsWith("## ")) {
+      const lower = line.toLowerCase();
+      inTodoSection = lower.includes("o que fazer") || lower.includes("instru");
+      inExpectedSection = lower.includes("resultado esperado") || lower.includes("saída esperada");
+      continue;
+    }
+
+    if (inTodoSection) {
+      const numbered = line.match(/^\d+\.\s+(.*)$/);
+      const bulleted = line.match(/^-\s+(.*)$/);
+      const stepText = (numbered?.[1] ?? bulleted?.[1] ?? "").replace(/`/g, "").trim();
+      if (stepText) {
+        steps.push(stepText);
+      }
+    }
+
+    if (inExpectedSection && line.startsWith("```")) {
+      const outLines: string[] = [];
+      i++;
+      while (i < lines.length && !lines[i].trim().startsWith("```")) {
+        outLines.push(lines[i]);
+        i++;
+      }
+      const joined = outLines.join("\n").trim();
+      if (joined) {
+        expectedOutput = joined;
+      }
+      inExpectedSection = false;
+    }
+  }
+
+  return { steps, expectedOutput };
+}
+
 export function getExerciseDetail(trackSlug: string, exSlug: string): ExerciseData | null {
   const track = getTrack(trackSlug);
   if (!track) return null;
@@ -68,11 +115,15 @@ export function getExerciseDetail(trackSlug: string, exSlug: string): ExerciseDa
     starterJs = fs.existsSync(jsFile) ? fs.readFileSync(jsFile, "utf-8") : undefined;
   }
 
+  const { steps, expectedOutput } = extractStepsAndExpectedOutput(readme);
+
   return {
     slug: exSlug,
     number: num,
     title,
     readme,
+    steps,
+    expectedOutput,
     starterCode,
     starterCss,
     starterJs,

@@ -8,6 +8,7 @@ import {
   Code2,
   Compass,
   Laptop,
+  Lightbulb,
   LogIn,
   LogOut,
   Map as MapIcon,
@@ -35,6 +36,7 @@ import {
 } from "lopes-ui";
 import { usePlatform } from "@/context/PlatformContext";
 import { getLevelInfo } from "@/lib/gamification";
+import { FocusTimerPopover } from "@/components/FocusTimerPopover";
 
 interface BuscaPayload {
   trilhas: { slug: string; title: string; description: string; badge: string }[];
@@ -52,6 +54,7 @@ interface BuscaPayload {
 const MAIN_NAV = [
   { href: "/", label: "Trilhas", icon: Compass },
   { href: "/roadmap", label: "Mapa", icon: MapIcon },
+  { href: "/cola", label: "Cola Dev", icon: Lightbulb },
   { href: "/playground", label: "Playground", icon: Terminal },
   { href: "/ranking", label: "Ranking", icon: Trophy },
   { href: "/comunidade", label: "Comunidade", icon: Users },
@@ -109,6 +112,14 @@ export function Header() {
         description: "Ordem recomendada do HTML/CSS ao Java 25 Backend",
         icon: MapIcon,
         href: "/roadmap",
+        group: "Navegação",
+      },
+      {
+        id: "nav-cola",
+        label: "Cola Dev (Guia Rápido de Sintaxe)",
+        description: "Exemplos prontos de Java 25, JS, Flexbox, Grid e DOM",
+        icon: Lightbulb,
+        href: "/cola",
         group: "Navegação",
       },
       {
@@ -248,6 +259,9 @@ export function Header() {
                 <span className="tabular-nums">{xp} XP</span>
               </Link>
             )}
+
+            {/* Pomodoro Focus Timer */}
+            <FocusTimerPopover />
 
             {/* Notification Bell (Lopes UI) */}
             <NotificationBell

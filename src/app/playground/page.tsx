@@ -1,9 +1,12 @@
 "use client";
 
-import { useState } from "react";
-import { Sparkles, Terminal } from "lucide-react";
-import { SegmentedControl } from "lopes-ui";
+import { Suspense, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Lightbulb, Sparkles, Terminal } from "lucide-react";
+import Link from "next/link";
+import { Button, SegmentedControl } from "lopes-ui";
 import { CodePlayground } from "@/components/CodePlayground";
+import { CHEATSHEETS } from "@/lib/cheatsheets-data";
 
 type SandboxMode = "java" | "javascript" | "html";
 
@@ -109,9 +112,34 @@ btn?.addEventListener("click", () => {
   },
 };
 
-export default function PlaygroundLivrePage() {
-  const [modo, setModo] = useState<SandboxMode>("java");
-  const tpl = TEMPLATES[modo];
+function PlaygroundContent() {
+  const searchParams = useSearchParams();
+  const snippetId = searchParams.get("snippet");
+  const langParam = searchParams.get("lang");
+
+  const matchedSnippet = useMemo(
+    () => (snippetId ? CHEATSHEETS.find((c) => c.id === snippetId) : undefined),
+    [snippetId]
+  );
+
+  const initialMode: SandboxMode =
+    matchedSnippet?.playgroundLang ??
+    (langParam === "java" || langParam === "javascript" || langParam === "html"
+      ? langParam
+      : "java");
+
+  const [modo, setModo] = useState<SandboxMode>(initialMode);
+
+  const activeTemplate = useMemo(() => {
+    if (matchedSnippet && matchedSnippet.playgroundLang === modo) {
+      return {
+        starterCode: matchedSnippet.runnableCode ?? matchedSnippet.code,
+        starterCss: modo === "html" ? "" : undefined,
+        starterJs: modo === "html" ? "" : undefined,
+      };
+    }
+    return TEMPLATES[modo];
+  }, [matchedSnippet, modo]);
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 sm:px-6 py-5 sm:py-8 gap-4">
@@ -119,7 +147,7 @@ export default function PlaygroundLivrePage() {
         <div>
           <div className="inline-flex items-center gap-1.5 rounded-full border border-brand-border bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand-soft-foreground mb-1.5">
             <Sparkles className="h-3 w-3" />
-            Execução Instantânea
+            Execução Instantânea · Ctrl + Enter
           </div>
           <h1 className="flex items-center gap-2 text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             <Terminal className="h-5 w-5 text-brand" />
@@ -130,27 +158,52 @@ export default function PlaygroundLivrePage() {
           </p>
         </div>
 
-        <SegmentedControl
-          size="sm"
-          value={modo}
-          onChange={(val) => setModo(val as SandboxMode)}
-          data={[
-            { value: "java", label: "Java 25" },
-            { value: "javascript", label: "JavaScript" },
-            { value: "html", label: "HTML / CSS / JS" },
-          ]}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/cola">
+            <Button
+              variant="outline"
+              size="sm"
+              leftIcon={<Lightbulb className="h-3.5 w-3.5 text-brand" />}
+            >
+              Cola Dev
+            </Button>
+          </Link>
+          <SegmentedControl
+            size="sm"
+            value={modo}
+            onChange={(val) => setModo(val as SandboxMode)}
+            data={[
+              { value: "java", label: "Java 25" },
+              { value: "javascript", label: "JavaScript" },
+              { value: "html", label: "HTML / CSS / JS" },
+            ]}
+          />
+        </div>
       </div>
 
       <div className="flex-1 min-h-[540px]">
         <CodePlayground
-          key={modo}
+          key={`${modo}:${matchedSnippet?.id ?? "default"}`}
           language={modo}
-          starterCode={tpl.starterCode}
-          starterCss={tpl.starterCss}
-          starterJs={tpl.starterJs}
+          starterCode={activeTemplate.starterCode}
+          starterCss={activeTemplate.starterCss}
+          starterJs={activeTemplate.starterJs}
         />
       </div>
     </main>
+  );
+}
+
+export default function PlaygroundLivrePage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 py-8">
+          <div className="h-[540px] animate-pulse rounded-xl bg-surface-muted" />
+        </main>
+      }
+    >
+      <PlaygroundContent />
+    </Suspense>
   );
 }

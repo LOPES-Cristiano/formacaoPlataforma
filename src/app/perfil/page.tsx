@@ -1,12 +1,14 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
   Award,
+  Bookmark,
   CheckCircle2,
   Crown,
+  Download,
   Flame,
   Globe,
   Laptop,
@@ -16,8 +18,10 @@ import {
   Moon,
   Rocket,
   Sparkles,
+  StickyNote,
   Sun,
   Terminal,
+  Upload,
 } from "lucide-react";
 import {
   Avatar,
@@ -53,6 +57,7 @@ const ICON_MAP: Record<AchievementDef["iconName"], typeof Rocket> = {
 
 export default function PerfilPage() {
   const { mode, setTheme } = useTheme();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const {
     isAuthenticated,
     perfil,
@@ -60,7 +65,11 @@ export default function PerfilPage() {
     progressMap,
     unlockedAchievements,
     hasExecutedCode,
+    bookmarks,
+    notesMap,
     getTrackCompletedCount,
+    exportBackupJson,
+    importBackupJson,
   } = usePlatform();
 
   const levelInfo = useMemo(() => getLevelInfo(xp), [xp]);
@@ -73,6 +82,14 @@ export default function PerfilPage() {
           (b.data_conclusao ?? "").localeCompare(a.data_conclusao ?? "")
         ),
     [progressMap]
+  );
+
+  const notesList = useMemo(
+    () =>
+      Object.values(notesMap).sort((a, b) =>
+        b.updatedAt.localeCompare(a.updatedAt)
+      ),
+    [notesMap]
   );
 
   const tracksStarted = useMemo(() => {
@@ -95,8 +112,34 @@ export default function PerfilPage() {
     return s;
   }, [completedEntries, hasExecutedCode, unlockedAchievements, xp]);
 
+  function handleDownloadBackup() {
+    const json = exportBackupJson();
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `formacao-dev-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function handleUploadBackup(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        importBackupJson(reader.result);
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file);
+  }
+
   const displayName =
-    perfil?.nome_completo || perfil?.github_usuario || (isAuthenticated ? "Aluno" : "Modo Visitante");
+    perfil?.nome_completo ||
+    perfil?.github_usuario ||
+    (isAuthenticated ? "Aluno" : "Modo Visitante");
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 py-6 sm:py-10 space-y-8">
@@ -245,6 +288,78 @@ export default function PerfilPage() {
         </div>
       </section>
 
+      {/* Favoritos para Revisão & Anotações Pessoais */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card variant="default" radius="xl" className="p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="inline-flex items-center gap-2 text-base font-bold text-foreground">
+              <Bookmark className="h-4 w-4 text-amber-500" />
+              Exercícios Salvos para Revisão
+            </h2>
+            <Badge variant="neutral" className="px-2 py-0.5 text-xs">
+              {bookmarks.length}
+            </Badge>
+          </div>
+          {bookmarks.length === 0 ? (
+            <p className="text-xs text-muted-foreground py-3">
+              Clique no ícone de marcador em qualquer exercício para salvá-lo aqui para revisão rápida.
+            </p>
+          ) : (
+            <div className="divide-y divide-border">
+              {bookmarks.slice(0, 8).map((key) => {
+                const [tSlug, exSlug] = key.split(":");
+                return (
+                  <Link
+                    key={key}
+                    href={`/trilha/${tSlug}/${exSlug}`}
+                    className="flex items-center justify-between gap-2 py-2.5 text-xs sm:text-sm hover:text-brand transition"
+                  >
+                    <span className="font-medium text-foreground">
+                      {tSlug?.toUpperCase()} · {exSlug?.toUpperCase()}
+                    </span>
+                    <span className="text-xs font-semibold text-brand">Revisar →</span>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </Card>
+
+        <Card variant="default" radius="xl" className="p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="inline-flex items-center gap-2 text-base font-bold text-foreground">
+              <StickyNote className="h-4 w-4 text-brand" />
+              Suas Anotações de Estudo
+            </h2>
+            <Badge variant="neutral" className="px-2 py-0.5 text-xs">
+              {notesList.length}
+            </Badge>
+          </div>
+          {notesList.length === 0 ? (
+            <p className="text-xs text-muted-foreground py-3">
+              Escreva resumos na aba &quot;Minhas Notas&quot; dentro dos exercícios e consulte tudo aqui.
+            </p>
+          ) : (
+            <div className="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+              {notesList.map((note) => (
+                <Link
+                  key={note.key}
+                  href={`/trilha/${note.trilhaSlug}/${note.exercicioSlug}`}
+                  className="block rounded-lg border border-border bg-surface p-3 hover:border-brand transition"
+                >
+                  <p className="text-xs font-bold text-brand truncate">
+                    {note.exercicioTitulo}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground line-clamp-2">
+                    {note.content}
+                  </p>
+                </Link>
+              ))}
+            </div>
+          )}
+        </Card>
+      </div>
+
       {/* Galeria de Conquistas */}
       <section className="space-y-4">
         <div className="flex items-center justify-between">
@@ -305,26 +420,62 @@ export default function PerfilPage() {
         </div>
       </section>
 
-      {/* Preferências & Histórico Recente */}
+      {/* Preferências, Backup & Histórico Recente */}
       <div className="grid gap-6 lg:grid-cols-3">
-        <Card variant="default" radius="xl" className="p-5 space-y-4">
-          <div>
-            <h2 className="text-base font-bold text-foreground">Aparência do Sistema</h2>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Escolha entre tema claro, escuro ou sincronizado com seu dispositivo.
-            </p>
+        <Card variant="default" radius="xl" className="p-5 space-y-5">
+          <div className="space-y-3">
+            <div>
+              <h2 className="text-base font-bold text-foreground">Aparência do Sistema</h2>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Escolha entre tema claro, escuro ou automático.
+              </p>
+            </div>
+            <SegmentedControl
+              fullWidth
+              size="sm"
+              value={mode}
+              onChange={(val) => setTheme(val as "light" | "dark" | "system")}
+              data={[
+                { value: "light", label: "Claro", icon: <Sun className="h-3.5 w-3.5" /> },
+                { value: "dark", label: "Escuro", icon: <Moon className="h-3.5 w-3.5" /> },
+                { value: "system", label: "Sistema", icon: <Laptop className="h-3.5 w-3.5" /> },
+              ]}
+            />
           </div>
-          <SegmentedControl
-            fullWidth
-            size="sm"
-            value={mode}
-            onChange={(val) => setTheme(val as "light" | "dark" | "system")}
-            data={[
-              { value: "light", label: "Claro", icon: <Sun className="h-3.5 w-3.5" /> },
-              { value: "dark", label: "Escuro", icon: <Moon className="h-3.5 w-3.5" /> },
-              { value: "system", label: "Sistema", icon: <Laptop className="h-3.5 w-3.5" /> },
-            ]}
-          />
+
+          <div className="pt-4 border-t border-border space-y-2.5">
+            <div>
+              <h3 className="text-sm font-bold text-foreground">Backup Local (.json)</h3>
+              <p className="text-xs text-muted-foreground">
+                Exporte ou restaure seu progresso, notas e favoritos.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                leftIcon={<Download className="h-3.5 w-3.5" />}
+                onClick={handleDownloadBackup}
+              >
+                Exportar
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                leftIcon={<Upload className="h-3.5 w-3.5" />}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                Importar
+              </Button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="application/json"
+                onChange={handleUploadBackup}
+                className="hidden"
+              />
+            </div>
+          </div>
         </Card>
 
         <Card variant="default" radius="xl" className="p-5 lg:col-span-2 space-y-3">

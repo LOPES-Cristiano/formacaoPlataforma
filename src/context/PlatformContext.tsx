@@ -31,6 +31,15 @@ export interface ProgressoItem {
   data_conclusao?: string | null;
 }
 
+export interface StudyNoteItem {
+  key: string;
+  trilhaSlug: string;
+  exercicioSlug: string;
+  exercicioTitulo: string;
+  content: string;
+  updatedAt: string;
+}
+
 interface SaveProgressInput {
   trilhaSlug: string;
   exercicioSlug: string;
@@ -50,10 +59,24 @@ interface PlatformContextValue {
   unlockedAchievements: string[];
   notifications: NotificationItem[];
   hasExecutedCode: boolean;
+  bookmarks: string[];
+  notesMap: Record<string, StudyNoteItem>;
   getExerciseProgress: (trilhaSlug: string, exercicioSlug: string) => ProgressoItem | undefined;
   getTrackCompletedCount: (trilhaSlug: string) => number;
   saveExerciseProgress: (input: SaveProgressInput) => Promise<{ xpGanho: number }>;
   recordCodeExecution: (trilhaSlug: string, exercicioSlug: string, code: string) => void;
+  isBookmarked: (trilhaSlug: string, exercicioSlug: string) => boolean;
+  toggleBookmark: (trilhaSlug: string, exercicioSlug: string, titulo?: string) => void;
+  getExerciseNote: (trilhaSlug: string, exercicioSlug: string) => string;
+  saveExerciseNote: (
+    trilhaSlug: string,
+    exercicioSlug: string,
+    exercicioTitulo: string,
+    content: string
+  ) => void;
+  awardFocusSessionXp: (minutes: number) => void;
+  exportBackupJson: () => string;
+  importBackupJson: (rawJson: string) => boolean;
   addNotification: (item: {
     title: string;
     description?: string;
@@ -71,6 +94,8 @@ const GUEST_XP_KEY = "formacao_guest_xp_v1";
 const LOCAL_NOTIF_KEY = "formacao_notifications_v1";
 const LOCAL_ACHIEVEMENTS_KEY = "formacao_achievements_v1";
 const LOCAL_EXEC_KEY = "formacao_executed_once_v1";
+const LOCAL_BOOKMARKS_KEY = "formacao_bookmarks_v1";
+const LOCAL_NOTES_KEY = "formacao_notes_v1";
 
 function makeKey(trilhaSlug: string, exercicioSlug: string) {
   return `${trilhaSlug}:${exercicioSlug}`;
@@ -107,6 +132,8 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unlockedAchievements, setUnlockedAchievements] = useState<string[]>([]);
   const [hasExecutedCode, setHasExecutedCode] = useState(false);
+  const [bookmarks, setBookmarks] = useState<string[]>([]);
+  const [notesMap, setNotesMap] = useState<Record<string, StudyNoteItem>>({});
 
   const unlockedRef = useRef<Set<string>>(new Set());
 
@@ -169,11 +196,15 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       const savedNotifs = readJsonStorage<NotificationItem[] | null>(LOCAL_NOTIF_KEY, null);
       const localProgress = readJsonStorage<Record<string, ProgressoItem>>(GUEST_PROGRESS_KEY, {});
       const localXp = readJsonStorage<number>(GUEST_XP_KEY, 0);
+      const savedBookmarks = readJsonStorage<string[]>(LOCAL_BOOKMARKS_KEY, []);
+      const savedNotes = readJsonStorage<Record<string, StudyNoteItem>>(LOCAL_NOTES_KEY, {});
 
       unlockedRef.current = new Set(savedAch);
       if (active) {
         setHasExecutedCode(savedExec);
         setUnlockedAchievements(savedAch);
+        setBookmarks(savedBookmarks);
+        setNotesMap(savedNotes);
       }
 
       const defaultWelcome: NotificationItem[] =
@@ -184,9 +215,9 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
                 id: "welcome-formacao-dev",
                 title: "Bem-vindo à Formação Dev!",
                 description:
-                  "Escolha uma trilha prática, execute códigos em Java 25, JS ou Web e ganhe XP.",
+                  "Dica: pressione Ctrl+K para buscar qualquer exercício ou Ctrl+Enter no editor para executar.",
                 type: "info",
-                href: "/trilha/java",
+                href: "/roadmap",
                 timestamp: new Date().toISOString(),
                 read: false,
               },
@@ -257,8 +288,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
             })
           );
 
-          const finalNotifs =
-            remoteNotifs.length > 0 ? remoteNotifs : defaultWelcome;
+          const finalNotifs = remoteNotifs.length > 0 ? remoteNotifs : defaultWelcome;
 
           setPerfil(resolvedPerfil);
           setProgressMap(mergedMap);
@@ -287,7 +317,6 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     };
   }, [supabase]);
 
-  // Verifica conquistas desbloqueadas sempre que progresso/XP mudam
   const evaluateAchievements = useCallback(
     (
       nextMap: Record<string, ProgressoItem>,
@@ -481,10 +510,10 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
           href: `/trilha/${trilhaSlug}/${exercicioSlug}`,
         });
       } else if (!silent && codigoEnviado !== undefined) {
-        toast.success("Progresso salvo!", {
+        toast.success("Progresso atualizado!", {
           description: perfil
             ? "Seu código foi sincronizado na nuvem."
-            : "Rascunho salvo localmente neste navegador.",
+            : "Código salvo localmente neste navegador.",
         });
       }
 
@@ -492,6 +521,144 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     },
     [evaluateAchievements, hasExecutedCode, perfil, progressMap, pushLocalNotification, xp]
   );
+
+  const isBookmarked = useCallback(
+    (trilhaSlug: string, exercicioSlug: string) =>
+      bookmarks.includes(makeKey(trilhaSlug, exercicioSlug)),
+    [bookmarks]
+  );
+
+  const toggleBookmark = useCallback(
+    (trilhaSlug: string, exercicioSlug: string, titulo?: string) => {
+      const key = makeKey(trilhaSlug, exercicioSlug);
+      setBookmarks((prev) => {
+        const exists = prev.includes(key);
+        const next = exists ? prev.filter((k) => k !== key) : [key, ...prev];
+        writeJsonStorage(LOCAL_BOOKMARKS_KEY, next);
+        toast.info(
+          exists ? "Removido dos favoritos" : "Salvo para revisão",
+          titulo ? { description: titulo } : undefined
+        );
+        return next;
+      });
+    },
+    []
+  );
+
+  const getExerciseNote = useCallback(
+    (trilhaSlug: string, exercicioSlug: string) =>
+      notesMap[makeKey(trilhaSlug, exercicioSlug)]?.content ?? "",
+    [notesMap]
+  );
+
+  const saveExerciseNote = useCallback(
+    (
+      trilhaSlug: string,
+      exercicioSlug: string,
+      exercicioTitulo: string,
+      content: string
+    ) => {
+      const key = makeKey(trilhaSlug, exercicioSlug);
+      setNotesMap((prev) => {
+        const trimmed = content.trim();
+        const next = { ...prev };
+        if (!trimmed) {
+          delete next[key];
+        } else {
+          next[key] = {
+            key,
+            trilhaSlug,
+            exercicioSlug,
+            exercicioTitulo,
+            content,
+            updatedAt: new Date().toISOString(),
+          };
+        }
+        writeJsonStorage(LOCAL_NOTES_KEY, next);
+        return next;
+      });
+    },
+    []
+  );
+
+  const awardFocusSessionXp = useCallback(
+    (minutes: number) => {
+      const focusBonus = 15;
+      const novoXp = xp + focusBonus;
+      if (perfil) {
+        setPerfil((p) => (p ? { ...p, xp: p.xp + focusBonus } : p));
+      } else {
+        setGuestXp(novoXp);
+        writeJsonStorage(GUEST_XP_KEY, novoXp);
+      }
+      toast.success(`Ciclo de foco concluído! +${focusBonus} XP`, {
+        description: `Excelente concentração durante ${minutes} minutos de estudo.`,
+        closeButton: true,
+      });
+      pushLocalNotification({
+        title: `Sessão Pomodoro concluída (+${focusBonus} XP)`,
+        description: `${minutes} minutos de estudo focado completados.`,
+        type: "success",
+        href: "/perfil",
+      });
+    },
+    [perfil, pushLocalNotification, xp]
+  );
+
+  const exportBackupJson = useCallback(() => {
+    return JSON.stringify(
+      {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        xp,
+        progressMap,
+        bookmarks,
+        notesMap,
+        unlockedAchievements,
+      },
+      null,
+      2
+    );
+  }, [bookmarks, notesMap, progressMap, unlockedAchievements, xp]);
+
+  const importBackupJson = useCallback((rawJson: string): boolean => {
+    try {
+      const parsed = JSON.parse(rawJson) as {
+        xp?: number;
+        progressMap?: Record<string, ProgressoItem>;
+        bookmarks?: string[];
+        notesMap?: Record<string, StudyNoteItem>;
+        unlockedAchievements?: string[];
+      };
+      if (!parsed || typeof parsed !== "object") return false;
+      if (parsed.progressMap) {
+        setProgressMap(parsed.progressMap);
+        writeJsonStorage(GUEST_PROGRESS_KEY, parsed.progressMap);
+      }
+      if (typeof parsed.xp === "number" && !perfil) {
+        setGuestXp(parsed.xp);
+        writeJsonStorage(GUEST_XP_KEY, parsed.xp);
+      }
+      if (Array.isArray(parsed.bookmarks)) {
+        setBookmarks(parsed.bookmarks);
+        writeJsonStorage(LOCAL_BOOKMARKS_KEY, parsed.bookmarks);
+      }
+      if (parsed.notesMap) {
+        setNotesMap(parsed.notesMap);
+        writeJsonStorage(LOCAL_NOTES_KEY, parsed.notesMap);
+      }
+      if (Array.isArray(parsed.unlockedAchievements)) {
+        unlockedRef.current = new Set(parsed.unlockedAchievements);
+        setUnlockedAchievements(parsed.unlockedAchievements);
+        writeJsonStorage(LOCAL_ACHIEVEMENTS_KEY, parsed.unlockedAchievements);
+      }
+      toast.success("Backup restaurado com sucesso!");
+      return true;
+    } catch {
+      toast.error("Arquivo de backup inválido.");
+      return false;
+    }
+  }, [perfil]);
 
   const getExerciseProgress = useCallback(
     (trilhaSlug: string, exercicioSlug: string) => progressMap[makeKey(trilhaSlug, exercicioSlug)],
@@ -579,10 +746,19 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       unlockedAchievements,
       notifications,
       hasExecutedCode,
+      bookmarks,
+      notesMap,
       getExerciseProgress,
       getTrackCompletedCount,
       saveExerciseProgress,
       recordCodeExecution,
+      isBookmarked,
+      toggleBookmark,
+      getExerciseNote,
+      saveExerciseNote,
+      awardFocusSessionXp,
+      exportBackupJson,
+      importBackupJson,
       addNotification,
       markNotificationRead,
       markAllNotificationsRead,
@@ -598,10 +774,19 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       unlockedAchievements,
       notifications,
       hasExecutedCode,
+      bookmarks,
+      notesMap,
       getExerciseProgress,
       getTrackCompletedCount,
       saveExerciseProgress,
       recordCodeExecution,
+      isBookmarked,
+      toggleBookmark,
+      getExerciseNote,
+      saveExerciseNote,
+      awardFocusSessionXp,
+      exportBackupJson,
+      importBackupJson,
       addNotification,
       markNotificationRead,
       markAllNotificationsRead,

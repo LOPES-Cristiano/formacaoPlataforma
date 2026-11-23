@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
+  Bookmark,
   CheckCircle2,
   ChevronRight,
   Clock,
@@ -19,6 +20,8 @@ interface ExerciseSummary {
   title: string;
 }
 
+type FilterValue = "todos" | "pendentes" | "concluidos" | "favoritos";
+
 export function TrackExerciseList({
   track,
   exercises,
@@ -26,9 +29,9 @@ export function TrackExerciseList({
   track: TrackMeta;
   exercises: ExerciseSummary[];
 }) {
-  const { getExerciseProgress } = usePlatform();
+  const { getExerciseProgress, isBookmarked, toggleBookmark } = usePlatform();
   const [busca, setBusca] = useState("");
-  const [filtro, setFiltro] = useState<"todos" | "pendentes" | "concluidos">("todos");
+  const [filtro, setFiltro] = useState<FilterValue>("todos");
 
   const enriched = useMemo(
     () =>
@@ -38,12 +41,14 @@ export function TrackExerciseList({
           ...ex,
           index: idx + 1,
           situacao: prog?.situacao ?? "nao_iniciado",
+          favorito: isBookmarked(track.slug, ex.slug),
         };
       }),
-    [exercises, getExerciseProgress, track.slug]
+    [exercises, getExerciseProgress, isBookmarked, track.slug]
   );
 
   const completedCount = enriched.filter((e) => e.situacao === "concluido").length;
+  const bookmarkedCount = enriched.filter((e) => e.favorito).length;
   const pct = exercises.length > 0 ? Math.round((completedCount / exercises.length) * 100) : 0;
 
   const nextPending =
@@ -54,6 +59,7 @@ export function TrackExerciseList({
     return enriched.filter((ex) => {
       if (filtro === "concluidos" && ex.situacao !== "concluido") return false;
       if (filtro === "pendentes" && ex.situacao === "concluido") return false;
+      if (filtro === "favoritos" && !ex.favorito) return false;
       if (!q) return true;
       return (
         ex.title.toLowerCase().includes(q) ||
@@ -133,7 +139,7 @@ export function TrackExerciseList({
       </Card>
 
       {/* Search & Filter Controls */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="relative flex-1">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"
@@ -148,19 +154,22 @@ export function TrackExerciseList({
           />
         </div>
 
-        <SegmentedControl
-          size="sm"
-          value={filtro}
-          onChange={(v) => setFiltro(v as "todos" | "pendentes" | "concluidos")}
-          data={[
-            { value: "todos", label: `Todos (${exercises.length})` },
-            {
-              value: "pendentes",
-              label: `Pendentes (${exercises.length - completedCount})`,
-            },
-            { value: "concluidos", label: `Concluídos (${completedCount})` },
-          ]}
-        />
+        <div className="overflow-x-auto">
+          <SegmentedControl
+            size="sm"
+            value={filtro}
+            onChange={(v) => setFiltro(v as FilterValue)}
+            data={[
+              { value: "todos", label: `Todos (${exercises.length})` },
+              {
+                value: "pendentes",
+                label: `Pendentes (${exercises.length - completedCount})`,
+              },
+              { value: "concluidos", label: `Concluídos (${completedCount})` },
+              { value: "favoritos", label: `Favoritos (${bookmarkedCount})` },
+            ]}
+          />
+        </div>
       </div>
 
       {/* Exercise List */}
@@ -176,16 +185,18 @@ export function TrackExerciseList({
             const done = ex.situacao === "concluido";
             const started = ex.situacao === "em_andamento";
             return (
-              <Link
+              <div
                 key={ex.slug}
-                href={`/trilha/${track.slug}/${ex.slug}`}
-                className={`group flex items-center justify-between gap-3 rounded-xl border px-4 py-3 transition ${
+                className={`group flex items-center justify-between gap-2 rounded-xl border px-3.5 sm:px-4 py-3 transition ${
                   done
                     ? "border-success-border/70 bg-success-soft/30 hover:border-success"
                     : "border-border bg-card hover:border-brand hover:bg-surface-hover/50"
                 }`}
               >
-                <div className="flex items-center gap-3 min-w-0">
+                <Link
+                  href={`/trilha/${track.slug}/${ex.slug}`}
+                  className="flex flex-1 items-center gap-3 min-w-0"
+                >
                   {done ? (
                     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-success-soft text-success">
                       <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
@@ -208,15 +219,41 @@ export function TrackExerciseList({
                       {done ? "Concluído · +25 XP" : started ? "Em andamento" : "25 XP"}
                     </p>
                   </div>
-                </div>
+                </Link>
 
                 <div className="flex shrink-0 items-center gap-2">
-                  <span className="hidden sm:inline text-[11px] font-medium text-muted-foreground">
-                    {done ? "Concluído" : started ? "Em andamento" : "+25 XP"}
-                  </span>
-                  <ChevronRight className="h-4 w-4 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-brand" />
+                  <button
+                    type="button"
+                    onClick={() => toggleBookmark(track.slug, ex.slug, ex.title)}
+                    aria-label={
+                      ex.favorito
+                        ? `Remover ${ex.title} dos favoritos`
+                        : `Salvar ${ex.title} nos favoritos`
+                    }
+                    className={`inline-flex h-8 w-8 items-center justify-center rounded-lg transition cursor-pointer ${
+                      ex.favorito
+                        ? "text-amber-500 hover:bg-amber-500/10"
+                        : "text-muted-foreground hover:text-foreground hover:bg-surface-hover"
+                    }`}
+                  >
+                    <Bookmark
+                      className={`h-4 w-4 ${ex.favorito ? "fill-current" : ""}`}
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  <Link
+                    href={`/trilha/${track.slug}/${ex.slug}`}
+                    className="inline-flex items-center gap-1.5"
+                    aria-label={`Abrir ${ex.title}`}
+                  >
+                    <span className="hidden sm:inline text-[11px] font-medium text-muted-foreground">
+                      {done ? "Concluído" : started ? "Em andamento" : "+25 XP"}
+                    </span>
+                    <ChevronRight className="h-4 w-4 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-brand" />
+                  </Link>
                 </div>
-              </Link>
+              </div>
             );
           })}
         </div>

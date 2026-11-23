@@ -29,6 +29,7 @@ export function SiteFooter() {
             title: "Plataforma",
             links: [
               { label: "Mapa de Estudos", href: "/roadmap" },
+              { label: "Cola Dev (Guia Rápido)", href: "/cola" },
               { label: "Playground Livre", href: "/playground" },
               { label: "Ranking & XP", href: "/ranking" },
               { label: "Mural da Comunidade", href: "/comunidade" },
