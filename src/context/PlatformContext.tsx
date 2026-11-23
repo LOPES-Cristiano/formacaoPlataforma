@@ -61,6 +61,7 @@ interface PlatformContextValue {
   hasExecutedCode: boolean;
   bookmarks: string[];
   notesMap: Record<string, StudyNoteItem>;
+  solvedChallenges: Record<string, number>;
   getExerciseProgress: (trilhaSlug: string, exercicioSlug: string) => ProgressoItem | undefined;
   getTrackCompletedCount: (trilhaSlug: string) => number;
   saveExerciseProgress: (input: SaveProgressInput) => Promise<{ xpGanho: number }>;
@@ -74,6 +75,11 @@ interface PlatformContextValue {
     exercicioTitulo: string,
     content: string
   ) => void;
+  markChallengeSolved: (
+    challengeId: string,
+    selectedIndex: number,
+    xpReward: number
+  ) => boolean;
   awardFocusSessionXp: (minutes: number, silent?: boolean) => void;
   exportBackupJson: () => string;
   importBackupJson: (rawJson: string) => boolean;
@@ -96,6 +102,7 @@ const LOCAL_ACHIEVEMENTS_KEY = "formacao_achievements_v1";
 const LOCAL_EXEC_KEY = "formacao_executed_once_v1";
 const LOCAL_BOOKMARKS_KEY = "formacao_bookmarks_v1";
 const LOCAL_NOTES_KEY = "formacao_notes_v1";
+const LOCAL_CHALLENGES_KEY = "formacao_solved_challenges_v1";
 
 function makeKey(trilhaSlug: string, exercicioSlug: string) {
   return `${trilhaSlug}:${exercicioSlug}`;
@@ -134,6 +141,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
   const [hasExecutedCode, setHasExecutedCode] = useState(false);
   const [bookmarks, setBookmarks] = useState<string[]>([]);
   const [notesMap, setNotesMap] = useState<Record<string, StudyNoteItem>>({});
+  const [solvedChallenges, setSolvedChallenges] = useState<Record<string, number>>({});
 
   const unlockedRef = useRef<Set<string>>(new Set());
 
@@ -198,6 +206,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       const localXp = readJsonStorage<number>(GUEST_XP_KEY, 0);
       const savedBookmarks = readJsonStorage<string[]>(LOCAL_BOOKMARKS_KEY, []);
       const savedNotes = readJsonStorage<Record<string, StudyNoteItem>>(LOCAL_NOTES_KEY, {});
+      const savedChallenges = readJsonStorage<Record<string, number>>(LOCAL_CHALLENGES_KEY, {});
 
       unlockedRef.current = new Set(savedAch);
       if (active) {
@@ -205,6 +214,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
         setUnlockedAchievements(savedAch);
         setBookmarks(savedBookmarks);
         setNotesMap(savedNotes);
+        setSolvedChallenges(savedChallenges);
       }
 
       const defaultWelcome: NotificationItem[] =
@@ -376,46 +386,43 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
         writeJsonStorage(LOCAL_EXEC_KEY, true);
       }
 
-      setProgressMap((prev) => {
-        const key = makeKey(trilhaSlug, exercicioSlug);
-        const current = prev[key];
-        const updated: ProgressoItem = {
-          trilha_slug: trilhaSlug,
-          exercicio_slug: exercicioSlug,
-          situacao: current?.situacao ?? "em_andamento",
-          quiz_aprovado: current?.quiz_aprovado ?? false,
-          tentativas: (current?.tentativas ?? 0) + 1,
-          codigo_enviado: code,
-          data_conclusao: current?.data_conclusao ?? null,
-        };
-        const next = { ...prev, [key]: updated };
-        writeJsonStorage(GUEST_PROGRESS_KEY, next);
-        const bonus = evaluateAchievements(next, xp, true);
-        if (bonus > 0) {
-          if (perfil) {
-            setPerfil((p) => (p ? { ...p, xp: p.xp + bonus } : p));
-            fetch("/api/progresso", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                trilha_slug: trilhaSlug,
-                exercicio_slug: exercicioSlug,
-                codigo_enviado: code,
-                xp_bonus: bonus,
-              }),
-            }).catch(() => {});
-          } else {
-            setGuestXp((prevXp) => {
-              const nextGuest = prevXp + bonus;
-              writeJsonStorage(GUEST_XP_KEY, nextGuest);
-              return nextGuest;
-            });
-          }
+      const key = makeKey(trilhaSlug, exercicioSlug);
+      const current = progressMap[key];
+      const updated: ProgressoItem = {
+        trilha_slug: trilhaSlug,
+        exercicio_slug: exercicioSlug,
+        situacao: current?.situacao ?? "em_andamento",
+        quiz_aprovado: current?.quiz_aprovado ?? false,
+        tentativas: (current?.tentativas ?? 0) + 1,
+        codigo_enviado: code,
+        data_conclusao: current?.data_conclusao ?? null,
+      };
+      const next = { ...progressMap, [key]: updated };
+      setProgressMap(next);
+      writeJsonStorage(GUEST_PROGRESS_KEY, next);
+
+      const bonus = evaluateAchievements(next, xp, true);
+      if (bonus > 0) {
+        if (perfil) {
+          setPerfil((p) => (p ? { ...p, xp: p.xp + bonus } : p));
+          fetch("/api/progresso", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              trilha_slug: trilhaSlug,
+              exercicio_slug: exercicioSlug,
+              codigo_enviado: code,
+              xp_bonus: bonus,
+            }),
+          }).catch(() => {});
+        } else {
+          const nextGuest = guestXp + bonus;
+          setGuestXp(nextGuest);
+          writeJsonStorage(GUEST_XP_KEY, nextGuest);
         }
-        return next;
-      });
+      }
     },
-    [evaluateAchievements, hasExecutedCode, perfil, xp]
+    [evaluateAchievements, guestXp, hasExecutedCode, perfil, progressMap, xp]
   );
 
   const saveExerciseProgress = useCallback(
@@ -531,18 +538,16 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
   const toggleBookmark = useCallback(
     (trilhaSlug: string, exercicioSlug: string, titulo?: string) => {
       const key = makeKey(trilhaSlug, exercicioSlug);
-      setBookmarks((prev) => {
-        const exists = prev.includes(key);
-        const next = exists ? prev.filter((k) => k !== key) : [key, ...prev];
-        writeJsonStorage(LOCAL_BOOKMARKS_KEY, next);
-        toast.info(
-          exists ? "Removido dos favoritos" : "Salvo para revisão",
-          titulo ? { description: titulo } : undefined
-        );
-        return next;
-      });
+      const exists = bookmarks.includes(key);
+      const next = exists ? bookmarks.filter((k) => k !== key) : [key, ...bookmarks];
+      setBookmarks(next);
+      writeJsonStorage(LOCAL_BOOKMARKS_KEY, next);
+      toast.info(
+        exists ? "Removido dos favoritos" : "Salvo para revisão",
+        titulo ? { description: titulo } : undefined
+      );
     },
-    []
+    [bookmarks]
   );
 
   const getExerciseNote = useCallback(
@@ -607,6 +612,20 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     [perfil, pushLocalNotification, xp]
   );
 
+  const markChallengeSolved = useCallback(
+    (challengeId: string, selectedIndex: number, xpReward: number): boolean => {
+      if (solvedChallenges[challengeId] !== undefined) {
+        return false;
+      }
+      const next = { ...solvedChallenges, [challengeId]: selectedIndex };
+      setSolvedChallenges(next);
+      writeJsonStorage(LOCAL_CHALLENGES_KEY, next);
+      awardFocusSessionXp(xpReward, true);
+      return true;
+    },
+    [awardFocusSessionXp, solvedChallenges]
+  );
+
   const exportBackupJson = useCallback(() => {
     return JSON.stringify(
       {
@@ -616,12 +635,13 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
         progressMap,
         bookmarks,
         notesMap,
+        solvedChallenges,
         unlockedAchievements,
       },
       null,
       2
     );
-  }, [bookmarks, notesMap, progressMap, unlockedAchievements, xp]);
+  }, [bookmarks, notesMap, progressMap, solvedChallenges, unlockedAchievements, xp]);
 
   const importBackupJson = useCallback((rawJson: string): boolean => {
     try {
@@ -630,6 +650,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
         progressMap?: Record<string, ProgressoItem>;
         bookmarks?: string[];
         notesMap?: Record<string, StudyNoteItem>;
+        solvedChallenges?: Record<string, number>;
         unlockedAchievements?: string[];
       };
       if (!parsed || typeof parsed !== "object") return false;
@@ -648,6 +669,10 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       if (parsed.notesMap) {
         setNotesMap(parsed.notesMap);
         writeJsonStorage(LOCAL_NOTES_KEY, parsed.notesMap);
+      }
+      if (parsed.solvedChallenges && typeof parsed.solvedChallenges === "object") {
+        setSolvedChallenges(parsed.solvedChallenges);
+        writeJsonStorage(LOCAL_CHALLENGES_KEY, parsed.solvedChallenges);
       }
       if (Array.isArray(parsed.unlockedAchievements)) {
         unlockedRef.current = new Set(parsed.unlockedAchievements);
@@ -750,6 +775,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       hasExecutedCode,
       bookmarks,
       notesMap,
+      solvedChallenges,
       getExerciseProgress,
       getTrackCompletedCount,
       saveExerciseProgress,
@@ -758,6 +784,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       toggleBookmark,
       getExerciseNote,
       saveExerciseNote,
+      markChallengeSolved,
       awardFocusSessionXp,
       exportBackupJson,
       importBackupJson,
@@ -778,6 +805,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       hasExecutedCode,
       bookmarks,
       notesMap,
+      solvedChallenges,
       getExerciseProgress,
       getTrackCompletedCount,
       saveExerciseProgress,
@@ -786,6 +814,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       toggleBookmark,
       getExerciseNote,
       saveExerciseNote,
+      markChallengeSolved,
       awardFocusSessionXp,
       exportBackupJson,
       importBackupJson,
