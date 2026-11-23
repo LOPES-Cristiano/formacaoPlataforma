@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Github, Mail, Sparkles } from "lucide-react";
+import { ArrowLeft, Github, Mail } from "lucide-react";
 import { Alert, Button, Card } from "lopes-ui";
 import { createClient } from "@/lib/supabase/client";
 
@@ -14,6 +14,13 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("erro") === "auth") {
+      setError("Não foi possível concluir a autenticação. Tente novamente.");
+    }
+  }, []);
 
   async function handleGitHubLogin() {
     setLoading(true);
@@ -67,11 +74,6 @@ export default function LoginPage() {
           <ArrowLeft className="w-4 h-4" />
           Continuar sem conta
         </Link>
-
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-brand-border bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand-soft-foreground mb-3">
-          <Sparkles className="w-3 h-3" />
-          Sincronização na Nuvem
-        </div>
 
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
           {isSignUp ? "Criar conta gratuita" : "Entrar na Formação Dev"}
