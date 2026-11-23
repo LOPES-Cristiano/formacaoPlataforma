@@ -36,6 +36,7 @@ import {
 import { TRACKS } from "@/lib/track-meta";
 import { usePlatform } from "@/context/PlatformContext";
 import { ACHIEVEMENTS, getLevelInfo, type AchievementDef } from "@/lib/gamification";
+import { SpotlightCard } from "@/components/tech/SpotlightCard";
 
 const TRACK_TOTALS: Record<string, number> = {
   java: 50,
@@ -144,8 +145,8 @@ export default function PerfilPage() {
   return (
     <main className="mx-auto w-full w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
       {/* Profile Hero Card */}
-      <Card variant="default" radius="2xl" className="p-5 sm:p-8">
-        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+      <SpotlightCard className="rounded-2xl p-5 sm:p-8">
+        <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-col sm:flex-row sm:items-center gap-4">
             <Avatar
               src={perfil?.avatar_url ?? undefined}
@@ -208,7 +209,7 @@ export default function PerfilPage() {
             </p>
           </div>
         </div>
-      </Card>
+      </SpotlightCard>
 
       {/* KPI Summary */}
       <KpiCarousel
@@ -256,33 +257,33 @@ export default function PerfilPage() {
             const done = getTrackCompletedCount(track.slug);
             const pct = Math.min(100, Math.round((done / total) * 100));
             return (
-              <Card
+              <SpotlightCard
                 key={track.slug}
-                variant="default"
-                radius="xl"
-                className="p-4 flex flex-col items-center text-center gap-3"
+                className="scroll-reveal-card rounded-xl p-4"
               >
-                <Progress
-                  variant="circular"
-                  value={pct}
-                  size="md"
-                  tone={pct === 100 ? "success" : "primary"}
-                  showValue
-                />
-                <div>
-                  <h3 className="text-sm font-bold text-foreground">{track.title}</h3>
-                  <p className="text-xs text-muted-foreground tabular-nums">
-                    {done} de {total} exercícios
-                  </p>
+                <div className="flex flex-col items-center text-center gap-3">
+                  <Progress
+                    variant="circular"
+                    value={pct}
+                    size="md"
+                    tone={pct === 100 ? "success" : "primary"}
+                    showValue
+                  />
+                  <div>
+                    <h3 className="text-sm font-bold text-foreground">{track.title}</h3>
+                    <p className="text-xs text-muted-foreground tabular-nums">
+                      {done} de {total} exercícios
+                    </p>
+                  </div>
+                  <Link
+                    href={`/trilha/${track.slug}`}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
+                  >
+                    Abrir trilha
+                    <ArrowRight className="h-3 w-3" />
+                  </Link>
                 </div>
-                <Link
-                  href={`/trilha/${track.slug}`}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
-                >
-                  Abrir trilha
-                  <ArrowRight className="h-3 w-3" />
-                </Link>
-              </Card>
+              </SpotlightCard>
             );
           })}
         </div>
@@ -381,40 +382,40 @@ export default function PerfilPage() {
             const unlocked = unlockedSet.has(ach.id);
             const Icon = ICON_MAP[ach.iconName] ?? Award;
             return (
-              <Card
+              <SpotlightCard
                 key={ach.id}
-                variant="default"
-                radius="xl"
-                className={`p-4 space-y-2.5 transition ${
+                className={`scroll-reveal-card group rounded-xl p-4 ${
                   unlocked
                     ? "border-brand-border bg-brand-soft/20"
                     : "opacity-65 bg-surface-muted/30"
                 }`}
               >
-                <div className="flex items-center justify-between">
-                  <span
-                    className={`flex h-9 w-9 items-center justify-center rounded-xl border ${
-                      unlocked
-                        ? "bg-brand text-brand-foreground border-brand"
-                        : "bg-surface-muted text-muted-foreground border-border"
-                    }`}
-                  >
-                    {unlocked ? <Icon className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
-                  </span>
-                  <Badge
-                    variant={unlocked ? "success" : "neutral"}
-                    className="px-2 py-0.5 text-[10px]"
-                  >
-                    {unlocked ? "Desbloqueada" : `+${ach.xpBonus} XP`}
-                  </Badge>
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span
+                      className={`tech-spring-hover flex h-9 w-9 items-center justify-center rounded-xl border group-hover:scale-105 ${
+                        unlocked
+                          ? "bg-brand text-brand-foreground border-brand shadow-xs"
+                          : "bg-surface-muted text-muted-foreground border-border"
+                      }`}
+                    >
+                      {unlocked ? <Icon className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
+                    </span>
+                    <Badge
+                      variant={unlocked ? "success" : "neutral"}
+                      className="px-2 py-0.5 text-[10px]"
+                    >
+                      {unlocked ? "Desbloqueada" : `+${ach.xpBonus} XP`}
+                    </Badge>
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-foreground">{ach.title}</h3>
+                    <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                      {ach.description}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-sm font-bold text-foreground">{ach.title}</h3>
-                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                    {ach.description}
-                  </p>
-                </div>
-              </Card>
+              </SpotlightCard>
             );
           })}
         </div>
