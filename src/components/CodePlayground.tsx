@@ -66,7 +66,7 @@ export function CodePlayground({
               type="button"
               onClick={handleRun}
               disabled={running}
-              className="flex items-center gap-1 rounded-md bg-emerald-600 px-3 py-1 text-xs font-medium text-white hover:bg-emerald-500 disabled:opacity-50"
+              className="flex items-center gap-1 rounded-md bg-indigo-600 px-3 py-1 text-xs font-medium text-white hover:bg-indigo-500 disabled:opacity-50"
             >
               <Play className="h-3.5 w-3.5" />
               {running ? "Rodando..." : "Executar"}

@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { getExerciseDetail, getTrack, getTrackExercises } from "@/lib/tracks";
 import { CodePlayground } from "@/components/CodePlayground";
 import { QuizCard } from "@/components/QuizCard";
+import { CommunitySolutions } from "@/components/CommunitySolutions";
+import { MarkdownDoc } from "@/components/MarkdownDoc";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
 export default async function ExercisePage({
@@ -48,7 +50,7 @@ export default async function ExercisePage({
           {nextEx && (
             <Link
               href={`/trilha/${track.slug}/${nextEx.slug}`}
-              className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-500"
+              className="inline-flex items-center gap-1 rounded-md bg-indigo-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-indigo-500"
             >
               Próximo
               <ArrowRight className="h-3.5 w-3.5" />
@@ -59,15 +61,19 @@ export default async function ExercisePage({
 
       <div className="grid flex-1 gap-4 overflow-hidden p-4 lg:grid-cols-2">
         <div className="flex flex-col gap-4 overflow-y-auto pr-2">
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-5">
-            <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-zinc-200">
-              {detail.readme}
-            </pre>
+          <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-5">
+            <MarkdownDoc content={detail.readme} />
           </div>
           <QuizCard
             question={detail.quiz.question}
             options={detail.quiz.options}
             correctIndex={detail.quiz.correctIndex}
+            trilhaSlug={track.slug}
+            exercicioSlug={detail.slug}
+          />
+          <CommunitySolutions
+            trilhaSlug={track.slug}
+            exercicioSlug={detail.slug}
           />
         </div>
 
