@@ -546,155 +546,158 @@ export function CodePlayground({
         ))}
       </div>
 
-      {/* Monaco Editor */}
-      <div className="relative w-full h-[360px] sm:h-[420px] lg:flex-1 lg:min-h-[360px]">
-        <div className="absolute inset-0">
-          <Editor
-            height="100%"
-            language={activeEditorLanguage}
-            theme={theme === "dark" ? "vs-dark" : "light"}
-            value={activeEditorValue}
-            onChange={handleEditorChange}
-            onMount={handleEditorMount}
-            options={{
-              minimap: { enabled: false },
-              fontSize,
-              lineNumbersMinChars: 3,
-              padding: { top: 12, bottom: 12 },
-              scrollBeyondLastLine: false,
-              wordWrap: "on",
-              automaticLayout: true,
-            }}
-          />
+      {/* Split Area: Editor (Esquerda) + Console / Preview (Direita) */}
+      <div className="flex flex-1 min-h-0 flex-col lg:grid lg:grid-cols-2">
+        {/* Monaco Editor */}
+        <div className="relative w-full h-[360px] sm:h-[420px] lg:h-full lg:min-h-[360px]">
+          <div className="absolute inset-0">
+            <Editor
+              height="100%"
+              language={activeEditorLanguage}
+              theme={theme === "dark" ? "vs-dark" : "light"}
+              value={activeEditorValue}
+              onChange={handleEditorChange}
+              onMount={handleEditorMount}
+              options={{
+                minimap: { enabled: false },
+                fontSize,
+                lineNumbersMinChars: 3,
+                padding: { top: 12, bottom: 12 },
+                scrollBeyondLastLine: false,
+                wordWrap: "on",
+                automaticLayout: true,
+              }}
+            />
+          </div>
         </div>
-      </div>
 
-      {/* Console / Live Web Preview + Smart Output Validation */}
-      <div className="border-t border-border bg-surface-muted/60">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2">
-          <button
-            type="button"
-            onClick={() => setMobileOutputOpen((v) => !v)}
-            className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground hover:text-foreground transition cursor-pointer"
-          >
-            {isWeb ? (
-              <>
-                <Eye className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-                <span>Preview ao Vivo</span>
-              </>
-            ) : (
-              <>
-                <Terminal className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-                <span>Saída do Console</span>
-              </>
-            )}
-            {execDurationMs !== null && !isWeb && (
-              <span className="rounded bg-surface px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground border border-border">
-                {execDurationMs}ms
-              </span>
-            )}
-            {outputMatchesExpected === true && (
-              <Badge variant="success" className="px-2 py-0.5 text-[10px]">
-                Saída Exata ✓
-              </Badge>
-            )}
-          </button>
-
-          <div className="flex items-center gap-2">
-            {expectedOutput && !isWeb && output && !running && (
-              <button
-                type="button"
-                onClick={() => setShowCompare((v) => !v)}
-                className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2 py-0.5 text-[11px] font-medium text-muted-foreground hover:text-foreground transition cursor-pointer"
-              >
-                <SplitSquareHorizontal className="h-3 w-3" aria-hidden="true" />
-                <span>{showCompare ? "Ver só console" : "Comparar esperado"}</span>
-              </button>
-            )}
+        {/* Console / Live Web Preview + Smart Output Validation */}
+        <div className="flex flex-col border-t lg:border-t-0 lg:border-l border-border bg-surface-muted/60 min-h-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 shrink-0">
             <button
               type="button"
               onClick={() => setMobileOutputOpen((v) => !v)}
-              className="text-[11px] text-muted-foreground hover:text-foreground cursor-pointer"
+              className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground hover:text-foreground transition cursor-pointer"
             >
-              {mobileOutputOpen ? "Ocultar" : "Expandir"}
-            </button>
-          </div>
-        </div>
-
-        {mobileOutputOpen && (
-          <div className="h-44 sm:h-48 border-t border-border p-3 bg-surface dark:bg-zinc-950/90 flex flex-col gap-2">
-            {outputMatchesExpected === true && trilhaSlug && exercicioSlug && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-success-border bg-success-soft px-3 py-1.5 text-xs text-success-soft-foreground shrink-0">
-                <span className="font-medium">
-                  Excelente! A saída corresponde exatamente ao exemplo esperado.
-                </span>
-                <div className="flex items-center gap-2">
-                  {!isCompleted && (
-                    <button
-                      type="button"
-                      onClick={handleSaveSolution}
-                      className="font-bold underline cursor-pointer"
-                    >
-                      Salvar +25 XP
-                    </button>
-                  )}
-                  {nextExerciseHref && (
-                    <Link
-                      href={nextExerciseHref}
-                      className="inline-flex items-center gap-1 font-bold underline"
-                    >
-                      Próximo
-                      <ArrowRight className="h-3 w-3" />
-                    </Link>
-                  )}
-                </div>
-              </div>
-            )}
-
-            <div className="flex-1 min-h-0 overflow-auto">
               {isWeb ? (
-                <iframe
-                  title="Preview do Exercício Web"
-                  sandbox="allow-scripts"
-                  srcDoc={webSrcDoc}
-                  className="h-full w-full rounded-lg border border-border bg-white"
-                />
-              ) : showCompare && expectedOutput ? (
-                <div className="grid h-full grid-cols-1 sm:grid-cols-2 gap-2">
-                  <div className="rounded-lg border border-border bg-surface-muted/50 p-2.5 overflow-auto">
-                    <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                      Sua Saída
-                    </p>
-                    <pre
-                      className={`font-mono text-xs whitespace-pre-wrap ${
-                        hasError ? "text-danger" : "text-foreground"
-                      }`}
-                    >
-                      {output || "(Vazio)"}
-                    </pre>
-                  </div>
-                  <div className="rounded-lg border border-brand-border/60 bg-brand-soft/20 p-2.5 overflow-auto">
-                    <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-brand">
-                      Exemplo Esperado
-                    </p>
-                    <pre className="font-mono text-xs whitespace-pre-wrap text-foreground">
-                      {expectedOutput}
-                    </pre>
-                  </div>
-                </div>
+                <>
+                  <Eye className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+                  <span>Preview ao Vivo</span>
+                </>
               ) : (
-                <pre
-                  className={`font-mono text-xs leading-relaxed whitespace-pre-wrap ${
-                    hasError ? "text-danger" : "text-foreground"
-                  }`}
-                >
-                  {output ||
-                    "Pressione Ctrl+Enter ou clique em 'Executar' para testar seu código no Sandbox."}
-                </pre>
+                <>
+                  <Terminal className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+                  <span>Saída do Console</span>
+                </>
               )}
+              {execDurationMs !== null && !isWeb && (
+                <span className="rounded bg-surface px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground border border-border">
+                  {execDurationMs}ms
+                </span>
+              )}
+              {outputMatchesExpected === true && (
+                <Badge variant="success" className="px-2 py-0.5 text-[10px]">
+                  Saída Exata ✓
+                </Badge>
+              )}
+            </button>
+
+            <div className="flex items-center gap-2">
+              {expectedOutput && !isWeb && output && !running && (
+                <button
+                  type="button"
+                  onClick={() => setShowCompare((v) => !v)}
+                  className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2 py-0.5 text-[11px] font-medium text-muted-foreground hover:text-foreground transition cursor-pointer"
+                >
+                  <SplitSquareHorizontal className="h-3 w-3" aria-hidden="true" />
+                  <span>{showCompare ? "Ver só console" : "Comparar esperado"}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setMobileOutputOpen((v) => !v)}
+                className="text-[11px] text-muted-foreground hover:text-foreground cursor-pointer lg:hidden"
+              >
+                {mobileOutputOpen ? "Ocultar" : "Expandir"}
+              </button>
             </div>
           </div>
-        )}
+
+          {mobileOutputOpen && (
+            <div className="h-44 sm:h-48 lg:h-auto lg:flex-1 min-h-0 border-t border-border p-3 bg-surface dark:bg-zinc-950/90 flex flex-col gap-2">
+              {outputMatchesExpected === true && trilhaSlug && exercicioSlug && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-success-border bg-success-soft px-3 py-1.5 text-xs text-success-soft-foreground shrink-0">
+                  <span className="font-medium">
+                    Excelente! A saída corresponde exatamente ao exemplo esperado.
+                  </span>
+                  <div className="flex items-center gap-2">
+                    {!isCompleted && (
+                      <button
+                        type="button"
+                        onClick={handleSaveSolution}
+                        className="font-bold underline cursor-pointer"
+                      >
+                        Salvar +25 XP
+                      </button>
+                    )}
+                    {nextExerciseHref && (
+                      <Link
+                        href={nextExerciseHref}
+                        className="inline-flex items-center gap-1 font-bold underline"
+                      >
+                        Próximo
+                        <ArrowRight className="h-3 w-3" />
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex-1 min-h-0 overflow-auto">
+                {isWeb ? (
+                  <iframe
+                    title="Preview do Exercício Web"
+                    sandbox="allow-scripts"
+                    srcDoc={webSrcDoc}
+                    className="h-full w-full rounded-lg border border-border bg-white"
+                  />
+                ) : showCompare && expectedOutput ? (
+                  <div className="grid h-full grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div className="rounded-lg border border-border bg-surface-muted/50 p-2.5 overflow-auto">
+                      <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                        Sua Saída
+                      </p>
+                      <pre
+                        className={`font-mono text-xs whitespace-pre-wrap ${
+                          hasError ? "text-danger" : "text-foreground"
+                        }`}
+                      >
+                        {output || "(Vazio)"}
+                      </pre>
+                    </div>
+                    <div className="rounded-lg border border-brand-border/60 bg-brand-soft/20 p-2.5 overflow-auto">
+                      <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-brand">
+                        Exemplo Esperado
+                      </p>
+                      <pre className="font-mono text-xs whitespace-pre-wrap text-foreground">
+                        {expectedOutput}
+                      </pre>
+                    </div>
+                  </div>
+                ) : (
+                  <pre
+                    className={`font-mono text-xs leading-relaxed whitespace-pre-wrap ${
+                      hasError ? "text-danger" : "text-foreground"
+                    }`}
+                  >
+                    {output ||
+                      "Pressione Ctrl+Enter ou clique em 'Executar' para testar seu código no Sandbox."}
+                  </pre>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
