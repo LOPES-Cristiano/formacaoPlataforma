@@ -59,6 +59,13 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  if (body.codigo_enviado && body.codigo_enviado.length > 65_536) {
+    return NextResponse.json(
+      { error: "Código excede o limite máximo de 64 KB." },
+      { status: 413 }
+    );
+  }
+
   // Garante que o registro em `perfil` exista mesmo para contas antigas
   await supabase.from("perfil").upsert(
     {
