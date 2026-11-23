@@ -1,0 +1,4 @@
+{"level":"INFO","service":"api","msg":"Servidor iniciado"}
+{"level":"ERROR","service":"api","msg":"Falha ao conectar no Postgres"}
+{"level":"WARN","service":"worker","msg":"Retry agendado"}
+{"level":"ERROR","service":"worker","msg":"Timeout na fila RabbitMQ"}
