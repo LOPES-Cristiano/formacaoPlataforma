@@ -547,24 +547,26 @@ export function CodePlayground({
       </div>
 
       {/* Monaco Editor */}
-      <div className="h-[320px] sm:h-[400px] lg:min-h-[320px] lg:flex-1">
-        <Editor
-          height="100%"
-          language={activeEditorLanguage}
-          theme={theme === "dark" ? "vs-dark" : "light"}
-          value={activeEditorValue}
-          onChange={handleEditorChange}
-          onMount={handleEditorMount}
-          options={{
-            minimap: { enabled: false },
-            fontSize,
-            lineNumbersMinChars: 3,
-            padding: { top: 12, bottom: 12 },
-            scrollBeyondLastLine: false,
-            wordWrap: "on",
-            automaticLayout: true,
-          }}
-        />
+      <div className="relative w-full h-[360px] sm:h-[420px] lg:flex-1 lg:min-h-[360px]">
+        <div className="absolute inset-0">
+          <Editor
+            height="100%"
+            language={activeEditorLanguage}
+            theme={theme === "dark" ? "vs-dark" : "light"}
+            value={activeEditorValue}
+            onChange={handleEditorChange}
+            onMount={handleEditorMount}
+            options={{
+              minimap: { enabled: false },
+              fontSize,
+              lineNumbersMinChars: 3,
+              padding: { top: 12, bottom: 12 },
+              scrollBeyondLastLine: false,
+              wordWrap: "on",
+              automaticLayout: true,
+            }}
+          />
+        </div>
       </div>
 
       {/* Console / Live Web Preview + Smart Output Validation */}
