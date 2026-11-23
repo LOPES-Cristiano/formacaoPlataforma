@@ -1,0 +1,937 @@
+import type { TrackSlug } from "./track-meta";
+
+export interface TrackTopic {
+  id: string;
+  order: number;
+  title: string;
+  subtitle: string;
+  from: number;
+  to: number;
+}
+
+export interface ExercisePracticalContext {
+  /** Explica para que serve e qual problema esse conhecimento resolve na prática */
+  purpose: string;
+  /** Exemplo concreto de onde isso aparece em sistemas reais */
+  realWorld: string;
+}
+
+export const TRACK_TOPICS: Record<TrackSlug, TrackTopic[]> = {
+  java: [
+    {
+      id: "primeiros-passos",
+      order: 1,
+      title: "Primeiros Passos",
+      subtitle: "Variáveis, tipos primitivos, operadores, strings e fórmulas do dia a dia",
+      from: 1,
+      to: 8,
+    },
+    {
+      id: "decisoes-condicionais",
+      order: 2,
+      title: "Fundamentos: Decisões e Condicionais",
+      subtitle: "Controle de fluxo com if/else e switch para regras de negócio",
+      from: 9,
+      to: 16,
+    },
+    {
+      id: "lacos-repeticao",
+      order: 3,
+      title: "Fundamentos: Laços de Repetição",
+      subtitle: "Automatizando contagens, acumuladores e cálculos com for e while",
+      from: 17,
+      to: 24,
+    },
+    {
+      id: "estruturas-dados",
+      order: 4,
+      title: "Estruturas de Dados (Arrays e Listas)",
+      subtitle: "Armazenamento, busca, soma e remoção em arrays fixos e ArrayList",
+      from: 25,
+      to: 30,
+    },
+    {
+      id: "metodos-modularizacao",
+      order: 5,
+      title: "Métodos e Modularização",
+      subtitle: "Dividindo lógica em métodos reutilizáveis com parâmetros e retorno",
+      from: 31,
+      to: 36,
+    },
+    {
+      id: "orientacao-objetos",
+      order: 6,
+      title: "Orientação a Objetos (POO)",
+      subtitle: "Estado, validações, composição e coleções de objetos Pessoa e Carro",
+      from: 37,
+      to: 44,
+    },
+    {
+      id: "desafios-integradores",
+      order: 7,
+      title: "Desafios Integradores",
+      subtitle: "Problemas completos unindo coleções, validações e mini-sistemas",
+      from: 45,
+      to: 50,
+    },
+  ],
+  js: [
+    {
+      id: "primeiros-passos",
+      order: 1,
+      title: "Primeiros Passos",
+      subtitle: "Variáveis (let/const), objetos iniciais, matemática, tipos e strings",
+      from: 1,
+      to: 8,
+    },
+    {
+      id: "decisoes-condicionais",
+      order: 2,
+      title: "Fundamentos: Decisões e Condicionais",
+      subtitle: "Regras de negócio e desvios de fluxo com if/else e switch",
+      from: 9,
+      to: 16,
+    },
+    {
+      id: "lacos-repeticao",
+      order: 3,
+      title: "Fundamentos: Laços de Repetição",
+      subtitle: "Iteração, contadores e acumuladores com for e while",
+      from: 17,
+      to: 24,
+    },
+    {
+      id: "estruturas-dados",
+      order: 4,
+      title: "Estruturas de Dados (Arrays)",
+      subtitle: "Manipulação, agregação, busca e remoção de itens em listas",
+      from: 25,
+      to: 30,
+    },
+    {
+      id: "funcoes-modularizacao",
+      order: 5,
+      title: "Funções e Modularização",
+      subtitle: "Encapsulando lógica em funções reutilizáveis com entrada e saída",
+      from: 31,
+      to: 36,
+    },
+    {
+      id: "objetos-colecoes",
+      order: 6,
+      title: "Objetos e Coleções",
+      subtitle: "Modelagem de entidades, listas de objetos, filtros e relacionamentos",
+      from: 37,
+      to: 44,
+    },
+    {
+      id: "desafios-integradores",
+      order: 7,
+      title: "Desafios Integradores",
+      subtitle: "Projetos curtos combinando lógica, arrays, objetos e validações",
+      from: 45,
+      to: 50,
+    },
+  ],
+  "html-css": [
+    {
+      id: "primeiros-passos",
+      order: 1,
+      title: "Primeiros Passos: HTML5 Semântico",
+      subtitle: "Estrutura de documento, listas, links, imagens e significado semântico",
+      from: 1,
+      to: 3,
+    },
+    {
+      id: "fundamentos-css",
+      order: 2,
+      title: "Fundamentos de CSS e Box Model",
+      subtitle: "Cores, tipografia, espaçamentos (margin/padding/border) e estados hover",
+      from: 4,
+      to: 6,
+    },
+    {
+      id: "estruturas-interface",
+      order: 3,
+      title: "Estruturas de Interface",
+      subtitle: "Formulários de entrada de dados e tabelas organizadas",
+      from: 7,
+      to: 8,
+    },
+    {
+      id: "layouts-responsividade",
+      order: 4,
+      title: "Layouts Modernos e Responsividade",
+      subtitle: "Flexbox, CSS Grid, Media Queries, Variáveis CSS e posicionamento",
+      from: 9,
+      to: 14,
+    },
+    {
+      id: "desafio-final",
+      order: 5,
+      title: "Desafio Final",
+      subtitle: "Unindo estrutura, estilo e layout em um componente completo",
+      from: 15,
+      to: 15,
+    },
+  ],
+  web: [
+    {
+      id: "primeiros-passos-dom",
+      order: 1,
+      title: "Primeiros Passos no DOM e Eventos",
+      subtitle: "Selecionar elementos, reagir a cliques, classes CSS e Dark Mode",
+      from: 1,
+      to: 4,
+    },
+    {
+      id: "formularios-entradas",
+      order: 2,
+      title: "Formulários e Entradas do Usuário",
+      subtitle: "Leitura em tempo real, campo de senha e validação no front-end",
+      from: 5,
+      to: 7,
+    },
+    {
+      id: "dom-dinamico-listas",
+      order: 3,
+      title: "DOM Dinâmico e Listas",
+      subtitle: "Criação dinâmica de elementos, To-Do List e filtros de busca",
+      from: 8,
+      to: 10,
+    },
+    {
+      id: "componentes-ui",
+      order: 4,
+      title: "Estruturas de UI Interativas",
+      subtitle: "Modal acessível, sistema de abas (Tabs) e Accordion (FAQ)",
+      from: 11,
+      to: 13,
+    },
+    {
+      id: "estado-persistencia",
+      order: 5,
+      title: "Estado, Persistência e Tempo",
+      subtitle: "Armazenamento local com localStorage e temporizadores",
+      from: 14,
+      to: 16,
+    },
+    {
+      id: "apis-assincrono",
+      order: 6,
+      title: "APIs e Dados Assíncronos",
+      subtitle: "Fetch API, consumo de serviços externos, loading e tratamento de erros",
+      from: 17,
+      to: 19,
+    },
+    {
+      id: "mini-apps-projeto",
+      order: 7,
+      title: "Mini-Apps e Projeto Final",
+      subtitle: "Aplicações completas: calculadoras, carrossel, toasts, carrinho e CRUD",
+      from: 20,
+      to: 25,
+    },
+  ],
+  "linux-terminal": [
+    {
+      id: "primeiros-passos-cli",
+      order: 1,
+      title: "Primeiros Passos no Terminal",
+      subtitle: "Navegação, arquivos, diretórios e comandos essenciais do Bash",
+      from: 1,
+      to: 5,
+    },
+    {
+      id: "filtros-pipes",
+      order: 2,
+      title: "Fundamentos: Pipes e Filtros",
+      subtitle: "Redirecionamento, grep, sed, awk e processamento de texto",
+      from: 6,
+      to: 12,
+    },
+    {
+      id: "permissoes-scripting",
+      order: 3,
+      title: "Permissões e Shell Scripting",
+      subtitle: "chmod, variáveis, condicionais, laços e automação de rotinas",
+      from: 13,
+      to: 20,
+    },
+  ],
+  devops: [
+    {
+      id: "ambiente-logs",
+      order: 1,
+      title: "Primeiros Passos: Ambiente e Logs",
+      subtitle: "Variáveis de ambiente, configuração e análise de logs",
+      from: 1,
+      to: 5,
+    },
+    {
+      id: "containers-orquestracao",
+      order: 2,
+      title: "Containers e Infraestrutura",
+      subtitle: "Dockerfile, Compose, redes e healthchecks",
+      from: 6,
+      to: 10,
+    },
+    {
+      id: "cicd-deploy",
+      order: 3,
+      title: "CI/CD e Deploy",
+      subtitle: "Pipelines automatizados, testes e entrega contínua",
+      from: 11,
+      to: 15,
+    },
+  ],
+  seguranca: [
+    {
+      id: "fundamentos-appsec",
+      order: 1,
+      title: "Primeiros Passos: Dados e LGPD",
+      subtitle: "Prevenção de vazamentos, higienização e privacidade de dados",
+      from: 1,
+      to: 6,
+    },
+    {
+      id: "defesa-owasp",
+      order: 2,
+      title: "Defesa contra Payloads (OWASP)",
+      subtitle: "Mitigação de XSS, injeção e validação segura de entradas",
+      from: 7,
+      to: 13,
+    },
+    {
+      id: "cripto-hardening",
+      order: 3,
+      title: "Criptografia, JWT e Hardening",
+      subtitle: "Hashing, tokens, análise forense e proteção de aplicações",
+      from: 14,
+      to: 20,
+    },
+  ],
+};
+
+export function getTopicForExercise(trackSlug: TrackSlug, exerciseNumber: number): TrackTopic {
+  const topics = TRACK_TOPICS[trackSlug] ?? [];
+  return (
+    topics.find((t) => exerciseNumber >= t.from && exerciseNumber <= t.to) ??
+    topics[0] ?? {
+      id: "geral",
+      order: 1,
+      title: "Geral",
+      subtitle: "Exercícios da trilha",
+      from: 1,
+      to: 999,
+    }
+  );
+}
+
+/**
+ * Explicações práticas compartilhadas para a base lógica de 50 exercícios (Java e JS),
+ * com sobrescritas específicas por linguagem quando o conceito técnico muda.
+ */
+const LOGIC_EXERCISES_CONTEXT: Record<number, ExercisePracticalContext> = {
+  1: {
+    purpose:
+      "Ensina a guardar informações na memória e exibi-las no console — a base absoluta para qualquer programa receber, armazenar e mostrar dados.",
+    realWorld:
+      "Perfis de usuário, cadastros, logs de monitoramento e qualquer dado exibido em tela.",
+  },
+  2: {
+    purpose:
+      "Mostra como agrupar características relacionadas em uma única estrutura (objeto), evitando dezenas de variáveis soltas e difíceis de manter.",
+    realWorld:
+      "Representar clientes, produtos, pedidos ou veículos em sistemas comerciais e APIs.",
+  },
+  3: {
+    purpose:
+      "Resolve cálculos numéricos diretos no código, permitindo transformar valores brutos em resultados úteis para o usuário.",
+    realWorld:
+      "Cálculo de subtotal de carrinho, parcelas, saldo bancário e métricas em dashboards.",
+  },
+  4: {
+    purpose:
+      "O operador de módulo (%) descobre o resto de uma divisão — essencial para ciclos, alternância de padrões e checagem de divisibilidade.",
+    realWorld:
+      "Paginação, linhas zebradas em tabelas, rodízio de tarefas e validação de dígitos verificadores.",
+  },
+  5: {
+    purpose:
+      "Resolve o problema de dados que chegam em um formato (como texto ou decimal) mas precisam ser usados em outro (como número inteiro) sem quebrar o cálculo.",
+    realWorld:
+      "Ler valores digitados em formulários ou arquivos CSV e convertê-los para cálculos financeiros.",
+  },
+  6: {
+    purpose:
+      "Permite montar mensagens dinâmicas, padronizar textos e extrair informações de strings vindas de usuários ou integrações.",
+    realWorld:
+      "Normalizar e-mails em minúsculas, gerar saudações personalizadas e formatar recibos.",
+  },
+  7: {
+    purpose:
+      "Combina variáveis e precedência de operadores para resumir vários números em um único indicador confiável.",
+    realWorld:
+      "Nota média de avaliações de produtos, ticket médio de vendas e indicadores de desempenho.",
+  },
+  8: {
+    purpose:
+      "Pratica a tradução de fórmulas matemáticas reais em código limpo, resolvendo conversões entre unidades de medida.",
+    realWorld:
+      "Apps de previsão do tempo, conversão de moedas, cálculo de frete por peso/distância e sensores IoT.",
+  },
+  9: {
+    purpose:
+      "Introduz tomada de decisão no código: executar caminhos diferentes dependendo de uma regra de negócio.",
+    realWorld:
+      "Restrição de idade em cadastros, controle de acesso por permissão e checagem de limites.",
+  },
+  10: {
+    purpose:
+      "Une o operador de módulo com condicionais para classificar entradas automaticamente em categorias.",
+    realWorld:
+      "Alternar estilos visuais, distribuir cargas entre servidores ou validar regras numéricas.",
+  },
+  11: {
+    purpose:
+      "Ensina a tratar múltiplos cenários mutuamente exclusivos (`if / else if / else`) sem deixar casos de borda sem resposta.",
+    realWorld:
+      "Indicar se um saldo está positivo, zerado ou negativo, ou classificar variações de estoque.",
+  },
+  12: {
+    purpose:
+      "Resolve comparações diretas entre valores para escolher automaticamente a melhor opção ou o limite superior.",
+    realWorld:
+      "Destacar o maior lance em um leilão, comparar preços ou definir limites de orçamento.",
+  },
+  13: {
+    purpose:
+      "Modela faixas de decisão com múltiplas condições (aprovado, recuperação, reprovado), muito comum em regras corporativas.",
+    realWorld:
+      "Sistemas acadêmicos, análise de crédito (aprovado/em análise/negado) e níveis de SLA.",
+  },
+  14: {
+    purpose:
+      "Aplica cálculos condicionais onde o preço ou resultado muda conforme critérios atingidos pelo usuário.",
+    realWorld:
+      "Cupons de desconto, frete grátis acima de um valor mínimo e tabelas progressivas de imposto.",
+  },
+  15: {
+    purpose:
+      "Substitui vários `if/else` repetitivos por um `switch` mais legível quando há um conjunto fixo de opções conhecidas.",
+    realWorld:
+      "Mapear códigos de status de pedido, dias de funcionamento, planos de assinatura ou menus.",
+  },
+  16: {
+    purpose:
+      "Usa `switch` para despachar operações diferentes a partir de um comando ou símbolo escolhido pelo usuário.",
+    realWorld:
+      "Interpretadores de comandos, ações em botões de interface e roteamento simples de eventos.",
+  },
+  17: {
+    purpose:
+      "Elimina repetição manual de código permitindo executar uma ação várias vezes de forma controlada com um laço `for`.",
+    realWorld:
+      "Gerar páginas de numeração, enviar lotes de notificações ou criar parcelas de um financiamento.",
+  },
+  18: {
+    purpose:
+      "Mostra como controlar a direção e o passo de um laço para percorrer sequências do fim para o começo.",
+    realWorld:
+      "Contagens regressivas, exibir notificações mais recentes primeiro e desfazer históricos.",
+  },
+  19: {
+    purpose:
+      "Combina repetição com filtragem para processar apenas os itens que atendem a um critério específico.",
+    realWorld:
+      "Listar apenas pedidos pagos, clientes ativos ou horários disponíveis em uma agenda.",
+  },
+  20: {
+    purpose:
+      "Aplica laços para gerar séries calculadas dinamicamente a partir de uma única entrada.",
+    realWorld:
+      "Simuladores de parcelas, tabelas de preços por quantidade e projeções mensais.",
+  },
+  21: {
+    purpose:
+      "Introduz o padrão de variável acumuladora — fundamental para somar, contar e consolidar grandes volumes de dados.",
+    realWorld:
+      "Somar o valor total de uma fatura, calcular faturamento do mês ou totalizar horas trabalhadas.",
+  },
+  22: {
+    purpose:
+      "Apresenta o laço `while`, ideal quando você não sabe exatamente quantas repetições serão necessárias até uma condição ser satisfeita.",
+    realWorld:
+      "Ler páginas de uma API até acabar os resultados, aguardar entrada válida ou tentar reconexão.",
+  },
+  23: {
+    purpose:
+      "Treina raciocínio algorítmico com acumulação multiplicativa, consolidando como o estado evolui a cada iteração.",
+    realWorld:
+      "Cálculos de juros compostos, probabilidade, combinatória e algoritmos matemáticos.",
+  },
+  24: {
+    purpose:
+      "Reforça a identificação de padrões periódicos dentro de intervalos usando laços e condição de divisibilidade.",
+    realWorld:
+      "Agendamento de rotinas a cada N dias, lotes de processamento e regras de bonificação periódica.",
+  },
+  25: {
+    purpose:
+      "Resolve o limite das variáveis individuais: permite armazenar e percorrer uma coleção inteira de valores sob um único nome.",
+    realWorld:
+      "Listas de preços, notas de alunos, histórico de transações ou itens de um menu.",
+  },
+  26: {
+    purpose:
+      "Combina coleções com acumuladores para extrair totais a partir de dados que podem variar de tamanho.",
+    realWorld:
+      "Calcular o total de um carrinho de compras, soma de despesas ou consumo mensal.",
+  },
+  27: {
+    purpose:
+      "Ensina o algoritmo clássico de busca de extremos (máximo/mínimo) percorrendo uma coleção item por item.",
+    realWorld:
+      "Encontrar o produto mais caro, o recorde de pontuação ou o pico de acesso de um servidor.",
+  },
+  28: {
+    purpose:
+      "Trabalha com listas dinâmicas que crescem conforme novos itens chegam, sem precisar saber o tamanho final antes de rodar.",
+    realWorld:
+      "Cadastros em tempo real, filas de atendimento, lista de tarefas e carrinhos dinâmicos.",
+  },
+  29: {
+    purpose:
+      "Implementa busca em coleções para verificar se um registro existe e localizar sua posição.",
+    realWorld:
+      "Barra de pesquisa, checagem se um e-mail já está cadastrado e busca de contatos.",
+  },
+  30: {
+    purpose:
+      "Resolve a atualização de listas em memória removendo registros obsoletos sem perder o restante dos dados.",
+    realWorld:
+      "Remover um item do carrinho, cancelar uma tarefa ou excluir um participante de um grupo.",
+  },
+  31: {
+    purpose:
+      "Ensina a isolar um bloco de código em uma rotina com nome claro para evitar copiar e colar a mesma lógica em vários lugares.",
+    realWorld:
+      "Organizar etapas de um processo (validar, salvar, notificar) deixando o código legível e sustentável.",
+  },
+  32: {
+    purpose:
+      "Torna a lógica reutilizável para diferentes cenários recebendo dados externos como entrada (parâmetros).",
+    realWorld:
+      "Enviar e-mails personalizados para qualquer usuário ou formatar qualquer valor em reais.",
+  },
+  33: {
+    purpose:
+      "Permite que a lógica devolva um resultado calculado para ser reutilizado em outras operações, testes ou telas.",
+    realWorld:
+      "Calcular frete e usar o valor retornado tanto na tela de checkout quanto no pedido salvo no banco.",
+  },
+  34: {
+    purpose:
+      "Cria funções predicado (que retornam verdadeiro ou falso) para deixar condições complexas fáceis de ler e testar.",
+    realWorld:
+      "Validadores como `ehEmailValido`, `podeEditarPedido` ou `estaNoPrazo`.",
+  },
+  35: {
+    purpose:
+      "Encapsula uma fórmula de negócio com múltiplos parâmetros, garantindo que o cálculo seja feito sempre da mesma forma no sistema.",
+    realWorld:
+      "Cálculo de área para orçamento de materiais, IMC, juros ou dimensões de embalagens.",
+  },
+  36: {
+    purpose:
+      "Combina parâmetros, condicionais e retorno para construir utilitários de decisão reutilizáveis e fáceis de testar isoladamente.",
+    realWorld:
+      "Escolher o menor frete entre transportadoras ou a melhor oferta entre fornecedores.",
+  },
+  37: {
+    purpose:
+      "Mostra como o estado de uma entidade muda ao longo do tempo de forma controlada após sua criação.",
+    realWorld:
+      "Atualizar dados de perfil, mudar endereço de entrega ou alterar o status de um chamado.",
+  },
+  38: {
+    purpose:
+      "Une listas com objetos — a estrutura mais comum em praticamente todo sistema real (uma coleção de registros estruturados).",
+    realWorld:
+      "Catálogo de produtos, lista de usuários retornada por uma API ou tabela de pedidos.",
+  },
+  39: {
+    purpose:
+      "Resolve a filtragem de coleções de objetos com base em regras sobre seus atributos, gerando subconjuntos prontos para exibição.",
+    realWorld:
+      "Filtrar produtos em estoque, clientes inadimplentes ou pedidos entregues no mês.",
+  },
+  40: {
+    purpose:
+      "Ensina a controlar o ciclo de vida e o estado interno de um objeto (ligado/desligado) para evitar transições inválidas.",
+    realWorld:
+      "Máquinas de estado em pedidos (criado → pago → enviado), sessões de usuário ou dispositivos conectados.",
+  },
+  41: {
+    purpose:
+      "Aplica regras de proteção (invariantes) para impedir que um objeto entre em estado inválido ou inconsistente.",
+    realWorld:
+      "Impedir saque maior que o saldo, bloquear estoque negativo ou limitar velocidade/taxa de requisições.",
+  },
+  42: {
+    purpose:
+      "Pratica a comparação entre duas instâncias distintas a partir de seus atributos para tomar decisões de negócio.",
+    realWorld:
+      "Comparador de produtos, ordenação de rankings e detecção de conflitos entre registros.",
+  },
+  43: {
+    purpose:
+      "Introduz composição entre objetos: quando uma entidade contém ou se relaciona com outra, refletindo o domínio real.",
+    realWorld:
+      "Um Pedido que possui um Cliente e uma lista de Itens, ou um Usuário com seu Endereço.",
+  },
+  44: {
+    purpose:
+      "Combina iteração em coleções com inspeção de estado para gerar contagens e indicadores em tempo real.",
+    realWorld:
+      "Cards de KPI em dashboards (quantos usuários online, quantas tarefas abertas, quantos servidores ativos).",
+  },
+  45: {
+    purpose:
+      "Integra listas, acumulação e cálculo estatístico para consolidar dados de um grupo inteiro em um resumo gerencial.",
+    realWorld:
+      "Relatórios de desempenho de equipe, boletins escolares e médias de atendimento no suporte.",
+  },
+  46: {
+    purpose:
+      "Resolve a consulta de registros específicos dentro de uma coleção de entidades tratando também o caso de não encontrado.",
+    realWorld:
+      "Endpoint `GET /usuarios?nome=...`, busca de clientes no CRM ou pesquisa em catálogos.",
+  },
+  47: {
+    purpose:
+      "Pratica buscas por atributos secundários retornando múltiplos resultados correspondentes a um critério.",
+    realWorld:
+      "Filtros de e-commerce por cor, marca, categoria ou faixa de preço.",
+  },
+  48: {
+    purpose:
+      "Aplica validação estrutural de documentos e strings antes de aceitar dados no sistema, prevenindo dados corrompidos.",
+    realWorld:
+      "Validação de CPF, CNPJ, CEP e cartões em formulários de cadastro e APIs de pagamento.",
+  },
+  49: {
+    purpose:
+      "Simula múltiplos objetos interagindo em rodadas sucessivas, consolidando estado, regras e laços em um cenário dinâmico.",
+    realWorld:
+      "Simuladores financeiros, engines de jogos, processamento de filas e testes de carga.",
+  },
+  50: {
+    purpose:
+      "Reúne tudo o que foi aprendido na trilha em um mini-sistema de cadastro completo (criar, listar, buscar e validar).",
+    realWorld:
+      "A espinha dorsal (CRUD) de praticamente qualquer aplicação comercial, ERP, SaaS ou API backend.",
+  },
+};
+
+const JAVA_OVERRIDES: Partial<Record<number, ExercisePracticalContext>> = {
+  1: {
+    purpose:
+      "Apresenta a tipagem estática do Java (`int`, `double`, `boolean`, `String`), que previne erros de tipo ainda antes de o programa rodar.",
+    realWorld:
+      "Sistemas bancários e corporativos onde precisão de tipos e segurança em tempo de compilação são essenciais.",
+  },
+  5: {
+    purpose:
+      "Explica como converter tipos explicitamente (casting) no Java sem perder o controle sobre arredondamentos ou incompatibilidades.",
+    realWorld:
+      "Integração entre bibliotecas, cálculos de métricas inteiras a partir de médias decimais e otimização de memória.",
+  },
+  28: {
+    purpose:
+      "Apresenta `ArrayList`, a estrutura de lista dinâmica mais usada no dia a dia Java quando o número de registros não é fixo.",
+    realWorld:
+      "Retorno de consultas de banco de dados, listas de DTOs em APIs Spring Boot e filas em memória.",
+  },
+};
+
+const JS_OVERRIDES: Partial<Record<number, ExercisePracticalContext>> = {
+  1: {
+    purpose:
+      "Mostra como escolher entre `const` e `let` para proteger dados que não mudam e evitar bugs silenciosos de reatribuição.",
+    realWorld:
+      "Configurações de app, estados iniciais em React/Node.js e scripts de automação.",
+  },
+  5: {
+    purpose:
+      "Evita uma das armadilhas mais famosas do JavaScript (somar `'10' + 5` e virar `'105'`) convertendo tipos de forma explícita.",
+    realWorld:
+      "Ler parâmetros de URL (`req.query`), inputs HTML ou variáveis de ambiente (`.env`) que chegam como texto.",
+  },
+};
+
+const HTML_CSS_CONTEXT: Record<number, ExercisePracticalContext> = {
+  1: {
+    purpose:
+      "Cria o esqueleto válido de toda página web (`doctype`, `head`, `body`, títulos e parágrafos) para que navegadores e buscadores entendam o conteúdo.",
+    realWorld:
+      "Ponto de partida de qualquer site, landing page, blog ou aplicação web.",
+  },
+  2: {
+    purpose:
+      "Organiza itens relacionados e conecta páginas entre si com links — a essência da navegação na web.",
+    realWorld:
+      "Menus de navegação, índices de documentação, listas de benefícios e rodapés.",
+  },
+  3: {
+    purpose:
+      "Usa tags semânticas (`header`, `main`, `article`, `footer`) e texto alternativo em imagens para melhorar acessibilidade (leitores de tela) e SEO.",
+    realWorld:
+      "Portais de notícias, e-commerces bem ranqueados no Google e interfaces inclusivas.",
+  },
+  4: {
+    purpose:
+      "Separa conteúdo (HTML) de apresentação visual (CSS), permitindo definir identidade visual consistente com cores e tipografia.",
+    realWorld:
+      "Aplicação de marca (branding), hierarquia visual e legibilidade em qualquer produto digital.",
+  },
+  5: {
+    purpose:
+      "Domina o Box Model (`margin`, `padding`, `border`), que explica exatamente por que elementos ficam espaçados, alinhados ou estourando a tela.",
+    realWorld:
+      "Cards, botões, modais e qualquer ajuste fino de respiro visual em interfaces profissionais.",
+  },
+  6: {
+    purpose:
+      "Cria feedback visual imediato (`:hover`, transições) para deixar claro o que é clicável e tornar a interface viva e intuitiva.",
+    realWorld:
+      "Botões de ação (CTA), links de menu, cards interativos e controles de formulário.",
+  },
+  7: {
+    purpose:
+      "Estrutura campos de entrada com `label` associado corretamente — a principal forma de um site coletar dados do usuário com acessibilidade.",
+    realWorld:
+      "Telas de login, cadastro, checkout, contato e filtros de busca.",
+  },
+  8: {
+    purpose:
+      "Organiza dados tabulares em linhas e colunas legíveis com cabeçalhos claros e destaque visual para facilitar comparação.",
+    realWorld:
+      "Planos de preços, extratos financeiros, relatórios administrativos e painéis de pedidos.",
+  },
+  9: {
+    purpose:
+      "Usa Flexbox para alinhar e distribuir itens em uma linha ou coluna sem gambiarras, resolvendo o layout de barras e cabeçalhos.",
+    realWorld:
+      "Navbars com logo à esquerda e menu à direita, barras de ferramentas e grupos de botões.",
+  },
+  10: {
+    purpose:
+      "Resolve com duas linhas de Flexbox um dos problemas mais clássicos do CSS: centralizar perfeitamente horizontal e verticalmente.",
+    realWorld:
+      "Telas de login centralizadas, modais, estados vazios (empty states) e telas de carregamento.",
+  },
+  11: {
+    purpose:
+      "Aplica CSS Grid para organizar galerias e layouts bidimensionais (linhas e colunas) que se ajustam automaticamente ao espaço disponível.",
+    realWorld:
+      "Catálogos de produtos, dashboards de métricas, portfólios e grades de cursos.",
+  },
+  12: {
+    purpose:
+      "Usa Media Queries para adaptar o layout a celulares, tablets e desktops, garantindo boa experiência em qualquer tamanho de tela.",
+    realWorld:
+      "Todo site moderno mobile-first onde a maioria dos acessos vem de smartphones.",
+  },
+  13: {
+    purpose:
+      "Centraliza cores, fontes e espaçamentos em Variáveis CSS (`:root`), permitindo alterar o tema inteiro do site editando um único lugar.",
+    realWorld:
+      "Design Systems, troca rápida para Dark Mode e produtos white-label com múltiplas marcas.",
+  },
+  14: {
+    purpose:
+      "Controla elementos que acompanham a rolagem (`fixed` e `sticky`), mantendo ações importantes sempre acessíveis sem poluir a tela.",
+    realWorld:
+      "Cabeçalhos fixos, botões flutuantes de suporte, índices laterais e cabeçalhos de tabela fixos.",
+  },
+  15: {
+    purpose:
+      "Integra semântica, Box Model, Flexbox, tipografia e estados interativos em um componente real pronto para portfólio.",
+    realWorld:
+      "Cards de autor, perfis em redes sociais, cartões de equipe e previews de usuário.",
+  },
+};
+
+const WEB_CONTEXT: Record<number, ExercisePracticalContext> = {
+  1: {
+    purpose:
+      "Conecta o JavaScript à página HTML pelo DOM, permitindo ler e atualizar o conteúdo da tela sem precisar recarregar o navegador.",
+    realWorld:
+      "Atualizar saudações com o nome do usuário logado, badges de notificação e placares ao vivo.",
+  },
+  2: {
+    purpose:
+      "Ensina a reagir a interações reais do usuário (`click`) atualizando estado e interface em sincronia.",
+    realWorld:
+      "Botões de curtir, seletor de quantidade no carrinho de compras e controles de paginação.",
+  },
+  3: {
+    purpose:
+      "Alterna estados visuais manipulando classes CSS (`classList`) em vez de misturar estilos inline no JavaScript.",
+    realWorld:
+      "Abrir/fechar menus mobile, destacar abas ativas e marcar cards selecionados.",
+  },
+  4: {
+    purpose:
+      "Aplica alternância de tema (claro/escuro) combinando manipulação de classes e variáveis CSS para conforto visual.",
+    realWorld:
+      "Preferência de Dark Mode presente em praticamente todo app, dashboard e documentação moderna.",
+  },
+  5: {
+    purpose:
+      "Captura o que o usuário digita em tempo real (`input`), permitindo respostas instantâneas antes mesmo de enviar o formulário.",
+    realWorld:
+      "Contador de caracteres, preview ao vivo de perfil, sugestões de busca e cálculo instantâneo.",
+  },
+  6: {
+    purpose:
+      "Resolve um problema real de usabilidade em autenticação: deixar o usuário conferir a senha digitada sem comprometer a privacidade padrão.",
+    realWorld:
+      "Telas de login, cadastro e redefinição de senha em bancos, e-commerces e SaaS.",
+  },
+  7: {
+    purpose:
+      "Impede envio de dados incompletos ou incorretos direto no navegador, dando feedback imediato e economizando requisições desnecessárias ao servidor.",
+    realWorld:
+      "Cadastros de conta, formulários de checkout, envio de leads e configurações de perfil.",
+  },
+  8: {
+    purpose:
+      "Constrói elementos HTML dinamicamente via código para renderizar dados que só existem em tempo de execução.",
+    realWorld:
+      "Feeds de notícias, comentários recém-enviados, resultados de busca e linhas de tabela.",
+  },
+  9: {
+    purpose:
+      "Reúne entrada de dados, criação dinâmica, conclusão e remoção — o padrão completo de gerenciamento de itens em interface.",
+    realWorld:
+      "Checklists, gerenciadores de tarefas (Trello/Notion), listas de compras e notas rápidas.",
+  },
+  10: {
+    purpose:
+      "Filtra grandes listas instantaneamente conforme o usuário digita, reduzindo drasticamente o tempo para encontrar uma informação.",
+    realWorld:
+      "Busca em tabelas administrativas, seletores de cidade/país, catálogos e listas de contatos.",
+  },
+  11: {
+    purpose:
+      "Cria diálogos sobrepostos com atenção a acessibilidade (fechamento por teclado/overlay) para fluxos que exigem foco sem sair da página.",
+    realWorld:
+      "Confirmação de exclusão, visualização de detalhes, formulários rápidos e avisos importantes.",
+  },
+  12: {
+    purpose:
+      "Organiza grandes quantidades de conteúdo em painéis alternáveis, evitando páginas infinitas e mantendo a interface limpa.",
+    realWorld:
+      "Páginas de produto (Descrição / Avaliações / Especificações) e configurações de conta.",
+  },
+  13: {
+    purpose:
+      "Implementa revelação progressiva (mostrar detalhes apenas quando solicitado), economizando espaço visual especialmente no celular.",
+    realWorld:
+      "Seções de perguntas frequentes (FAQ), filtros laterais de loja e módulos de curso.",
+  },
+  14: {
+    purpose:
+      "Salva dados no próprio navegador (`localStorage`) para que preferências e rascunhos não sumam ao atualizar a página.",
+    realWorld:
+      "Manter tema escolhido, rascunho de formulário, filtros salvos e carrinho de visitante.",
+  },
+  15: {
+    purpose:
+      "Combina CRUD de interface com serialização JSON no `localStorage`, criando um app funcional mesmo sem servidor backend.",
+    realWorld:
+      "Apps offline-first, extensões de navegador e protótipos interativos com estado persistente.",
+  },
+  16: {
+    purpose:
+      "Controla execução baseada em tempo (`setInterval` / `clearInterval`) evitando vazamentos de memória e múltiplos timers concorrentes.",
+    realWorld:
+      "Pomodoro, contagem regressiva de ofertas, reenvio de código SMS e cronômetros de treino.",
+  },
+  17: {
+    purpose:
+      "Integra sua interface a uma API real externa via `fetch` + `async/await` para preencher dados automaticamente.",
+    realWorld:
+      "Autocompletar endereço por CEP no checkout, reduzindo erros de entrega e abandono de carrinho.",
+  },
+  18: {
+    purpose:
+      "Consome uma lista JSON remota e transforma cada registro em componentes visuais na tela — o fluxo padrão de toda SPA moderna.",
+    realWorld:
+      "Listagens de usuários, feeds de rede social, vitrines de produtos e painéis conectados a APIs.",
+  },
+  19: {
+    purpose:
+      "Trata o mundo real da rede: requisições demoram e falham; mostrar estado de carregamento e mensagem clara de erro evita frustração.",
+    realWorld:
+      "Spinners/skeletons, botões de 'tentar novamente' e alertas de falha de conexão em apps reais.",
+  },
+  20: {
+    purpose:
+      "Une leitura de formulário, cálculo de regra de negócio e classificação visual em uma ferramenta interativa completa.",
+    realWorld:
+      "Calculadoras de saúde, simuladores de financiamento, conversores e ferramentas de orçamento.",
+  },
+  21: {
+    purpose:
+      "Combina entradas numéricas, seleção de opções e formatação de moeda (`Intl.NumberFormat`) para apresentar valores financeiros corretamente.",
+    realWorld:
+      "E-commerces internacionais, apps de viagem, fintechs e dashboards financeiros.",
+  },
+  22: {
+    purpose:
+      "Controla índice circular de slides com navegação manual e indicadores visuais para apresentar múltiplos itens em espaço compacto.",
+    realWorld:
+      "Banners promocionais, galerias de fotos de imóveis/produtos e depoimentos de clientes.",
+  },
+  23: {
+    purpose:
+      "Entrega feedback não-intrusivo com desaparecimento automático, confirmando ações do usuário sem interromper o fluxo com `alert()`.",
+    realWorld:
+      "Mensagens de 'Salvo com sucesso', 'Link copiado' ou 'Item adicionado ao carrinho'.",
+  },
+  24: {
+    purpose:
+      "Gerencia estado complexo com múltiplos itens, quantidades e recálculo automático de totais em tempo real.",
+    realWorld:
+      "A experiência central de qualquer loja virtual, delivery de comida ou sistema de pedidos.",
+  },
+  25: {
+    purpose:
+      "Consolida toda a trilha Web em um Dashboard CRUD completo (criar, listar, editar, excluir, filtrar e persistir).",
+    realWorld:
+      "Sistemas internos de gestão, painéis administrativos, CRMs e a base para migrar para React/Next.js.",
+  },
+};
+
+export function getExercisePracticalContext(
+  trackSlug: TrackSlug,
+  exerciseNumber: number
+): ExercisePracticalContext | null {
+  if (trackSlug === "java") {
+    return JAVA_OVERRIDES[exerciseNumber] ?? LOGIC_EXERCISES_CONTEXT[exerciseNumber] ?? null;
+  }
+  if (trackSlug === "js") {
+    return JS_OVERRIDES[exerciseNumber] ?? LOGIC_EXERCISES_CONTEXT[exerciseNumber] ?? null;
+  }
+  if (trackSlug === "html-css") {
+    return HTML_CSS_CONTEXT[exerciseNumber] ?? null;
+  }
+  if (trackSlug === "web") {
+    return WEB_CONTEXT[exerciseNumber] ?? null;
+  }
+  return null;
+}
