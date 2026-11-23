@@ -52,6 +52,8 @@ function CodeSnippetBlock({ code }: { code: string }) {
         </button>
       </div>
       <pre
+        role="region"
+        aria-label="Bloco de código"
         tabIndex={0}
         className="overflow-x-auto p-3.5 pr-20 font-mono text-xs leading-relaxed text-foreground"
       >
@@ -107,30 +109,30 @@ export function MarkdownDoc({ content }: { content: string }) {
 
     if (line.startsWith("# ")) {
       blocks.push(
-        <h1
-          key={`h1-${i}`}
+        <h2
+          key={`h2-top-${i}`}
           className="mt-1 mb-3 text-base sm:text-lg font-bold tracking-tight text-foreground"
         >
           {formatInline(line.slice(2))}
-        </h1>
+        </h2>
       );
     } else if (line.startsWith("## ")) {
       blocks.push(
-        <h2
-          key={`h2-${i}`}
+        <h3
+          key={`h3-${i}`}
           className="mt-5 mb-2 flex items-center gap-2 text-sm font-semibold text-brand first:mt-0"
         >
           {formatInline(line.slice(3))}
-        </h2>
+        </h3>
       );
     } else if (line.startsWith("### ")) {
       blocks.push(
-        <h3
-          key={`h3-${i}`}
+        <h4
+          key={`h4-${i}`}
           className="mt-4 mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
         >
           {formatInline(line.slice(4))}
-        </h3>
+        </h4>
       );
     } else if (/^\d+\.\s/.test(line.trim())) {
       const match = line.trim().match(/^(\d+)\.\s+(.*)$/);
