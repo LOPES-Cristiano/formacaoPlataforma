@@ -1,7 +1,7 @@
 export interface CheatSheetSnippet {
   id: string;
-  track: "java" | "js" | "html-css" | "web";
-  playgroundLang: "java" | "javascript" | "html";
+  track: "java" | "js" | "html-css" | "web" | "linux-terminal" | "devops" | "seguranca";
+  playgroundLang: "java" | "javascript" | "html" | "bash";
   category: string;
   title: string;
   summary: string;
@@ -233,5 +233,162 @@ const textoJson = JSON.stringify(tarefas);
 // Converter de volta para array/objeto
 const recuperadas = JSON.parse(textoJson);
 console.log("Recuperadas:", recuperadas);`,
+  },
+  {
+    id: "java-switch-metodos",
+    track: "java",
+    playgroundLang: "java",
+    category: "Switch & Métodos",
+    title: "Switch Moderno e Métodos com Retorno",
+    summary: "Estruturas switch com seta (->) e métodos static com parâmetros e retorno.",
+    code: `static String nomeDia(int dia) {
+    return switch (dia) {
+        case 1 -> "Domingo";
+        case 2 -> "Segunda-feira";
+        case 3 -> "Terça-feira";
+        default -> "Dia inválido";
+    };
+}
+System.out.println(nomeDia(3));`,
+  },
+  {
+    id: "js-switch-while-funcoes",
+    track: "js",
+    playgroundLang: "javascript",
+    category: "Fluxo & Funções",
+    title: "Switch, While e Funções com Retorno",
+    summary: "Controle de fluxo com switch/break, laço while e declaração de funções reutilizáveis.",
+    code: `function ehPar(n) {
+  return n % 2 === 0;
+}
+
+let i = 1;
+while (i <= 4) {
+  console.log(i, ehPar(i) ? "par" : "ímpar");
+  i++;
+}`,
+  },
+  {
+    id: "css-variaveis-media",
+    track: "html-css",
+    playgroundLang: "html",
+    category: "Responsividade & Temas",
+    title: "Variáveis CSS (:root) e Media Queries",
+    summary: "Centralizar cores no :root e adaptar colunas para telas menores.",
+    code: `:root {
+  --cor-brand: #2563eb;
+  --raio: 12px;
+}
+
+.card { border-radius: var(--raio); border: 1px solid var(--cor-brand); }
+
+@media (max-width: 640px) {
+  .grade { grid-template-columns: 1fr; }
+}`,
+  },
+  {
+    id: "web-fetch-async-await",
+    track: "web",
+    playgroundLang: "javascript",
+    category: "APIs & Assíncrono",
+    title: "Fetch API com async/await e try/catch",
+    summary: "Buscar dados JSON de uma API externa tratando status HTTP e erros de rede.",
+    code: `async function buscarCep(cep) {
+  try {
+    const res = await fetch(\`https://viacep.com.br/ws/\${cep}/json/\`);
+    if (!res.ok) throw new Error("Erro HTTP " + res.status);
+    const dados = await res.json();
+    console.log(dados.logradouro, dados.localidade);
+  } catch (erro) {
+    console.error("Falha na consulta:", erro.message);
+  }
+}`,
+  },
+  {
+    id: "linux-pipes-grep-awk",
+    track: "linux-terminal",
+    playgroundLang: "bash",
+    category: "Pipes & Filtros",
+    title: "Encadear grep, awk, sort e uniq -c",
+    summary: "Filtrar linhas de log, extrair colunas e contar ocorrências no terminal.",
+    code: `# Exemplo clássico de análise de log no Linux
+grep "ERROR" app.log | awk '{print $2}' | sort | uniq -c | sort -rn`,
+    runnableCode: `echo "INFO auth ok" > app.log
+echo "ERROR db timeout" >> app.log
+echo "ERROR api 500" >> app.log
+echo "ERROR db timeout" >> app.log
+
+grep "ERROR" app.log | awk '{print $2}' | sort | uniq -c | sort -rn`,
+  },
+  {
+    id: "linux-chmod-permissoes",
+    track: "linux-terminal",
+    playgroundLang: "bash",
+    category: "Permissões",
+    title: "Permissões Octais com chmod e stat",
+    summary: "600 para segredos/chaves SSH, 644 para configs e 755 para scripts executáveis.",
+    code: `chmod 600 id_rsa      # rw------- (só dono)
+chmod 644 config.yml  # rw-r--r-- (dono edita, outros leem)
+chmod 755 deploy.sh   # rwxr-xr-x (executável)
+stat -c "%a %A %n" id_rsa config.yml deploy.sh`,
+    runnableCode: `touch id_rsa config.yml deploy.sh
+chmod 600 id_rsa
+chmod 644 config.yml
+chmod 755 deploy.sh
+stat -c "%a %A %n" id_rsa config.yml deploy.sh`,
+  },
+  {
+    id: "devops-dockerfile-multistage",
+    track: "devops",
+    playgroundLang: "javascript",
+    category: "Containers",
+    title: "Checklist de Dockerfile para Produção",
+    summary: "Imagem slim/alpine, cache de dependências, multi-stage e usuário não-root.",
+    code: `FROM node:22-alpine AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM node:22-alpine
+WORKDIR /app
+USER node
+COPY --from=builder /app/dist ./dist
+CMD ["node", "dist/server.js"]`,
+  },
+  {
+    id: "sec-sanitizacao-xss-path",
+    track: "seguranca",
+    playgroundLang: "javascript",
+    category: "AppSec / OWASP",
+    title: "Escape de HTML (Anti-XSS) e Path Traversal",
+    summary: "Neutralizar tags HTML e garantir que caminhos permaneçam dentro do diretório base.",
+    code: `function escapeHtml(str) {
+  return String(str)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+console.log(escapeHtml('<script>alert("xss")</script>'));`,
+  },
+  {
+    id: "sec-crypto-hash-hmac",
+    track: "seguranca",
+    playgroundLang: "javascript",
+    category: "Criptografia",
+    title: "Hash SHA-256, HMAC e timingSafeEqual",
+    summary: "Assinar payloads e comparar digests sem vazar tempo de execução.",
+    code: `const crypto = require("node:crypto");
+
+const assinatura = crypto
+  .createHmac("sha256", "segredo-super-forte")
+  .update('{"evento":"pagamento.ok"}')
+  .digest("hex");
+
+console.log("HMAC-SHA256:", assinatura);`,
   },
 ];
