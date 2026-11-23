@@ -28,6 +28,7 @@ export function SiteFooter() {
           {
             title: "Plataforma",
             links: [
+              { label: "Desafios Rápidos", href: "/desafios" },
               { label: "Mapa de Estudos", href: "/roadmap" },
               { label: "Cola Dev (Guia Rápido)", href: "/cola" },
               { label: "Playground Livre", href: "/playground" },

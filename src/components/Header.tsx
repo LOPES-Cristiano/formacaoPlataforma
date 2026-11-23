@@ -14,6 +14,7 @@ import {
   Map as MapIcon,
   Menu,
   Moon,
+  Puzzle,
   Sparkles,
   Sun,
   Terminal,
@@ -53,6 +54,7 @@ interface BuscaPayload {
 
 const MAIN_NAV = [
   { href: "/", label: "Trilhas", icon: Compass },
+  { href: "/desafios", label: "Desafios", icon: Puzzle },
   { href: "/roadmap", label: "Mapa", icon: MapIcon },
   { href: "/cola", label: "Cola Dev", icon: Lightbulb },
   { href: "/playground", label: "Playground", icon: Terminal },
