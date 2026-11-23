@@ -1,9 +1,39 @@
 import fs from "node:fs";
 import path from "node:path";
-import { TRACKS, type ExerciseData, type TrackMeta, type TrackSlug } from "./track-meta";
+import {
+  TRACKS,
+  type ExerciseData,
+  type ExerciseSections,
+  type ExerciseSummary,
+  type TrackLanguage,
+  type TrackMeta,
+  type TrackSlug,
+} from "./track-meta";
+import {
+  TRACK_TOPICS,
+  getExercisePracticalContext,
+  getTopicForExercise,
+  type ExercisePracticalContext,
+  type TrackTopic,
+} from "./track-curriculum";
+import { getExerciseGuide, type ExerciseGuide } from "./exercise-guides";
+import { getConceptsForExercise, type ExerciseConcept } from "./exercise-concepts";
 import { buildContextualQuiz } from "./quiz-bank";
 
-export { TRACKS, type ExerciseData, type TrackMeta, type TrackSlug };
+export {
+  TRACKS,
+  TRACK_TOPICS,
+  type ExerciseConcept,
+  type ExerciseData,
+  type ExerciseGuide,
+  type ExercisePracticalContext,
+  type ExerciseSections,
+  type ExerciseSummary,
+  type TrackLanguage,
+  type TrackMeta,
+  type TrackSlug,
+  type TrackTopic,
+};
 
 function getRepoRoot(): string {
   return path.join(process.cwd(), "trilhas");
@@ -13,7 +43,7 @@ export function getTrack(slug: string): TrackMeta | undefined {
   return TRACKS.find((t) => t.slug === slug);
 }
 
-export function getTrackExercises(slug: string): { slug: string; title: string }[] {
+export function getTrackExercises(slug: string): ExerciseSummary[] {
   const track = getTrack(slug);
   if (!track) return [];
 
@@ -31,55 +61,133 @@ export function getTrackExercises(slug: string): { slug: string; title: string }
         const firstLine = fs.readFileSync(readmePath, "utf-8").split("\n")[0] ?? "";
         title = firstLine.replace(/^#\s*/, "").trim() || title;
       }
-      return { slug: d.name, title };
+      const num = Number.parseInt(d.name.replace(/\D/g, ""), 10) || 1;
+      return {
+        slug: d.name,
+        number: num,
+        title,
+        topic: getTopicForExercise(track.slug, num),
+        practicalContext: getExercisePracticalContext(track.slug, num),
+      };
     });
 }
 
-function extractStepsAndExpectedOutput(readme: string): {
+function loadFixtures(exDir: string): Record<string, string> | undefined {
+  const fixturesDir = path.join(exDir, "fixtures");
+  if (!fs.existsSync(fixturesDir)) return undefined;
+
+  const result: Record<string, string> = {};
+
+  function walk(dir: string, prefix: string) {
+    const entries = fs.readdirSync(dir, { withFileTypes: true });
+    for (const entry of entries) {
+      const fullPath = path.join(dir, entry.name);
+      const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) {
+        walk(fullPath, rel);
+      } else if (entry.name === "_modes.json") {
+        result.__modes__ = fs.readFileSync(fullPath, "utf-8");
+      } else {
+        result[rel] = fs.readFileSync(fullPath, "utf-8");
+      }
+    }
+  }
+
+  walk(fixturesDir, "");
+  return Object.keys(result).length > 0 ? result : undefined;
+}
+
+function extractReadmeData(readme: string): {
   steps: string[];
   expectedOutput?: string;
+  sections: ExerciseSections;
 } {
   const lines = readme.replace(/\r\n/g, "\n").split("\n");
   const steps: string[] = [];
-  let inTodoSection = false;
-  let inExpectedSection = false;
   let expectedOutput: string | undefined;
 
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i].trim();
+  type SectionKey = "objective" | "concept" | "instructions" | "hint" | "expected" | null;
+  let currentSection: SectionKey = null;
+  const buckets: Record<Exclude<SectionKey, null>, string[]> = {
+    objective: [],
+    concept: [],
+    instructions: [],
+    hint: [],
+    expected: [],
+  };
 
-    if (line.startsWith("## ")) {
-      const lower = line.toLowerCase();
-      inTodoSection = lower.includes("o que fazer") || lower.includes("instru");
-      inExpectedSection = lower.includes("resultado esperado") || lower.includes("saída esperada");
+  let inExpectedCodeFence = false;
+  let capturedExpectedOutput = false;
+  const expectedCodeLines: string[] = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
+    const trimmed = raw.trim();
+
+    if (trimmed.startsWith("# ") && !currentSection) {
       continue;
     }
 
-    if (inTodoSection) {
-      const numbered = line.match(/^\d+\.\s+(.*)$/);
-      const bulleted = line.match(/^-\s+(.*)$/);
+    if (trimmed.startsWith("## ")) {
+      const lower = trimmed.toLowerCase();
+      if (lower.includes("objetivo")) {
+        currentSection = "objective";
+      } else if (lower.includes("conceito") || lower.includes("aprenda")) {
+        currentSection = "concept";
+      } else if (lower.includes("o que fazer") || lower.includes("instru")) {
+        currentSection = "instructions";
+      } else if (lower.includes("dica")) {
+        currentSection = "hint";
+      } else if (lower.includes("resultado esperado") || lower.includes("saída esperada")) {
+        currentSection = "expected";
+      } else {
+        currentSection = null;
+      }
+      continue;
+    }
+
+    if (currentSection) {
+      buckets[currentSection].push(raw);
+    }
+
+    if (currentSection === "instructions") {
+      const numbered = trimmed.match(/^\d+\.\s+(.*)$/);
+      const bulleted = trimmed.match(/^-\s+(.*)$/);
       const stepText = (numbered?.[1] ?? bulleted?.[1] ?? "").replace(/`/g, "").trim();
       if (stepText) {
         steps.push(stepText);
       }
     }
 
-    if (inExpectedSection && line.startsWith("```")) {
-      const outLines: string[] = [];
-      i++;
-      while (i < lines.length && !lines[i].trim().startsWith("```")) {
-        outLines.push(lines[i]);
-        i++;
+    if (currentSection === "expected" && !capturedExpectedOutput) {
+      if (trimmed.startsWith("```")) {
+        if (!inExpectedCodeFence) {
+          inExpectedCodeFence = true;
+        } else {
+          inExpectedCodeFence = false;
+          capturedExpectedOutput = true;
+          const joined = expectedCodeLines.join("\n").trim();
+          if (joined) {
+            expectedOutput = joined;
+          }
+        }
+      } else if (inExpectedCodeFence) {
+        expectedCodeLines.push(raw);
       }
-      const joined = outLines.join("\n").trim();
-      if (joined) {
-        expectedOutput = joined;
-      }
-      inExpectedSection = false;
     }
   }
 
-  return { steps, expectedOutput };
+  return {
+    steps,
+    expectedOutput,
+    sections: {
+      objective: buckets.objective.join("\n").trim(),
+      concept: buckets.concept.join("\n").trim(),
+      instructions: buckets.instructions.join("\n").trim(),
+      hint: buckets.hint.join("\n").trim(),
+      expected: buckets.expected.join("\n").trim(),
+    },
+  };
 }
 
 export function getExerciseDetail(trackSlug: string, exSlug: string): ExerciseData | null {
@@ -99,6 +207,7 @@ export function getExerciseDetail(trackSlug: string, exSlug: string): ExerciseDa
   let starterCode = "";
   let starterCss: string | undefined;
   let starterJs: string | undefined;
+  let language: TrackLanguage = track.language;
 
   if (track.slug === "java") {
     const file = path.join(exDir, `Exercicio${padded}.java`);
@@ -106,6 +215,20 @@ export function getExerciseDetail(trackSlug: string, exSlug: string): ExerciseDa
   } else if (track.slug === "js") {
     const file = path.join(exDir, `exercicio${padded}.js`);
     starterCode = fs.existsSync(file) ? fs.readFileSync(file, "utf-8") : "";
+  } else if (
+    track.slug === "linux-terminal" ||
+    track.slug === "devops" ||
+    track.slug === "seguranca"
+  ) {
+    const shFile = path.join(exDir, `exercicio${padded}.sh`);
+    const jsFile = path.join(exDir, `exercicio${padded}.js`);
+    if (fs.existsSync(shFile)) {
+      starterCode = fs.readFileSync(shFile, "utf-8");
+      language = "bash";
+    } else if (fs.existsSync(jsFile)) {
+      starterCode = fs.readFileSync(jsFile, "utf-8");
+      language = "javascript";
+    }
   } else {
     const htmlFile = path.join(exDir, "index.html");
     const cssFile = path.join(exDir, "style.css");
@@ -115,18 +238,34 @@ export function getExerciseDetail(trackSlug: string, exSlug: string): ExerciseDa
     starterJs = fs.existsSync(jsFile) ? fs.readFileSync(jsFile, "utf-8") : undefined;
   }
 
-  const { steps, expectedOutput } = extractStepsAndExpectedOutput(readme);
+  const fixtures = loadFixtures(exDir);
+  const { steps, expectedOutput, sections } = extractReadmeData(readme);
+  const guide = getExerciseGuide(track.slug, num);
+  const concepts = getConceptsForExercise(
+    track.slug,
+    num,
+    title,
+    readme,
+    guide ? `${guide.conceptTitle}\n${guide.howItWorks}` : sections.concept
+  );
 
   return {
     slug: exSlug,
     number: num,
     title,
+    topic: getTopicForExercise(track.slug, num),
+    practicalContext: getExercisePracticalContext(track.slug, num),
+    guide,
+    concepts,
+    sections,
     readme,
     steps,
     expectedOutput,
-    starterCode,
-    starterCss,
-    starterJs,
+    language,
+    fixtures,
+    starterCode: starterCode.replace(/^\uFEFF/, ""),
+    starterCss: starterCss?.replace(/^\uFEFF/, ""),
+    starterJs: starterJs?.replace(/^\uFEFF/, ""),
     quiz: buildContextualQuiz(track.slug, title, readme, num),
   };
 }
