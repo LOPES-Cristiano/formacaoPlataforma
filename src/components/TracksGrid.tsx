@@ -12,20 +12,26 @@ import {
   Layout,
   Map as MapIcon,
   Play,
-  Sparkles,
+  Server,
+  ShieldCheck,
   Terminal,
 } from "lucide-react";
-import { Badge, Button, Card, KpiCarousel, Progress } from "lopes-ui";
+import { Badge, Button, KpiCarousel, Progress } from "lopes-ui";
 import type { TrackMeta } from "@/lib/tracks";
 import { usePlatform } from "@/context/PlatformContext";
 import { getLevelInfo } from "@/lib/gamification";
 import { TechTerminalArt } from "@/components/TechTerminalArt";
+import { SpotlightCard } from "@/components/tech/SpotlightCard";
+import { TechBentoSection } from "@/components/tech/TechBentoSection";
 
 const TRACK_COUNTS: Record<string, number> = {
   java: 50,
   js: 50,
   "html-css": 15,
   web: 25,
+  "linux-terminal": 20,
+  devops: 15,
+  seguranca: 20,
 };
 
 const TRACK_ICONS: Record<string, typeof Coffee> = {
@@ -33,6 +39,9 @@ const TRACK_ICONS: Record<string, typeof Coffee> = {
   js: Braces,
   "html-css": Layout,
   web: Globe,
+  "linux-terminal": Terminal,
+  devops: Server,
+  seguranca: ShieldCheck,
 };
 
 const TRACK_TAGS: Record<string, string[]> = {
@@ -40,6 +49,9 @@ const TRACK_TAGS: Record<string, string[]> = {
   js: ["Node.js", "Arrays", "Objetos", "Funções"],
   "html-css": ["Semântica", "Flexbox", "CSS Grid", "Responsivo"],
   web: ["DOM", "Eventos", "LocalStorage", "Mini-Apps"],
+  "linux-terminal": ["Bash", "Pipes & Grep", "Permissões", "Scripting"],
+  devops: ["Docker", "CI/CD", "Logs & .env", "Deploy"],
+  seguranca: ["OWASP", "LGPD", "Payloads", "Blue Team"],
 };
 
 export function TracksGrid({ tracks }: { tracks: TrackMeta[] }) {
@@ -75,18 +87,17 @@ export function TracksGrid({ tracks }: { tracks: TrackMeta[] }) {
         />
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl space-y-3">
-            <div className="inline-flex items-center gap-2 rounded-full border border-brand-border bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-soft-foreground">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>140 Exercícios Práticos · Execução Instantânea</span>
-            </div>
             <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-foreground">
               Aprenda programação escrevendo código de verdade.
             </h1>
             <p className="text-sm sm:text-base leading-relaxed text-muted-foreground">
               Sem enrolação: instruções diretas ao ponto, execução instantânea de{" "}
               <strong className="font-semibold text-foreground">Java 25</strong>,{" "}
-              <strong className="font-semibold text-foreground">JavaScript</strong> e{" "}
-              <strong className="font-semibold text-foreground">HTML/CSS/Web</strong> direto no
+              <strong className="font-semibold text-foreground">JavaScript</strong>,{" "}
+              <strong className="font-semibold text-foreground">HTML/CSS/Web</strong>,{" "}
+              <strong className="font-semibold text-foreground">Linux/Bash</strong>,{" "}
+              <strong className="font-semibold text-foreground">DevOps</strong> e{" "}
+              <strong className="font-semibold text-foreground">Segurança</strong> direto no
               celular ou computador, com sistema de XP e soluções da comunidade.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -200,6 +211,9 @@ export function TracksGrid({ tracks }: { tracks: TrackMeta[] }) {
         />
       </section>
 
+      {/* Tech Bento Grid (Architecture, Live Telemetry & Dev Shortcuts) */}
+      <TechBentoSection />
+
       {/* Tracks Section */}
       <section className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
@@ -238,68 +252,65 @@ export function TracksGrid({ tracks }: { tracks: TrackMeta[] }) {
                 whileTap={{ scale: 0.99 }}
               >
                 <Link href={`/trilha/${track.slug}`} className="group block h-full">
-                  <Card
-                    variant="default"
-                    radius="xl"
-                    hoverable
-                    className="h-full p-5 sm:p-6 flex flex-col justify-between gap-5 transition group-hover:border-brand"
-                  >
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5">
-                          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-brand-soft-foreground border border-brand-border">
-                            <Icon className="h-5 w-5" aria-hidden="true" />
-                          </span>
-                          <Badge
-                            variant="neutral"
-                            className="px-2.5 py-1 text-xs font-medium"
-                          >
-                            {track.badge}
-                          </Badge>
+                  <SpotlightCard className="h-full rounded-2xl p-5 sm:p-6 group-hover:border-brand">
+                    <div className="flex h-full flex-col justify-between gap-5">
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5">
+                            <span className="tech-spring-hover flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-brand-soft-foreground border border-brand-border group-hover:scale-105 group-hover:-rotate-3">
+                              <Icon className="h-5 w-5" aria-hidden="true" />
+                            </span>
+                            <Badge
+                              variant="neutral"
+                              className="px-2.5 py-1 text-xs font-medium"
+                            >
+                              {track.badge}
+                            </Badge>
+                          </div>
+                          <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-brand" />
                         </div>
-                        <ArrowRight className="h-4 w-4 text-muted-foreground transition group-hover:translate-x-1 group-hover:text-brand" />
+
+                        <div>
+                          <h3 className="text-base sm:text-lg font-bold text-foreground">
+                            {track.title}
+                          </h3>
+                          <p className="mt-1 text-xs sm:text-sm leading-relaxed text-muted-foreground">
+                            {track.description}
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap gap-1.5 pt-1">
+                          {tags.map((tag) => (
+                            <span
+                              key={tag}
+                              className="rounded-md border border-border bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
                       </div>
 
-                      <div>
-                        <h3 className="text-base sm:text-lg font-bold text-foreground">
-                          {track.title}
-                        </h3>
-                        <p className="mt-1 text-xs sm:text-sm leading-relaxed text-muted-foreground">
-                          {track.description}
-                        </p>
-                      </div>
-
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="rounded-md border border-border bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
-                          >
-                            {tag}
+                      <div className="space-y-1.5 pt-3 border-t border-border">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="inline-flex items-center gap-1 font-medium text-muted-foreground">
+                            {pct === 100 && (
+                              <CheckCircle2 className="h-3.5 w-3.5 text-success" />
+                            )}
+                            {done} de {total} concluídos
                           </span>
-                        ))}
+                          <span className="font-semibold tabular-nums text-foreground">
+                            {pct}%
+                          </span>
+                        </div>
+                        <Progress
+                          value={pct}
+                          size="sm"
+                          tone={pct === 100 ? "success" : "primary"}
+                        />
                       </div>
                     </div>
-
-                    <div className="space-y-1.5 pt-3 border-t border-border">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="inline-flex items-center gap-1 font-medium text-muted-foreground">
-                          {pct === 100 && (
-                            <CheckCircle2 className="h-3.5 w-3.5 text-success" />
-                          )}
-                          {done} de {total} concluídos
-                        </span>
-                        <span className="font-semibold tabular-nums text-foreground">
-                          {pct}%
-                        </span>
-                      </div>
-                      <Progress
-                        value={pct}
-                        size="sm"
-                        tone={pct === 100 ? "success" : "primary"}
-                      />
-                    </div>
-                  </Card>
+                  </SpotlightCard>
                 </Link>
               </motion.div>
             );
