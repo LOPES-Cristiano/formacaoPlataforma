@@ -1,22 +1,63 @@
-export type TrackSlug = "java" | "js" | "html-css" | "web";
+import type { ExercisePracticalContext, TrackTopic } from "./track-curriculum";
+import type { ExerciseGuide } from "./exercise-guides";
+import type { ExerciseConcept } from "./exercise-concepts";
+
+export interface ExerciseSections {
+  /** Seção "Objetivo" do README */
+  objective: string;
+  /** Seção "Conceito (Aprenda antes de codar)" quando presente no README */
+  concept: string;
+  /** Seção "O que fazer" do README */
+  instructions: string;
+  /** Seção "Dica" quando presente no README */
+  hint: string;
+  /** Seção "Resultado esperado" do README (com texto + bloco de código) */
+  expected: string;
+}
+
+export type TrackSlug =
+  | "java"
+  | "js"
+  | "html-css"
+  | "web"
+  | "linux-terminal"
+  | "devops"
+  | "seguranca";
+
+export type TrackLanguage = "java" | "javascript" | "html" | "bash";
 
 export interface TrackMeta {
   slug: TrackSlug;
   title: string;
   description: string;
-  language: "java" | "javascript" | "html";
+  language: TrackLanguage;
   folder: string;
   exercisesDir: string;
   badge: string;
+}
+
+export interface ExerciseSummary {
+  slug: string;
+  number: number;
+  title: string;
+  topic: TrackTopic;
+  practicalContext: ExercisePracticalContext | null;
 }
 
 export interface ExerciseData {
   slug: string;
   number: number;
   title: string;
+  topic: TrackTopic;
+  practicalContext: ExercisePracticalContext | null;
+  guide: ExerciseGuide | null;
+  concepts: ExerciseConcept[];
+  sections: ExerciseSections;
   readme: string;
   steps: string[];
   expectedOutput?: string;
+  language?: TrackLanguage;
+  fixtures?: Record<string, string>;
   starterCode: string;
   starterCss?: string;
   starterJs?: string;
@@ -63,5 +104,32 @@ export const TRACKS: TrackMeta[] = [
     folder: "formacaoWeb",
     exercisesDir: "exercicios",
     badge: "25 exercícios",
+  },
+  {
+    slug: "linux-terminal",
+    title: "Linux & Terminal (Bash)",
+    description: "Linha de comando, arquivos, pipes, grep/sed/awk, permissões e shell scripting.",
+    language: "bash",
+    folder: "formacaoLinuxTerminal",
+    exercisesDir: "exercicios",
+    badge: "20 exercícios",
+  },
+  {
+    slug: "devops",
+    title: "DevOps & Infraestrutura",
+    description: "Variáveis de ambiente, logs, Dockerfile, Compose, CI/CD, healthcheck e deploy.",
+    language: "javascript",
+    folder: "formacaoDevops",
+    exercisesDir: "exercicios",
+    badge: "15 exercícios",
+  },
+  {
+    slug: "seguranca",
+    title: "Segurança & AppSec",
+    description: "Dados expostos, LGPD, defesa contra payloads (OWASP), cripto, JWT, forense e hardening.",
+    language: "javascript",
+    folder: "formacaoSeguranca",
+    exercisesDir: "exercicios",
+    badge: "20 exercícios",
   },
 ];
