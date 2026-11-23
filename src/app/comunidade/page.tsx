@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Check, Copy, Search, Users } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Search } from "lucide-react";
 import {
   Avatar,
   Badge,
@@ -94,10 +94,6 @@ export default function ComunidadePage() {
   return (
     <main className="mx-auto w-full w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
       <div>
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-brand-border bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-soft-foreground mb-2">
-          <Users className="h-3.5 w-3.5" />
-          Aprendizado Colaborativo
-        </div>
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
           Mural de Resoluções da Comunidade
         </h1>
