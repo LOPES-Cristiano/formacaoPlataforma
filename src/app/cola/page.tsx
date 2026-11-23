@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Lightbulb, Play, Search } from "lucide-react";
+import { Play, Search } from "lucide-react";
 import { Badge, Button, Card, SegmentedControl, State } from "lopes-ui";
 import { CHEATSHEETS } from "@/lib/cheatsheets-data";
 import { MarkdownDoc } from "@/components/MarkdownDoc";
@@ -28,10 +28,6 @@ export default function ColaDevPage() {
   return (
     <main className="mx-auto w-full w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
       <div>
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-brand-border bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-soft-foreground mb-2">
-          <Lightbulb className="h-3.5 w-3.5" />
-          Consulta Instantânea
-        </div>
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
           Cola Dev — Guia Rápido de Sintaxe
         </h1>
@@ -54,6 +50,9 @@ export default function ColaDevPage() {
               { value: "js", label: "JavaScript" },
               { value: "html-css", label: "HTML & CSS" },
               { value: "web", label: "Web & DOM" },
+              { value: "linux-terminal", label: "Linux & Bash" },
+              { value: "devops", label: "DevOps" },
+              { value: "seguranca", label: "Segurança" },
             ]}
           />
         </div>
@@ -101,7 +100,13 @@ export default function ColaDevPage() {
                         ? "JavaScript"
                         : item.track === "html-css"
                           ? "HTML & CSS"
-                          : "Web DOM"}
+                          : item.track === "web"
+                            ? "Web DOM"
+                            : item.track === "linux-terminal"
+                              ? "Linux & Bash"
+                              : item.track === "devops"
+                                ? "DevOps"
+                                : "Segurança"}
                   </Badge>
                   <Badge variant="neutral" className="px-2 py-0.5 text-[11px]">
                     {item.category}
