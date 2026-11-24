@@ -193,7 +193,7 @@ System.out.println(resultado);`,
     category: "Conceito",
     tracks: ["java"],
     keywords: [/classe|objeto|\bnew\b|pessoa|carro|getter|setter|composi/i],
-    exerciseNumbers: [2, 37, 38, 39, 40, 41, 42, 43, 44, 49, 50],
+    exerciseNumbers: [37, 38, 39, 40, 41, 42, 43, 44, 49, 50],
     shortMeaning: "Moldes (classes) que criam instâncias (objetos) com atributos e comportamentos.",
     meaning:
       "Uma **classe** define os dados (atributos) e ações (métodos) de uma entidade (como `Pessoa` ou `Carro`). Com `new`, você cria um **objeto** real na memória.",
