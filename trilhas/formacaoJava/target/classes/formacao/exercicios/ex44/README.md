@@ -1,4 +1,4 @@
-﻿# Exercício 44 — Contar Carros Ligados
+# Exercício 44 — Contar Carros Ligados
 
 ## 🎯 Objetivo
 Contar objetos que atendem a um critério.
