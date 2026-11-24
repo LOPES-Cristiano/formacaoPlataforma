@@ -18,6 +18,8 @@ import {
 } from "@/lib/challenges-bank";
 import { usePlatform } from "@/context/PlatformContext";
 import { SpotlightCard } from "@/components/tech/SpotlightCard";
+import { InlineCodeChallengeCard } from "@/components/InlineCodeChallengeCard";
+import { SmartReviewWidget } from "@/components/SmartReviewWidget";
 
 const CATEGORY_META: Record<
   ChallengeCategory,
@@ -66,12 +68,21 @@ export default function DesafiosPage() {
     }
   }
 
+  function handleResetAnswer(itemId: string) {
+    setRespostas((prev) => {
+      if (!(itemId in prev)) return prev;
+      const next = { ...prev };
+      delete next[itemId];
+      return next;
+    });
+  }
+
   const totalAcertos = CHALLENGES_BANK.filter(
     (item) => solvedChallenges[item.id] !== undefined
   ).length;
 
   return (
-    <main className="mx-auto w-full w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+    <main className="mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-20 md:pb-8 space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
@@ -88,6 +99,9 @@ export default function DesafiosPage() {
           {totalAcertos} de {CHALLENGES_BANK.length} resolvidos
         </Badge>
       </div>
+
+      {/* Reforço Inteligente (Revisão de 3 min) */}
+      <SmartReviewWidget />
 
       {/* Filtros */}
       <div className="flex flex-col gap-3">
@@ -150,11 +164,25 @@ export default function DesafiosPage() {
       {/* Grid de Desafios */}
       <div className="grid gap-4 md:grid-cols-2">
         {filtrados.map((item) => {
+          const selected = respostas[item.id] ?? solvedChallenges[item.id];
+          const isSolved = solvedChallenges[item.id] !== undefined;
+
+          if (item.category === "complete") {
+            return (
+              <InlineCodeChallengeCard
+                key={item.id}
+                item={item}
+                selected={selected}
+                isSolved={isSolved}
+                onAnswer={handleAnswer}
+                onReset={handleResetAnswer}
+              />
+            );
+          }
+
           const meta = CATEGORY_META[item.category];
           const diffMeta = DIFFICULTY_META[item.difficulty];
           const Icon = meta.icon;
-          const selected = respostas[item.id] ?? solvedChallenges[item.id];
-          const isSolved = solvedChallenges[item.id] !== undefined;
 
           return (
             <SpotlightCard
