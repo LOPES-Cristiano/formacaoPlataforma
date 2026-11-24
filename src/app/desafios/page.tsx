@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import {
   Bug,
   CheckCircle2,
+  Eye,
   HelpCircle,
   Puzzle,
   XCircle,
@@ -28,6 +29,7 @@ const CATEGORY_META: Record<
   fixacao: { label: "Fixação", icon: HelpCircle },
   complete: { label: "Complete o Código", icon: Puzzle },
   erro: { label: "Caça ao Bug", icon: Bug },
+  previsao: { label: "Previsão de Saída", icon: Eye },
 };
 
 const DIFFICULTY_META: Record<
@@ -116,6 +118,7 @@ export default function DesafiosPage() {
                 { value: "fixacao", label: "Fixação" },
                 { value: "complete", label: "Complete o Código" },
                 { value: "erro", label: "Caça ao Bug" },
+                { value: "previsao", label: "Previsão de Saída" },
               ]}
             />
           </div>
