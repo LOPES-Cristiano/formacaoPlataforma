@@ -1,4 +1,4 @@
-﻿# Exercício 37 — Alterando Atributos de Pessoa
+# Exercício 37 — Alterando Atributos de Pessoa
 
 ## 🎯 Objetivo
 Usar setters e getters da classe Pessoa.
