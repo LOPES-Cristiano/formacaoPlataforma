@@ -271,6 +271,91 @@ export const MISSION_PROJECTS: Record<TrackSlug, MissionProject> = {
     estimatedHours: 6,
     difficulty: "Avançado",
   },
+  introducao: {
+    id: "capstone-introducao-mapa-sistema",
+    trackSlug: "introducao",
+    title: "Mapa de um Sistema Real + Algoritmo Documentado",
+    subtitle: "Descrever Frontend, Backend, Banco de Dados e o algoritmo de negócio de um aplicativo do seu cotidiano — sem código",
+    scenario:
+      "Escolha um aplicativo que você usa toda semana (delivery, banco digital, transporte ou streaming) e documente como ele funciona por baixo dos panos usando os modelos mentais da Etapa 0.",
+    requirements: [
+      "Identificar claramente o que é Frontend, Backend e Banco de Dados no sistema escolhido.",
+      "Explicar um fluxo completo Cliente → DNS → Servidor HTTP → Resposta JSON (incluindo um caso de erro 404 ou 403).",
+      "Escrever em pseudocódigo (ou fluxograma) uma regra de negócio do sistema com Entrada, Processamento (com SE/SENÃO) e Saída.",
+      "Documentar 3 casos de teste de mesa (abaixo, exatamente igual e acima do limite).",
+    ],
+    deliverables: [
+      "Repositório ou documento Markdown no GitHub (`README.md`) com as 4 seções acima",
+      "Diagrama simples em texto ou Mermaid do fluxo do sistema",
+    ],
+    estimatedHours: 2,
+    difficulty: "Iniciante",
+  },
+  "git-github": {
+    id: "capstone-git-github-workflow",
+    trackSlug: "git-github",
+    title: "Repositório Colaborativo com Branches, PR e Release",
+    subtitle: "Fluxo completo de versionamento profissional com resolução de conflito e tags semânticas",
+    scenario:
+      "Simule o repositório de uma squad criando uma branch de feature, resolvendo um conflito de merge e publicando a release v1.0.0 com README e .gitignore.",
+    requirements: [
+      "Criar `.gitignore`, `README.md` e pelo menos 2 branches de feature integradas via Pull Request.",
+      "Documentar no README como foi resolvido um conflito de merge real ou simulado.",
+      "Publicar a tag semântica `v1.0.0`.",
+    ],
+    deliverables: ["Link do repositório GitHub com histórico de commits limpo e PRs fechados"],
+    estimatedHours: 3,
+    difficulty: "Iniciante",
+  },
+  "http-apis": {
+    id: "capstone-http-apis-client",
+    trackSlug: "http-apis",
+    title: "Cliente Consumidor de API REST com Tratamento de Erros",
+    subtitle: "Consumo de endpoints paginados com tratamento de status 200, 401, 403, 404 e 500",
+    scenario:
+      "Construa um cliente web ou CLI que consome uma API REST pública, aplica filtros por query string e exibe mensagens amigáveis para cada classe de erro HTTP.",
+    requirements: [
+      "Consumir pelo menos 2 endpoints com Path e Query Parameters.",
+      "Tratar explicitamente erros de rede, 404 e 5xx.",
+      "Documentar os contratos no README com exemplos de requisição e resposta JSON.",
+    ],
+    deliverables: ["Repositório GitHub com código-fonte e exemplos de chamadas REST"],
+    estimatedHours: 4,
+    difficulty: "Intermediário",
+  },
+  "spring-boot": {
+    id: "capstone-spring-boot-api-comercial",
+    trackSlug: "spring-boot",
+    title: "API Comercial Completa (Java & Spring Boot)",
+    subtitle: "Clientes, produtos, estoque transacional, pedidos, usuários, JWT e RBAC",
+    scenario:
+      "Desenvolva a API comercial especificada na Etapa 3 do roadmap: cadastro de produtos/estoque, criação de pedidos com baixa atômica de saldo, autenticação JWT e testes automatizados.",
+    requirements: [
+      "Endpoints REST com DTOs/Records e Bean Validation.",
+      "Tratamento global de exceções (`@ControllerAdvice`) e baixa transacional de estoque sem saldo negativo.",
+      "Autenticação JWT + controle de acesso RBAC (ADMIN vs USER).",
+      "Testes unitários/integração cobrindo a regra de estoque e documentação OpenAPI.",
+    ],
+    deliverables: ["Repositório GitHub com Dockerfile, OpenAPI e suíte de testes passando"],
+    estimatedHours: 12,
+    difficulty: "Avançado",
+  },
+  "react-nextjs": {
+    id: "capstone-react-nextjs-admin",
+    trackSlug: "react-nextjs",
+    title: "Interface Administrativa Full-Featured (React & Next.js)",
+    subtitle: "Dashboard com autenticação, tabelas filtráveis, formulários validados e acessibilidade",
+    scenario:
+      "Construa uma interface administrativa em Next.js App Router consumindo uma API REST com foco em acessibilidade, performance e boa UX em desktop e mobile.",
+    requirements: [
+      "Autenticação e proteção de rotas no App Router.",
+      "Tabela com busca, filtros, paginação e formulário com validação.",
+      "Separação clara entre Server Components e Client Components.",
+    ],
+    deliverables: ["Repositório GitHub + URL de deploy (Vercel)"],
+    estimatedHours: 12,
+    difficulty: "Avançado",
+  },
 };
 
 export function getProjectSubmissions(): Record<string, ProjectSubmission> {
