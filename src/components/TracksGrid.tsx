@@ -9,9 +9,12 @@ import {
   Braces,
   CheckCircle2,
   Coffee,
+  Compass,
   Database,
   Flame,
+  GitBranch,
   Globe,
+  Layers,
   Layout,
   Map as MapIcon,
   Network,
@@ -41,6 +44,11 @@ import { TechBentoSection } from "@/components/tech/TechBentoSection";
 import { HomeDashboardSection } from "@/components/HomeDashboardSection";
 
 const TRACK_ICONS: Record<string, typeof Coffee> = {
+  introducao: Compass,
+  "git-github": GitBranch,
+  "http-apis": Globe,
+  "spring-boot": Server,
+  "react-nextjs": Layers,
   java: Coffee,
   js: Braces,
   "html-css": Layout,
@@ -55,6 +63,11 @@ const TRACK_ICONS: Record<string, typeof Coffee> = {
 };
 
 const TRACK_TAGS: Record<string, string[]> = {
+  introducao: ["Sem código", "Computador", "HTTP & Redes", "Lógica"],
+  "git-github": ["Commits", "Branches", "Conflitos", "Pull Request"],
+  "http-apis": ["REST", "Status HTTP", "JWT & CORS", "OpenAPI"],
+  "spring-boot": ["IoC/DI", "Records", "Transações", "RBAC"],
+  "react-nextjs": ["TypeScript", "Hooks", "App Router", "Dashboard"],
   java: ["JDK 25", "POO", "Streams", "Records"],
   js: ["Node.js", "Arrays", "Async/Await", "Funções"],
   "html-css": ["Semântica", "Flexbox", "CSS Grid", "Animações"],
@@ -300,8 +313,15 @@ export function TracksGrid({ tracks }: { tracks: TrackMeta[] }) {
               </Button>
             )}
             <Link
-              href="/comunidade"
+              href="/diagnostico"
               className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
+            >
+              Fazer avaliação diagnóstica
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+            <Link
+              href="/comunidade"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-brand hover:underline"
             >
               Ver resoluções da comunidade
               <ArrowRight className="h-3.5 w-3.5" />
@@ -353,6 +373,14 @@ export function TracksGrid({ tracks }: { tracks: TrackMeta[] }) {
                             >
                               {track.badge}
                             </Badge>
+                            {track.prerequisites && track.prerequisites.length > 0 && (
+                              <Badge
+                                variant="neutral"
+                                className="px-2 py-0.5 text-[10px] font-medium"
+                              >
+                                Pré-req: {track.prerequisites.join(", ")}
+                              </Badge>
+                            )}
                           </div>
                           <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-brand" />
                         </div>
