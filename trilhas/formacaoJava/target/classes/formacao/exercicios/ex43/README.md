@@ -1,4 +1,4 @@
-﻿# Exercício 43 — Pessoa com Carro
+# Exercício 43 — Pessoa com Carro
 
 ## 🎯 Objetivo
 Associar objetos na prática.
