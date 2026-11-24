@@ -1,4 +1,4 @@
-﻿# Exercício 41 — Validar Velocidade do Carro
+# Exercício 41 — Validar Velocidade do Carro
 
 ## 🎯 Objetivo
 Criar lógica condicional usando atributos de Carro.
