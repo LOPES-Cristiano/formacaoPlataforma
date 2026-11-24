@@ -1,6 +1,11 @@
-export type ChallengeCategory = "fixacao" | "complete" | "erro";
+export type ChallengeCategory = "fixacao" | "complete" | "erro" | "previsao";
 export type ChallengeDifficulty = "facil" | "medio" | "dificil" | "especialista";
 export type ChallengeTrack =
+  | "introducao"
+  | "git-github"
+  | "http-apis"
+  | "spring-boot"
+  | "react-nextjs"
   | "java"
   | "js"
   | "html-css"
@@ -3081,5 +3086,124 @@ nomes.add("Carla");`,
     correctIndex: 0,
     explanation: "As factory methods `List.of`, `Set.of` e `Map.of` retornam coleções imutáveis e rejeitam qualquer mutação estrutural.",
     xp: 20,
+  },
+  // --- Por Baixo dos Panos & Previsão de Saída (sem executar) ---
+  {
+    id: "prev-java-integer-cache",
+    category: "previsao",
+    difficulty: "dificil",
+    track: "java",
+    title: "Por baixo dos panos: Integer Cache e Unboxing",
+    prompt: "Sem executar o código, qual será a saída exata considerando o cache padrão (-128 a 127) do OpenJDK?",
+    code: `Integer a = 128;
+Integer b = 128;
+int c = 128;
+
+System.out.println(a == b);
+System.out.println(a == c);
+System.out.println(a.equals(b));`,
+    options: [
+      "false, true, true",
+      "true, true, true",
+      "false, false, true",
+    ],
+    correctIndex: 0,
+    explanation: "128 está fora do Integer Cache (-128..127), então `a == b` compara duas referências distintas (false); `a == c` faz unboxing para `int` (true); `a.equals(b)` compara o valor (true).",
+    xp: 25,
+  },
+  {
+    id: "prev-java-string-pool",
+    category: "previsao",
+    difficulty: "medio",
+    track: "java",
+    title: "Por baixo dos panos: String Pool vs new String()",
+    prompt: "Qual é a saída exata do código abaixo?",
+    code: `String s1 = "Formacao";
+String s2 = "Formacao";
+String s3 = new String("Formacao");
+
+System.out.println(s1 == s2);
+System.out.println(s1 == s3);
+System.out.println(s1.equals(s3));`,
+    options: [
+      "true, false, true",
+      "true, true, true",
+      "false, false, true",
+    ],
+    correctIndex: 0,
+    explanation: "Literais idênticos compartilham o String Pool (`s1 == s2` é true), mas `new String(...)` aloca um novo objeto na Heap (`s1 == s3` é false). Use sempre `.equals()`.",
+    xp: 20,
+  },
+  {
+    id: "prev-js-event-loop",
+    category: "previsao",
+    difficulty: "dificil",
+    track: "js",
+    title: "Por baixo dos panos: Event Loop e Microtasks",
+    prompt: "Qual é a ordem exata impressa no console?",
+    code: `console.log("A");
+setTimeout(() => console.log("B"), 0);
+Promise.resolve().then(() => console.log("C"));
+console.log("D");`,
+    options: [
+      "A, D, C, B",
+      "A, B, C, D",
+      "A, C, D, B",
+    ],
+    correctIndex: 0,
+    explanation: "Código síncrono roda primeiro (A, D), depois a fila de Microtasks de Promises (C) e só então a fila de Macrotasks como `setTimeout` (B).",
+    xp: 25,
+  },
+  {
+    id: "prev-js-coercion",
+    category: "previsao",
+    difficulty: "medio",
+    track: "js",
+    title: "Por baixo dos panos: Coerção de Tipos em JavaScript",
+    prompt: "O que o JavaScript imprime nas 3 linhas abaixo?",
+    code: `console.log("5" + 2);
+console.log("5" - 2);
+console.log(0 == false, 0 === false);`,
+    options: [
+      `"52", 3, true false`,
+      `7, 3, false false`,
+      `"52", "52", true true`,
+    ],
+    correctIndex: 0,
+    explanation: "O operador `+` com string concatena (`\"52\"`), enquanto `-` converte para número (`3`). `==` faz coerção (`0 == false` é true); prefira sempre `===`.",
+    xp: 20,
+  },
+  {
+    id: "prev-java-bigdecimal",
+    category: "previsao",
+    difficulty: "medio",
+    track: "spring-boot",
+    title: "Precisão financeira: double vs BigDecimal",
+    prompt: "Qual será o resultado de `0.1 + 0.2 == 0.3` em ponto flutuante (IEEE 754) no Java e JS?",
+    code: `System.out.println(0.1 + 0.2 == 0.3);`,
+    options: [
+      "false (gera 0.30000000000000004; para dinheiro use BigDecimal)",
+      "true (sempre exato)",
+      "Erro de compilação",
+    ],
+    correctIndex: 0,
+    explanation: "Números binários de ponto flutuante não representam 0.1 e 0.2 exatamente. Em sistemas financeiros/comerciais, use `BigDecimal` com String no construtor.",
+    xp: 20,
+  },
+  {
+    id: "prev-git-revert",
+    category: "fixacao",
+    difficulty: "facil",
+    track: "git-github",
+    title: "git revert vs git reset --hard em branch compartilhada",
+    prompt: "Por que `git revert` é mais seguro que `git reset --hard` após dar `git push` para a `main`?",
+    options: [
+      "`git revert` cria um novo commit desfazendo a alteração sem reescrever o histórico compartilhado",
+      "`git revert` apaga o repositório remoto inteiro",
+      "Não há diferença entre eles",
+    ],
+    correctIndex: 0,
+    explanation: "Reescrever commits já publicados quebra o histórico de todos os colegas. `git revert` preserva a auditoria criando um commit inverso.",
+    xp: 15,
   },
 ];
