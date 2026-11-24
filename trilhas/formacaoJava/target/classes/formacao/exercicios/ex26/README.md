@@ -1,4 +1,4 @@
-﻿# Exercício 26 — Soma dos Elementos do Array
+# Exercício 26 — Soma dos Elementos do Array
 
 ## 🎯 Objetivo
 Somar valores de um array.
