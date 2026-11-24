@@ -1,4 +1,4 @@
-﻿# Exercício 10 — Par ou Ímpar
+# Exercício 10 — Par ou Ímpar
 
 ## 🎯 Objetivo
 Combinar operador % com if/else.
