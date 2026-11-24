@@ -1,4 +1,4 @@
-﻿# Exercício 15 — Dia da Semana com switch
+# Exercício 15 — Dia da Semana com switch
 
 ## 🎯 Objetivo
 Usar a estrutura switch.
