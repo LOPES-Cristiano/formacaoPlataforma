@@ -42,6 +42,7 @@ const CATEGORY_LABELS: Record<ChallengeItem["category"], string> = {
   fixacao: "Fixação",
   complete: "Complete o Código",
   erro: "Encontre o Erro",
+  previsao: "Previsão de Saída",
 };
 
 const DIFFICULTY_LABELS: Record<ChallengeItem["difficulty"], string> = {
