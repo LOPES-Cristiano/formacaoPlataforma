@@ -15,6 +15,7 @@ import {
   Code2,
   Eye,
   FastForward,
+  FolderTree,
   Maximize2,
   Minimize2,
   Minus,
@@ -26,11 +27,18 @@ import {
   SplitSquareHorizontal,
   Square,
   Terminal,
+  X,
 } from "lucide-react";
 import { Badge, Button, Confirm, Kbd, KbdGroup, SplitPane, toast, useTheme } from "lopes-ui";
 import { usePlatform } from "@/context/PlatformContext";
 import { runBashScript } from "@/lib/bash-simulator";
+import { translateSandboxError } from "@/lib/error-translator";
 import type { DebugResult, DebugStep } from "@/lib/java-debugger";
+import { FileExplorerTree, type WorkspaceFile } from "@/components/FileExplorerTree";
+import {
+  registerMonacoLanguageEnhancements,
+  syncWorkspaceMonacoModels,
+} from "@/lib/monaco-completions";
 
 interface CodePlaygroundProps {
   language: "java" | "javascript" | "html" | "bash";
@@ -50,6 +58,92 @@ type WebTab = "html" | "css" | "js";
 const QUICK_SYMBOLS_CODE = ["{", "}", "(", ")", ";", "=", '"', "'", "[", "]", "=>", "|"];
 const QUICK_SYMBOLS_WEB = ["<", ">", "/", "=", '"', ":", ";", "{", "}", ".", "#", "-"];
 const FONT_SIZE_KEY = "formacao_editor_fontsize_v1";
+const MULTI_FILE_PREFIX = "FORMACAO_FILES_V1:";
+
+function getEntryFilePath(
+  language: "java" | "javascript" | "html" | "bash",
+  starterCode: string
+): string {
+  if (language === "java") {
+    const match = starterCode.match(/public\s+class\s+(\w+)/);
+    return `${match?.[1] ?? "Main"}.java`;
+  }
+  if (language === "html") return "index.html";
+  if (language === "bash") return "script.sh";
+  return "index.js";
+}
+
+function buildInitialWorkspaceFiles(
+  language: "java" | "javascript" | "html" | "bash",
+  starterCode: string,
+  starterCss?: string,
+  starterJs?: string,
+  fixtures?: Record<string, string>
+): WorkspaceFile[] {
+  const entryPath = getEntryFilePath(language, starterCode);
+  const list: WorkspaceFile[] = [{ path: entryPath, content: starterCode, isEntry: true }];
+
+  if (language === "html") {
+    if (starterCss !== undefined) {
+      list.push({ path: "style.css", content: starterCss });
+    }
+    if (starterJs !== undefined) {
+      list.push({ path: "script.js", content: starterJs });
+    }
+  }
+
+  if (fixtures) {
+    for (const key of Object.keys(fixtures).sort()) {
+      if (key === "__modes__") continue;
+      list.push({ path: key, content: fixtures[key] ?? "", readOnly: true });
+    }
+  }
+
+  return list;
+}
+
+function buildNewFileTemplate(filePath: string): string {
+  const parts = filePath.split("/").filter(Boolean);
+  const fileName = parts[parts.length - 1] ?? filePath;
+  const folderParts = parts.slice(0, -1);
+
+  if (fileName.endsWith(".java")) {
+    const rawName = fileName.replace(/\.java$/i, "").replace(/[^a-zA-Z0-9_]/g, "");
+    const className = rawName ? rawName[0].toUpperCase() + rawName.slice(1) : "NovaClasse";
+    const pkgLine = folderParts.length > 0 ? `package ${folderParts.join(".")};\n\n` : "";
+    return `${pkgLine}public class ${className} {\n    \n}\n`;
+  }
+  if (fileName.endsWith(".js") || fileName.endsWith(".mjs")) {
+    return `// ${fileName}\n`;
+  }
+  if (fileName.endsWith(".css")) {
+    return `/* ${fileName} */\n`;
+  }
+  if (fileName.endsWith(".html")) {
+    return `<!-- ${fileName} -->\n`;
+  }
+  if (fileName.endsWith(".sh")) {
+    return `#!/bin/bash\n`;
+  }
+  return "";
+}
+
+function getMonacoLanguageForPath(
+  filePath: string,
+  fallbackLanguage: "java" | "javascript" | "html" | "bash"
+): string {
+  const lower = filePath.toLowerCase();
+  if (lower.endsWith(".java")) return "java";
+  if (lower.endsWith(".js") || lower.endsWith(".mjs")) return "javascript";
+  if (lower.endsWith(".ts")) return "typescript";
+  if (lower.endsWith(".html")) return "html";
+  if (lower.endsWith(".css")) return "css";
+  if (lower.endsWith(".json")) return "json";
+  if (lower.endsWith(".yml") || lower.endsWith(".yaml")) return "yaml";
+  if (lower.endsWith(".sh")) return "shell";
+  if (fallbackLanguage === "bash") return "shell";
+  return fallbackLanguage;
+}
 
 function buildWebSrcDoc(html: string, css: string, js: string): string {
   const safeCss = css.replace(/<\/style/gi, "<\\/style");
@@ -109,40 +203,18 @@ function normalizeOutput(text: string): string {
     .trim();
 }
 
-function formatExecutionError(raw: string): string {
+function formatExecutionError(raw: string, language?: string): string {
   const cleaned = raw
     .replace(/\/tmp\/sandbox-[^/]+\//g, "")
     .replace(/[A-Za-z]:\\[^\s:]+\\formacao-exec-[^\\]+\\/g, "")
     .trim();
 
-  const lower = cleaned.toLowerCase();
-  let tip = "";
-
-  if (lower.includes("reached end of file while parsing")) {
-    tip = "💡 Dica: Faltou fechar alguma chave `}` no seu código. Confira se toda `{` tem uma `}` correspondente.";
-  } else if (lower.includes("';' expected")) {
-    tip = "💡 Dica: Faltou ponto e vírgula `;` no final da instrução na linha indicada.";
-  } else if (lower.includes("cannot find symbol")) {
-    tip = "💡 Dica: Variável, método ou classe não encontrada. Verifique a ortografia (Java diferencia maiúsculas de minúsculas) e se o `import` foi feito (ex: `import java.util.ArrayList;`).";
-  } else if (lower.includes("incompatible types")) {
-    tip = "💡 Dica: Tipos incompatíveis. Verifique se você não está tentando guardar um `double` em um `int` (use cast `(int)`) ou uma `String` em um número.";
-  } else if (lower.includes("missing return statement")) {
-    tip = "💡 Dica: Seu método declara um tipo de retorno (não é `void`), mas algum caminho não tem `return`.";
-  } else if (lower.includes("nullpointerexception")) {
-    tip = "💡 Dica: Você tentou usar um objeto que está `null` (ainda não foi criado com `new`).";
-  } else if (lower.includes("indexoutofbounds") || lower.includes("arrayindexoutofbounds")) {
-    tip = "💡 Dica: Índice fora dos limites do array/lista! Lembre que os índices vão de `0` até `length - 1` (use `<`, não `<=`).";
-  } else if (lower.includes("is not defined")) {
-    tip = "💡 Dica: Variável ou função não definida. Confira se você declarou com `const`/`let` antes de usar e se o nome está escrito exatamente igual.";
-  } else if (lower.includes("assignment to constant variable")) {
-    tip = "💡 Dica: Você tentou alterar o valor de uma variável `const`. Troque `const` por `let` se esse valor precisar mudar (como contadores e somas).";
-  } else if (lower.includes("cannot read properties of undefined") || lower.includes("cannot read properties of null")) {
-    tip = "💡 Dica: Você tentou acessar uma propriedade de algo que veio vazio (`undefined` ou `null`). Confira o seletor ou se o item existe no array.";
-  } else if (lower.includes("unexpected token") || lower.includes("syntaxerror")) {
-    tip = "💡 Dica: Erro de sintaxe. Verifique parênteses `()`, chaves `{}` ou aspas abertas.";
+  const friendly = translateSandboxError(cleaned, language);
+  if (friendly) {
+    return `${cleaned}\n\n💡 ${friendly.title}: ${friendly.explanation}\n👉 Como corrigir: ${friendly.tip}`;
   }
 
-  return tip ? `${cleaned}\n\n${tip}` : cleaned;
+  return cleaned;
 }
 
 export function CodePlayground({
@@ -166,16 +238,31 @@ export function CodePlayground({
   const hasCssTab = isWeb && starterCss !== undefined;
   const hasJsTab = isWeb && starterJs !== undefined;
 
-  const visibleFixtureKeys = useMemo(
-    () => Object.keys(fixtures ?? {}).filter((k) => k !== "__modes__").sort(),
-    [fixtures]
+  const entryFilePath = useMemo(
+    () => getEntryFilePath(language, starterCode),
+    [language, starterCode]
   );
 
-  const [code, setCode] = useState(starterCode);
-  const [cssCode, setCssCode] = useState(starterCss ?? "");
-  const [jsCode, setJsCode] = useState(starterJs ?? "");
-  const [webTab, setWebTab] = useState<WebTab>("html");
-  const [activeFixture, setActiveFixture] = useState<string | null>(null);
+  const defaultExtension = useMemo(() => {
+    if (isJava) return ".java";
+    if (isBash) return ".sh";
+    if (isWeb) return ".html";
+    return ".js";
+  }, [isBash, isJava, isWeb]);
+
+  const initialFiles = useMemo(
+    () => buildInitialWorkspaceFiles(language, starterCode, starterCss, starterJs, fixtures),
+    [fixtures, language, starterCode, starterCss, starterJs]
+  );
+
+  const [files, setFiles] = useState<WorkspaceFile[]>(initialFiles);
+  const [folders, setFolders] = useState<string[]>([]);
+  const [activePath, setActivePath] = useState<string>(entryFilePath);
+  const [openTabs, setOpenTabs] = useState<string[]>(() =>
+    initialFiles.filter((f) => !f.readOnly).map((f) => f.path)
+  );
+  const [explorerOpen, setExplorerOpen] = useState(false);
+
   const [output, setOutput] = useState("");
   const [hasError, setHasError] = useState(false);
   const [execDurationMs, setExecDurationMs] = useState<number | null>(null);
@@ -185,6 +272,19 @@ export function CodePlayground({
   const [mobileView, setMobileView] = useState<"editor" | "output">("editor");
   const [isDesktop, setIsDesktop] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const activeFile = useMemo(
+    () => files.find((f) => f.path === activePath) ?? files[0],
+    [activePath, files]
+  );
+  const entryFileObj = useMemo(
+    () => files.find((f) => f.isEntry) ?? files[0],
+    [files]
+  );
+  const code = entryFileObj?.content ?? starterCode;
+  const cssCode = files.find((f) => f.path === "style.css")?.content ?? "";
+  const jsCode = files.find((f) => f.path === "script.js")?.content ?? "";
+  const isReadOnlyActive = Boolean(activeFile?.readOnly);
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
@@ -206,9 +306,17 @@ export function CodePlayground({
   const [debugAutoPlaying, setDebugAutoPlaying] = useState(false);
 
   const runRef = useRef<() => void>(() => {});
+  const filesRef = useRef<WorkspaceFile[]>(files);
   const editorInstanceRef = useRef<Parameters<OnMount>[0] | null>(null);
   const monacoInstanceRef = useRef<Parameters<OnMount>[1] | null>(null);
   const decorationsRef = useRef<string[]>([]);
+
+  useEffect(() => {
+    filesRef.current = files;
+    if (monacoInstanceRef.current) {
+      syncWorkspaceMonacoModels(monacoInstanceRef.current, files, activePath);
+    }
+  }, [activePath, files]);
 
   const exerciseKey = trilhaSlug && exercicioSlug ? `${trilhaSlug}:${exercicioSlug}` : null;
   const draftStorageKey = exerciseKey ? `formacao_draft_v1_${exerciseKey}` : null;
@@ -241,10 +349,13 @@ export function CodePlayground({
 
   // Hidrata rascunho local ou código enviado anteriormente
   useEffect(() => {
+    const defaultTabs = initialFiles.filter((f) => !f.readOnly).map((f) => f.path);
+
     if (!exerciseKey) {
-      setCode(starterCode);
-      setCssCode(starterCss ?? "");
-      setJsCode(starterJs ?? "");
+      setFiles(initialFiles);
+      setFolders([]);
+      setActivePath(entryFilePath);
+      setOpenTabs(defaultTabs);
       return;
     }
     if (hydratedKey === exerciseKey) return;
@@ -259,43 +370,105 @@ export function CodePlayground({
     }
 
     if (rawSource) {
+      if (rawSource.startsWith(MULTI_FILE_PREFIX)) {
+        try {
+          const parsed = JSON.parse(rawSource.slice(MULTI_FILE_PREFIX.length)) as {
+            files?: { path: string; content: string }[];
+            folders?: string[];
+          };
+          if (Array.isArray(parsed.files) && parsed.files.length > 0) {
+            const readOnlyFixtures = initialFiles.filter((f) => f.readOnly);
+            const restoredFiles: WorkspaceFile[] = parsed.files.map((pf) => ({
+              path: pf.path,
+              content: pf.content,
+              isEntry: pf.path === entryFilePath,
+            }));
+            if (!restoredFiles.some((f) => f.path === entryFilePath)) {
+              restoredFiles.unshift({
+                path: entryFilePath,
+                content: starterCode,
+                isEntry: true,
+              });
+            }
+            setFiles([...restoredFiles, ...readOnlyFixtures]);
+            setFolders(Array.isArray(parsed.folders) ? parsed.folders : []);
+            setActivePath(entryFilePath);
+            setOpenTabs(restoredFiles.map((f) => f.path));
+            setHydratedKey(exerciseKey);
+            return;
+          }
+        } catch {
+          // fallback para formato simples
+        }
+      }
+
       if (isWeb && rawSource.includes("<!-- FORMACAO_CSS -->")) {
         const [savedHtml, rest] = rawSource.split("<!-- FORMACAO_CSS -->");
         const [savedCssPart, savedJsPart] = (rest ?? "").split("<!-- FORMACAO_JS -->");
-        setCode(savedHtml ?? starterCode);
-        if (savedCssPart !== undefined) setCssCode(savedCssPart);
-        if (savedJsPart !== undefined) setJsCode(savedJsPart);
+        setFiles(
+          initialFiles.map((f) => {
+            if (f.path === entryFilePath) return { ...f, content: savedHtml ?? starterCode };
+            if (f.path === "style.css" && savedCssPart !== undefined) {
+              return { ...f, content: savedCssPart };
+            }
+            if (f.path === "script.js" && savedJsPart !== undefined) {
+              return { ...f, content: savedJsPart };
+            }
+            return f;
+          })
+        );
       } else {
-        setCode(rawSource);
+        setFiles(
+          initialFiles.map((f) => (f.path === entryFilePath ? { ...f, content: rawSource! } : f))
+        );
       }
+      setFolders([]);
+      setActivePath(entryFilePath);
+      setOpenTabs(defaultTabs);
       setHydratedKey(exerciseKey);
     } else {
-      setCode(starterCode);
-      setCssCode(starterCss ?? "");
-      setJsCode(starterJs ?? "");
+      setFiles(initialFiles);
+      setFolders([]);
+      setActivePath(entryFilePath);
+      setOpenTabs(defaultTabs);
       setHydratedKey(exerciseKey);
     }
   }, [
     draftStorageKey,
+    entryFilePath,
     exerciseKey,
     hydratedKey,
+    initialFiles,
     isWeb,
     savedProgress?.codigo_enviado,
     starterCode,
-    starterCss,
-    starterJs,
   ]);
 
+  const editableFiles = useMemo(() => files.filter((f) => !f.readOnly), [files]);
+
+  const hasExtraWorkspaceFiles = useMemo(() => {
+    if (folders.length > 0) return true;
+    const basePaths = new Set(initialFiles.filter((f) => !f.readOnly).map((f) => f.path));
+    return editableFiles.some((f) => !basePaths.has(f.path));
+  }, [editableFiles, folders.length, initialFiles]);
+
   const serializedSubmission = useMemo(() => {
+    if (hasExtraWorkspaceFiles) {
+      return `${MULTI_FILE_PREFIX}${JSON.stringify({
+        files: editableFiles.map((f) => ({ path: f.path, content: f.content })),
+        folders,
+      })}`;
+    }
     if (!isWeb) return code;
     if (!hasCssTab && !hasJsTab) return code;
     return `${code}<!-- FORMACAO_CSS -->${cssCode}<!-- FORMACAO_JS -->${jsCode}`;
-  }, [code, cssCode, hasCssTab, hasJsTab, isWeb, jsCode]);
+  }, [code, cssCode, editableFiles, folders, hasCssTab, hasExtraWorkspaceFiles, hasJsTab, isWeb, jsCode]);
 
   // Auto-save contínuo de rascunho local (debounced 650ms)
   useEffect(() => {
     if (!draftStorageKey) return;
     const isUnchanged =
+      !hasExtraWorkspaceFiles &&
       code === starterCode &&
       cssCode === (starterCss ?? "") &&
       jsCode === (starterJs ?? "");
@@ -316,7 +489,17 @@ export function CodePlayground({
     }, 650);
 
     return () => clearTimeout(timer);
-  }, [code, cssCode, draftStorageKey, jsCode, serializedSubmission, starterCode, starterCss, starterJs]);
+  }, [
+    code,
+    cssCode,
+    draftStorageKey,
+    hasExtraWorkspaceFiles,
+    jsCode,
+    serializedSubmission,
+    starterCode,
+    starterCss,
+    starterJs,
+  ]);
 
   const handleRun = useCallback(async () => {
     if (isWeb) {
@@ -334,7 +517,13 @@ export function CodePlayground({
       setMobileView("output");
       const t0 = performance.now();
       try {
-        const data = runBashScript(code, fixtures);
+        const mergedFixtures: Record<string, string> = { ...(fixtures ?? {}) };
+        for (const f of editableFiles) {
+          if (!f.isEntry) {
+            mergedFixtures[f.path] = f.content;
+          }
+        }
+        const data = runBashScript(code, mergedFixtures);
         setExecDurationMs(Math.max(1, Math.round(performance.now() - t0)));
         if (data.code !== 0 && data.stderr) {
           setHasError(true);
@@ -346,7 +535,7 @@ export function CodePlayground({
             : data.stdout || "(Sem saída no terminal)";
           setOutput(cleanOut);
           if (trilhaSlug && exercicioSlug) {
-            recordCodeExecution(trilhaSlug, exercicioSlug, code);
+            recordCodeExecution(trilhaSlug, exercicioSlug, serializedSubmission);
           }
         }
       } catch (err) {
@@ -369,7 +558,12 @@ export function CodePlayground({
       const res = await fetch("/api/execute", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ language, code }),
+        body: JSON.stringify({
+          language,
+          code,
+          entryFile: entryFilePath,
+          files: editableFiles.map((f) => ({ path: f.path, content: f.content })),
+        }),
       });
       const data = await res.json();
       setExecDurationMs(Math.round(performance.now() - t0));
@@ -388,7 +582,7 @@ export function CodePlayground({
           : data.stdout || "(Sem saída no console)";
         setOutput(cleanOut);
         if (trilhaSlug && exercicioSlug) {
-          recordCodeExecution(trilhaSlug, exercicioSlug, code);
+          recordCodeExecution(trilhaSlug, exercicioSlug, serializedSubmission);
         }
       }
     } catch {
@@ -397,7 +591,19 @@ export function CodePlayground({
     } finally {
       setRunning(false);
     }
-  }, [code, exercicioSlug, fixtures, isBash, isWeb, language, recordCodeExecution, serializedSubmission, trilhaSlug]);
+  }, [
+    code,
+    editableFiles,
+    entryFilePath,
+    exercicioSlug,
+    fixtures,
+    isBash,
+    isWeb,
+    language,
+    recordCodeExecution,
+    serializedSubmission,
+    trilhaSlug,
+  ]);
 
   useEffect(() => {
     runRef.current = handleRun;
@@ -420,6 +626,8 @@ export function CodePlayground({
   const handleEditorMount: OnMount = (editor, monaco) => {
     editorInstanceRef.current = editor;
     monacoInstanceRef.current = monaco;
+    registerMonacoLanguageEnhancements(monaco, () => filesRef.current);
+    syncWorkspaceMonacoModels(monaco, filesRef.current, activePath);
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
       runRef.current();
     });
@@ -496,7 +704,13 @@ export function CodePlayground({
       const res = await fetch("/api/execute", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ language: "java", code, mode: "debug" }),
+        body: JSON.stringify({
+          language: "java",
+          code,
+          mode: "debug",
+          entryFile: entryFilePath,
+          files: editableFiles.map((f) => ({ path: f.path, content: f.content })),
+        }),
       });
       const data = (await res.json()) as DebugResult;
       setExecDurationMs(Math.round(performance.now() - t0));
@@ -620,9 +834,10 @@ export function CodePlayground({
   }
 
   function handleReset() {
-    setCode(starterCode);
-    setCssCode(starterCss ?? "");
-    setJsCode(starterJs ?? "");
+    setFiles(initialFiles);
+    setFolders([]);
+    setActivePath(entryFilePath);
+    setOpenTabs(initialFiles.filter((f) => !f.readOnly).map((f) => f.path));
     setOutput("");
     setHasError(false);
     setExecDurationMs(null);
@@ -637,9 +852,72 @@ export function CodePlayground({
     toast.info("Código restaurado para o modelo original.");
   }
 
+  function handleSelectFile(filePath: string) {
+    setActivePath(filePath);
+    setOpenTabs((prev) => (prev.includes(filePath) ? prev : [...prev, filePath]));
+    setMobileView("editor");
+  }
+
+  function handleCreateFile(filePath: string) {
+    if (files.some((f) => f.path === filePath)) {
+      handleSelectFile(filePath);
+      return;
+    }
+    const parts = filePath.split("/").filter(Boolean);
+    if (parts.length > 1) {
+      const folderAcc: string[] = [];
+      let acc = "";
+      for (const p of parts.slice(0, -1)) {
+        acc = acc ? `${acc}/${p}` : p;
+        folderAcc.push(acc);
+      }
+      setFolders((prev) => Array.from(new Set([...prev, ...folderAcc])));
+    }
+    const newFile: WorkspaceFile = {
+      path: filePath,
+      content: buildNewFileTemplate(filePath),
+    };
+    setFiles((prev) => [...prev, newFile]);
+    setOpenTabs((prev) => [...prev, filePath]);
+    setActivePath(filePath);
+    setExplorerOpen(true);
+    setMobileView("editor");
+  }
+
+  function handleCreateFolder(folderPath: string) {
+    setFolders((prev) => (prev.includes(folderPath) ? prev : [...prev, folderPath]));
+    setExplorerOpen(true);
+  }
+
+  function handleDeleteFile(filePath: string) {
+    const target = files.find((f) => f.path === filePath);
+    if (!target || target.isEntry || target.readOnly) return;
+
+    const nextFiles = files.filter((f) => f.path !== filePath);
+    const nextTabs = openTabs.filter((t) => t !== filePath);
+    setFiles(nextFiles);
+    setOpenTabs(nextTabs.length > 0 ? nextTabs : [entryFilePath]);
+    if (activePath === filePath) {
+      setActivePath(nextTabs[nextTabs.length - 1] ?? entryFilePath);
+    }
+  }
+
+  function handleDeleteFolder(folderPath: string) {
+    setFolders((prev) => prev.filter((f) => f !== folderPath && !f.startsWith(`${folderPath}/`)));
+  }
+
+  function handleCloseTab(filePath: string) {
+    if (openTabs.length <= 1) return;
+    const nextTabs = openTabs.filter((t) => t !== filePath);
+    setOpenTabs(nextTabs);
+    if (activePath === filePath) {
+      setActivePath(nextTabs[nextTabs.length - 1] ?? entryFilePath);
+    }
+  }
+
   function insertSymbol(sym: string) {
     const editor = editorInstanceRef.current;
-    if (editor && !activeFixture) {
+    if (editor && !isReadOnlyActive) {
       const selection = editor.getSelection();
       if (selection) {
         editor.executeEdits("quick-symbol", [
@@ -653,46 +931,43 @@ export function CodePlayground({
         return;
       }
     }
-    if (isWeb && webTab === "css") {
-      setCssCode((prev) => `${prev}${sym}`);
-    } else if (isWeb && webTab === "js") {
-      setJsCode((prev) => `${prev}${sym}`);
-    } else {
-      setCode((prev) => `${prev}${sym}`);
-    }
+    if (isReadOnlyActive) return;
+    setFiles((prev) =>
+      prev.map((f) => (f.path === activePath ? { ...f, content: `${f.content}${sym}` } : f))
+    );
   }
 
-  const activeEditorLanguage = useMemo(() => {
-    if (activeFixture) {
-      if (activeFixture.endsWith(".json")) return "json";
-      if (activeFixture.endsWith(".yml") || activeFixture.endsWith(".yaml")) return "yaml";
-      if (activeFixture.endsWith(".sh")) return "shell";
-      if (activeFixture.endsWith(".js")) return "javascript";
-      return "plaintext";
-    }
-    if (isBash) return "shell";
-    if (!isWeb) return language;
-    return webTab === "css" ? "css" : webTab === "js" ? "javascript" : "html";
-  }, [activeFixture, isBash, isWeb, language, webTab]);
+  const activeEditorLanguage = useMemo(
+    () => getMonacoLanguageForPath(activePath, language),
+    [activePath, language]
+  );
 
-  const activeEditorValue = activeFixture
-    ? (fixtures?.[activeFixture] ?? "")
-    : !isWeb
-      ? code
-      : webTab === "css"
-        ? cssCode
-        : webTab === "js"
-          ? jsCode
-          : code;
+  const activeEditorValue = activeFile?.content ?? "";
 
   function handleEditorChange(val: string | undefined) {
-    if (activeFixture) return;
+    if (isReadOnlyActive) return;
     if (debugSteps) setDebugSteps(null);
     const safe = val ?? "";
-    if (!isWeb || webTab === "html") setCode(safe);
-    else if (webTab === "css") setCssCode(safe);
-    else setJsCode(safe);
+    setFiles((prev) => prev.map((f) => (f.path === activePath ? { ...f, content: safe } : f)));
   }
+
+  const extraWebCss = useMemo(
+    () =>
+      editableFiles
+        .filter((f) => f.path.endsWith(".css") && f.path !== "style.css")
+        .map((f) => f.content)
+        .join("\n"),
+    [editableFiles]
+  );
+
+  const extraWebJs = useMemo(
+    () =>
+      editableFiles
+        .filter((f) => f.path.endsWith(".js") && f.path !== "script.js")
+        .map((f) => f.content)
+        .join("\n"),
+    [editableFiles]
+  );
 
   const [webSrcDoc, setWebSrcDoc] = useState(() =>
     isWeb ? buildWebSrcDoc(starterCode, starterCss ?? "", starterJs ?? "") : ""
@@ -701,12 +976,15 @@ export function CodePlayground({
   useEffect(() => {
     if (!isWeb) return;
     const timer = window.setTimeout(() => {
-      setWebSrcDoc(buildWebSrcDoc(code, cssCode, jsCode));
+      const combinedCss = [cssCode, extraWebCss].filter(Boolean).join("\n");
+      const combinedJs = [jsCode, extraWebJs].filter(Boolean).join("\n");
+      setWebSrcDoc(buildWebSrcDoc(code, combinedCss, combinedJs));
     }, 240);
     return () => window.clearTimeout(timer);
-  }, [code, cssCode, isWeb, jsCode]);
+  }, [code, cssCode, extraWebCss, extraWebJs, isWeb, jsCode]);
 
-  const quickSymbols = isWeb && webTab !== "js" ? QUICK_SYMBOLS_WEB : QUICK_SYMBOLS_CODE;
+  const quickSymbols =
+    isWeb && !activePath.endsWith(".js") ? QUICK_SYMBOLS_WEB : QUICK_SYMBOLS_CODE;
 
   const outputMatchesExpected = useMemo(() => {
     if (!expectedOutput || !output || hasError || running) return null;
@@ -721,190 +999,78 @@ export function CodePlayground({
       className={`flex flex-col overflow-hidden border border-border bg-card shadow-[var(--shadow-card)] ${
         isFullscreen
           ? "fixed inset-0 z-50 h-dvh w-dvw rounded-none"
-          : "h-full min-h-0 lg:min-h-[460px] rounded-xl"
+          : "flex-1 h-full min-h-0 lg:min-h-[460px] rounded-md"
       }`}
     >
       {/* Top Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-muted/50 px-2.5 sm:px-3 py-1.5 sm:py-2 shrink-0">
         <div className="no-scrollbar flex items-center gap-1.5 sm:gap-2 overflow-x-auto max-w-full">
-          {isWeb && (hasCssTab || hasJsTab) ? (
-            <div className="inline-flex items-center gap-0.5 rounded-lg bg-surface p-0.5 border border-border shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  setWebTab("html");
-                  setMobileView("editor");
-                }}
-                className={`rounded-md px-2 sm:px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
-                  webTab === "html" && (isDesktop || mobileView === "editor")
-                    ? "bg-brand text-brand-foreground"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                index.html
-              </button>
-              {hasCssTab && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setWebTab("css");
-                    setMobileView("editor");
-                  }}
-                  className={`rounded-md px-2 sm:px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
-                    webTab === "css" && (isDesktop || mobileView === "editor")
-                      ? "bg-brand text-brand-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  style.css
-                </button>
-              )}
-              {hasJsTab && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setWebTab("js");
-                    setMobileView("editor");
-                  }}
-                  className={`rounded-md px-2 sm:px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
-                    webTab === "js" && (isDesktop || mobileView === "editor")
-                      ? "bg-brand text-brand-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  script.js
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  setWebSrcDoc(buildWebSrcDoc(code, cssCode, jsCode));
-                  setMobileView("output");
-                }}
-                className={`inline-flex items-center gap-1 rounded-md px-2 sm:px-2.5 py-1 text-xs font-medium transition cursor-pointer lg:hidden ${
-                  mobileView === "output"
-                    ? "bg-brand text-brand-foreground"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
+          <button
+            type="button"
+            onClick={() => setExplorerOpen((v) => !v)}
+            aria-expanded={explorerOpen}
+            title="Mostrar/ocultar árvore de arquivos temporários"
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
+              explorerOpen
+                ? "border-brand-border bg-brand-soft text-brand-soft-foreground font-semibold"
+                : "border-border bg-surface text-foreground hover:bg-surface-hover"
+            }`}
+          >
+            <FolderTree className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+            <span>Arquivos</span>
+            <span className="rounded bg-surface-muted px-1.5 py-0.2 font-mono text-[10px] text-muted-foreground tabular-nums">
+              {files.length}
+            </span>
+          </button>
+
+          <Badge variant="neutral" className="hidden lg:inline-flex px-2.5 py-1 text-[11px] uppercase font-mono">
+            <Code2 className="mr-1 h-3 w-3 inline" aria-hidden="true" />
+            {language === "java"
+              ? "Java 25"
+              : language === "javascript"
+                ? "Node.js"
+                : language === "html"
+                  ? "HTML / CSS / JS"
+                  : "Bash / Linux"}
+          </Badge>
+
+          <div className="inline-flex items-center gap-0.5 rounded-lg bg-surface p-0.5 border border-border lg:hidden">
+            <button
+              type="button"
+              onClick={() => setMobileView("editor")}
+              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
+                mobileView === "editor"
+                  ? "bg-brand text-brand-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Código</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (isWeb) {
+                  const combinedCss = [cssCode, extraWebCss].filter(Boolean).join("\n");
+                  const combinedJs = [jsCode, extraWebJs].filter(Boolean).join("\n");
+                  setWebSrcDoc(buildWebSrcDoc(code, combinedCss, combinedJs));
+                }
+                setMobileView("output");
+              }}
+              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
+                mobileView === "output"
+                  ? "bg-brand text-brand-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {isWeb ? (
                 <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Preview</span>
-              </button>
-            </div>
-          ) : isWeb ? (
-            <div className="inline-flex items-center gap-0.5 rounded-lg bg-surface p-0.5 border border-border shrink-0">
-              <button
-                type="button"
-                onClick={() => setMobileView("editor")}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
-                  isDesktop || mobileView === "editor"
-                    ? "bg-brand text-brand-foreground"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                index.html
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setWebSrcDoc(buildWebSrcDoc(code, cssCode, jsCode));
-                  setMobileView("output");
-                }}
-                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition cursor-pointer lg:hidden ${
-                  mobileView === "output"
-                    ? "bg-brand text-brand-foreground"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Preview</span>
-              </button>
-            </div>
-          ) : !isWeb && visibleFixtureKeys.length > 0 ? (
-            <div className="inline-flex items-center gap-1 rounded-lg bg-surface p-0.5 border border-border max-w-full overflow-x-auto">
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveFixture(null);
-                  setMobileView("editor");
-                }}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium transition cursor-pointer shrink-0 ${
-                  activeFixture === null && (isDesktop || mobileView === "editor")
-                    ? "bg-brand text-brand-foreground"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {isBash ? "script.sh" : "solucao.js"}
-              </button>
-              {visibleFixtureKeys.map((fileKey) => (
-                <button
-                  key={fileKey}
-                  type="button"
-                  onClick={() => {
-                    setActiveFixture(fileKey);
-                    setMobileView("editor");
-                  }}
-                  title="Arquivo de cenário (somente leitura)"
-                  className={`rounded-md px-2.5 py-1 text-xs font-mono transition cursor-pointer shrink-0 ${
-                    activeFixture === fileKey && (isDesktop || mobileView === "editor")
-                      ? "bg-brand text-brand-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {fileKey}
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={() => setMobileView("output")}
-                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition cursor-pointer shrink-0 lg:hidden ${
-                  mobileView === "output"
-                    ? "bg-brand text-brand-foreground"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
+              ) : (
                 <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Console</span>
-              </button>
-            </div>
-          ) : (
-            <div className="inline-flex items-center gap-1">
-              <Badge variant="neutral" className="hidden lg:inline-flex px-2.5 py-1 text-[11px] uppercase font-mono">
-                <Code2 className="mr-1 h-3 w-3 inline" aria-hidden="true" />
-                {language === "java"
-                  ? "Java 25"
-                  : language === "javascript"
-                    ? "Node.js"
-                    : "Bash / Linux"}
-              </Badge>
-              <div className="inline-flex items-center gap-0.5 rounded-lg bg-surface p-0.5 border border-border lg:hidden">
-                <button
-                  type="button"
-                  onClick={() => setMobileView("editor")}
-                  className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
-                    mobileView === "editor"
-                      ? "bg-brand text-brand-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Código</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMobileView("output")}
-                  className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
-                    mobileView === "output"
-                      ? "bg-brand text-brand-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Console</span>
-                </button>
-              </div>
-            </div>
-          )}
+              )}
+              <span>{isWeb ? "Preview" : "Console"}</span>
+            </button>
+          </div>
 
           {/* Font Size Controls */}
           <div className="hidden sm:inline-flex items-center rounded-lg border border-border bg-surface px-1 py-0.5">
@@ -1030,7 +1196,7 @@ export function CodePlayground({
       </div>
 
       {/* Mobile Quick-Insert Symbols Bar (only when editing code) */}
-      {mobileView === "editor" && !activeFixture && (
+      {mobileView === "editor" && !isReadOnlyActive && (
         <div className="no-scrollbar flex items-center gap-1 overflow-x-auto border-b border-border bg-surface px-2.5 py-1.5 lg:hidden shrink-0">
           {quickSymbols.map((sym) => (
             <button
@@ -1181,35 +1347,119 @@ export function CodePlayground({
       {/* Split Area: Editor (Esquerda) + Console / Preview (Direita) */}
       {(() => {
         const editorPane = (
-          <div className="relative w-full flex-1 min-h-0 lg:h-full lg:min-h-[360px]">
-            <div className="absolute inset-0">
-              <Editor
-                height="100%"
-                language={activeEditorLanguage}
-                theme={theme === "dark" ? "vs-dark" : "light"}
-                value={activeEditorValue}
-                onChange={handleEditorChange}
-                onMount={handleEditorMount}
-                options={{
-                  minimap: { enabled: false },
-                  glyphMargin: isDesktop ? isJava : isJava && Boolean(debugSteps),
-                  fontSize: isDesktop ? fontSize : Math.min(fontSize, 13),
-                  readOnly: Boolean(activeFixture),
-                  lineNumbersMinChars: isDesktop ? 3 : 2,
-                  lineDecorationsWidth: isDesktop ? 10 : 4,
-                  folding: isDesktop,
-                  overviewRulerLanes: isDesktop ? 2 : 0,
-                  overviewRulerBorder: isDesktop,
-                  scrollbar: {
-                    verticalScrollbarSize: isDesktop ? 10 : 6,
-                    horizontalScrollbarSize: isDesktop ? 10 : 6,
-                  },
-                  padding: { top: isDesktop ? 12 : 8, bottom: 16 },
-                  scrollBeyondLastLine: false,
-                  wordWrap: "on",
-                  automaticLayout: true,
-                }}
+          <div className="flex w-full flex-1 min-h-0 lg:h-full lg:min-h-[360px] overflow-hidden">
+            {explorerOpen && (
+              <FileExplorerTree
+                files={files}
+                folders={folders}
+                activePath={activePath}
+                defaultExtension={defaultExtension}
+                onSelectFile={handleSelectFile}
+                onCreateFile={handleCreateFile}
+                onCreateFolder={handleCreateFolder}
+                onDeleteFile={handleDeleteFile}
+                onDeleteFolder={handleDeleteFolder}
               />
+            )}
+
+            <div className="flex flex-1 min-w-0 flex-col">
+              {/* Open File Tabs Bar */}
+              <div className="no-scrollbar flex items-center gap-1 overflow-x-auto border-b border-border bg-surface-muted/30 px-2 py-1 shrink-0">
+                {openTabs.map((tabPath) => {
+                  const isTabActive = tabPath === activePath;
+                  const tabFile = files.find((f) => f.path === tabPath);
+                  const shortName = tabPath.split("/").pop() ?? tabPath;
+                  const canClose = openTabs.length > 1;
+                  return (
+                    <div
+                      key={tabPath}
+                      className={`group inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-mono transition ${
+                        isTabActive
+                          ? "border-brand-border bg-surface text-foreground font-semibold shadow-2xs"
+                          : "border-transparent text-muted-foreground hover:bg-surface-hover hover:text-foreground"
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setActivePath(tabPath)}
+                        title={tabPath}
+                        className="cursor-pointer truncate max-w-[140px]"
+                      >
+                        {shortName}
+                        {tabFile?.readOnly ? " (ro)" : ""}
+                      </button>
+                      {canClose && (
+                        <button
+                          type="button"
+                          onClick={() => handleCloseTab(tabPath)}
+                          aria-label={`Fechar aba ${shortName}`}
+                          className="rounded p-0.5 text-muted-foreground/70 hover:bg-surface-muted hover:text-foreground cursor-pointer"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={() => setExplorerOpen(true)}
+                  title="Abrir explorador para criar novo arquivo"
+                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-surface-hover hover:text-foreground transition cursor-pointer"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="relative flex-1 min-h-0">
+                <div className="absolute inset-0">
+                  <Editor
+                    height="100%"
+                    path={`file:///${activePath.replace(/^\/+/, "")}`}
+                    language={activeEditorLanguage}
+                    theme={theme === "dark" ? "vs-dark" : "light"}
+                    value={activeEditorValue}
+                    onChange={handleEditorChange}
+                    onMount={handleEditorMount}
+                    options={{
+                      minimap: { enabled: false },
+                      glyphMargin: isDesktop ? isJava : isJava && Boolean(debugSteps),
+                      fontSize: isDesktop ? fontSize : Math.min(fontSize, 13),
+                      readOnly: isReadOnlyActive,
+                      lineNumbersMinChars: isDesktop ? 3 : 2,
+                      lineDecorationsWidth: isDesktop ? 10 : 4,
+                      folding: isDesktop,
+                      overviewRulerLanes: isDesktop ? 2 : 0,
+                      overviewRulerBorder: isDesktop,
+                      quickSuggestions: { other: true, comments: false, strings: true },
+                      suggestOnTriggerCharacters: true,
+                      acceptSuggestionOnEnter: "on",
+                      tabCompletion: "on",
+                      snippetSuggestions: "top",
+                      parameterHints: { enabled: true },
+                      autoClosingBrackets: "always",
+                      autoClosingQuotes: "always",
+                      formatOnPaste: true,
+                      suggest: {
+                        showKeywords: true,
+                        showSnippets: true,
+                        showClasses: true,
+                        showFunctions: true,
+                        showMethods: true,
+                        showVariables: true,
+                      },
+                      scrollbar: {
+                        verticalScrollbarSize: isDesktop ? 10 : 6,
+                        horizontalScrollbarSize: isDesktop ? 10 : 6,
+                      },
+                      padding: { top: isDesktop ? 12 : 8, bottom: 16 },
+                      scrollBeyondLastLine: false,
+                      wordWrap: "on",
+                      automaticLayout: true,
+                    }}
+                  />
+                </div>
+              </div>
             </div>
           </div>
         );
@@ -1263,7 +1513,7 @@ export function CodePlayground({
               </div>
             </div>
 
-            <div className="flex-1 min-h-0 border-t border-border p-2.5 sm:p-3 bg-surface dark:bg-zinc-950/90 flex flex-col gap-2">
+            <div className="flex-1 min-h-0 border-t border-border p-2.5 sm:p-3 bg-surface dark:bg-[#1e1e1e] flex flex-col gap-2">
                 <AnimatePresence initial={false}>
                   {activeDebugStep && (
                     <motion.div
