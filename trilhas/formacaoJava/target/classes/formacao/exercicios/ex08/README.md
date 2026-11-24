@@ -1,4 +1,4 @@
-﻿# Exercício 08 — Conversor de Temperatura
+# Exercício 08 — Conversor de Temperatura
 
 ## 🎯 Objetivo
 Converter graus Celsius para Fahrenheit.
