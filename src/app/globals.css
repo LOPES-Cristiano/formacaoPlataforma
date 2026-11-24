@@ -37,21 +37,21 @@
   color-scheme: dark;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 
-  /* Paleta IDE moderna / grafite sóbrio (sem tons neon/cyberpunk) */
-  --background: #0e1014;
-  --foreground: #e6e8ec;
-  --surface: #12151b;
-  --surface-foreground: #e6e8ec;
-  --surface-hover: #1a1e26;
-  --surface-muted: #161a22;
-  --surface-muted-foreground: #949ba8;
-  --card: #12151b;
-  --header-background: #0e1014;
-  --header-border: #232833;
-  --border: #232833;
-  --border-strong: #323948;
-  --input-background: #0e1014;
-  --input-border: #282e3b;
+  /* Paleta grafite neutra alinhada ao Monaco vs-dark (#1e1e1e) */
+  --background: #181818;
+  --foreground: #e4e4e7;
+  --surface: #1e1e1e;
+  --surface-foreground: #e4e4e7;
+  --surface-hover: #2a2a2d;
+  --surface-muted: #252526;
+  --surface-muted-foreground: #a1a1aa;
+  --card: #1e1e1e;
+  --header-background: #181818;
+  --header-border: #2e2e32;
+  --border: #2e2e32;
+  --border-strong: #3e3e42;
+  --input-background: #181818;
+  --input-border: #323236;
 
   /* Azul-aço discreto no lugar do roxo/índigo elétrico */
   --brand: #3b82f6;
@@ -403,4 +403,28 @@ dialog::backdrop {
 
 .concept-dialog[open] {
   display: block;
+}
+
+/* Crisp toast rendering (prevents subpixel/compositor blur from react-hot-toast will-change: transform) */
+.lopes-ui-toaster > div {
+  will-change: auto;
+}
+
+.lopes-ui-toast {
+  will-change: auto !important;
+  transform: none;
+  -webkit-font-smoothing: subpixel-antialiased;
+  font-weight: 500;
+  border-color: var(--border-strong) !important;
+  box-shadow:
+    0 2px 6px -1px rgba(9, 9, 11, 0.08),
+    0 8px 20px -4px rgba(9, 9, 11, 0.12) !important;
+}
+
+.dark .lopes-ui-toast {
+  -webkit-font-smoothing: antialiased;
+  border-color: var(--border-strong) !important;
+  box-shadow:
+    0 4px 12px -2px rgba(0, 0, 0, 0.45),
+    0 12px 28px -4px rgba(0, 0, 0, 0.55) !important;
 }
