@@ -1,22 +1,37 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
+  Award,
   Bookmark,
+  Briefcase,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
   Clock,
+  FolderGit2,
+  GraduationCap,
   Layers,
+  Lock,
   Play,
+  Rocket,
   Search,
+  Sparkles,
 } from "lucide-react";
 import { Badge, Button, Progress, SegmentedControl, State } from "lopes-ui";
+import { TRACK_OVERVIEWS } from "@/lib/track-curriculum";
+import {
+  MISSION_PROJECTS,
+  getProjectSubmission,
+  type ProjectSubmission,
+} from "@/lib/mission-projects";
 import type { ExerciseSummary, TrackMeta, TrackTopic } from "@/lib/tracks";
 import { usePlatform } from "@/context/PlatformContext";
 import { SpotlightCard } from "@/components/tech/SpotlightCard";
+import { MissionProjectModal } from "@/components/MissionProjectModal";
 
 type FilterValue = "todos" | "pendentes" | "concluidos" | "favoritos";
 
@@ -45,6 +60,15 @@ export function TrackExerciseList({
   const [filtro, setFiltro] = useState<FilterValue>("todos");
   const [selectedTopicId, setSelectedTopicId] = useState<string>("todos");
   const [closedTopics, setClosedTopics] = useState<Record<string, boolean>>({});
+  const [projectModalOpen, setProjectModalOpen] = useState(false);
+  const [projectSubmission, setProjectSubmission] = useState<ProjectSubmission | null>(null);
+
+  const overview = TRACK_OVERVIEWS[track.slug];
+  const missionProject = MISSION_PROJECTS[track.slug];
+
+  useEffect(() => {
+    setProjectSubmission(getProjectSubmission(track.slug));
+  }, [track.slug]);
 
   const enriched = useMemo<EnrichedExercise[]>(
     () =>
@@ -78,6 +102,11 @@ export function TrackExerciseList({
   const completedCount = enriched.filter((e) => e.situacao === "concluido").length;
   const bookmarkedCount = enriched.filter((e) => e.favorito).length;
   const pct = exercises.length > 0 ? Math.round((completedCount / exercises.length) * 100) : 0;
+  const examUnlockTarget = Math.ceil(exercises.length * 0.8);
+  const examUnlocked = pct >= 80;
+  const remainingForExam = Math.max(0, examUnlockTarget - completedCount);
+  const examProgressPct =
+    examUnlockTarget > 0 ? Math.min(100, Math.round((completedCount / examUnlockTarget) * 100)) : 0;
 
   const nextPending =
     enriched.find((e) => e.situacao !== "concluido") ?? enriched[0] ?? null;
@@ -166,7 +195,7 @@ export function TrackExerciseList({
                 {track.badge}
               </Badge>
               <Badge variant="neutral" className="px-2.5 py-0.5 text-xs">
-                {allTopics.length} módulos
+                {allTopics.length} missões
               </Badge>
               <Badge variant="neutral" className="px-2.5 py-0.5 text-xs uppercase">
                 {track.language === "java"
@@ -177,12 +206,15 @@ export function TrackExerciseList({
                       ? "Bash / Linux"
                       : "HTML / CSS / JS"}
               </Badge>
+              <Badge variant="neutral" className="px-2.5 py-0.5 text-xs tabular-nums">
+                Até {exercises.length * 25} XP
+              </Badge>
             </div>
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
               {track.title}
             </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground max-w-xl">
-              {track.description}
+            <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl">
+              {overview?.headline ?? track.description}
             </p>
             {nextPending && (
               <div className="pt-2">
@@ -221,6 +253,279 @@ export function TrackExerciseList({
         </div>
       </SpotlightCard>
 
+      {/* Projeto de Portfólio da Trilha & Prova de Proficiência / Certificado */}
+      <section
+        aria-label="Projeto de portfólio e certificação da trilha"
+        className="grid gap-4 lg:grid-cols-2"
+      >
+        {/* Projeto de Portfólio Card */}
+        <div
+          className={`flex flex-col justify-between gap-4 rounded-2xl border p-5 shadow-[var(--shadow-card)] transition ${
+            projectSubmission
+              ? "border-success-border/70 bg-success-soft/20"
+              : "border-brand-border/60 bg-card"
+          }`}
+        >
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand border border-brand-border/60">
+                  <Rocket className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-brand">
+                    Projeto de Portfólio da Trilha
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    {missionProject.difficulty} · ~{missionProject.estimatedHours}h estimadas
+                  </p>
+                </div>
+              </div>
+
+              {projectSubmission ? (
+                <Badge variant="success" className="px-2.5 py-0.5 text-[11px]">
+                  <span className="inline-flex items-center gap-1">
+                    <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                    Entregue
+                  </span>
+                </Badge>
+              ) : (
+                <Badge variant="primary" className="px-2.5 py-0.5 text-[11px]">
+                  Capstone Real
+                </Badge>
+              )}
+            </div>
+
+            <div className="space-y-1">
+              <h2 className="text-sm sm:text-base font-bold text-foreground">
+                {missionProject.title}
+              </h2>
+              <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
+                {missionProject.subtitle}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-border/60">
+            <span className="text-[11px] text-muted-foreground">
+              {projectSubmission
+                ? `Entregue em ${new Date(projectSubmission.submittedAt).toLocaleDateString("pt-BR")}`
+                : `${missionProject.requirements.length} requisitos práticos para seu GitHub`}
+            </span>
+            <Button
+              variant={projectSubmission ? "secondary" : "brand"}
+              size="sm"
+              type="button"
+              onClick={() => setProjectModalOpen(true)}
+              leftIcon={<FolderGit2 className="h-3.5 w-3.5" />}
+            >
+              {projectSubmission ? "Ver Projeto Entregue" : "Abrir Projeto de Portfólio"}
+            </Button>
+          </div>
+        </div>
+
+        {/* Prova de Proficiência & Certificado CTA Banner */}
+        <div
+          className={`flex flex-col justify-between gap-4 rounded-2xl border p-5 shadow-[var(--shadow-card)] transition ${
+            examUnlocked
+              ? "border-success-border/70 bg-success-soft/20"
+              : "border-border bg-card"
+          }`}
+        >
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border ${
+                    examUnlocked
+                      ? "bg-success-soft text-success border-success-border/60"
+                      : "bg-surface-muted text-muted-foreground border-border"
+                  }`}
+                >
+                  <Award className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-brand">
+                    Prova de Proficiência & Certificado
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    Avaliação prática oficial da trilha {track.title}
+                  </p>
+                </div>
+              </div>
+
+              {examUnlocked ? (
+                <Badge variant="success" className="px-2.5 py-0.5 text-[11px]">
+                  <span className="inline-flex items-center gap-1">
+                    <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                    Desbloqueada
+                  </span>
+                </Badge>
+              ) : (
+                <Badge variant="neutral" className="px-2.5 py-0.5 text-[11px] tabular-nums">
+                  <span className="inline-flex items-center gap-1">
+                    <Lock className="h-3 w-3" aria-hidden="true" />
+                    {pct}% / 80%
+                  </span>
+                </Badge>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                {examUnlocked
+                  ? "Você já concluiu 80% ou mais dos exercícios! Faça a prova de proficiência para conquistar seu certificado verificável."
+                  : `Conclua mais ${remainingForExam} ${remainingForExam === 1 ? "exercício" : "exercícios"} para atingir 80% da trilha e liberar a emissão do certificado.`}
+              </p>
+              <Progress
+                value={examProgressPct}
+                size="sm"
+                tone={examUnlocked ? "success" : "primary"}
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-border/60">
+            <span className="text-[11px] text-muted-foreground tabular-nums">
+              {completedCount}/{examUnlockTarget} exercícios para desbloqueio (80%)
+            </span>
+            <Link href={`/trilha/${track.slug}/prova`}>
+              <Button
+                variant={examUnlocked ? "brand" : "secondary"}
+                size="sm"
+                leftIcon={<Award className="h-3.5 w-3.5" />}
+              >
+                Fazer Prova & Certificado
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* O que você vai aprender nesta trilha + Mapa de Módulos */}
+      {overview && (
+        <section
+          aria-label="O que você vai aprender nesta trilha"
+          className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-5 shadow-[var(--shadow-card)]"
+        >
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border/70 pb-3.5">
+            <div className="flex items-center gap-2">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand border border-brand-border/60">
+                <GraduationCap className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <h2 className="text-sm sm:text-base font-bold text-foreground">
+                O que você vai aprender nesta trilha
+              </h2>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+              <span className="rounded-md border border-border bg-surface-muted px-2 py-0.5 font-medium text-foreground">
+                Nível: {overview.level}
+              </span>
+              <span className="rounded-md border border-border bg-surface-muted px-2 py-0.5">
+                Pré-requisito: {overview.prerequisites}
+              </span>
+            </div>
+          </div>
+
+          <div className="grid gap-5 lg:grid-cols-12">
+            {/* Lista de competências */}
+            <div className="lg:col-span-6 space-y-3">
+              <p className="text-xs font-bold uppercase tracking-wider text-brand">
+                Competências & Conteúdo Prático
+              </p>
+              <ul className="space-y-2">
+                {overview.learnings.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-2.5 text-xs sm:text-sm text-foreground/90 leading-relaxed"
+                  >
+                    <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-success-soft text-success">
+                      <Check className="h-3 w-3" aria-hidden="true" />
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="flex items-start gap-2.5 rounded-xl border border-brand-border/60 bg-brand-soft/35 p-3 text-xs leading-relaxed text-foreground/90">
+                <Briefcase
+                  className="mt-0.5 h-4 w-4 shrink-0 text-brand"
+                  aria-hidden="true"
+                />
+                <span>
+                  <strong className="font-semibold text-foreground">
+                    Onde você aplica na prática:{" "}
+                  </strong>
+                  {overview.realWorldSummary}
+                </span>
+              </div>
+            </div>
+
+            {/* Mapa visual dos módulos da trilha */}
+            <div className="lg:col-span-6 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  <Sparkles className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+                  Jornada em {allTopics.length} Missões
+                </p>
+                {selectedTopicId !== "todos" && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTopicId("todos")}
+                    className="text-[11px] font-semibold text-brand hover:underline cursor-pointer"
+                  >
+                    Mostrar todos
+                  </button>
+                )}
+              </div>
+
+              <div className="grid gap-2 sm:grid-cols-2">
+                {allTopics.map(({ topic, total, completed }) => {
+                  const isSelected = selectedTopicId === topic.id;
+                  const topicPct = total > 0 ? Math.round((completed / total) * 100) : 0;
+                  return (
+                    <button
+                      key={topic.id}
+                      type="button"
+                      onClick={() =>
+                        setSelectedTopicId((prev) => (prev === topic.id ? "todos" : topic.id))
+                      }
+                      className={`flex flex-col justify-between gap-2 rounded-xl border p-3 text-left transition cursor-pointer ${
+                        isSelected
+                          ? "border-brand-border bg-brand-soft/45"
+                          : "border-border bg-surface-muted/40 hover:border-brand-border/70 hover:bg-surface-hover/50"
+                      }`}
+                    >
+                      <div className="space-y-0.5">
+                        <div className="flex items-center justify-between gap-1.5">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-brand">
+                            Missão {topic.order}
+                          </span>
+                          <span className="text-[10px] font-semibold tabular-nums text-muted-foreground">
+                            {completed}/{total}
+                          </span>
+                        </div>
+                        <p className="text-xs font-bold text-foreground line-clamp-1">
+                          {topic.title}
+                        </p>
+                        <p className="text-[11px] text-muted-foreground line-clamp-2 leading-snug">
+                          {topic.subtitle}
+                        </p>
+                      </div>
+                      <Progress
+                        value={topicPct}
+                        size="sm"
+                        tone={completed === total && total > 0 ? "success" : "primary"}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Topic Quick Filter Bar */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
         <button
@@ -233,7 +538,7 @@ export function TrackExerciseList({
           }`}
         >
           <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Todos os módulos</span>
+          <span>Todas as missões</span>
         </button>
         {allTopics.map(({ topic, total, completed }) => {
           const active = selectedTopicId === topic.id;
@@ -347,7 +652,11 @@ export function TrackExerciseList({
                     return next;
                   });
                 }}
-                className="topic-accordion rounded-2xl border border-border bg-card/60 overflow-hidden"
+                className={`topic-accordion rounded-2xl border overflow-hidden transition-colors ${
+                  topicDone
+                    ? "border-success-border/70 bg-success-soft/10"
+                    : "border-border bg-card/60"
+                }`}
               >
                 <summary className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-4 sm:px-5 py-3.5 sm:py-4 cursor-pointer select-none hover:bg-surface-hover/50 transition">
                   <div className="flex items-start gap-2.5 min-w-0">
@@ -357,19 +666,33 @@ export function TrackExerciseList({
                     />
                     <div className="min-w-0 space-y-0.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center rounded-md bg-brand-soft px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-brand-soft-foreground border border-brand-border/60">
-                          Módulo {String(topic.order).padStart(2, "0")}
+                        <span
+                          className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider border ${
+                            topicDone
+                              ? "bg-success-soft text-success border-success-border/70"
+                              : "bg-brand-soft text-brand-soft-foreground border-brand-border/60"
+                          }`}
+                        >
+                          Missão {topic.order}
                         </span>
                         <span className="text-sm sm:text-base font-bold text-foreground">
                           {topic.title}
                         </span>
+                        {topicDone && (
+                          <Badge variant="success" className="px-2 py-0.5 text-[11px]">
+                            <span className="inline-flex items-center gap-1">
+                              <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                              Missão Concluída
+                            </span>
+                          </Badge>
+                        )}
                       </div>
                       <p className="text-xs text-muted-foreground">{topic.subtitle}</p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3 pl-6 sm:pl-0 shrink-0">
-                    <div className="w-24 hidden sm:block">
+                    <div className="w-28 sm:w-28">
                       <Progress
                         value={topicPct}
                         size="sm"
@@ -421,7 +744,7 @@ export function TrackExerciseList({
                               {ex.title}
                             </p>
                             {ex.practicalContext && (
-                              <p className="line-clamp-1 text-xs text-muted-foreground">
+                              <p className="line-clamp-2 text-xs text-muted-foreground">
                                 {ex.practicalContext.purpose}
                               </p>
                             )}
@@ -472,6 +795,13 @@ export function TrackExerciseList({
           })}
         </section>
       )}
+
+      <MissionProjectModal
+        project={missionProject}
+        isOpen={projectModalOpen}
+        onClose={() => setProjectModalOpen(false)}
+        onSubmitted={(sub) => setProjectSubmission(sub)}
+      />
     </main>
   );
 }
