@@ -41,7 +41,12 @@ export function SiteFooter() {
   const pathname = usePathname();
 
   const isExerciseIde = /^\/trilha\/[^/]+\/[^/]+/.test(pathname);
-  if (isExerciseIde || pathname === "/login") return null;
+  const hideFooter =
+    isExerciseIde ||
+    pathname === "/login" ||
+    pathname.startsWith("/playground") ||
+    pathname.startsWith("/desafios");
+  if (hideFooter) return null;
 
   const year = new Date().getFullYear();
 
