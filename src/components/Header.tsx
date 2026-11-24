@@ -157,6 +157,14 @@ export function Header() {
         group: "Navegação",
       },
       {
+        id: "nav-portfolio",
+        label: "Meu Portfólio Público (/dev)",
+        description: "Visualize seus certificados, heatmap e projetos entregues",
+        icon: Trophy,
+        href: `/dev/${perfil?.github_usuario || "local"}`,
+        group: "Navegação",
+      },
+      {
         id: "action-theme",
         label: "Alternar Tema Claro / Escuro",
         description: "Muda imediatamente a aparência da plataforma",
@@ -187,7 +195,7 @@ export function Header() {
     }));
 
     return [...baseItems, ...trackItems, ...exerciseItems];
-  }, [buscaData, toggle]);
+  }, [buscaData, perfil?.github_usuario, toggle]);
 
   const displayName =
     perfil?.nome_completo || perfil?.github_usuario || (isAuthenticated ? "Aluno" : "Visitante");
