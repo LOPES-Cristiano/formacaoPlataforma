@@ -1,4 +1,4 @@
-﻿# Exercício 27 — Maior Valor no Array
+# Exercício 27 — Maior Valor no Array
 
 ## 🎯 Objetivo
 Encontrar o maior número em um array.
