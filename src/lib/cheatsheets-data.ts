@@ -1,6 +1,11 @@
 export interface CheatSheetSnippet {
   id: string;
   track:
+    | "introducao"
+    | "git-github"
+    | "http-apis"
+    | "spring-boot"
+    | "react-nextjs"
     | "java"
     | "js"
     | "html-css"
