@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import {
   BookOpen,
+  Briefcase,
   Code2,
   Compass,
   Laptop,
@@ -17,6 +18,7 @@ import {
   Moon,
   Puzzle,
   Sun,
+  Target,
   Terminal,
   Trophy,
   User,
@@ -69,13 +71,20 @@ interface BuscaPayload {
 
 const MAIN_NAV = [
   { href: "/", label: "Trilhas", icon: Compass },
+  { href: "/diagnostico", label: "Diagnóstico", icon: Target },
   { href: "/desafios", label: "Desafios", icon: Puzzle },
+  { href: "/lab", label: "Lab Pro", icon: Briefcase },
   { href: "/playground", label: "Playground", icon: Terminal },
   { href: "/ranking", label: "Ranking", icon: Trophy },
   { href: "/comunidade", label: "Comunidade", icon: Users },
 ];
 
 const TRACK_SHORTCUTS = [
+  { href: "/trilha/introducao", label: "Etapa 0 — Introdução", badge: "12 aulas" },
+  { href: "/trilha/git-github", label: "Git & GitHub", badge: "8 labs" },
+  { href: "/trilha/http-apis", label: "HTTP & APIs", badge: "8 labs" },
+  { href: "/trilha/spring-boot", label: "Spring Boot", badge: "10 proj" },
+  { href: "/trilha/react-nextjs", label: "React & Next.js", badge: "10 proj" },
   { href: "/trilha/java", label: "Java 25", badge: "60 ex" },
   { href: "/trilha/js", label: "JavaScript", badge: "60 ex" },
   { href: "/trilha/html-css", label: "HTML5 & CSS3", badge: "30 ex" },
