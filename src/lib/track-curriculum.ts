@@ -549,6 +549,58 @@ export const TRACK_TOPICS: Record<TrackSlug, TrackTopic[]> = {
       to: 30,
     },
   ],
+  introducao: [
+    {
+      id: "conhecendo-programacao",
+      order: 1,
+      title: "Módulo 1 — Conhecendo a programação",
+      subtitle: "O que é programação, softwares, Frontend/Backend/Banco (restaurante), linguagens, bibliotecas e frameworks",
+      from: 1,
+      to: 3,
+    },
+    {
+      id: "como-computador-funciona",
+      order: 2,
+      title: "Módulo 2 — Como um computador funciona",
+      subtitle: "Hardware, CPU, bits/bytes, simulador de Memória RAM vs. SSD, sistema operacional e execução",
+      from: 4,
+      to: 6,
+    },
+    {
+      id: "como-internet-funciona",
+      order: 3,
+      title: "Módulo 3 — Como funciona a internet",
+      subtitle: "Redes, cliente/servidor, IP, DNS, portas, simulador HTTP (200/404/403/500), HTTPS e nuvem",
+      from: 7,
+      to: 9,
+    },
+    {
+      id: "logica-antes-do-codigo",
+      order: 4,
+      title: "Módulo 4 — Lógica antes do código",
+      subtitle: "Algoritmos, Entrada/Processamento/Saída, decisões, repetições e desafio do desconto de 10%",
+      from: 10,
+      to: 12,
+    },
+  ],
+  "git-github": [
+    { id: "git-base", order: 1, title: "Módulo 1 — Fundamentos do Git", subtitle: "init, status, add, commit e log", from: 1, to: 2 },
+    { id: "git-colab", order: 2, title: "Módulo 2 — GitHub, Branches & Conflitos", subtitle: "pull, push, branches isoladas, merge e resolução de conflitos", from: 3, to: 5 },
+    { id: "git-pro", order: 3, title: "Módulo 3 — Fluxo Profissional", subtitle: "Pull Request, Code Review, stash, revert, tags e projeto integrador", from: 6, to: 8 },
+  ],
+  "http-apis": [
+    { id: "http-base", order: 1, title: "Módulo 1 — Fundamentos HTTP", subtitle: "GET, Path Params, 404, Query Params, filtros e paginação", from: 1, to: 3 },
+    { id: "http-rest", order: 2, title: "Módulo 2 — REST na Prática", subtitle: "POST (201/422), JSON, PUT e DELETE (204)", from: 4, to: 5 },
+    { id: "http-sec", order: 3, title: "Módulo 3 — Segurança & Produção", subtitle: "JWT Bearer (401), Autorização (403), CORS e OpenAPI", from: 6, to: 8 },
+  ],
+  "spring-boot": [
+    { id: "sb-core", order: 1, title: "Módulo 1 — Arquitetura & REST", subtitle: "IoC/DI, DTOs/Records, Controllers, Validation e @ControllerAdvice", from: 1, to: 5 },
+    { id: "sb-prod", order: 2, title: "Módulo 2 — Negócio, Segurança & Testes", subtitle: "BigDecimal, transações/estoque, Spring Security/RBAC, paginação e testes", from: 6, to: 10 },
+  ],
+  "react-nextjs": [
+    { id: "rn-react", order: 1, title: "Módulo 1 — TypeScript & React", subtitle: "Props tipadas, composição, State, Hooks, formulários e listas", from: 1, to: 6 },
+    { id: "rn-next", order: 2, title: "Módulo 2 — Next.js App Router & Dashboard", subtitle: "Context, App Router, Server vs Client Components e projeto final", from: 7, to: 10 },
+  ],
   "system-design": [
     {
       id: "fundamentos-escala",
@@ -1370,6 +1422,64 @@ export const TRACK_OVERVIEWS: Record<TrackSlug, TrackOverview> = {
     ],
     realWorldSummary:
       "Padrão em grandes bancos, seguradoras, ERPs e sistemas de missão crítica que exigem alta disponibilidade e auditoria.",
+  },
+  introducao: {
+    level: "Iniciante Absoluto (Etapa 0)",
+    prerequisites: "Nenhum conhecimento prévio necessário",
+    headline:
+      "Construa um modelo mental sólido de como computadores, internet, HTTP e algoritmos funcionam — antes de escrever sua primeira linha de código.",
+    learnings: [
+      "Diferenciar Frontend, Backend e Banco de Dados usando a analogia do restaurante",
+      "Acompanhar instruções passo a passo na Memória RAM vs. armazenamento persistente (SSD)",
+      "Disparar requisições GET em um simulador HTTP e interpretar respostas 200, 404, 403 e 500",
+      "Montar algoritmos sem código com Entrada, Processamento, Decisão, Repetição e teste de mesa",
+    ],
+    realWorldSummary:
+      "Porta de entrada da Formação Dev: elimina o medo inicial da tecnologia e prepara você para aprender Java, JavaScript ou Web com autonomia real.",
+  },
+  "git-github": {
+    level: "Iniciante ao Intermediário",
+    prerequisites: "Etapa 0 (Introdução à Tecnologia)",
+    headline: "Domine versionamento profissional no navegador com simulador Git interativo de commits, branches, conflitos e Pull Requests.",
+    learnings: [
+      "Ciclo de vida local: init, status, add, commit e log",
+      "Colaboração com GitHub: pull, push, branches isoladas e Pull Requests",
+      "Resolução segura de conflitos de merge, stash, revert e tags de release",
+    ],
+    realWorldSummary: "Ferramenta obrigatória em 100% das equipes de engenharia de software.",
+  },
+  "http-apis": {
+    level: "Iniciante ao Intermediário",
+    prerequisites: "Etapa 0 (Introdução à Tecnologia)",
+    headline: "Pratique requisições REST reais (GET, POST, DELETE, JWT, CORS e OpenAPI) em um cliente HTTP integrado ao navegador.",
+    learnings: [
+      "Métodos HTTP, códigos de status (200, 201, 204, 401, 403, 404, 422, 500) e headers",
+      "Path parameters, Query parameters, paginação, filtros e JSON",
+      "Autenticação Bearer/JWT, autorização RBAC, CORS e contratos OpenAPI",
+    ],
+    realWorldSummary: "Base indispensável para conectar qualquer frontend a APIs backend profissionais.",
+  },
+  "spring-boot": {
+    level: "Especialização Backend",
+    prerequisites: "Java 25, HTTP & APIs e PostgreSQL",
+    headline: "Construa serviços backend profissionais com padrões do ecossistema Spring Boot, DTOs/Records, transações, segurança RBAC e testes.",
+    learnings: [
+      "Inversão de Controle (IoC), Injeção de Dependência, DTOs/Records e Bean Validation",
+      "Tratamento global de exceções, precisão financeira com BigDecimal e controle concorrente de estoque",
+      "Autenticação/autorização RBAC, paginação e testes automatizados",
+    ],
+    realWorldSummary: "Stack Java corporativa mais demandada para backends de alta confiabilidade.",
+  },
+  "react-nextjs": {
+    level: "Especialização Frontend",
+    prerequisites: "HTML5 & CSS3, JavaScript e Web Completo",
+    headline: "Evolua para o desenvolvimento frontend moderno com TypeScript, componentes React, Hooks, Next.js App Router e dashboards reais.",
+    learnings: [
+      "TypeScript para contratos de componentes, composição, estado reativo e Hooks",
+      "Formulários acessíveis, listas filtráveis e gerenciamento de estado compartilhado",
+      "Next.js App Router, Server vs. Client Components e projeto de dashboard administrativo",
+    ],
+    realWorldSummary: "Principal stack de mercado para aplicações web modernas e performáticas.",
   },
   "system-design": {
     level: "Intermediário ao Avançado",
