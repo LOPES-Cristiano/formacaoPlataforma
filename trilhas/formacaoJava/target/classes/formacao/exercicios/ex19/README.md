@@ -1,4 +1,4 @@
-﻿# Exercício 19 — Números Pares até 20
+# Exercício 19 — Números Pares até 20
 
 ## 🎯 Objetivo
 Combinar laço for com if (ou passo 2).
