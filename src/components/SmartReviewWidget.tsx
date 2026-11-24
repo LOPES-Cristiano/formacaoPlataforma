@@ -29,6 +29,11 @@ const BLANK_SPLIT_REGEX = /(_{3,}|\/\*\s*\?\s*\*\/)/;
 const BLANK_TEST_REGEX = /^(?:_{3,}|\/\*\s*\?\s*\*\/)$/;
 
 const TRACK_LABELS: Record<ChallengeTrack, string> = {
+  introducao: "Etapa 0 (Intro)",
+  "git-github": "Git & GitHub",
+  "http-apis": "HTTP & APIs",
+  "spring-boot": "Spring Boot",
+  "react-nextjs": "React & Next.js",
   java: "Java 25",
   js: "JavaScript",
   "html-css": "HTML & CSS",
@@ -44,6 +49,11 @@ const TRACK_LABELS: Record<ChallengeTrack, string> = {
 
 function normalizeTrackSlug(slug: string): ChallengeTrack | null {
   const s = slug.toLowerCase();
+  if (s === "introducao" || s.includes("intro")) return "introducao";
+  if (s === "git-github" || s === "git") return "git-github";
+  if (s === "http-apis" || s.includes("http") || s.includes("rest")) return "http-apis";
+  if (s === "spring-boot" || s.includes("spring")) return "spring-boot";
+  if (s === "react-nextjs" || s.includes("react") || s.includes("next")) return "react-nextjs";
   if (s === "java" || s.includes("java")) return "java";
   if (s === "js" || s.includes("javascript")) return "js";
   if (s === "html-css" || s.includes("html") || s.includes("css")) return "html-css";
