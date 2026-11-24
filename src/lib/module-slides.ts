@@ -1,0 +1,864 @@
+import type { TrackSlug } from "./track-meta";
+import {
+  TRACK_OVERVIEWS,
+  TRACK_TOPICS,
+  getExercisePracticalContext,
+  type TrackTopic,
+} from "./track-curriculum";
+import { getExerciseGuide } from "./exercise-guides";
+import { getConceptsForExercise } from "./exercise-concepts";
+import { CHALLENGES_BANK } from "./challenges-bank";
+
+export interface ModulePillar {
+  term: string;
+  category: string;
+  summary: string;
+  snippet?: string;
+}
+
+export interface ModuleMicroCheck {
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+export interface ModuleSlideDeck {
+  trackSlug: TrackSlug;
+  topicId: string;
+  order: number;
+  title: string;
+  subtitle: string;
+  estimatedMinutes: number;
+  exerciseCount: number;
+  flowSteps: [string, string, string];
+  realWorldUse: string;
+  pillars: ModulePillar[];
+  codeExample: string;
+  codeTitle: string;
+  avoidSnippet: string;
+  preferSnippet: string;
+  commonMistake: string;
+  microCheck: ModuleMicroCheck;
+}
+
+export const LOCAL_MODULE_SLIDES_KEY = "formacao_completed_slides_v1";
+
+function makeSlideKey(trackSlug: string, topicId: string): string {
+  return `${trackSlug}:${topicId}`;
+}
+
+export function getCompletedModuleIntros(): Record<string, string> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.localStorage.getItem(LOCAL_MODULE_SLIDES_KEY);
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return {};
+    }
+    return parsed as Record<string, string>;
+  } catch {
+    return {};
+  }
+}
+
+export function isModuleIntroDone(trackSlug: string, topicId: string): boolean {
+  const map = getCompletedModuleIntros();
+  return Boolean(map[makeSlideKey(trackSlug, topicId)]);
+}
+
+export function markModuleIntroDone(trackSlug: string, topicId: string): boolean {
+  if (typeof window === "undefined") return false;
+  const key = makeSlideKey(trackSlug, topicId);
+  const current = getCompletedModuleIntros();
+  if (current[key]) return false;
+
+  const next: Record<string, string> = {
+    ...current,
+    [key]: new Date().toISOString(),
+  };
+  try {
+    window.localStorage.setItem(LOCAL_MODULE_SLIDES_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage quota errors
+  }
+  return true;
+}
+
+type CuratedDeckOverride = Omit<
+  ModuleSlideDeck,
+  "trackSlug" | "topicId" | "order" | "title" | "subtitle" | "exerciseCount"
+>;
+
+const CURATED_DECKS: Record<string, CuratedDeckOverride> = {
+  "java:primeiros-passos": {
+    estimatedMinutes: 2,
+    flowSteps: [
+      "Declarar variáveis tipadas (String, int, double, boolean)",
+      "Processar cálculos, operadores e concatenações",
+      "Exibir a saída formatada com println ou printf",
+    ],
+    realWorldUse:
+      "Todo backend corporativo em Java — de sistemas bancários a APIs de pedidos — começa modelando dados com tipos seguros para evitar erros silenciosos de cálculo ou texto.",
+    pillars: [
+      {
+        term: "Tipos Primitivos & String",
+        category: "Sintaxe",
+        summary: "Cada variável declara seu tipo fixo antes do nome, garantindo segurança em tempo de compilação.",
+        snippet: `String nome = "Ana";\nint idade = 22;\ndouble altura = 1.68;`,
+      },
+      {
+        term: "Operadores & Precedência",
+        category: "Conceito",
+        summary: "Use parênteses para controlar a ordem de cálculos e evitar divisão inteira indesejada.",
+        snippet: `double media = (7.5 + 8.0) / 2.0;\nint resto = 10 % 3; // 1`,
+      },
+      {
+        term: "Saída com println e printf",
+        category: "Método",
+        summary: "Use println para linhas diretas e printf(\"%.2f%n\", valor) quando precisar formatar casas decimais.",
+        snippet: `System.out.printf("Total: R$ %.2f%n", 49.9);`,
+      },
+      {
+        term: "Casting Explícito",
+        category: "Sintaxe",
+        summary: "Converta int para double antes de dividir quando precisar de resultado com casas decimais.",
+        snippet: `int soma = 5, qtd = 2;\ndouble media = (double) soma / qtd; // 2.5`,
+      },
+    ],
+    codeTitle: "Resumo de Pedido em Java 25",
+    codeExample: `String produto = "Teclado Mecânico";
+int quantidade = 2;
+double precoUnitario = 249.90;
+boolean freteGratis = true;
+
+double total = quantidade * precoUnitario;
+System.out.println("Produto: " + produto);
+System.out.printf("Total: R$ %.2f%n", total);
+System.out.println("Frete grátis: " + freteGratis);`,
+    avoidSnippet: `double altura = 1,75; // vírgula causa erro\ndouble metade = 5 / 2; // retorna 2.0`,
+    preferSnippet: `double altura = 1.75; // ponto decimal\ndouble metade = 5.0 / 2; // retorna 2.5`,
+    commonMistake:
+      "Dividir dois inteiros (5 / 2) esperando 2.5 — em Java, int / int descarta a parte decimal e retorna 2.",
+    microCheck: {
+      question: "Qual será o valor armazenado em `double resultado = 5 / 2;` em Java?",
+      options: ["2.5", "2.0", "Erro de compilação"],
+      correctIndex: 1,
+      explanation:
+        "Como 5 e 2 são literais `int`, o Java executa divisão inteira (resultando em 2) e só depois converte para `double` (2.0). Use `5.0 / 2` para obter 2.5.",
+    },
+  },
+
+  "js:primeiros-passos": {
+    estimatedMinutes: 2,
+    flowSteps: [
+      "Guardar valores com const (padrão) e let (quando muda)",
+      "Aplicar operadores, template strings e conversões explícitas",
+      "Imprimir e validar resultados com console.log",
+    ],
+    realWorldUse:
+      "Em aplicações React, Next.js e APIs Node.js, declarar variáveis previsíveis com const e formatar dados com template strings é a base de cada componente e endpoint.",
+    pillars: [
+      {
+        term: "const vs let",
+        category: "Sintaxe",
+        summary: "Prefira const por padrão para evitar reatribuições acidentais; use let apenas para contadores e acumuladores.",
+        snippet: `const taxa = 0.1;\nlet total = 100;\ntotal += total * taxa;`,
+      },
+      {
+        term: "Template Strings (`...`)",
+        category: "Sintaxe",
+        summary: "Use crase e ${expressao} para interpolar variáveis sem poluir o código com vários sinais de +.",
+        snippet: `const nome = "Lucas";\nconsole.log(\`Olá, \${nome}!\`);`,
+      },
+      {
+        term: "Tipos & Number()",
+        category: "Conceito",
+        summary: "Texto somado com número concatena em vez de somar. Converta entradas com Number() antes de calcular.",
+        snippet: `Number("10") + 5 // 15\n"10" + 5         // "105"`,
+      },
+      {
+        term: "Formatação com toFixed(2)",
+        category: "Método",
+        summary: "Padronize valores monetários ou médias com duas casas decimais na exibição.",
+        snippet: `const preco = 19.5;\nconsole.log(\`R$ \${preco.toFixed(2)}\`);`,
+      },
+    ],
+    codeTitle: "Cálculo de Carrinho em Node.js",
+    codeExample: `const produto = "Mouse Wireless";
+const quantidade = 3;
+const precoUnitario = 89.9;
+
+const subtotal = quantidade * precoUnitario;
+console.log(\`Item: \${produto} (\${quantidade}x)\`);
+console.log(\`Subtotal: R$ \${subtotal.toFixed(2)}\`);`,
+    avoidSnippet: `var preco = "50";\nconst total = preco + 10; // "5010" (string!)`,
+    preferSnippet: `const preco = 50;\nconst total = Number(preco) + 10; // 60`,
+    commonMistake:
+      "Usar aspas em números ou booleanos (\"true\", \"42\") — isso transforma o valor em string e quebra somas e comparações.",
+    microCheck: {
+      question: "Qual é o resultado de `console.log(\"10\" + 5)` em JavaScript?",
+      options: ["15", "\"105\"", "NaN"],
+      correctIndex: 1,
+      explanation:
+        "Quando um dos lados do operador `+` é uma string, o JavaScript faz concatenação em vez de soma numérica, resultando em `\"105\"`.",
+    },
+  },
+
+  "html-css:primeiros-passos": {
+    estimatedMinutes: 2,
+    flowSteps: [
+      "Estruturar a página com tags semânticas (header, main, footer)",
+      "Organizar hierarquia de títulos, listas, links e imagens",
+      "Garantir acessibilidade e clareza para navegadores e leitores de tela",
+    ],
+    realWorldUse:
+      "Sites bem ranqueados no Google (SEO) e acessíveis para pessoas com deficiência dependem de HTML semântico limpo antes mesmo de receber a primeira linha de CSS.",
+    pillars: [
+      {
+        term: "Tags Semânticas",
+        category: "HTML / CSS",
+        summary: "Troque divs genéricas por header, nav, main, section, article e footer para dar significado ao layout.",
+        snippet: `<header><h1>Portfólio</h1></header>\n<main><section>...</section></main>`,
+      },
+      {
+        term: "Hierarquia de Títulos",
+        category: "HTML / CSS",
+        summary: "Use um único <h1> principal por página e siga a ordem lógica h2 → h3 sem pular níveis.",
+        snippet: `<h1>Título Principal</h1>\n<h2>Sobre o Projeto</h2>`,
+      },
+      {
+        term: "Links e Imagens Acessíveis",
+        category: "HTML / CSS",
+        summary: "Toda <img> precisa de atributo alt descritivo; links externos com target=\"_blank\" pedem rel=\"noopener noreferrer\".",
+        snippet: `<img src="foto.jpg" alt="Perfil de Ana" />\n<a href="https://..." target="_blank" rel="noopener noreferrer">GitHub</a>`,
+      },
+    ],
+    codeTitle: "Documento HTML5 Semântico",
+    codeExample: `<header>
+  <h1>Ana Silva — Desenvolvedora Web</h1>
+  <nav>
+    <a href="#sobre">Sobre</a>
+    <a href="#projetos">Projetos</a>
+  </nav>
+</header>
+<main>
+  <section id="sobre">
+    <h2>Sobre mim</h2>
+    <p>Construo interfaces rápidas e acessíveis.</p>
+  </section>
+</main>`,
+    avoidSnippet: `<div class="topo"><div class="titulo">Site</div></div>\n<img src="banner.png">`,
+    preferSnippet: `<header><h1>Site</h1></header>\n<img src="banner.png" alt="Banner principal do curso" />`,
+    commonMistake:
+      "Usar <div> para tudo e escolher <h3> ou <h4> apenas pelo tamanho da fonte — o tamanho se ajusta no CSS, nunca quebrando a hierarquia semântica.",
+    microCheck: {
+      question: "Por que o atributo `alt` em tags `<img>` é obrigatório nas boas práticas de HTML5?",
+      options: [
+        "Define a altura da imagem em pixels",
+        "Fornece descrição textual para leitores de tela e quando a imagem falha ao carregar",
+        "Ativa o carregamento em alta resolução",
+      ],
+      correctIndex: 1,
+      explanation:
+        "O atributo `alt` descreve a imagem para tecnologias assistivas (acessibilidade), mecanismos de busca (SEO) e aparece como fallback se a imagem não carregar.",
+    },
+  },
+
+  "web:primeiros-passos-dom": {
+    estimatedMinutes: 2,
+    flowSteps: [
+      "Selecionar elementos da página com document.querySelector",
+      "Escutar ações do usuário com addEventListener(\"click\", ...)",
+      "Atualizar texto e classes CSS dinamicamente via textContent e classList",
+    ],
+    realWorldUse:
+      "Botões de curtir, alternadores de Dark Mode, menus mobile e contadores em tempo real funcionam conectando eventos do usuário a mutações seguras no DOM.",
+    pillars: [
+      {
+        term: "querySelector",
+        category: "DOM / Web",
+        summary: "Busca o primeiro elemento que corresponde a qualquer seletor CSS (#id, .classe, tag).",
+        snippet: `const btn = document.querySelector("#btn-tema");`,
+      },
+      {
+        term: "addEventListener",
+        category: "DOM / Web",
+        summary: "Registra uma função que roda sempre que o evento acontece, sem misturar JS no HTML.",
+        snippet: `btn.addEventListener("click", () => {\n  contador++;\n});`,
+      },
+      {
+        term: "textContent & classList",
+        category: "DOM / Web",
+        summary: "Altere textos com segurança usando textContent e ligue/desligue estilos com classList.toggle().",
+        snippet: `document.body.classList.toggle("dark");\nvisor.textContent = String(contador);`,
+      },
+    ],
+    codeTitle: "Contador Interativo com DOM",
+    codeExample: `let cliques = 0;
+const visor = document.querySelector("#contador");
+const botao = document.querySelector("#btn-somar");
+
+botao.addEventListener("click", () => {
+  cliques += 1;
+  visor.textContent = \`Cliques: \${cliques}\`;
+});`,
+    avoidSnippet: `<button onclick="somar()">+</button>\nvisor.innerHTML = entradaUsuario;`,
+    preferSnippet: `botao.addEventListener("click", somar);\nvisor.textContent = entradaUsuario;`,
+    commonMistake:
+      "Passar `somar()` com parênteses no addEventListener — isso executa a função na hora em vez de esperar o clique.",
+    microCheck: {
+      question: "Qual método alterna uma classe CSS (adiciona se não existir, remove se já existir)?",
+      options: [
+        "elemento.classList.switch(\"dark\")",
+        "elemento.classList.toggle(\"dark\")",
+        "elemento.className.flip(\"dark\")",
+      ],
+      correctIndex: 1,
+      explanation:
+        "`classList.toggle(\"dark\")` adiciona a classe quando ausente e remove quando presente, ideal para Dark Mode e menus expansíveis.",
+    },
+  },
+
+  "linux-terminal:primeiros-passos-cli": {
+    estimatedMinutes: 2,
+    flowSteps: [
+      "Descobrir onde você está e listar arquivos (pwd, ls -la)",
+      "Navegar, criar e organizar pastas e arquivos (cd, mkdir, cp, mv)",
+      "Inspecionar conteúdos rapidamente direto no terminal (cat, head, tail)",
+    ],
+    realWorldUse:
+      "Servidores em nuvem, containers Docker e pipelines de deploy não têm interface gráfica — dominar a navegação no Bash é o que permite operar produção com velocidade e segurança.",
+    pillars: [
+      {
+        term: "pwd, ls e cd",
+        category: "Comando",
+        summary: "Mostram o diretório atual, listam arquivos (incluindo ocultos com -a) e permitem mudar de pasta.",
+        snippet: `pwd\nls -la\ncd projetos/api`,
+      },
+      {
+        term: "mkdir, touch, cp e mv",
+        category: "Comando",
+        summary: "Criam diretórios aninhados (-p), arquivos vazios, copiam e movem ou renomeiam itens.",
+        snippet: `mkdir -p app/logs\nmv rascunho.txt final.txt`,
+      },
+      {
+        term: "cat, head e tail",
+        category: "Comando",
+        summary: "Exibem o conteúdo completo ou apenas o início/fim de arquivos de texto e logs.",
+        snippet: `head -n 5 app.log\ntail -n 10 app.log`,
+      },
+    ],
+    codeTitle: "Rotina Básica de Organização no Bash",
+    codeExample: `pwd
+mkdir -p relatorios/2026
+cp dados.csv relatorios/2026/backup.csv
+ls -lh relatorios/2026
+head -n 3 relatorios/2026/backup.csv`,
+    avoidSnippet: `rm -rf * # apaga tudo sem confirmação!\ncd pasta com espaco`,
+    preferSnippet: `ls -la antes de remover\ncd "pasta com espaco"`,
+    commonMistake:
+      "Esquecer aspas em nomes com espaços ou usar `rm` achando que existe lixeira — no Linux, `rm` remove definitivamente.",
+    microCheck: {
+      question: "Qual comando cria diretórios aninhados (ex: `a/b/c`) sem falhar se as pastas pai ainda não existirem?",
+      options: ["mkdir -p a/b/c", "touch -p a/b/c", "cd -m a/b/c"],
+      correctIndex: 0,
+      explanation:
+        "A flag `-p` (parents) no `mkdir` cria toda a árvore de diretórios necessária e não gera erro se a pasta já existir.",
+    },
+  },
+
+  "devops:ambiente-logs": {
+    estimatedMinutes: 2,
+    flowSteps: [
+      "Carregar configurações do ambiente (.env / process.env)",
+      "Validar variáveis obrigatórias no boot (Fail-Fast)",
+      "Emitir logs estruturados em JSON para observabilidade",
+    ],
+    realWorldUse:
+      "A metodologia 12-Factor App separa código de configuração para que o mesmo build rode em desenvolvimento, homologação e produção sem vazar segredos no Git.",
+    pillars: [
+      {
+        term: "Variáveis de Ambiente",
+        category: "DevOps",
+        summary: "Guarde URLs de banco, portas e tokens fora do código-fonte usando process.env.",
+        snippet: `const port = Number(process.env.PORT ?? 3000);`,
+      },
+      {
+        term: "Validação Fail-Fast",
+        category: "DevOps",
+        summary: "Falhe imediatamente na inicialização se faltar uma variável crítica, antes de aceitar tráfego.",
+        snippet: `if (!process.env.DATABASE_URL) {\n  throw new Error("DATABASE_URL ausente");\n}`,
+      },
+      {
+        term: "Logs Estruturados (JSON)",
+        category: "DevOps",
+        summary: "Registre timestamp, nível e contexto em JSON para facilitar buscas em Datadog, Grafana ou CloudWatch.",
+        snippet: `console.log(JSON.stringify({ level: "info", msg: "server_started", port }));`,
+      },
+    ],
+    codeTitle: "Boot Seguro com Config + Log JSON",
+    codeExample: `const required = ["DATABASE_URL", "JWT_SECRET"];
+const missing = required.filter((key) => !process.env[key]);
+
+if (missing.length > 0) {
+  console.error(JSON.stringify({ level: "error", missing }));
+  process.exit(1);
+}
+console.log(JSON.stringify({ level: "info", status: "ready" }));`,
+    avoidSnippet: `const apiKey = "sk_live_123456"; // hardcoded no Git!\nconsole.log("erro no banco");`,
+    preferSnippet: `const apiKey = process.env.API_KEY;\nconsole.error(JSON.stringify({ level: "error", service: "db", code: "ECONNREFUSED" }));`,
+    commonMistake:
+      "Fazer commit do arquivo `.env` no repositório ou deixar o servidor subir sem checar variáveis obrigatórias, quebrando só horas depois em produção.",
+    microCheck: {
+      question: "Qual é o objetivo da prática 'Fail-Fast' ao validar variáveis de ambiente?",
+      options: [
+        "Ignorar erros de configuração para manter o app online",
+        "Interromper o boot imediatamente quando falta configuração crítica, evitando falhas imprevisíveis",
+        "Salvar automaticamente senhas padrão no Git",
+      ],
+      correctIndex: 1,
+      explanation:
+        "Fail-Fast detecta configurações ausentes no momento do deploy/boot, evitando que o serviço receba requisições e falhe parcialmente em produção.",
+    },
+  },
+
+  "seguranca:fundamentos-appsec": {
+    estimatedMinutes: 2,
+    flowSteps: [
+      "Detectar segredos e dados pessoais (PII) em código e logs",
+      "Mascarar ou redigir campos sensíveis conforme LGPD",
+      "Garantir menor exposição possível em respostas e armazenamento",
+    ],
+    realWorldUse:
+      "Equipes de AppSec e Blue Team rodam secret scanners em pipelines de CI e mascaram CPFs, e-mails e tokens nos logs para prevenir incidentes de vazamento e multas da LGPD.",
+    pillars: [
+      {
+        term: "Secret Scanning",
+        category: "Segurança",
+        summary: "Identifique chaves de API, tokens AWS/GitHub e senhas antes que cheguem ao repositório.",
+        snippet: `const hasSecret = /(ghp_|sk_live_|AKIA)[A-Za-z0-9]+/.test(text);`,
+      },
+      {
+        term: "Mascaramento de PII (LGPD)",
+        category: "Segurança",
+        summary: "Nunca grave CPF, cartão ou senha em texto claro nos logs; exiba apenas os dígitos necessários.",
+        snippet: `const maskCpf = (cpf: string) => cpf.replace(/\\d{3}\\.\\d{3}/, "***.***");`,
+      },
+      {
+        term: "Minimização de Dados",
+        category: "Segurança",
+        summary: "Retorne na API apenas os campos públicos necessários, removendo hashes e metadados internos.",
+        snippet: `const { senhaHash, ...usuarioPublico } = usuario;`,
+      },
+    ],
+    codeTitle: "Sanitização de Log Antes de Gravar",
+    codeExample: `function sanitizeLog(payload) {
+  const clone = { ...payload };
+  if (clone.token) clone.token = "[REDACTED]";
+  if (clone.cpf) clone.cpf = clone.cpf.replace(/^\\d{3}\\.\\d{3}/, "***.***");
+  return clone;
+}
+console.log(sanitizeLog({ user: "ana", cpf: "123.456.789-00", token: "abc" }));`,
+    avoidSnippet: `console.log("Login payload:", req.body); // vaza senha no log!`,
+    preferSnippet: `console.log("Login attempt:", { email: req.body.email });`,
+    commonMistake:
+      "Logar `req.body` ou `req.headers` inteiros para debugar — isso grava senhas, cookies e Bearer tokens em texto plano nos logs.",
+    microCheck: {
+      question: "O que deve ser feito ao registrar eventos de autenticação em logs de produção?",
+      options: [
+        "Registrar a senha e o token JWT completos para facilitar auditoria",
+        "Mascarar ou omitir senhas, tokens e dados pessoais sensíveis (PII)",
+        "Salvar tudo em um arquivo público na pasta /public",
+      ],
+      correctIndex: 1,
+      explanation:
+        "Logs são acessados por múltiplos sistemas e pessoas; senhas, tokens e PII devem ser omitidos ou mascarados (`[REDACTED]`) para cumprir segurança e LGPD.",
+    },
+  },
+};
+
+function inferFlowSteps(trackSlug: TrackSlug, topic: TrackTopic): [string, string, string] {
+  const id = topic.id.toLowerCase();
+
+  if (id.includes("condicion") || id.includes("decis")) {
+    return [
+      "Receber os dados e avaliar condições booleanas (==, >=, &&, ||)",
+      "Desviar o fluxo pelo caminho certo com if / else if / switch",
+      "Retornar a decisão ou classificação esperada pela regra de negócio",
+    ];
+  }
+  if (id.includes("laco") || id.includes("repet")) {
+    return [
+      "Definir ponto inicial, condição de parada e incremento",
+      "Repetir o bloco atualizando contadores ou acumuladores",
+      "Consolidar o resultado final após o fim das iterações",
+    ];
+  }
+  if (id.includes("estruturas-dados") || id.includes("colecoes")) {
+    return [
+      "Armazenar múltiplos itens em uma coleção ordenada",
+      "Percorrer, filtrar, buscar ou transformar cada elemento",
+      "Exibir o resumo ou a nova lista processada",
+    ];
+  }
+  if (id.includes("metodos") || id.includes("funcoes")) {
+    return [
+      "Receber entradas tipadas via parâmetros da função",
+      "Executar uma responsabilidade única e bem isolada",
+      "Devolver o resultado com return para reutilizar no programa",
+    ];
+  }
+  if (id.includes("orientacao-objetos")) {
+    return [
+      "Modelar a entidade com atributos privados e construtor",
+      "Proteger invariantes e regras dentro dos métodos da classe",
+      "Instanciar objetos e combiná-los em listas de domínio",
+    ];
+  }
+  if (id.includes("css") || id.includes("layout") || id.includes("interface")) {
+    return [
+      "Estruturar a marcação HTML limpa e semanticamente correta",
+      "Aplicar seletores, Box Model, Flexbox/Grid e variáveis CSS",
+      "Validar contraste, espaçamento e responsividade em telas menores",
+    ];
+  }
+  if (id.includes("form")) {
+    return [
+      "Capturar o evento submit/input e impedir recarga com preventDefault()",
+      "Validar os campos obrigatórios e regras de formato",
+      "Exibir feedback visual claro de erro ou sucesso ao usuário",
+    ];
+  }
+  if (id.includes("api") || id.includes("assincrono")) {
+    return [
+      "Disparar a requisição assíncrona com fetch() e async/await",
+      "Checar response.ok, exibir estado de loading e tratar erros",
+      "Renderizar os dados JSON recebidos na interface",
+    ];
+  }
+  if (id.includes("estado") || id.includes("persistencia")) {
+    return [
+      "Ler o estado salvo no localStorage com JSON.parse()",
+      "Atualizar os dados em memória após cada ação do usuário",
+      "Persistir novamente com JSON.stringify() e re-renderizar",
+    ];
+  }
+  if (id.includes("pipes") || id.includes("filtro")) {
+    return [
+      "Ler arquivos ou fluxos de texto pela entrada padrão",
+      "Encadear filtros com | (grep, sed, awk, sort, uniq)",
+      "Redirecionar ou exibir apenas as linhas relevantes",
+    ];
+  }
+  if (id.includes("permissoes") || id.includes("script")) {
+    return [
+      "Configurar permissões de execução (chmod) e shebang #!/usr/bin/env bash",
+      "Usar variáveis, condicionais e laços no script",
+      "Automatizar rotinas repetitivas com saída previsível",
+    ];
+  }
+  if (id.includes("container")) {
+    return [
+      "Definir imagem base enxuta e instruções no Dockerfile",
+      "Orquestrar serviços, portas e redes no Docker Compose",
+      "Verificar saúde da aplicação com healthcheck",
+    ];
+  }
+  if (id.includes("cicd")) {
+    return [
+      "Disparar o pipeline automaticamente a cada push ou PR",
+      "Executar gates de qualidade: lint, testes e build",
+      "Publicar com estratégia segura (Canary, Blue-Green ou Rollback)",
+    ];
+  }
+  if (id.includes("owasp")) {
+    return [
+      "Tratar toda entrada externa como potencialmente maliciosa",
+      "Aplicar validação por allowlist, sanitização e consultas parametrizadas",
+      "Bloquear payloads de XSS, SQLi e Path Traversal antes da execução",
+    ];
+  }
+  if (id.includes("cripto") || id.includes("hardening")) {
+    return [
+      "Proteger credenciais com hashing seguro e assinatura HMAC/JWT",
+      "Validar expiração, permissões (RBAC) e limites de taxa (rate limit)",
+      "Auditar eventos e endurecer headers HTTP em produção",
+    ];
+  }
+
+  return [
+    `Identificar o problema proposto em ${topic.title}`,
+    "Aplicar os conceitos-chave com código limpo e incremental",
+    `Validar a saída esperada nos exercícios da trilha (${trackSlug})`,
+  ];
+}
+
+function inferAvoidPrefer(
+  trackSlug: TrackSlug,
+  topic: TrackTopic
+): { avoidSnippet: string; preferSnippet: string } {
+  const id = topic.id.toLowerCase();
+
+  if (trackSlug === "java") {
+    if (id.includes("condicion")) {
+      return {
+        avoidSnippet: `if (nome == "Ana") { ... } // compara referência!`,
+        preferSnippet: `if ("Ana".equals(nome)) { ... } // compara conteúdo`,
+      };
+    }
+    if (id.includes("laco")) {
+      return {
+        avoidSnippet: `while (i < 10) {\n  System.out.println(i); // esqueceu i++ (loop infinito)\n}`,
+        preferSnippet: `for (int i = 0; i < 10; i++) {\n  System.out.println(i);\n}`,
+      };
+    }
+    if (id.includes("estruturas") || id.includes("orientacao")) {
+      return {
+        avoidSnippet: `for (int i = 0; i <= lista.size(); i++) // IndexOutOfBounds!`,
+        preferSnippet: `for (int i = 0; i < lista.size(); i++) // limite seguro`,
+      };
+    }
+    return {
+      avoidSnippet: `public static void f(int a) { System.out.println(a * 2); }`,
+      preferSnippet: `public static int dobrar(int valor) { return valor * 2; }`,
+    };
+  }
+
+  if (trackSlug === "js") {
+    if (id.includes("condicion")) {
+      return {
+        avoidSnippet: `if (status == 0) { ... } // coerção implícita perigosa`,
+        preferSnippet: `if (status === 0) { ... } // igualdade estrita`,
+      };
+    }
+    if (id.includes("laco")) {
+      return {
+        avoidSnippet: `for (let i = 0; i <= itens.length; i++) // último item undefined`,
+        preferSnippet: `for (const item of itens) { ... } // limpo e seguro`,
+      };
+    }
+    if (id.includes("estruturas") || id.includes("objetos")) {
+      return {
+        avoidSnippet: `itens.sort(); // ordena números como texto (10 antes de 2)`,
+        preferSnippet: `[...itens].sort((a, b) => a - b); // ordenação numérica`,
+      };
+    }
+    return {
+      avoidSnippet: `var x = 10; // escopo confuso e redeclaração silenciosa`,
+      preferSnippet: `const valor = 10; // escopo de bloco e imutabilidade`,
+    };
+  }
+
+  if (trackSlug === "html-css") {
+    return {
+      avoidSnippet: `<div style="margin-left: 420px; width: 900px">...</div>`,
+      preferSnippet: `.container { display: flex; gap: 1rem; max-width: 100%; }`,
+    };
+  }
+
+  if (trackSlug === "web") {
+    if (id.includes("api")) {
+      return {
+        avoidSnippet: `const res = await fetch(url);\nconst data = await res.json(); // ignora HTTP 404/500`,
+        preferSnippet: `const res = await fetch(url);\nif (!res.ok) throw new Error(\`HTTP \${res.status}\`);\nconst data = await res.json();`,
+      };
+    }
+    return {
+      avoidSnippet: `lista.innerHTML += \`<li>\${input.value}</li>\`; // risco de XSS`,
+      preferSnippet: `const li = document.createElement("li");\nli.textContent = input.value;\nlista.appendChild(li);`,
+    };
+  }
+
+  if (trackSlug === "linux-terminal") {
+    return {
+      avoidSnippet: `cat app.log | grep ERROR | grep ERROR`,
+      preferSnippet: `grep -n "ERROR" app.log | sort | uniq -c`,
+    };
+  }
+
+  if (trackSlug === "devops") {
+    return {
+      avoidSnippet: `FROM node:latest\nRUN npm install\nCOPY . .`,
+      preferSnippet: `FROM node:22-alpine\nCOPY package*.json ./\nRUN npm ci --omit=dev\nCOPY . .`,
+    };
+  }
+
+  return {
+    avoidSnippet: `const sql = "SELECT * FROM users WHERE id = " + req.query.id;`,
+    preferSnippet: `const sql = "SELECT * FROM users WHERE id = $1";\ndb.query(sql, [req.query.id]);`,
+  };
+}
+
+function selectMicroCheck(
+  trackSlug: TrackSlug,
+  topic: TrackTopic,
+  pillars: ModulePillar[]
+): ModuleMicroCheck {
+  const trackChallenges = CHALLENGES_BANK.filter((c) => c.track === trackSlug);
+
+  if (trackChallenges.length > 0) {
+    const tokens = `${topic.title} ${topic.subtitle} ${pillars.map((p) => p.term).join(" ")}`
+      .toLowerCase()
+      .split(/[^a-zà-ú0-9]+/i)
+      .filter((w) => w.length >= 4);
+
+    const scored = trackChallenges.map((item, idx) => {
+      const hay = `${item.title} ${item.prompt} ${item.explanation}`.toLowerCase();
+      let score = 0;
+      for (const tk of tokens) {
+        if (hay.includes(tk)) score += 1;
+      }
+      return { item, score, idx };
+    });
+
+    scored.sort((a, b) => b.score - a.score || a.idx - b.idx);
+
+    const picked =
+      scored[0].score > 0
+        ? scored[0].item
+        : trackChallenges[(topic.order - 1) % trackChallenges.length];
+
+    return {
+      question: picked.prompt,
+      options: picked.options,
+      correctIndex: picked.correctIndex,
+      explanation: picked.explanation,
+    };
+  }
+
+  return {
+    question: `Qual é o principal foco da missão "${topic.title}"?`,
+    options: [
+      topic.subtitle,
+      "Memorizar sintaxe sem testar no editor",
+      "Pular validações para economizar linhas de código",
+    ],
+    correctIndex: 0,
+    explanation: `Nesta missão você pratica exatamente: ${topic.subtitle}.`,
+  };
+}
+
+export function getModuleSlideDeck(
+  trackSlug: TrackSlug,
+  topicId: string
+): ModuleSlideDeck | null {
+  const topics = TRACK_TOPICS[trackSlug];
+  if (!topics) return null;
+
+  const topic = topics.find((t) => t.id === topicId);
+  if (!topic) return null;
+
+  const exerciseCount = Math.max(1, topic.to - topic.from + 1);
+  const overrideKey = `${trackSlug}:${topicId}`;
+  const curated = CURATED_DECKS[overrideKey];
+
+  if (curated) {
+    return {
+      trackSlug,
+      topicId: topic.id,
+      order: topic.order,
+      title: topic.title,
+      subtitle: topic.subtitle,
+      exerciseCount,
+      ...curated,
+    };
+  }
+
+  // Automatic smart generator for all remaining modules across all 7 tracks
+  const pillarMap = new Map<string, ModulePillar>();
+  let firstGuide: ReturnType<typeof getExerciseGuide> = null;
+  let realWorldCandidate: string | null = null;
+
+  for (let num = topic.from; num <= topic.to; num += 1) {
+    const guide = getExerciseGuide(trackSlug, num);
+    if (!firstGuide && guide) {
+      firstGuide = guide;
+    }
+
+    if (!realWorldCandidate) {
+      const ctx = getExercisePracticalContext(trackSlug, num);
+      if (ctx?.realWorld) {
+        realWorldCandidate = ctx.realWorld;
+      }
+    }
+
+    const concepts = getConceptsForExercise(
+      trackSlug,
+      num,
+      topic.title,
+      topic.subtitle,
+      guide ? `${guide.conceptTitle}\n${guide.howItWorks}` : undefined
+    );
+
+    for (const concept of concepts) {
+      if (!pillarMap.has(concept.id) && pillarMap.size < 4) {
+        pillarMap.set(concept.id, {
+          term: concept.term,
+          category: concept.category,
+          summary: concept.shortMeaning,
+          snippet: concept.syntax.split("\n").slice(0, 4).join("\n"),
+        });
+      }
+    }
+
+    if (pillarMap.size >= 4 && firstGuide && realWorldCandidate) {
+      break;
+    }
+  }
+
+  const pillars = Array.from(pillarMap.values());
+  if (pillars.length === 0) {
+    pillars.push({
+      term: topic.title,
+      category: "Conceito",
+      summary: topic.subtitle,
+    });
+  }
+
+  const fallbackConcept = getConceptsForExercise(
+    trackSlug,
+    topic.from,
+    topic.title,
+    topic.subtitle
+  )[0];
+
+  const codeTitle = firstGuide?.conceptTitle ?? fallbackConcept?.term ?? topic.title;
+  const codeExample =
+    firstGuide?.syntaxExample ??
+    fallbackConcept?.syntax ??
+    `// Pratique ${topic.title} nos exercícios desta missão`;
+  const commonMistake =
+    firstGuide?.commonMistake ??
+    fallbackConcept?.tip ??
+    "Tentar resolver tudo de uma vez sem testar cada etapa separadamente no editor.";
+
+  const overview = TRACK_OVERVIEWS[trackSlug];
+  const realWorldUse =
+    realWorldCandidate ??
+    overview?.realWorldSummary ??
+    `${topic.subtitle} — aplicado diariamente em projetos reais de engenharia de software.`;
+
+  const { avoidSnippet, preferSnippet } = inferAvoidPrefer(trackSlug, topic);
+  const microCheck = selectMicroCheck(trackSlug, topic, pillars);
+
+  return {
+    trackSlug,
+    topicId: topic.id,
+    order: topic.order,
+    title: topic.title,
+    subtitle: topic.subtitle,
+    estimatedMinutes: Math.min(3, Math.max(2, Math.ceil(exerciseCount / 4))),
+    exerciseCount,
+    flowSteps: inferFlowSteps(trackSlug, topic),
+    realWorldUse,
+    pillars,
+    codeExample,
+    codeTitle,
+    avoidSnippet,
+    preferSnippet,
+    commonMistake,
+    microCheck,
+  };
+}

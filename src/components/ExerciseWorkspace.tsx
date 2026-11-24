@@ -173,6 +173,24 @@ export function ExerciseWorkspace({
 
   const nextExerciseHref = nextEx ? `/trilha/${track.slug}/${nextEx.slug}` : null;
 
+  const missionStats = useMemo(() => {
+    const inMission = allExercises.filter((e) => e.topic.id === detail.topic.id);
+    const done = inMission.filter(
+      (e) => getExerciseProgress(track.slug, e.slug)?.situacao === "concluido"
+    ).length;
+    const isLastInMission = Boolean(nextEx && nextEx.topic.id !== detail.topic.id);
+    return {
+      total: inMission.length,
+      done,
+      isLastInMission,
+      nextMissionHref:
+        isLastInMission && nextEx
+          ? `/trilha/${track.slug}/modulo/${nextEx.topic.id}`
+          : null,
+      currentMissionSlidesHref: `/trilha/${track.slug}/modulo/${detail.topic.id}`,
+    };
+  }, [allExercises, detail.topic.id, getExerciseProgress, nextEx, track.slug]);
+
   const useDesktopSplit = isDesktop && desktopLayout === "split";
 
   const leftTabs = [
@@ -262,22 +280,94 @@ export function ExerciseWorkspace({
       {/* Conteúdo rolável da aba ativa */}
       <div className="flex-1 overflow-y-auto pr-0.5 space-y-4 min-h-0">
         {leftTab === "guia" && (
-          <ExerciseGuideFlow
-            track={track}
-            detail={detail}
-            totalExercises={allExercises.length}
-            exKey={exKey}
-            checkedSteps={checkedSteps}
-            stepsDoneCount={stepsDoneCount}
-            toggleStep={toggleStep}
-            openConceptModal={openConceptModal}
-            nextExerciseHref={nextExerciseHref}
-            isInProgressOrDone={
-              currentProgress?.situacao === "em_andamento" ||
-              currentProgress?.situacao === "concluido"
-            }
-            onGoToCode={() => setMobilePanel("codigo")}
-          />
+          <div className="space-y-3">
+            {/* Banner de Transição & Progresso da Missão ao concluir */}
+            {isCompleted && (
+              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-3 flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2 min-w-0">
+                  <CheckCircle2
+                    className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-foreground">
+                      Exercício concluído!
+                    </p>
+                    <p className="text-[11px] text-muted-foreground tabular-nums">
+                      Missão {String(detail.topic.order).padStart(2, "0")}:{" "}
+                      {missionStats.done}/{missionStats.total} concluídos
+                    </p>
+                  </div>
+                </div>
+
+                {missionStats.nextMissionHref ? (
+                  <Link href={missionStats.nextMissionHref}>
+                    <Button
+                      variant="brand"
+                      size="sm"
+                      rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
+                    >
+                      Slides da Próxima Missão
+                    </Button>
+                  </Link>
+                ) : nextExerciseHref ? (
+                  <Link href={nextExerciseHref}>
+                    <Button
+                      variant="brand"
+                      size="sm"
+                      rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
+                    >
+                      Próximo exercício
+                    </Button>
+                  </Link>
+                ) : (
+                  <Link href={`/trilha/${track.slug}/prova`}>
+                    <Button
+                      variant="brand"
+                      size="sm"
+                      rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
+                    >
+                      Prova & Certificado
+                    </Button>
+                  </Link>
+                )}
+              </div>
+            )}
+
+            {/* Atalho compacto para os Slides Introdutórios da Missão atual */}
+            <Link
+              href={missionStats.currentMissionSlidesHref}
+              className="flex items-center justify-between gap-2 rounded-lg border border-border bg-surface-muted/45 px-3 py-2 text-xs hover:border-brand-border hover:bg-brand-soft/35 transition"
+            >
+              <span className="inline-flex items-center gap-1.5 font-medium text-foreground truncate">
+                <GraduationCap className="h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
+                <span className="truncate">
+                  Slides da Missão {String(detail.topic.order).padStart(2, "0")}:{" "}
+                  {detail.topic.title}
+                </span>
+              </span>
+              <span className="shrink-0 text-[11px] font-semibold text-brand">
+                Abrir →
+              </span>
+            </Link>
+
+            <ExerciseGuideFlow
+              track={track}
+              detail={detail}
+              totalExercises={allExercises.length}
+              exKey={exKey}
+              checkedSteps={checkedSteps}
+              stepsDoneCount={stepsDoneCount}
+              toggleStep={toggleStep}
+              openConceptModal={openConceptModal}
+              nextExerciseHref={nextExerciseHref}
+              isInProgressOrDone={
+                currentProgress?.situacao === "em_andamento" ||
+                currentProgress?.situacao === "concluido"
+              }
+              onGoToCode={() => setMobilePanel("codigo")}
+            />
+          </div>
         )}
 
         {leftTab === "dicas" && (

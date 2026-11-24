@@ -5,6 +5,7 @@ import Link from "next/link";
 import Editor, { type OnMount } from "@monaco-editor/react";
 import { AnimatePresence, motion } from "motion/react";
 import {
+  AlertTriangle,
   ArrowRight,
   Bug,
   Check,
@@ -15,7 +16,9 @@ import {
   Code2,
   Eye,
   FastForward,
+  FlaskConical,
   FolderTree,
+  Lightbulb,
   Maximize2,
   Minimize2,
   Minus,
@@ -24,15 +27,15 @@ import {
   Plus,
   RotateCcw,
   Save,
-  SplitSquareHorizontal,
   Square,
   Terminal,
   X,
+  XCircle,
 } from "lucide-react";
 import { Badge, Button, Confirm, Kbd, KbdGroup, SplitPane, toast, useTheme } from "lopes-ui";
 import { usePlatform } from "@/context/PlatformContext";
 import { runBashScript } from "@/lib/bash-simulator";
-import { translateSandboxError } from "@/lib/error-translator";
+import { translateSandboxError, type ErrorCategory } from "@/lib/error-translator";
 import type { DebugResult, DebugStep } from "@/lib/java-debugger";
 import { FileExplorerTree, type WorkspaceFile } from "@/components/FileExplorerTree";
 import {
@@ -53,7 +56,44 @@ interface CodePlaygroundProps {
   exercicioTitulo?: string;
 }
 
-type WebTab = "html" | "css" | "js";
+type OutputPanelTab = "terminal" | "testes" | "problemas" | "preview";
+
+const ERROR_CATEGORY_LABELS: Record<ErrorCategory, string> = {
+  sintaxe: "Sintaxe",
+  tipo: "Tipo",
+  referencia: "Referência",
+  execucao: "Execução",
+  permissao: "Permissão",
+};
+
+interface LineComparisonRow {
+  lineNumber: number;
+  actual: string | null;
+  expected: string | null;
+  matches: boolean;
+}
+
+function buildLineComparison(actual: string, expected: string): LineComparisonRow[] {
+  const normActual = normalizeOutput(actual);
+  const normExpected = normalizeOutput(expected);
+  const actualLines = normActual === "" ? [] : normActual.split("\n");
+  const expectedLines = normExpected === "" ? [] : normExpected.split("\n");
+  const maxLen = Math.max(actualLines.length, expectedLines.length);
+  const rows: LineComparisonRow[] = [];
+
+  for (let i = 0; i < maxLen; i += 1) {
+    const a = i < actualLines.length ? actualLines[i] : null;
+    const e = i < expectedLines.length ? expectedLines[i] : null;
+    rows.push({
+      lineNumber: i + 1,
+      actual: a,
+      expected: e,
+      matches: a !== null && e !== null && a === e,
+    });
+  }
+
+  return rows;
+}
 
 const QUICK_SYMBOLS_CODE = ["{", "}", "(", ")", ";", "=", '"', "'", "[", "]", "=>", "|"];
 const QUICK_SYMBOLS_WEB = ["<", ">", "/", "=", '"', ":", ";", "{", "}", ".", "#", "-"];
@@ -266,7 +306,9 @@ export function CodePlayground({
   const [output, setOutput] = useState("");
   const [hasError, setHasError] = useState(false);
   const [execDurationMs, setExecDurationMs] = useState<number | null>(null);
-  const [showCompare, setShowCompare] = useState(false);
+  const [outputTab, setOutputTab] = useState<OutputPanelTab>(() =>
+    isWeb ? "preview" : "terminal"
+  );
   const [running, setRunning] = useState(false);
   const [saving, setSaving] = useState(false);
   const [mobileView, setMobileView] = useState<"editor" | "output">("editor");
@@ -503,6 +545,7 @@ export function CodePlayground({
 
   const handleRun = useCallback(async () => {
     if (isWeb) {
+      setOutputTab("preview");
       setMobileView("output");
       if (trilhaSlug && exercicioSlug) {
         recordCodeExecution(trilhaSlug, exercicioSlug, serializedSubmission);
@@ -514,6 +557,7 @@ export function CodePlayground({
     if (isBash) {
       setRunning(true);
       setHasError(false);
+      setOutputTab("terminal");
       setMobileView("output");
       const t0 = performance.now();
       try {
@@ -550,6 +594,7 @@ export function CodePlayground({
     setRunning(true);
     setHasError(false);
     setExecDurationMs(null);
+    setOutputTab("terminal");
     setMobileView("output");
     setOutput("Compilando e executando no Sandbox...");
     const t0 = performance.now();
@@ -570,11 +615,11 @@ export function CodePlayground({
 
       if (data.error) {
         setHasError(true);
-        setOutput(formatExecutionError(`Erro: ${data.error}`));
+        setOutput(formatExecutionError(`Erro: ${data.error}`, language));
       } else if (data.code && data.code !== 0) {
         setHasError(true);
         const rawErr = [data.stdout, data.stderr].filter(Boolean).join("\n") || "Erro na execução.";
-        setOutput(formatExecutionError(rawErr));
+        setOutput(formatExecutionError(rawErr, language));
       } else {
         setHasError(Boolean(data.stderr));
         const cleanOut = data.stderr
@@ -696,6 +741,7 @@ export function CodePlayground({
     setDebugSteps(null);
     setDebugTruncated(false);
     setExecDurationMs(null);
+    setOutputTab("terminal");
     setMobileView("output");
     setOutput("Iniciando sessão de Debug (JDK JDI)...");
     const t0 = performance.now();
@@ -841,6 +887,7 @@ export function CodePlayground({
     setOutput("");
     setHasError(false);
     setExecDurationMs(null);
+    setOutputTab(isWeb ? "preview" : "terminal");
     setDraftSavedAt(null);
     if (draftStorageKey) {
       try {
@@ -986,11 +1033,41 @@ export function CodePlayground({
   const quickSymbols =
     isWeb && !activePath.endsWith(".js") ? QUICK_SYMBOLS_WEB : QUICK_SYMBOLS_CODE;
 
+  const hasRunCode = useMemo(() => {
+    if (!output || running) return false;
+    if (output.startsWith("Compilando") || output.startsWith("Iniciando sessão de Debug")) {
+      return false;
+    }
+    return true;
+  }, [output, running]);
+
   const outputMatchesExpected = useMemo(() => {
-    if (!expectedOutput || !output || hasError || running) return null;
-    if (output.startsWith("Compilando")) return null;
+    if (!expectedOutput || !hasRunCode || hasError) return null;
     return normalizeOutput(output) === normalizeOutput(expectedOutput);
-  }, [expectedOutput, hasError, output, running]);
+  }, [expectedOutput, hasError, hasRunCode, output]);
+
+  const friendlyError = useMemo(() => {
+    if (!hasError || !hasRunCode) return null;
+    return translateSandboxError(output, language);
+  }, [hasError, hasRunCode, language, output]);
+
+  const rawErrorText = useMemo(() => {
+    if (!hasError || !output) return "";
+    const hintIdx = output.indexOf("\n\n💡");
+    return (hintIdx >= 0 ? output.slice(0, hintIdx) : output).trim();
+  }, [hasError, output]);
+
+  const lineComparison = useMemo(() => {
+    if (!expectedOutput || !hasRunCode) return [];
+    return buildLineComparison(output, expectedOutput);
+  }, [expectedOutput, hasRunCode, output]);
+
+  const activeOutputTab: OutputPanelTab = useMemo(() => {
+    if (outputTab === "preview" && !isWeb) return "terminal";
+    if (outputTab === "testes" && !expectedOutput) return isWeb ? "preview" : "terminal";
+    if (outputTab === "problemas" && isWeb) return "preview";
+    return outputTab;
+  }, [expectedOutput, isWeb, outputTab]);
 
   const isCompleted = savedProgress?.situacao === "concluido";
 
@@ -1464,44 +1541,119 @@ export function CodePlayground({
           </div>
         );
 
+        const matchedLinesCount = lineComparison.filter((row) => row.matches).length;
+        const problemCount = hasError && hasRunCode ? 1 : 0;
+
         const outputPane = (
-          <div className="flex flex-1 lg:h-full flex-col border-t lg:border-t-0 border-border bg-surface-muted/60 min-h-0">
-            <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 shrink-0">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-                {isWeb ? (
-                  <>
+          <div className="flex flex-1 lg:h-full flex-col border-t lg:border-t-0 border-border bg-card min-h-0">
+            {/* IDE Output Panel Tab Bar */}
+            <div
+              role="tablist"
+              aria-label="Abas do painel de saída"
+              className="flex items-center justify-between gap-2 border-b border-border bg-surface-muted/50 px-2 sm:px-3 shrink-0"
+            >
+              <div className="no-scrollbar flex items-center gap-0.5 overflow-x-auto">
+                {isWeb && (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeOutputTab === "preview"}
+                    onClick={() => setOutputTab("preview")}
+                    className={`relative inline-flex shrink-0 items-center gap-1.5 px-2.5 py-2 text-xs font-medium transition cursor-pointer border-b-2 -mb-px ${
+                      activeOutputTab === "preview"
+                        ? "border-brand text-foreground font-semibold"
+                        : "border-transparent text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
                     <Eye className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-                    <span>Preview ao Vivo</span>
-                  </>
-                ) : (
-                  <>
+                    <span>Preview</span>
+                  </button>
+                )}
+
+                {!isWeb && (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeOutputTab === "terminal"}
+                    onClick={() => setOutputTab("terminal")}
+                    className={`relative inline-flex shrink-0 items-center gap-1.5 px-2.5 py-2 text-xs font-medium transition cursor-pointer border-b-2 -mb-px ${
+                      activeOutputTab === "terminal"
+                        ? "border-brand text-foreground font-semibold"
+                        : "border-transparent text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
                     <Terminal className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-                    <span>Saída do Console</span>
-                  </>
+                    <span>Terminal</span>
+                    {execDurationMs !== null && (
+                      <span className="rounded bg-surface px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground border border-border tabular-nums">
+                        {execDurationMs}ms
+                      </span>
+                    )}
+                  </button>
                 )}
-                {execDurationMs !== null && !isWeb && (
-                  <span className="rounded bg-surface px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground border border-border">
-                    {execDurationMs}ms
-                  </span>
+
+                {expectedOutput && !isWeb && (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeOutputTab === "testes"}
+                    onClick={() => setOutputTab("testes")}
+                    className={`relative inline-flex shrink-0 items-center gap-1.5 px-2.5 py-2 text-xs font-medium transition cursor-pointer border-b-2 -mb-px ${
+                      activeOutputTab === "testes"
+                        ? "border-brand text-foreground font-semibold"
+                        : "border-transparent text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    <FlaskConical className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+                    <span>Testes</span>
+                    {outputMatchesExpected === true && (
+                      <span
+                        title="Saída idêntica ao esperado"
+                        className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-success-soft border border-success-border px-1 text-[10px] font-bold text-success-soft-foreground"
+                      >
+                        ✓
+                      </span>
+                    )}
+                    {hasRunCode && (outputMatchesExpected === false || hasError) && (
+                      <span
+                        title="Saída diferente do esperado"
+                        className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-danger-soft border border-danger-border px-1 text-[10px] font-bold text-danger-soft-foreground"
+                      >
+                        ✗
+                      </span>
+                    )}
+                  </button>
                 )}
-                {outputMatchesExpected === true && (
-                  <Badge variant="success" className="px-2 py-0.5 text-[10px]">
-                    Saída Exata ✓
-                  </Badge>
+
+                {!isWeb && (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeOutputTab === "problemas"}
+                    onClick={() => setOutputTab("problemas")}
+                    className={`relative inline-flex shrink-0 items-center gap-1.5 px-2.5 py-2 text-xs font-medium transition cursor-pointer border-b-2 -mb-px ${
+                      activeOutputTab === "problemas"
+                        ? "border-brand text-foreground font-semibold"
+                        : "border-transparent text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    <AlertTriangle
+                      className={`h-3.5 w-3.5 ${
+                        problemCount > 0 ? "text-danger" : "text-muted-foreground"
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span>Problemas</span>
+                    {problemCount > 0 && (
+                      <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-danger-soft border border-danger-border px-1.5 font-mono text-[10px] font-bold text-danger-soft-foreground tabular-nums">
+                        {problemCount}
+                      </span>
+                    )}
+                  </button>
                 )}
               </div>
 
-              <div className="flex items-center gap-2">
-                {expectedOutput && !isWeb && output && !running && (
-                  <button
-                    type="button"
-                    onClick={() => setShowCompare((v) => !v)}
-                    className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2 py-0.5 text-[11px] font-medium text-muted-foreground hover:text-foreground transition cursor-pointer"
-                  >
-                    <SplitSquareHorizontal className="h-3 w-3" aria-hidden="true" />
-                    <span>{showCompare ? "Ver só console" : "Comparar esperado"}</span>
-                  </button>
-                )}
+              <div className="flex items-center gap-2 py-1 shrink-0">
                 <button
                   type="button"
                   onClick={() => setMobileView("editor")}
@@ -1513,68 +1665,71 @@ export function CodePlayground({
               </div>
             </div>
 
-            <div className="flex-1 min-h-0 border-t border-border p-2.5 sm:p-3 bg-surface dark:bg-[#1e1e1e] flex flex-col gap-2">
-                <AnimatePresence initial={false}>
-                  {activeDebugStep && (
-                    <motion.div
-                      key="debug-vars-panel"
-                      initial={{ opacity: 0, y: -6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.18, ease: "easeOut" }}
-                      className="rounded-lg border border-border bg-surface-muted/70 p-2.5 shrink-0 max-h-48 overflow-auto"
-                    >
-                      <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-brand">
-                          Variáveis na Memória (Linha {activeDebugStep.line})
-                        </span>
-                        <span className="text-[10px] text-muted-foreground">
-                          {activeDebugStep.vars.length}{" "}
-                          {activeDebugStep.vars.length === 1 ? "variável" : "variáveis"}
-                        </span>
-                      </div>
-                      {activeDebugStep.vars.length === 0 ? (
-                        <p className="text-[11px] text-muted-foreground font-mono">
-                          (Nenhuma variável local declarada neste escopo ainda)
-                        </p>
-                      ) : (
-                        <div className="space-y-1">
-                          {activeDebugStep.vars.map((v) => {
-                            const prevVal = prevDebugStep?.vars.find((pv) => pv.name === v.name)?.value;
-                            const changed = prevDebugStep !== null && prevVal !== v.value;
-                            return (
-                              <motion.div
-                                key={`${v.name}:${v.value}`}
-                                initial={changed ? { scale: 0.98, opacity: 0.65 } : false}
-                                animate={{ scale: 1, opacity: 1 }}
-                                transition={{ type: "spring", stiffness: 420, damping: 28 }}
-                                className={`flex items-baseline justify-between gap-2 rounded px-2 py-1 font-mono text-xs transition ${
-                                  changed
-                                    ? "bg-brand-soft/75 border border-brand-border/70"
-                                    : "bg-surface/60 border border-transparent"
-                                }`}
+            <div className="flex-1 min-h-0 p-2.5 sm:p-3 bg-surface dark:bg-[#1e1e1e] flex flex-col gap-2">
+              <AnimatePresence initial={false}>
+                {activeDebugStep && activeOutputTab === "terminal" && (
+                  <motion.div
+                    key="debug-vars-panel"
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.18, ease: "easeOut" }}
+                    className="rounded-lg border border-border bg-surface-muted/70 p-2.5 shrink-0 max-h-48 overflow-auto"
+                  >
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-brand">
+                        Variáveis na Memória (Linha {activeDebugStep.line})
+                      </span>
+                      <span className="text-[10px] text-muted-foreground">
+                        {activeDebugStep.vars.length}{" "}
+                        {activeDebugStep.vars.length === 1 ? "variável" : "variáveis"}
+                      </span>
+                    </div>
+                    {activeDebugStep.vars.length === 0 ? (
+                      <p className="text-[11px] text-muted-foreground font-mono">
+                        (Nenhuma variável local declarada neste escopo ainda)
+                      </p>
+                    ) : (
+                      <div className="space-y-1">
+                        {activeDebugStep.vars.map((v) => {
+                          const prevVal = prevDebugStep?.vars.find((pv) => pv.name === v.name)?.value;
+                          const changed = prevDebugStep !== null && prevVal !== v.value;
+                          return (
+                            <motion.div
+                              key={`${v.name}:${v.value}`}
+                              initial={changed ? { scale: 0.98, opacity: 0.65 } : false}
+                              animate={{ scale: 1, opacity: 1 }}
+                              transition={{ type: "spring", stiffness: 420, damping: 28 }}
+                              className={`flex items-baseline justify-between gap-2 rounded px-2 py-1 font-mono text-xs transition ${
+                                changed
+                                  ? "bg-brand-soft/75 border border-brand-border/70"
+                                  : "bg-surface/60 border border-transparent"
+                              }`}
+                            >
+                              <div className="flex items-baseline gap-1.5 min-w-0">
+                                <span className="font-semibold text-foreground">{v.name}</span>
+                                <span className="text-[10px] text-muted-foreground">{v.type}</span>
+                              </div>
+                              <span
+                                className="truncate text-brand-soft-foreground font-medium"
+                                title={v.value}
                               >
-                                <div className="flex items-baseline gap-1.5 min-w-0">
-                                  <span className="font-semibold text-foreground">{v.name}</span>
-                                  <span className="text-[10px] text-muted-foreground">{v.type}</span>
-                                </div>
-                                <span
-                                  className="truncate text-brand-soft-foreground font-medium"
-                                  title={v.value}
-                                >
-                                  {v.value}
-                                </span>
-                              </motion.div>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                                {v.value}
+                              </span>
+                            </motion.div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
-                <AnimatePresence>
-                  {outputMatchesExpected === true && trilhaSlug && exercicioSlug && (
+              <AnimatePresence>
+                {outputMatchesExpected === true &&
+                  activeOutputTab === "terminal" &&
+                  trilhaSlug &&
+                  exercicioSlug && (
                     <motion.div
                       key="exact-output-banner"
                       initial={{ opacity: 0, y: -8, scale: 0.98 }}
@@ -1608,51 +1763,289 @@ export function CodePlayground({
                       </div>
                     </motion.div>
                   )}
-                </AnimatePresence>
+              </AnimatePresence>
 
-                <div className="flex-1 min-h-0 overflow-auto">
-                  {isWeb ? (
-                    <iframe
-                      title="Preview do Exercício Web"
-                      sandbox="allow-scripts"
-                      srcDoc={webSrcDoc}
-                      className="h-full w-full rounded-lg border border-border bg-white"
-                    />
-                  ) : showCompare && expectedOutput ? (
-                    <div className="grid h-full grid-cols-1 sm:grid-cols-2 gap-2">
-                      <div className="rounded-lg border border-border bg-surface-muted/50 p-2.5 overflow-auto">
-                        <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                          Sua Saída
+              {/* Tab Content Area */}
+              <div className="flex-1 min-h-0 flex flex-col">
+                {activeOutputTab === "preview" && isWeb ? (
+                  <iframe
+                    title="Preview do Exercício Web"
+                    sandbox="allow-scripts"
+                    srcDoc={webSrcDoc}
+                    className="h-full w-full flex-1 rounded-lg border border-border bg-white"
+                  />
+                ) : activeOutputTab === "testes" && expectedOutput ? (
+                  <div className="flex-1 min-h-0 overflow-auto flex flex-col gap-2.5">
+                    {!hasRunCode ? (
+                      <div className="flex flex-col gap-2.5">
+                        <div className="rounded-lg border border-border bg-surface-muted/50 px-3 py-2.5 text-xs text-muted-foreground">
+                          Execute seu código (<span className="font-mono text-foreground">Ctrl+Enter</span>) para comparar sua saída linha a linha com a saída esperada.
+                        </div>
+                        <div className="rounded-lg border border-brand-border/60 bg-brand-soft/20 p-2.5">
+                          <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-brand">
+                            Saída esperada
+                          </p>
+                          <pre className="font-mono text-xs whitespace-pre-wrap text-foreground">
+                            {expectedOutput}
+                          </pre>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        {/* Overall Pass/Fail Banner */}
+                        {outputMatchesExpected === true ? (
+                          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-success-border bg-success-soft px-3 py-2 text-xs text-success-soft-foreground shrink-0">
+                            <div className="flex items-center gap-2 font-semibold">
+                              <CheckCircle2 className="h-4 w-4 text-success shrink-0" aria-hidden="true" />
+                              <span>
+                                Passou! Todas as {lineComparison.length}{" "}
+                                {lineComparison.length === 1 ? "linha corresponde" : "linhas correspondem"} à saída esperada.
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-2.5">
+                              {trilhaSlug && exercicioSlug && !isCompleted && (
+                                <button
+                                  type="button"
+                                  onClick={handleSaveSolution}
+                                  className="font-bold underline cursor-pointer"
+                                >
+                                  Salvar +25 XP
+                                </button>
+                              )}
+                              {nextExerciseHref && (
+                                <Link
+                                  href={nextExerciseHref}
+                                  className="inline-flex items-center gap-1 font-bold underline"
+                                >
+                                  Próximo
+                                  <ArrowRight className="h-3 w-3" />
+                                </Link>
+                              )}
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-danger-border bg-danger-soft px-3 py-2 text-xs text-danger-soft-foreground shrink-0">
+                            <div className="flex items-center gap-2 font-medium">
+                              <XCircle className="h-4 w-4 text-danger shrink-0" aria-hidden="true" />
+                              <span>
+                                {hasError
+                                  ? "A execução falhou com erro antes de gerar a saída esperada."
+                                  : `Diferença encontrada: ${matchedLinesCount} de ${lineComparison.length} ${
+                                      lineComparison.length === 1 ? "linha igual" : "linhas iguais"
+                                    }.`}
+                              </span>
+                            </div>
+                            {hasError && (
+                              <button
+                                type="button"
+                                onClick={() => setOutputTab("problemas")}
+                                className="font-bold underline cursor-pointer"
+                              >
+                                Ver diagnóstico
+                              </button>
+                            )}
+                          </div>
+                        )}
+
+                        {/* Line-by-line Comparison */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 flex-1 min-h-0">
+                          <div className="rounded-lg border border-border bg-surface-muted/40 overflow-auto flex flex-col">
+                            <div className="border-b border-border bg-surface-muted/70 px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground shrink-0">
+                              Sua saída
+                            </div>
+                            <div className="p-1.5 font-mono text-xs space-y-0.5">
+                              {lineComparison.map((row) => (
+                                <div
+                                  key={`actual-${row.lineNumber}`}
+                                  className={`flex items-start gap-2 rounded px-2 py-0.5 ${
+                                    row.matches
+                                      ? "bg-success-soft/60 text-foreground"
+                                      : "bg-danger-soft/75 text-danger-soft-foreground"
+                                  }`}
+                                >
+                                  <span className="w-5 shrink-0 select-none text-right text-[10px] text-muted-foreground tabular-nums pt-0.5">
+                                    {row.lineNumber}
+                                  </span>
+                                  <span className="whitespace-pre-wrap break-all flex-1">
+                                    {row.actual === null ? (
+                                      <span className="italic opacity-65">(linha ausente)</span>
+                                    ) : row.actual === "" ? (
+                                      <span className="italic opacity-50">(vazio)</span>
+                                    ) : (
+                                      row.actual
+                                    )}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="rounded-lg border border-brand-border/50 bg-brand-soft/15 overflow-auto flex flex-col">
+                            <div className="border-b border-brand-border/40 bg-brand-soft/30 px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-brand shrink-0">
+                              Saída esperada
+                            </div>
+                            <div className="p-1.5 font-mono text-xs space-y-0.5">
+                              {lineComparison.map((row) => (
+                                <div
+                                  key={`expected-${row.lineNumber}`}
+                                  className={`flex items-start gap-2 rounded px-2 py-0.5 ${
+                                    row.matches
+                                      ? "bg-success-soft/60 text-foreground"
+                                      : "bg-warning-soft/75 text-foreground"
+                                  }`}
+                                >
+                                  <span className="w-5 shrink-0 select-none text-right text-[10px] text-muted-foreground tabular-nums pt-0.5">
+                                    {row.lineNumber}
+                                  </span>
+                                  <span className="whitespace-pre-wrap break-all flex-1">
+                                    {row.expected === null ? (
+                                      <span className="italic opacity-65">(não esperada)</span>
+                                    ) : row.expected === "" ? (
+                                      <span className="italic opacity-50">(vazio)</span>
+                                    ) : (
+                                      row.expected
+                                    )}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                ) : activeOutputTab === "problemas" ? (
+                  <div className="flex-1 min-h-0 overflow-auto">
+                    {!hasError || !hasRunCode ? (
+                      <div className="flex h-full min-h-[140px] flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-surface-muted/30 p-6 text-center">
+                        <CheckCircle2 className="h-6 w-6 text-success" aria-hidden="true" />
+                        <p className="text-xs font-semibold text-foreground">
+                          Nenhum problema encontrado ✓
                         </p>
-                        <pre
-                          className={`font-mono text-xs whitespace-pre-wrap ${
-                            hasError ? "text-danger" : "text-foreground"
-                          }`}
-                        >
-                          {output || "(Vazio)"}
+                        <p className="max-w-xs text-[11px] text-muted-foreground">
+                          Quando ocorrer algum erro de compilação ou execução, o diagnóstico detalhado aparecerá aqui.
+                        </p>
+                      </div>
+                    ) : friendlyError ? (
+                      <div className="space-y-2.5">
+                        <div className="rounded-lg border border-danger-border bg-card p-3.5 space-y-3">
+                          <div className="flex flex-wrap items-start justify-between gap-2">
+                            <div className="flex items-start gap-2 min-w-0">
+                              <AlertTriangle
+                                className="mt-0.5 h-4 w-4 text-danger shrink-0"
+                                aria-hidden="true"
+                              />
+                              <h4 className="text-xs sm:text-sm font-semibold text-foreground leading-snug">
+                                {friendlyError.title}
+                              </h4>
+                            </div>
+                            <Badge variant="danger" className="px-2 py-0.5 text-[10px] shrink-0">
+                              {ERROR_CATEGORY_LABELS[friendlyError.category]}
+                            </Badge>
+                          </div>
+
+                          <p className="text-xs leading-relaxed text-muted-foreground">
+                            {friendlyError.explanation}
+                          </p>
+
+                          <div className="rounded-md border border-brand-border/60 bg-brand-soft/40 p-2.5 flex items-start gap-2">
+                            <Lightbulb
+                              className="mt-0.5 h-3.5 w-3.5 text-brand shrink-0"
+                              aria-hidden="true"
+                            />
+                            <div className="text-xs leading-relaxed text-foreground">
+                              <span className="font-semibold text-brand">Como corrigir: </span>
+                              {friendlyError.tip}
+                            </div>
+                          </div>
+                        </div>
+
+                        {rawErrorText && (
+                          <div className="rounded-lg border border-border bg-surface-muted/50 p-2.5">
+                            <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                              Saída técnica (stderr)
+                            </p>
+                            <pre className="font-mono text-[11px] leading-relaxed whitespace-pre-wrap text-danger overflow-x-auto">
+                              {rawErrorText}
+                            </pre>
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="rounded-lg border border-danger-border bg-card p-3.5 space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <AlertTriangle className="h-4 w-4 text-danger shrink-0" aria-hidden="true" />
+                            <h4 className="text-xs sm:text-sm font-semibold text-foreground">
+                              Erro durante a execução
+                            </h4>
+                          </div>
+                          <Badge variant="danger" className="px-2 py-0.5 text-[10px]">
+                            Execução
+                          </Badge>
+                        </div>
+                        <pre className="rounded-md border border-border bg-surface-muted/50 p-2.5 font-mono text-[11px] leading-relaxed whitespace-pre-wrap text-danger overflow-x-auto">
+                          {rawErrorText || output}
                         </pre>
                       </div>
-                      <div className="rounded-lg border border-brand-border/60 bg-brand-soft/20 p-2.5 overflow-auto">
-                        <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-brand">
-                          Exemplo Esperado
-                        </p>
-                        <pre className="font-mono text-xs whitespace-pre-wrap text-foreground">
-                          {expectedOutput}
-                        </pre>
-                      </div>
+                    )}
+                  </div>
+                ) : (
+                  /* Terminal Tab */
+                  <div className="flex-1 min-h-0 flex flex-col">
+                    <div className="flex-1 min-h-0 overflow-auto">
+                      <pre
+                        className={`font-mono text-xs leading-relaxed whitespace-pre-wrap ${
+                          hasError ? "text-danger" : "text-foreground"
+                        }`}
+                      >
+                        {output ||
+                          "Pressione Ctrl+Enter ou clique em 'Executar' para testar seu código no Sandbox."}
+                      </pre>
                     </div>
-                  ) : (
-                    <pre
-                      className={`font-mono text-xs leading-relaxed whitespace-pre-wrap ${
-                        hasError ? "text-danger" : "text-foreground"
-                      }`}
-                    >
-                      {output ||
-                        "Pressione Ctrl+Enter ou clique em 'Executar' para testar seu código no Sandbox."}
-                    </pre>
-                  )}
-                </div>
+
+                    {/* Terminal Status Footer */}
+                    {(running || hasRunCode) && (
+                      <div className="mt-2 pt-2 border-t border-border/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground shrink-0">
+                        <div className="inline-flex items-center gap-1.5">
+                          <span
+                            className={`h-2 w-2 rounded-full ${
+                              running
+                                ? "bg-brand animate-pulse"
+                                : hasError
+                                  ? "bg-danger"
+                                  : "bg-success"
+                            }`}
+                            aria-hidden="true"
+                          />
+                          <span className="font-mono">
+                            {running
+                              ? "Executando no sandbox..."
+                              : hasError
+                                ? "Processo finalizado com erro"
+                                : "Processo finalizado"}
+                          </span>
+                        </div>
+                        <div className="inline-flex items-center gap-2.5 font-mono tabular-nums">
+                          {hasError && hasRunCode && (
+                            <button
+                              type="button"
+                              onClick={() => setOutputTab("problemas")}
+                              className="text-danger hover:underline font-medium cursor-pointer"
+                            >
+                              Ver problema (1)
+                            </button>
+                          )}
+                          {execDurationMs !== null && !running && (
+                            <span>{execDurationMs}ms</span>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
+            </div>
           </div>
         );
 
