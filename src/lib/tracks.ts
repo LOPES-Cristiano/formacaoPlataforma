@@ -213,9 +213,17 @@ export function getExerciseDetail(trackSlug: string, exSlug: string): ExerciseDa
   let starterJs: string | undefined;
   let language: TrackLanguage = track.language;
 
-  if (track.slug === "java") {
+  if (
+    track.slug === "introducao" ||
+    track.slug === "git-github" ||
+    track.slug === "http-apis"
+  ) {
+    starterCode = "";
+    language = "interactive";
+  } else if (track.slug === "java" || track.slug === "spring-boot") {
     const file = path.join(exDir, `Exercicio${padded}.java`);
     starterCode = fs.existsSync(file) ? fs.readFileSync(file, "utf-8") : "";
+    language = "java";
   } else if (track.slug === "js") {
     const file = path.join(exDir, `exercicio${padded}.js`);
     starterCode = fs.existsSync(file) ? fs.readFileSync(file, "utf-8") : "";
