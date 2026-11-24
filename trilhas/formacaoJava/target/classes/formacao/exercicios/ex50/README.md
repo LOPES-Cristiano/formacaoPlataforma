@@ -1,4 +1,4 @@
-﻿# Exercício 50 — Desafio Final: Mini Cadastro
+# Exercício 50 — Desafio Final: Mini Cadastro
 
 ## 🎯 Objetivo
 Integrar listas, métodos e objetos.
