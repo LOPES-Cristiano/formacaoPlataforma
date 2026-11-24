@@ -47,6 +47,7 @@ import {
 } from "@/lib/gamification";
 import { getLocalCertificates, type CertificateRecord } from "@/lib/certificates";
 import { ActivityHeatmap } from "@/components/ActivityHeatmap";
+import { CompetencyMapCard } from "@/components/CompetencyMapCard";
 import { SpotlightCard } from "@/components/tech/SpotlightCard";
 
 const ICON_MAP: Record<AchievementDef["iconName"], typeof Rocket> = {
@@ -373,6 +374,9 @@ export default function PerfilPage() {
         dailyCounts={streak.dailyCounts}
         title="Sua Constância nos Últimos 90 Dias"
       />
+
+      {/* Mapa de Competências & Revisão Espaçada (SRS) */}
+      <CompetencyMapCard />
 
       {/* Certificados Emitidos */}
       {certs.length > 0 && (
