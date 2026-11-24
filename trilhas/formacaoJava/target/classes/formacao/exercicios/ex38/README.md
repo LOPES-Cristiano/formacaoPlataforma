@@ -1,4 +1,4 @@
-﻿# Exercício 38 — Lista de Pessoas
+# Exercício 38 — Lista de Pessoas
 
 ## 🎯 Objetivo
 Armazenar objetos Pessoa em um ArrayList.
