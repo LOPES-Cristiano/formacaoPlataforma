@@ -25,7 +25,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
         <ColorSchemeMetaSync />
         <PlatformProvider>
           {children}
-          <Toaster position="top-right" mobilePosition="top-center" maxToasts={4} />
+          <Toaster position="top-center" mobilePosition="top-center" maxToasts={4} />
         </PlatformProvider>
       </ThemeProvider>
     </MotionConfig>
