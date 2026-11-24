@@ -1,4 +1,4 @@
-﻿# Exercício 17 — Contagem de 1 a 10
+# Exercício 17 — Contagem de 1 a 10
 
 ## 🎯 Objetivo
 Usar o laço for.
