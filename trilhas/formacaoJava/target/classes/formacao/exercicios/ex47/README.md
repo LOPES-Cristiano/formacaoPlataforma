@@ -1,4 +1,4 @@
-﻿# Exercício 47 — Desafio: Busca de Carro por Cor
+# Exercício 47 — Desafio: Busca de Carro por Cor
 
 ## 🎯 Objetivo
 Filtrar lista de Carro por cor.
