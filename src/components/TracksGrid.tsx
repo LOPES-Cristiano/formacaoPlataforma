@@ -1,9 +1,11 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import {
   ArrowRight,
+  Award,
   Braces,
   CheckCircle2,
   Coffee,
@@ -12,6 +14,7 @@ import {
   Layout,
   Map as MapIcon,
   Play,
+  RotateCcw,
   Server,
   ShieldCheck,
   Terminal,
@@ -19,20 +22,21 @@ import {
 import { Badge, Button, KpiCarousel, Progress } from "lopes-ui";
 import type { TrackMeta } from "@/lib/tracks";
 import { usePlatform } from "@/context/PlatformContext";
-import { getLevelInfo } from "@/lib/gamification";
+import {
+  computeStudyStreak,
+  getLevelInfo,
+  TRACK_TOTALS,
+} from "@/lib/gamification";
+import {
+  getCareerById,
+  getSavedCareer,
+  saveCareer,
+  type CareerPathId,
+} from "@/lib/careers";
 import { TechTerminalArt } from "@/components/TechTerminalArt";
 import { SpotlightCard } from "@/components/tech/SpotlightCard";
 import { TechBentoSection } from "@/components/tech/TechBentoSection";
-
-const TRACK_COUNTS: Record<string, number> = {
-  java: 50,
-  js: 50,
-  "html-css": 15,
-  web: 25,
-  "linux-terminal": 20,
-  devops: 15,
-  seguranca: 20,
-};
+import { HomeDashboardSection } from "@/components/HomeDashboardSection";
 
 const TRACK_ICONS: Record<string, typeof Coffee> = {
   java: Coffee,
@@ -56,9 +60,21 @@ const TRACK_TAGS: Record<string, string[]> = {
 
 export function TracksGrid({ tracks }: { tracks: TrackMeta[] }) {
   const { xp, progressMap, getTrackCompletedCount } = usePlatform();
-  const levelInfo = getLevelInfo(xp);
+  const [selectedCareer, setSelectedCareer] = useState<CareerPathId>("todas");
 
-  const totalExercises = Object.values(TRACK_COUNTS).reduce((acc, n) => acc + n, 0);
+  useEffect(() => {
+    setSelectedCareer(getSavedCareer());
+  }, []);
+
+  const handleCareerChange = (careerId: CareerPathId) => {
+    setSelectedCareer(careerId);
+    saveCareer(careerId);
+  };
+
+  const levelInfo = getLevelInfo(xp);
+  const streak = computeStudyStreak(Object.values(progressMap));
+
+  const totalExercises = Object.values(TRACK_TOTALS).reduce((acc, n) => acc + n, 0);
   const completedItems = Object.values(progressMap).filter((p) => p.situacao === "concluido");
   const completedAll = completedItems.length;
   const overallPct = Math.round((completedAll / totalExercises) * 100);
@@ -76,6 +92,15 @@ export function TracksGrid({ tracks }: { tracks: TrackMeta[] }) {
   const continueHref = inProgressItem
     ? `/trilha/${inProgressItem.trilha_slug}/${inProgressItem.exercicio_slug}`
     : "/trilha/java/ex01";
+
+  const activeCareer = getCareerById(selectedCareer);
+  const isCareerFiltered = selectedCareer !== "todas";
+  const trackBySlug = new Map(tracks.map((track) => [track.slug, track]));
+  const displayedTracks: TrackMeta[] = isCareerFiltered
+    ? activeCareer.trackSlugs
+        .map((slug) => trackBySlug.get(slug))
+        .filter((track): track is TrackMeta => Boolean(track))
+    : tracks;
 
   return (
     <div className="space-y-10">
@@ -158,11 +183,21 @@ export function TracksGrid({ tracks }: { tracks: TrackMeta[] }) {
             <div className="pt-2 border-t border-border space-y-1.5">
               <div className="flex items-center justify-between text-[11px]">
                 <span className="inline-flex items-center gap-1 font-semibold text-foreground">
-                  <Flame className="h-3.5 w-3.5 text-amber-500" />
+                  <Flame
+                    className={
+                      streak.studiedToday
+                        ? "h-3.5 w-3.5 text-amber-500 fill-amber-500"
+                        : "h-3.5 w-3.5 text-amber-500"
+                    }
+                  />
                   Meta Diária
                 </span>
                 <span className="tabular-nums text-muted-foreground">
-                  {Math.min(3, completedToday)}/3 hoje
+                  {Math.min(3, completedToday)}/3 hoje ·{" "}
+                  <strong className="font-semibold text-foreground">
+                    {streak.currentStreak}d
+                  </strong>{" "}
+                  ofensiva
                 </span>
               </div>
               <Progress
@@ -174,6 +209,13 @@ export function TracksGrid({ tracks }: { tracks: TrackMeta[] }) {
           </div>
         </div>
       </section>
+
+      {/* Painel de Retorno, Carreira Alvo e Ofensiva */}
+      <HomeDashboardSection
+        tracks={tracks}
+        selectedCareer={selectedCareer}
+        onCareerChange={handleCareerChange}
+      />
 
       {/* Mobile-First KPI Carousel (Lopes UI) */}
       <section aria-label="Indicadores da plataforma">
@@ -218,29 +260,53 @@ export function TracksGrid({ tracks }: { tracks: TrackMeta[] }) {
       <section className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
-              Trilhas de Formação
-            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
+                {isCareerFiltered
+                  ? `Trilhas · ${activeCareer.title}`
+                  : "Trilhas de Formação"}
+              </h2>
+              {isCareerFiltered && (
+                <Badge variant="primary" className="text-[11px]">
+                  {displayedTracks.length} etapas ordenadas
+                </Badge>
+              )}
+            </div>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              Escolha uma tecnologia e avance exercício por exercício no seu ritmo.
+              {isCareerFiltered
+                ? "Siga a ordem recomendada de etapas abaixo para conquistar seu objetivo."
+                : "Escolha uma tecnologia e avance exercício por exercício no seu ritmo."}
             </p>
           </div>
-          <Link
-            href="/comunidade"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
-          >
-            Ver resoluções da comunidade
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            {isCareerFiltered && (
+              <Button
+                variant="outline"
+                size="sm"
+                leftIcon={<RotateCcw className="h-3.5 w-3.5" />}
+                onClick={() => handleCareerChange("todas")}
+              >
+                Ver todas as trilhas
+              </Button>
+            )}
+            <Link
+              href="/comunidade"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
+            >
+              Ver resoluções da comunidade
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          {tracks.map((track, i) => {
-            const total = TRACK_COUNTS[track.slug] ?? 20;
+          {displayedTracks.map((track, i) => {
+            const total = TRACK_TOTALS[track.slug] ?? 20;
             const done = getTrackCompletedCount(track.slug);
             const pct = Math.min(100, Math.round((done / total) * 100));
             const Icon = TRACK_ICONS[track.slug] ?? Terminal;
             const tags = TRACK_TAGS[track.slug] ?? [];
+            const examReady = pct >= 80;
 
             return (
               <motion.div
@@ -251,15 +317,26 @@ export function TracksGrid({ tracks }: { tracks: TrackMeta[] }) {
                 whileHover={{ y: -3 }}
                 whileTap={{ scale: 0.99 }}
               >
-                <Link href={`/trilha/${track.slug}`} className="group block h-full">
-                  <SpotlightCard className="h-full rounded-2xl p-5 sm:p-6 group-hover:border-brand">
-                    <div className="flex h-full flex-col justify-between gap-5">
+                <SpotlightCard className="group h-full rounded-2xl p-5 sm:p-6 hover:border-brand transition-colors">
+                  <div className="flex h-full flex-col justify-between gap-4">
+                    <Link
+                      href={`/trilha/${track.slug}`}
+                      className="flex flex-1 flex-col justify-between gap-5 focus:outline-none"
+                    >
                       <div className="space-y-3">
                         <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2.5">
+                          <div className="flex flex-wrap items-center gap-2">
                             <span className="tech-spring-hover flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-brand-soft-foreground border border-brand-border group-hover:scale-105 group-hover:-rotate-3">
                               <Icon className="h-5 w-5" aria-hidden="true" />
                             </span>
+                            {isCareerFiltered && (
+                              <Badge
+                                variant="primary"
+                                className="px-2.5 py-1 text-xs font-semibold"
+                              >
+                                Etapa {i + 1}
+                              </Badge>
+                            )}
                             <Badge
                               variant="neutral"
                               className="px-2.5 py-1 text-xs font-medium"
@@ -309,9 +386,27 @@ export function TracksGrid({ tracks }: { tracks: TrackMeta[] }) {
                           tone={pct === 100 ? "success" : "primary"}
                         />
                       </div>
+                    </Link>
+
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-border/60 text-[11px]">
+                      <span className="text-muted-foreground">
+                        {examReady
+                          ? "Pronto para certificação"
+                          : "Avaliação prática disponível"}
+                      </span>
+                      <Link
+                        href={`/trilha/${track.slug}/prova`}
+                        className={[
+                          "inline-flex items-center gap-1 font-semibold hover:underline",
+                          examReady ? "text-success" : "text-brand",
+                        ].join(" ")}
+                      >
+                        <Award className="h-3.5 w-3.5" aria-hidden="true" />
+                        Prova &amp; Certificado
+                      </Link>
                     </div>
-                  </SpotlightCard>
-                </Link>
+                  </div>
+                </SpotlightCard>
               </motion.div>
             );
           })}
