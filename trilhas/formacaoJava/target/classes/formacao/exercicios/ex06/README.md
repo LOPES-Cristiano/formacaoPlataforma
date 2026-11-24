@@ -1,4 +1,4 @@
-﻿# Exercício 06 — Concatenação e Métodos de String
+# Exercício 06 — Concatenação e Métodos de String
 
 ## 🎯 Objetivo
 Usar length(), toUpperCase() e concatenação.
