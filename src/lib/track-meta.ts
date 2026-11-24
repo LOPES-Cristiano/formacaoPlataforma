@@ -16,6 +16,11 @@ export interface ExerciseSections {
 }
 
 export type TrackSlug =
+  | "introducao"
+  | "git-github"
+  | "http-apis"
+  | "spring-boot"
+  | "react-nextjs"
   | "java"
   | "js"
   | "html-css"
@@ -28,7 +33,7 @@ export type TrackSlug =
   | "oracle"
   | "system-design";
 
-export type TrackLanguage = "java" | "javascript" | "html" | "bash" | "sql";
+export type TrackLanguage = "java" | "javascript" | "html" | "bash" | "sql" | "interactive";
 
 export interface TrackMeta {
   slug: TrackSlug;
@@ -38,6 +43,7 @@ export interface TrackMeta {
   folder: string;
   exercisesDir: string;
   badge: string;
+  prerequisites?: TrackSlug[];
 }
 
 export interface ExerciseSummary {
@@ -73,6 +79,55 @@ export interface ExerciseData {
 }
 
 export const TRACKS: TrackMeta[] = [
+  {
+    slug: "introducao",
+    title: "Etapa 0 — Introdução à Tecnologia",
+    description: "Do zero absoluto sem código: como computadores, internet, HTTP e lógica de programação funcionam.",
+    language: "interactive",
+    folder: "formacaoIntroducao",
+    exercisesDir: "exercicios",
+    badge: "12 aulas interativas",
+  },
+  {
+    slug: "git-github",
+    title: "Git & GitHub Profissional",
+    description: "Versionamento, commits, branches, merge, resolução de conflitos simulada, PRs, stash, revert e releases.",
+    language: "interactive",
+    folder: "formacaoGitGithub",
+    exercisesDir: "exercicios",
+    badge: "8 laboratórios",
+    prerequisites: ["introducao"],
+  },
+  {
+    slug: "http-apis",
+    title: "HTTP, REST & APIs",
+    description: "Requisições GET/POST/PUT/DELETE, status codes, headers, query/path params, JWT, CORS, paginação e OpenAPI.",
+    language: "interactive",
+    folder: "formacaoHttpApis",
+    exercisesDir: "exercicios",
+    badge: "8 laboratórios",
+    prerequisites: ["introducao"],
+  },
+  {
+    slug: "spring-boot",
+    title: "Backend Java & Spring Boot",
+    description: "IoC/DI, Controllers REST, DTOs/Records, Bean Validation, exceções globais, transações, JWT/RBAC e testes.",
+    language: "java",
+    folder: "formacaoSpringBoot",
+    exercisesDir: "exercicios",
+    badge: "10 projetos",
+    prerequisites: ["java", "http-apis", "postgresql"],
+  },
+  {
+    slug: "react-nextjs",
+    title: "Frontend Moderno (React & Next.js)",
+    description: "TypeScript, componentes, props/state, hooks, formulários, Context, App Router, Server vs Client Components e dashboard.",
+    language: "html",
+    folder: "formacaoReactNext",
+    exercisesDir: "exercicios",
+    badge: "10 projetos",
+    prerequisites: ["html-css", "js", "web"],
+  },
   {
     slug: "java",
     title: "Java 25",
