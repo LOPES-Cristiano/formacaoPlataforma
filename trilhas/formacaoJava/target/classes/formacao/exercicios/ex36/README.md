@@ -1,4 +1,4 @@
-﻿# Exercício 36 — Método Maior de Três
+# Exercício 36 — Método Maior de Três
 
 ## 🎯 Objetivo
 Retornar o maior entre 3 inteiros.
