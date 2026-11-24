@@ -1,4 +1,4 @@
-﻿# Exercício 12 — Maior de Dois Números
+# Exercício 12 — Maior de Dois Números
 
 ## 🎯 Objetivo
 Comparar dois valores usando operadores relacionais.
