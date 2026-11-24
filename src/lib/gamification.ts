@@ -7,6 +7,94 @@ export interface LevelInfo {
   badgeVariant: "neutral" | "info" | "success" | "warning" | "primary";
 }
 
+export const TRACK_TOTALS: Record<string, number> = {
+  java: 50,
+  js: 50,
+  "html-css": 15,
+  web: 25,
+  "linux-terminal": 20,
+  devops: 15,
+  seguranca: 20,
+};
+
+export interface StudyStreakInfo {
+  currentStreak: number;
+  longestStreak: number;
+  studiedToday: boolean;
+  activeDates: string[];
+  dailyCounts: Record<string, number>;
+}
+
+/**
+ * Calcula ofensiva (streak) diária e mapa de atividade a partir das datas de conclusão.
+ */
+export function computeStudyStreak(
+  items: Array<{ data_conclusao?: string | null; situacao?: string }>
+): StudyStreakInfo {
+  const dailyCounts: Record<string, number> = {};
+  for (const item of items) {
+    if (item.situacao && item.situacao !== "concluido") continue;
+    const raw = item.data_conclusao;
+    if (!raw || raw.length < 10) continue;
+    const day = raw.slice(0, 10);
+    dailyCounts[day] = (dailyCounts[day] ?? 0) + 1;
+  }
+
+  const activeDates = Object.keys(dailyCounts).sort();
+  if (activeDates.length === 0) {
+    return {
+      currentStreak: 0,
+      longestStreak: 0,
+      studiedToday: false,
+      activeDates: [],
+      dailyCounts,
+    };
+  }
+
+  const today = new Date();
+  const toIsoDay = (d: Date) => d.toISOString().slice(0, 10);
+  const todayStr = toIsoDay(today);
+  const yesterday = new Date(today);
+  yesterday.setUTCDate(yesterday.getUTCDate() - 1);
+  const yesterdayStr = toIsoDay(yesterday);
+
+  const dateSet = new Set(activeDates);
+  const studiedToday = dateSet.has(todayStr);
+
+  // Calcula currentStreak (a partir de hoje ou ontem)
+  let currentStreak = 0;
+  const cursor = new Date(studiedToday ? today : yesterday);
+  if (studiedToday || dateSet.has(yesterdayStr)) {
+    while (dateSet.has(toIsoDay(cursor))) {
+      currentStreak += 1;
+      cursor.setUTCDate(cursor.getUTCDate() - 1);
+    }
+  }
+
+  // Calcula longestStreak percorrendo datas ordenadas
+  let longestStreak = 1;
+  let run = 1;
+  for (let i = 1; i < activeDates.length; i++) {
+    const prev = new Date(`${activeDates[i - 1]}T00:00:00Z`);
+    const curr = new Date(`${activeDates[i]}T00:00:00Z`);
+    const diffDays = Math.round((curr.getTime() - prev.getTime()) / 86_400_000);
+    if (diffDays === 1) {
+      run += 1;
+      if (run > longestStreak) longestStreak = run;
+    } else if (diffDays > 1) {
+      run = 1;
+    }
+  }
+
+  return {
+    currentStreak,
+    longestStreak: Math.max(longestStreak, currentStreak),
+    studiedToday,
+    activeDates,
+    dailyCounts,
+  };
+}
+
 export const LEVELS: {
   level: number;
   title: string;
