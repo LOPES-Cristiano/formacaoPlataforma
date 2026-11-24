@@ -10,10 +10,12 @@ import {
   type TrackSlug,
 } from "./track-meta";
 import {
+  TRACK_OVERVIEWS,
   TRACK_TOPICS,
   getExercisePracticalContext,
   getTopicForExercise,
   type ExercisePracticalContext,
+  type TrackOverview,
   type TrackTopic,
 } from "./track-curriculum";
 import { getExerciseGuide, type ExerciseGuide } from "./exercise-guides";
@@ -22,6 +24,7 @@ import { buildContextualQuiz } from "./quiz-bank";
 
 export {
   TRACKS,
+  TRACK_OVERVIEWS,
   TRACK_TOPICS,
   type ExerciseConcept,
   type ExerciseData,
@@ -31,6 +34,7 @@ export {
   type ExerciseSummary,
   type TrackLanguage,
   type TrackMeta,
+  type TrackOverview,
   type TrackSlug,
   type TrackTopic,
 };
