@@ -1,4 +1,4 @@
-﻿# Exercício 05 — Conversão de Tipos (Casting)
+# Exercício 05 — Conversão de Tipos (Casting)
 
 ## 🎯 Objetivo
 Converter um double para int e entender a perda de casas decimais.
