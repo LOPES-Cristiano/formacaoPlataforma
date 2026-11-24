@@ -22,8 +22,10 @@ import {
   Search,
   Sparkles,
 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { Badge, Button, Progress, SegmentedControl, State } from "lopes-ui";
 import { TRACK_OVERVIEWS } from "@/lib/track-curriculum";
+import { getModuleSlideDeck } from "@/lib/module-slides";
 import {
   MISSION_PROJECTS,
   getProjectSubmission,
@@ -33,6 +35,7 @@ import type { ExerciseSummary, TrackMeta, TrackTopic } from "@/lib/tracks";
 import { usePlatform } from "@/context/PlatformContext";
 import { SpotlightCard } from "@/components/tech/SpotlightCard";
 import { MissionProjectModal } from "@/components/MissionProjectModal";
+import { ModuleSlidesPlayer } from "@/components/ModuleSlidesPlayer";
 
 type FilterValue = "todos" | "pendentes" | "concluidos" | "favoritos";
 
@@ -66,6 +69,7 @@ export function TrackExerciseList({
   const [projectModalOpen, setProjectModalOpen] = useState(false);
   const [projectSubmission, setProjectSubmission] = useState<ProjectSubmission | null>(null);
   const [completedSlides, setCompletedSlides] = useState<Record<string, string>>({});
+  const [openSlidesTopicId, setOpenSlidesTopicId] = useState<string | null>(null);
 
   const overview = TRACK_OVERVIEWS[track.slug];
   const missionProject = MISSION_PROJECTS[track.slug];
@@ -633,51 +637,106 @@ export function TrackExerciseList({
                   </summary>
 
                   <div className="border-t border-border/80 bg-background/40 p-2.5 sm:p-3.5 grid gap-2">
-                    {/* Passo 0 — Introdução em Slides (~2 min) */}
-                    <Link
-                      href={`/trilha/${track.slug}/modulo/${topic.id}`}
-                      className={`group flex items-center justify-between gap-3 rounded-xl border px-3.5 sm:px-4 py-3 transition-all duration-150 hover:translate-x-0.5 ${
-                        slidesSeen
-                          ? "border-success-border/70 bg-success-soft/20 hover:border-success"
-                          : "border-brand-border/60 bg-brand-soft/25 hover:border-brand hover:bg-brand-soft/40"
-                      }`}
-                    >
-                      <div className="flex flex-1 items-start sm:items-center gap-3 min-w-0">
-                        <span
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border mt-0.5 sm:mt-0 ${
-                            slidesSeen
-                              ? "bg-success-soft text-success border-success-border/60"
-                              : "bg-brand-soft text-brand border-brand-border/60"
-                          }`}
-                        >
-                          <Presentation className="h-4 w-4" aria-hidden="true" />
-                        </span>
-                        <div className="min-w-0 space-y-0.5">
-                          <p className="text-[11px] font-bold uppercase tracking-wider text-brand">
-                            Passo 0 · Aula Introdutória em Slides (~2 min)
-                          </p>
-                          <p className="truncate text-sm font-semibold text-foreground group-hover:text-brand transition-colors">
-                            Introdução: {topic.title}
-                          </p>
-                          <p className="line-clamp-1 text-xs text-muted-foreground">
-                            5 slides rápidos com exemplos e micro-check antes de codar
-                          </p>
-                        </div>
-                      </div>
+                    {/* Passo 0 — Introdução Interativa encaixada dentro do módulo */}
+                    {(() => {
+                      const slidesExpanded = openSlidesTopicId === topic.id;
+                      const deck = slidesExpanded
+                        ? getModuleSlideDeck(track.slug, topic.id)
+                        : null;
+                      const firstTopicEx = items[0] ?? null;
+                      const firstExHref = firstTopicEx
+                        ? `/trilha/${track.slug}/${firstTopicEx.slug}`
+                        : `/trilha/${track.slug}`;
+                      const firstExLabel = firstTopicEx
+                        ? `Exercício ${String(firstTopicEx.number).padStart(2, "0")}`
+                        : track.title;
 
-                      <div className="flex shrink-0 items-center gap-2">
-                        {slidesSeen ? (
-                          <Badge variant="success" className="px-2.5 py-0.5 text-[11px]">
-                            Visto ✓
-                          </Badge>
-                        ) : (
-                          <Badge variant="primary" className="px-2.5 py-0.5 text-[11px]">
-                            ~2 min
-                          </Badge>
-                        )}
-                        <ChevronRight className="h-4 w-4 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-brand" />
-                      </div>
-                    </Link>
+                      return (
+                        <div className="space-y-2.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setOpenSlidesTopicId(slidesExpanded ? null : topic.id)
+                            }
+                            aria-expanded={slidesExpanded}
+                            className={`w-full text-left group flex items-center justify-between gap-3 rounded-xl border px-3.5 sm:px-4 py-3 transition-all duration-150 cursor-pointer ${
+                              slidesExpanded
+                                ? "border-brand bg-brand-soft/45 shadow-2xs"
+                                : slidesSeen
+                                ? "border-success-border/70 bg-success-soft/20 hover:border-success"
+                                : "border-brand-border/60 bg-brand-soft/25 hover:border-brand hover:bg-brand-soft/40"
+                            }`}
+                          >
+                            <div className="flex flex-1 items-start sm:items-center gap-3 min-w-0">
+                              <span
+                                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border mt-0.5 sm:mt-0 ${
+                                  slidesSeen
+                                    ? "bg-success-soft text-success border-success-border/60"
+                                    : "bg-brand-soft text-brand border-brand-border/60"
+                                }`}
+                              >
+                                <Presentation className="h-4 w-4" aria-hidden="true" />
+                              </span>
+                              <div className="min-w-0 space-y-0.5">
+                                <p className="text-[11px] font-bold uppercase tracking-wider text-brand">
+                                  Passo 0 · Apresentação Interativa (~2 min)
+                                </p>
+                                <p className="truncate text-sm font-semibold text-foreground group-hover:text-brand transition-colors">
+                                  Introdução: {topic.title}
+                                </p>
+                                <p className="line-clamp-1 text-xs text-muted-foreground">
+                                  Fluxo animado ao vivo, conceitos-chave e micro-check aqui dentro do módulo
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="flex shrink-0 items-center gap-2">
+                              {slidesSeen ? (
+                                <Badge variant="success" className="px-2.5 py-0.5 text-[11px]">
+                                  Visto ✓
+                                </Badge>
+                              ) : (
+                                <Badge variant="primary" className="px-2.5 py-0.5 text-[11px]">
+                                  {slidesExpanded ? "Aberto" : "Abrir aqui"}
+                                </Badge>
+                              )}
+                              <ChevronDown
+                                className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ${
+                                  slidesExpanded ? "rotate-180 text-brand" : ""
+                                }`}
+                              />
+                            </div>
+                          </button>
+
+                          <AnimatePresence initial={false}>
+                            {slidesExpanded && deck && (
+                              <motion.div
+                                key={`embedded-slides-${topic.id}`}
+                                initial={{ opacity: 0, y: -8 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -8 }}
+                                transition={{ duration: 0.22, ease: "easeOut" }}
+                              >
+                                <ModuleSlidesPlayer
+                                  track={track}
+                                  deck={deck}
+                                  firstExerciseHref={firstExHref}
+                                  firstExerciseLabel={firstExLabel}
+                                  embedded
+                                  onClose={() => setOpenSlidesTopicId(null)}
+                                  onCompleted={() =>
+                                    setCompletedSlides((prev) => ({
+                                      ...prev,
+                                      [`${track.slug}:${topic.id}`]: new Date().toISOString(),
+                                    }))
+                                  }
+                                />
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </div>
+                      );
+                    })()}
 
                     {items.map((ex) => {
                       const done = ex.situacao === "concluido";
