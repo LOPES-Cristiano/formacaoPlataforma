@@ -277,6 +277,49 @@ export default function RoadmapPage() {
           );
         })}
       </div>
+
+      {/* Etapa 6 — Preparação para o Mercado de Trabalho */}
+      <SpotlightCard className="p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Badge variant="primary">Etapa 6 — Mercado de Trabalho (~16h)</Badge>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/diagnostico">
+              <Button variant="outline" size="sm">Fazer Avaliação Diagnóstica</Button>
+            </Link>
+            <Link href="/lab">
+              <Button variant="brand" size="sm" rightIcon={<ArrowRight className="h-3.5 w-3.5" />}>
+                Abrir Laboratório Profissional
+              </Button>
+            </Link>
+          </div>
+        </div>
+        <h2 className="text-xl font-bold text-foreground">
+          Preparação para Equipes Reais, Portfólio e Entrevistas Técnicas
+        </h2>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          Consolide sua transição para o mercado unindo prática técnica com rotina de engenharia: Scrum/Kanban, leitura de documentação, inglês técnico, uso consciente de IA (validar, testar e compreender todo código gerado), GitHub profissional, portfólio público e simulações de entrevistas.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {[
+            "Scrum & Kanban",
+            "Papéis (Dev, QA, PO, Tech Lead)",
+            "Requisitos & Regras de Negócio",
+            "Leitura de Documentação",
+            "Uso Consciente de IA",
+            "GitHub Profissional",
+            "Portfólio Público (/dev)",
+            "Currículo & LinkedIn",
+            "Entrevistas Técnicas",
+          ].map((topic) => (
+            <span
+              key={topic}
+              className="rounded-md border border-border bg-surface-muted px-2.5 py-1 text-xs font-medium text-foreground/90"
+            >
+              {topic}
+            </span>
+          ))}
+        </div>
+      </SpotlightCard>
     </main>
   );
 }
