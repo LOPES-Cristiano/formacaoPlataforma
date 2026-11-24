@@ -90,7 +90,7 @@ export const TRACKS: TrackMeta[] = [
   },
   {
     slug: "git-github",
-    title: "Git & GitHub Profissional",
+    title: "Git & GitHub",
     description: "Versionamento, commits, branches, merge, resolução de conflitos simulada, PRs, stash, revert e releases.",
     language: "interactive",
     folder: "formacaoGitGithub",
