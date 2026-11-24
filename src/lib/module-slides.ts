@@ -92,6 +92,190 @@ type CuratedDeckOverride = Omit<
 >;
 
 const CURATED_DECKS: Record<string, CuratedDeckOverride> = {
+  "introducao:conhecendo-programacao": {
+    estimatedMinutes: 2,
+    flowSteps: [
+      "Cliente interage com o Frontend (cardápio/tela)",
+      "Backend processa regras de negócio (cozinha)",
+      "Banco de Dados guarda as informações (estoque)",
+    ],
+    realWorldUse:
+      "Em qualquer aplicativo moderno — delivery, banco digital ou rede social — entender a separação entre Frontend, Backend e Banco de Dados permite diagnosticar problemas e conversar com toda a equipe técnica.",
+    pillars: [
+      {
+        term: "Frontend (Cardápio)",
+        category: "Camada Visual",
+        summary: "Tudo o que o usuário vê, lê e clica na tela (Web, Desktop ou Mobile).",
+      },
+      {
+        term: "Backend (Cozinha)",
+        category: "Regras & Segurança",
+        summary: "Valida senhas, calcula preços, aplica cupons e coordena o sistema no servidor.",
+      },
+      {
+        term: "Banco de Dados (Estoque)",
+        category: "Persistência",
+        summary: "Armazena pedidos, usuários e produtos de forma organizada e durável.",
+      },
+      {
+        term: "Linguagem, Biblioteca & Framework",
+        category: "Ecossistema",
+        summary: "Linguagem é o idioma; biblioteca é ferramenta pontual; framework organiza a arquitetura inteira.",
+      },
+    ],
+    codeTitle: "Fluxo de um pedido (sem código)",
+    codeExample: `1. Usuário clica em "Finalizar Pedido" no Frontend\n2. Backend confere estoque, cupom e calcula total\n3. Banco de Dados grava o pedido e atualiza o saldo`,
+    avoidSnippet: `Validar preço ou senha apenas na tela do usuário\n(qualquer pessoa pode alterar no navegador!)`,
+    preferSnippet: `Frontend coleta os dados com boa UX;\nBackend valida regras e Banco persiste com segurança.`,
+    commonMistake:
+      "Tentar aprender várias linguagens ao mesmo tempo antes de construir o modelo mental de como um sistema funciona.",
+    microCheck: {
+      question: "Na analogia do restaurante, qual camada corresponde à cozinha onde as regras de negócio são executadas?",
+      options: [
+        "Frontend (salão e cardápio)",
+        "Backend (processamento e validação)",
+        "Apenas o cabo de internet",
+      ],
+      correctIndex: 1,
+      explanation: "O Backend é a cozinha: recebe o pedido, aplica as regras de negócio e consulta o estoque (Banco de Dados).",
+    },
+  },
+  "introducao:como-computador-funciona": {
+    estimatedMinutes: 2,
+    flowSteps: [
+      "Sistema Operacional carrega o programa do SSD para a RAM",
+      "CPU busca e executa instruções (bits 0 e 1)",
+      "Salvar (Ctrl+S) persiste os dados de volta no SSD",
+    ],
+    realWorldUse:
+      "Saber diferenciar memória volátil (RAM) de armazenamento persistente (SSD/HD) evita perda de dados e ajuda a entender por que servidores usam cache em RAM e bancos gravam em disco.",
+    pillars: [
+      {
+        term: "CPU, Bits e Bytes",
+        category: "Hardware",
+        summary: "1 bit é 0 ou 1; 8 bits formam 1 byte. A CPU executa bilhões de instruções por segundo.",
+      },
+      {
+        term: "Memória RAM (Volátil)",
+        category: "Execução",
+        summary: "Ultra rápida para programas abertos, mas apaga tudo se faltar energia.",
+      },
+      {
+        term: "SSD / HD (Persistente)",
+        category: "Armazenamento",
+        summary: "Mantém arquivos, fotos e bancos de dados intactos mesmo com o PC desligado.",
+      },
+      {
+        term: "Código-Fonte → Processo",
+        category: "Execução",
+        summary: "O código salvo em arquivo é compilado ou interpretado e roda na RAM como processo.",
+      },
+    ],
+    codeTitle: "Ciclo de vida na memória",
+    codeExample: `Abrir app  → copia do SSD para a RAM\nEditar     → muda apenas na RAM (temporário)\nSalvar     → grava no SSD (persistente)`,
+    avoidSnippet: `Trabalhar horas sem salvar achando que o texto\naberto na RAM sobrevive a uma queda de energia.`,
+    preferSnippet: `Entender que dados em RAM são temporários e\npersistir no disco ou banco tudo que importa.`,
+    commonMistake:
+      "Confundir espaço de armazenamento (SSD/HD) com Memória RAM de execução.",
+    microCheck: {
+      question: "Se faltar energia no computador, o que permanece salvo após reiniciar?",
+      options: [
+        "Apenas o que foi gravado no armazenamento persistente (SSD/HD)",
+        "Todas as variáveis temporárias da Memória RAM",
+        "Nada sobrevive em nenhum componente",
+      ],
+      correctIndex: 0,
+      explanation: "A RAM é volátil e zera sem energia; o SSD/HD mantém os arquivos salvos.",
+    },
+  },
+  "introducao:como-internet-funciona": {
+    estimatedMinutes: 2,
+    flowSteps: [
+      "Navegador consulta o DNS para descobrir o IP do servidor",
+      "Cliente envia requisição HTTP/HTTPS na porta correta",
+      "Servidor responde com código de status (200/404/403/500) + JSON",
+    ],
+    realWorldUse:
+      "Todo desenvolvedor web ou backend lê status HTTP e payloads JSON todos os dias para integrar frontends, APIs de pagamento e serviços em nuvem.",
+    pillars: [
+      {
+        term: "DNS, IP e Portas",
+        category: "Redes",
+        summary: "DNS traduz domínio em IP; a porta (443, 8080) identifica o serviço dentro do servidor.",
+      },
+      {
+        term: "HTTP vs. HTTPS",
+        category: "Segurança",
+        summary: "HTTPS criptografa os dados em trânsito (TLS), protegendo senhas e pagamentos.",
+      },
+      {
+        term: "Códigos de Status",
+        category: "Protocolo",
+        summary: "2xx = sucesso (200), 4xx = erro do cliente (403/404), 5xx = falha no servidor (500).",
+      },
+      {
+        term: "Nuvem & Hospedagem",
+        category: "Infraestrutura",
+        summary: "Mantém sistemas online 24h com capacidade de escalar servidores sob demanda.",
+      },
+    ],
+    codeTitle: "Exemplo de troca HTTP",
+    codeExample: `Requisição → GET https://api.loja.dev/produtos/10\nResposta   ← HTTP 200 OK\n{ "id": 10, "nome": "Teclado", "emEstoque": true }`,
+    avoidSnippet: `Tratar todo erro de rede como "site fora do ar"\nsem diferenciar 404 (não existe) de 403 (sem permissão).`,
+    preferSnippet: `Inspecionar o código HTTP (200, 403, 404, 500)\ne o JSON de erro para saber exatamente o que ocorreu.`,
+    commonMistake:
+      "Achar que erro 404 ou 403 significa que o servidor caiu (esses são erros de recurso inexistente ou permissão; falha interna do servidor é 5xx).",
+    microCheck: {
+      question: "Qual código HTTP indica que o recurso existe, mas seu usuário não tem permissão para acessá-lo?",
+      options: ["200 OK", "403 Forbidden", "404 Not Found", "500 Internal Server Error"],
+      correctIndex: 1,
+      explanation: "403 Forbidden significa acesso proibido por falta de permissão.",
+    },
+  },
+  "introducao:logica-antes-do-codigo": {
+    estimatedMinutes: 2,
+    flowSteps: [
+      "Entrada: receber os dados do problema (ex.: valor da compra)",
+      "Processamento: aplicar decisões (SE/SENÃO) e repetições",
+      "Saída: entregar o resultado e validar casos de borda no teste de mesa",
+    ],
+    realWorldUse:
+      "Programadores experientes desenham o fluxo lógico e testam os limites (como valor exatamente igual a R$ 100) antes de abrir o editor — isso elimina a maioria dos bugs antes mesmo de existir código.",
+    pillars: [
+      {
+        term: "Entrada → Processamento → Saída",
+        category: "Fundamento",
+        summary: "Todo algoritmo recebe dados, transforma-os por regras claras e gera um resultado.",
+      },
+      {
+        term: "Decisão (SE / SENÃO)",
+        category: "Controle",
+        summary: "Permite escolher caminhos diferentes conforme uma condição verdadeira ou falsa.",
+      },
+      {
+        term: "Repetição (Loop)",
+        category: "Automação",
+        summary: "Executa a mesma tarefa sobre listas de itens sem repetir passos manualmente.",
+      },
+      {
+        term: "Teste de Mesa (Limites)",
+        category: "Qualidade",
+        summary: "Testar abaixo, exatamente igual e acima do limite revela erros sutis como `>` vs `>=`.",
+      },
+    ],
+    codeTitle: "Pseudocódigo do desconto de 10%",
+    codeExample: `INÍCIO\n  LER valor_compra\n  SE valor_compra >= 100 ENTÃO\n    total = valor_compra * 0.90\n  SENÃO\n    total = valor_compra\n  EXIBIR total\nFIM`,
+    avoidSnippet: `SE valor_compra > 100 ENTÃO aplicar desconto\n// BUG: quem compra exatamente R$ 100 perde o desconto!`,
+    preferSnippet: `SE valor_compra >= 100 ENTÃO aplicar desconto\n// Testado com R$ 80 (80), R$ 100 (90) e R$ 150 (135)!`,
+    commonMistake:
+      "Pular direto para a sintaxe de uma linguagem sem decompor o problema e testar o valor exato do limite.",
+    microCheck: {
+      question: "Uma loja dá 10% de desconto em compras A PARTIR de R$ 100. Quanto paga quem compra exatamente R$ 100?",
+      options: ["R$ 100,00 (sem desconto)", "R$ 90,00 (com 10% de desconto)", "R$ 110,00"],
+      correctIndex: 1,
+      explanation: "'A partir de R$ 100' usa comparação inclusiva (>= 100), logo R$ 100 recebe 10% de desconto e fica R$ 90,00.",
+    },
+  },
   "java:primeiros-passos": {
     estimatedMinutes: 2,
     flowSteps: [
@@ -869,6 +1053,41 @@ function inferAvoidPrefer(
     return {
       avoidSnippet: `DELETE FROM pedidos; -- apaga a tabela inteira sem WHERE!`,
       preferSnippet: `DELETE FROM pedidos WHERE status = 'CANCELADO' AND criado_em < '2025-01-01';`,
+    };
+  }
+
+  if (trackSlug === "introducao") {
+    return {
+      avoidSnippet: `Pular direto para o código sem entender o fluxo\nEntrada → Processamento → Saída.`,
+      preferSnippet: `Decompor o problema em passos claros e testar\nos casos de borda antes de codar.`,
+    };
+  }
+
+  if (trackSlug === "git-github") {
+    return {
+      avoidSnippet: `git push --force origin main // reescreve histórico da equipe!`,
+      preferSnippet: `git checkout -b feat/entrega\ngit push -u origin feat/entrega // abra Pull Request`,
+    };
+  }
+
+  if (trackSlug === "http-apis") {
+    return {
+      avoidSnippet: `GET /api/deletarProduto?id=5 // verbo errado e sem segurança`,
+      preferSnippet: `DELETE /api/produtos/5\nAuthorization: Bearer <token> // retorna 204 No Content`,
+    };
+  }
+
+  if (trackSlug === "spring-boot") {
+    return {
+      avoidSnippet: `double preco = 0.1 + 0.2; // imprecisão binária em dinheiro!`,
+      preferSnippet: `BigDecimal total = subtotal.multiply(new BigDecimal("0.90"))\n  .setScale(2, RoundingMode.HALF_UP);`,
+    };
+  }
+
+  if (trackSlug === "react-nextjs") {
+    return {
+      avoidSnippet: `// Mutar estado diretamente no React\nitems.push(novo); setItems(items);`,
+      preferSnippet: `// Atualização imutável que dispara re-render corretamente\nsetItems((prev) => [...prev, novo]);`,
     };
   }
 
