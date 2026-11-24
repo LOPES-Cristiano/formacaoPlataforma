@@ -13,6 +13,11 @@ export interface CertificateRecord {
 }
 
 export const TRACK_HOURS: Record<TrackSlug, number> = {
+  introducao: 12,
+  "git-github": 12,
+  "http-apis": 12,
+  "spring-boot": 40,
+  "react-nextjs": 40,
   java: 28,
   js: 22,
   "html-css": 8,
@@ -31,6 +36,11 @@ export const EXAM_DURATION_SECONDS = 15 * 60;
 export const LOCAL_CERTS_KEY = "formacao_certificates_v1";
 
 const TRACK_CODE_PREFIX: Record<TrackSlug, string> = {
+  introducao: "INTRO",
+  "git-github": "GIT",
+  "http-apis": "HTTP",
+  "spring-boot": "SPRING",
+  "react-nextjs": "REACT",
   java: "JAVA",
   js: "JS",
   "html-css": "HTML",
@@ -45,7 +55,12 @@ const TRACK_CODE_PREFIX: Record<TrackSlug, string> = {
 };
 
 const RELATED_TRACKS: Record<TrackSlug, TrackSlug[]> = {
-  java: ["system-design", "postgresql", "mysql", "devops", "seguranca", "js"],
+  introducao: ["html-css", "js", "java", "web", "linux-terminal"],
+  "git-github": ["devops", "linux-terminal", "java", "js", "http-apis"],
+  "http-apis": ["web", "spring-boot", "seguranca", "js", "java"],
+  "spring-boot": ["java", "postgresql", "http-apis", "seguranca", "system-design"],
+  "react-nextjs": ["web", "js", "html-css", "http-apis", "seguranca"],
+  java: ["spring-boot", "system-design", "postgresql", "mysql", "devops", "seguranca", "js"],
   js: ["web", "system-design", "html-css", "postgresql", "seguranca", "devops"],
   "html-css": ["web", "js", "seguranca"],
   web: ["js", "html-css", "system-design", "seguranca", "devops"],
