@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
   Award,
   Bookmark,
+  Check,
   CheckCircle2,
   Crown,
   Download,
@@ -16,12 +17,14 @@ import {
   Lock,
   LogIn,
   Moon,
+  Pencil,
   Rocket,
   Sparkles,
   StickyNote,
   Sun,
   Terminal,
   Upload,
+  X,
 } from "lucide-react";
 import {
   Avatar,
@@ -71,7 +74,22 @@ export default function PerfilPage() {
     getTrackCompletedCount,
     exportBackupJson,
     importBackupJson,
+    updateDisplayName,
   } = usePlatform();
+
+  const [guestName, setGuestName] = useState<string | null>(null);
+  const [editingName, setEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState("");
+  const [savingName, setSavingName] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("formacao_guest_name_v1");
+      if (saved) setGuestName(saved);
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const levelInfo = useMemo(() => getLevelInfo(xp), [xp]);
 
@@ -140,7 +158,28 @@ export default function PerfilPage() {
   const displayName =
     perfil?.nome_completo ||
     perfil?.github_usuario ||
-    (isAuthenticated ? "Aluno" : "Modo Visitante");
+    (isAuthenticated ? "Aluno" : guestName || "Modo Visitante");
+
+  function startEditingName() {
+    setNameDraft(displayName === "Modo Visitante" ? "" : displayName);
+    setEditingName(true);
+  }
+
+  async function handleSaveName(e?: React.FormEvent) {
+    e?.preventDefault();
+    setSavingName(true);
+    try {
+      const ok = await updateDisplayName(nameDraft);
+      if (ok) {
+        if (!isAuthenticated) {
+          setGuestName(nameDraft.trim().replace(/\s+/g, " "));
+        }
+        setEditingName(false);
+      }
+    } finally {
+      setSavingName(false);
+    }
+  }
 
   return (
     <main className="mx-auto w-full w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
@@ -155,9 +194,57 @@ export default function PerfilPage() {
             />
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-bold text-foreground">
-                  {displayName}
-                </h1>
+                {editingName ? (
+                  <form
+                    onSubmit={handleSaveName}
+                    className="flex items-center gap-1.5"
+                  >
+                    <input
+                      type="text"
+                      value={nameDraft}
+                      onChange={(e) => setNameDraft(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape") setEditingName(false);
+                      }}
+                      placeholder="Seu nome"
+                      maxLength={60}
+                      autoFocus
+                      aria-label="Editar nome de exibição"
+                      className="h-8 w-48 sm:w-56 rounded-lg border border-brand-border bg-input px-2.5 text-sm font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-brand/40"
+                    />
+                    <button
+                      type="submit"
+                      disabled={savingName}
+                      aria-label="Salvar nome"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-brand-foreground hover:bg-brand-hover disabled:opacity-50 transition cursor-pointer"
+                    >
+                      <Check className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingName(false)}
+                      aria-label="Cancelar edição"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-muted-foreground hover:text-foreground hover:bg-surface-hover transition cursor-pointer"
+                    >
+                      <X className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </form>
+                ) : (
+                  <div className="flex items-center gap-1.5">
+                    <h1 className="text-xl sm:text-2xl font-bold text-foreground">
+                      {displayName}
+                    </h1>
+                    <button
+                      type="button"
+                      onClick={startEditingName}
+                      aria-label="Alterar nome de exibição"
+                      title="Alterar nome"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-hover hover:text-foreground transition cursor-pointer"
+                    >
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
                 <Badge variant={levelInfo.badgeVariant} className="px-2.5 py-0.5 text-xs">
                   Nível {levelInfo.level} · {levelInfo.title}
                 </Badge>

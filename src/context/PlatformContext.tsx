@@ -93,10 +93,12 @@ interface PlatformContextValue {
   markAllNotificationsRead: () => void;
   dismissNotification: (id: string) => void;
   logout: () => Promise<void>;
+  updateDisplayName: (name: string) => Promise<boolean>;
 }
 
 const GUEST_PROGRESS_KEY = "formacao_guest_progress_v1";
 const GUEST_XP_KEY = "formacao_guest_xp_v1";
+const GUEST_NAME_KEY = "formacao_guest_name_v1";
 const LOCAL_NOTIF_KEY = "formacao_notifications_v1";
 const LOCAL_ACHIEVEMENTS_KEY = "formacao_achievements_v1";
 const LOCAL_EXEC_KEY = "formacao_executed_once_v1";
@@ -763,6 +765,41 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     window.location.href = "/";
   }, [supabase]);
 
+  const updateDisplayName = useCallback(
+    async (rawName: string): Promise<boolean> => {
+      const cleanName = rawName.trim().replace(/\s+/g, " ");
+      if (cleanName.length < 2 || cleanName.length > 60) {
+        toast.error("O nome deve ter entre 2 e 60 caracteres.");
+        return false;
+      }
+
+      if (perfil) {
+        const { error } = await supabase
+          .from("perfil")
+          .update({ nome_completo: cleanName })
+          .eq("id", perfil.id);
+
+        if (error) {
+          toast.error("Não foi possível atualizar seu nome.");
+          return false;
+        }
+
+        setPerfil((prev) => (prev ? { ...prev, nome_completo: cleanName } : prev));
+        toast.success("Nome atualizado!");
+        return true;
+      }
+
+      try {
+        window.localStorage.setItem(GUEST_NAME_KEY, cleanName);
+      } catch {
+        // ignore
+      }
+      toast.success("Nome local atualizado!");
+      return true;
+    },
+    [perfil, supabase]
+  );
+
   const value = useMemo<PlatformContextValue>(
     () => ({
       loading,
@@ -793,6 +830,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       markAllNotificationsRead,
       dismissNotification,
       logout,
+      updateDisplayName,
     }),
     [
       loading,
@@ -823,6 +861,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       markAllNotificationsRead,
       dismissNotification,
       logout,
+      updateDisplayName,
     ]
   );
 
