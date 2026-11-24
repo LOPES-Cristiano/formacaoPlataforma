@@ -39,6 +39,12 @@ import { ExerciseQnaTab } from "@/components/ExerciseQnaTab";
 import { CodePlayground } from "@/components/CodePlayground";
 import { SystemDesignInteractiveStage } from "@/components/SystemDesignInteractiveStage";
 import { getSystemDesignLesson } from "@/lib/system-design-lessons";
+import { IntroInteractiveStage } from "@/components/IntroInteractiveStage";
+import { getIntroLesson } from "@/lib/intro-lessons";
+import { GitInteractiveStage } from "@/components/GitInteractiveStage";
+import { getGitLesson } from "@/lib/git-lessons";
+import { HttpApiStage } from "@/components/HttpApiStage";
+import { getHttpApiLesson } from "@/lib/http-api-lessons";
 import { usePlatform } from "@/context/PlatformContext";
 
 interface ExerciseWorkspaceProps {
@@ -80,6 +86,19 @@ export function ExerciseWorkspace({
     () => (track.slug === "system-design" ? getSystemDesignLesson(detail.slug) : null),
     [detail.slug, track.slug]
   );
+  const introLesson = useMemo(
+    () => (track.slug === "introducao" ? getIntroLesson(detail.slug) : null),
+    [detail.slug, track.slug]
+  );
+  const gitLesson = useMemo(
+    () => (track.slug === "git-github" ? getGitLesson(detail.slug) : null),
+    [detail.slug, track.slug]
+  );
+  const httpApiLesson = useMemo(
+    () => (track.slug === "http-apis" ? getHttpApiLesson(detail.slug) : null),
+    [detail.slug, track.slug]
+  );
+  const isCustomInteractiveStage = Boolean(introLesson || gitLesson || httpApiLesson);
   const [sdViewMode, setSdViewMode] = useState<"visual" | "code">("visual");
 
   useEffect(() => {
@@ -481,7 +500,11 @@ export function ExerciseWorkspace({
     >
       <CodePlayground
         key={`${track.slug}:${detail.slug}`}
-        language={detail.language ?? track.language}
+        language={
+          (detail.language ?? track.language) === "interactive"
+            ? "javascript"
+            : ((detail.language ?? track.language) as "java" | "javascript" | "html" | "bash" | "sql")
+        }
         starterCode={detail.starterCode}
         starterCss={detail.starterCss}
         starterJs={detail.starterJs}
@@ -591,7 +614,7 @@ export function ExerciseWorkspace({
           )}
 
           {/* Modo de Layout no Desktop */}
-          {(!systemDesignLesson || sdViewMode === "code") && (
+          {!isCustomInteractiveStage && (!systemDesignLesson || sdViewMode === "code") && (
           <div className="hidden lg:inline-flex items-center rounded-lg border border-border bg-surface-muted p-0.5">
             <button
               type="button"
@@ -665,7 +688,37 @@ export function ExerciseWorkspace({
       </div>
 
       {/* Main Workspace Area */}
-      {systemDesignLesson && sdViewMode === "visual" ? (
+      {introLesson ? (
+        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5">
+          <div className="mx-auto w-full max-w-5xl">
+            <IntroInteractiveStage
+              lesson={introLesson}
+              nextExerciseHref={nextExerciseHref}
+              nextExerciseTitle={nextEx?.title ?? null}
+            />
+          </div>
+        </div>
+      ) : gitLesson ? (
+        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5">
+          <div className="mx-auto w-full max-w-6xl">
+            <GitInteractiveStage
+              lesson={gitLesson}
+              nextExerciseHref={nextExerciseHref}
+              nextExerciseTitle={nextEx?.title ?? null}
+            />
+          </div>
+        </div>
+      ) : httpApiLesson ? (
+        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5">
+          <div className="mx-auto w-full max-w-6xl">
+            <HttpApiStage
+              lesson={httpApiLesson}
+              nextExerciseHref={nextExerciseHref}
+              nextExerciseTitle={nextEx?.title ?? null}
+            />
+          </div>
+        </div>
+      ) : systemDesignLesson && sdViewMode === "visual" ? (
         <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5">
           <div className="mx-auto w-full max-w-7xl">
             <SystemDesignInteractiveStage
