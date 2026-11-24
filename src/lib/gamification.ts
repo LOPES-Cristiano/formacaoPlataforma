@@ -8,6 +8,11 @@ export interface LevelInfo {
 }
 
 export const TRACK_TOTALS: Record<string, number> = {
+  introducao: 12,
+  "git-github": 8,
+  "http-apis": 8,
+  "spring-boot": 10,
+  "react-nextjs": 10,
   java: 60,
   js: 60,
   "html-css": 30,
