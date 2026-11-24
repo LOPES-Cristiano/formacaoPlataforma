@@ -1,4 +1,4 @@
-﻿# Exercício 21 — Soma de 1 a 100
+# Exercício 21 — Soma de 1 a 100
 
 ## 🎯 Objetivo
 Usar variável acumuladora dentro de um laço.
