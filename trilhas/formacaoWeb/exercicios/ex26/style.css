@@ -1,0 +1,5 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, sans-serif; padding: 2rem; max-width: 640px; margin-inline: auto; }
+h1 { margin-bottom: 1rem; }
+#campo-busca { width: 100%; padding: 0.75rem; font-size: 1rem; margin-bottom: 0.75rem; }
+#lista-resultados { margin-top: 1rem; list-style: none; display: grid; gap: 0.5rem; }

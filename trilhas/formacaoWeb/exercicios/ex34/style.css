@@ -1,0 +1,5 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, sans-serif; padding: 2rem; }
+.form-kanban { display: flex; gap: 0.5rem; margin: 1rem 0; }
+.kanban { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.coluna { background: #f1f5f9; padding: 1rem; border-radius: 10px; min-height: 280px; }

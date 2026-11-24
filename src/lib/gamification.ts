@@ -8,13 +8,17 @@ export interface LevelInfo {
 }
 
 export const TRACK_TOTALS: Record<string, number> = {
-  java: 50,
-  js: 50,
-  "html-css": 15,
-  web: 25,
-  "linux-terminal": 20,
-  devops: 15,
-  seguranca: 20,
+  java: 60,
+  js: 60,
+  "html-css": 30,
+  web: 35,
+  mysql: 50,
+  postgresql: 50,
+  oracle: 50,
+  "linux-terminal": 30,
+  devops: 30,
+  seguranca: 30,
+  "system-design": 12,
 };
 
 export interface StudyStreakInfo {

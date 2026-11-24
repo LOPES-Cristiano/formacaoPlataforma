@@ -53,6 +53,7 @@ export default function ColaDevPage() {
               { value: "linux-terminal", label: "Linux & Bash" },
               { value: "devops", label: "DevOps" },
               { value: "seguranca", label: "Segurança" },
+              { value: "system-design", label: "System Design" },
             ]}
           />
         </div>

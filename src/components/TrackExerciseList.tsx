@@ -223,7 +223,13 @@ export function TrackExerciseList({
                     ? "Node.js"
                     : track.language === "bash"
                       ? "Bash / Linux"
-                      : "HTML / CSS / JS"}
+                      : track.language === "sql"
+                        ? track.slug === "postgresql"
+                          ? "PostgreSQL"
+                          : track.slug === "oracle"
+                            ? "Oracle SQL"
+                            : "MySQL"
+                        : "HTML / CSS / JS"}
               </Badge>
               <Badge variant="neutral" className="px-2.5 py-0.5 text-xs tabular-nums">
                 Até {exercises.length * 25} XP

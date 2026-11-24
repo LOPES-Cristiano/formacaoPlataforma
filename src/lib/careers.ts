@@ -5,6 +5,7 @@ export type CareerPathId =
   | "full-stack"
   | "front-end"
   | "back-end"
+  | "dados-sql"
   | "devsecops";
 
 export interface CareerPath {
@@ -21,29 +22,43 @@ export const CAREER_PATHS: CareerPath[] = [
   {
     id: "todas",
     title: "Todas as Trilhas",
-    subtitle: "Explore livremente todas as 7 tecnologias da formação completa.",
+    subtitle: "Explore livremente todas as 11 tecnologias da formação completa.",
     targetRole: "Formação Completa",
-    estimatedHours: 140,
-    badge: "7 trilhas",
+    estimatedHours: 232,
+    badge: "11 trilhas",
     trackSlugs: [
       "java",
       "js",
       "html-css",
       "web",
+      "mysql",
+      "postgresql",
+      "oracle",
       "linux-terminal",
       "devops",
       "seguranca",
+      "system-design",
     ],
   },
   {
     id: "full-stack",
     title: "Desenvolvedor Full-Stack",
     subtitle:
-      "Do front-end responsivo ao back-end em Java, Linux e deploy em produção.",
+      "Do front-end responsivo ao back-end em Java, bancos SQL (PostgreSQL e MySQL), Linux, deploy e System Design.",
     targetRole: "Engenheiro Full-Stack Jr/Pleno",
-    estimatedHours: 120,
+    estimatedHours: 172,
     badge: "Mais popular",
-    trackSlugs: ["html-css", "js", "web", "java", "linux-terminal", "devops"],
+    trackSlugs: [
+      "html-css",
+      "js",
+      "web",
+      "java",
+      "postgresql",
+      "mysql",
+      "linux-terminal",
+      "devops",
+      "system-design",
+    ],
   },
   {
     id: "front-end",
@@ -59,11 +74,21 @@ export const CAREER_PATHS: CareerPath[] = [
     id: "back-end",
     title: "Engenheiro Back-End Java",
     subtitle:
-      "Base sólida em Java 25, linha de comando Linux, containers e segurança de APIs.",
+      "Base sólida em Java 25, bancos relacionais (PostgreSQL e MySQL), Linux, containers, AppSec e System Design.",
     targetRole: "Engenheiro Back-End Java",
-    estimatedHours: 85,
+    estimatedHours: 147,
+    badge: "7 trilhas",
+    trackSlugs: ["java", "postgresql", "mysql", "linux-terminal", "devops", "seguranca", "system-design"],
+  },
+  {
+    id: "dados-sql",
+    title: "Engenharia de Dados & SQL",
+    subtitle:
+      "Modelagem relacional, consultas analíticas, tuning, JSONB e PL/SQL em MySQL, PostgreSQL e Oracle.",
+    targetRole: "Engenheiro de Dados & SQL",
+    estimatedHours: 90,
     badge: "4 trilhas",
-    trackSlugs: ["java", "linux-terminal", "devops", "seguranca"],
+    trackSlugs: ["mysql", "postgresql", "oracle", "linux-terminal"],
   },
   {
     id: "devsecops",

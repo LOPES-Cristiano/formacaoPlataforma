@@ -17,9 +17,13 @@ export const TRACK_HOURS: Record<TrackSlug, number> = {
   js: 22,
   "html-css": 8,
   web: 15,
+  mysql: 24,
+  postgresql: 26,
+  oracle: 26,
   "linux-terminal": 12,
   devops: 10,
   seguranca: 14,
+  "system-design": 12,
 };
 
 export const EXAM_MIN_PASS_PCT = 70;
@@ -31,19 +35,27 @@ const TRACK_CODE_PREFIX: Record<TrackSlug, string> = {
   js: "JS",
   "html-css": "HTML",
   web: "WEB",
+  mysql: "MYSQL",
+  postgresql: "PGSQL",
+  oracle: "ORACLE",
   "linux-terminal": "LINUX",
   devops: "DEVOPS",
   seguranca: "APPSEC",
+  "system-design": "SYSDES",
 };
 
 const RELATED_TRACKS: Record<TrackSlug, TrackSlug[]> = {
-  java: ["devops", "seguranca", "js", "linux-terminal"],
-  js: ["web", "html-css", "seguranca", "devops"],
+  java: ["system-design", "postgresql", "mysql", "devops", "seguranca", "js"],
+  js: ["web", "system-design", "html-css", "postgresql", "seguranca", "devops"],
   "html-css": ["web", "js", "seguranca"],
-  web: ["js", "html-css", "seguranca", "devops"],
-  "linux-terminal": ["devops", "seguranca", "js", "java"],
-  devops: ["linux-terminal", "seguranca", "js", "java"],
-  seguranca: ["web", "devops", "linux-terminal", "js"],
+  web: ["js", "html-css", "system-design", "seguranca", "devops"],
+  mysql: ["postgresql", "oracle", "system-design", "java", "js"],
+  postgresql: ["mysql", "oracle", "system-design", "java", "devops"],
+  oracle: ["postgresql", "mysql", "system-design", "java", "linux-terminal"],
+  "linux-terminal": ["devops", "system-design", "seguranca", "postgresql", "js"],
+  devops: ["system-design", "linux-terminal", "postgresql", "seguranca", "java"],
+  seguranca: ["system-design", "web", "devops", "linux-terminal", "js"],
+  "system-design": ["devops", "postgresql", "java", "js", "seguranca"],
 };
 
 const DIFFICULTY_WEIGHT: Record<ChallengeItem["difficulty"], number> = {

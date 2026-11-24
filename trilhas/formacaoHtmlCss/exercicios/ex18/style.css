@@ -1,0 +1,4 @@
+/* TODO: Aplique position: sticky, top: 0 e backdrop-filter no .topo */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, sans-serif; }
+section { min-height: 70vh; padding: 2rem; border-bottom: 1px solid #e2e8f0; }

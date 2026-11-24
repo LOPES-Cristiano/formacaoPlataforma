@@ -220,9 +220,18 @@ export function getExerciseDetail(trackSlug: string, exSlug: string): ExerciseDa
     const file = path.join(exDir, `exercicio${padded}.js`);
     starterCode = fs.existsSync(file) ? fs.readFileSync(file, "utf-8") : "";
   } else if (
+    track.slug === "mysql" ||
+    track.slug === "postgresql" ||
+    track.slug === "oracle"
+  ) {
+    const sqlFile = path.join(exDir, `exercicio${padded}.sql`);
+    starterCode = fs.existsSync(sqlFile) ? fs.readFileSync(sqlFile, "utf-8") : "";
+    language = "sql";
+  } else if (
     track.slug === "linux-terminal" ||
     track.slug === "devops" ||
-    track.slug === "seguranca"
+    track.slug === "seguranca" ||
+    track.slug === "system-design"
   ) {
     const shFile = path.join(exDir, `exercicio${padded}.sh`);
     const jsFile = path.join(exDir, `exercicio${padded}.js`);

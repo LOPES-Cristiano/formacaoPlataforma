@@ -35,6 +35,7 @@ import {
 import { Badge, Button, Confirm, Kbd, KbdGroup, SplitPane, toast, useTheme } from "lopes-ui";
 import { usePlatform } from "@/context/PlatformContext";
 import { runBashScript } from "@/lib/bash-simulator";
+import { runSqlQuery, type SqlDialect } from "@/lib/sql-simulator";
 import { translateSandboxError, type ErrorCategory } from "@/lib/error-translator";
 import type { DebugResult, DebugStep } from "@/lib/java-debugger";
 import { FileExplorerTree, type WorkspaceFile } from "@/components/FileExplorerTree";
@@ -44,7 +45,7 @@ import {
 } from "@/lib/monaco-completions";
 
 interface CodePlaygroundProps {
-  language: "java" | "javascript" | "html" | "bash";
+  language: "java" | "javascript" | "html" | "bash" | "sql";
   starterCode: string;
   starterCss?: string;
   starterJs?: string;
@@ -101,7 +102,7 @@ const FONT_SIZE_KEY = "formacao_editor_fontsize_v1";
 const MULTI_FILE_PREFIX = "FORMACAO_FILES_V1:";
 
 function getEntryFilePath(
-  language: "java" | "javascript" | "html" | "bash",
+  language: "java" | "javascript" | "html" | "bash" | "sql",
   starterCode: string
 ): string {
   if (language === "java") {
@@ -110,11 +111,12 @@ function getEntryFilePath(
   }
   if (language === "html") return "index.html";
   if (language === "bash") return "script.sh";
+  if (language === "sql") return "consulta.sql";
   return "index.js";
 }
 
 function buildInitialWorkspaceFiles(
-  language: "java" | "javascript" | "html" | "bash",
+  language: "java" | "javascript" | "html" | "bash" | "sql",
   starterCode: string,
   starterCss?: string,
   starterJs?: string,
@@ -170,7 +172,7 @@ function buildNewFileTemplate(filePath: string): string {
 
 function getMonacoLanguageForPath(
   filePath: string,
-  fallbackLanguage: "java" | "javascript" | "html" | "bash"
+  fallbackLanguage: "java" | "javascript" | "html" | "bash" | "sql"
 ): string {
   const lower = filePath.toLowerCase();
   if (lower.endsWith(".java")) return "java";
@@ -181,6 +183,7 @@ function getMonacoLanguageForPath(
   if (lower.endsWith(".json")) return "json";
   if (lower.endsWith(".yml") || lower.endsWith(".yaml")) return "yaml";
   if (lower.endsWith(".sh")) return "shell";
+  if (lower.endsWith(".sql")) return "sql";
   if (fallbackLanguage === "bash") return "shell";
   return fallbackLanguage;
 }
@@ -274,6 +277,7 @@ export function CodePlayground({
 
   const isWeb = language === "html";
   const isBash = language === "bash";
+  const isSql = language === "sql";
   const isJava = language === "java";
   const hasCssTab = isWeb && starterCss !== undefined;
   const hasJsTab = isWeb && starterJs !== undefined;
@@ -286,9 +290,10 @@ export function CodePlayground({
   const defaultExtension = useMemo(() => {
     if (isJava) return ".java";
     if (isBash) return ".sh";
+    if (isSql) return ".sql";
     if (isWeb) return ".html";
     return ".js";
-  }, [isBash, isJava, isWeb]);
+  }, [isBash, isJava, isSql, isWeb]);
 
   const initialFiles = useMemo(
     () => buildInitialWorkspaceFiles(language, starterCode, starterCss, starterJs, fixtures),
@@ -551,6 +556,40 @@ export function CodePlayground({
         recordCodeExecution(trilhaSlug, exercicioSlug, serializedSubmission);
       }
       toast.info("Preview atualizado!");
+      return;
+    }
+
+    if (isSql) {
+      setRunning(true);
+      setHasError(false);
+      setOutputTab("terminal");
+      setMobileView("output");
+      const t0 = performance.now();
+      try {
+        const dialect: SqlDialect =
+          trilhaSlug === "postgresql"
+            ? "postgresql"
+            : trilhaSlug === "oracle"
+              ? "oracle"
+              : "mysql";
+        const data = runSqlQuery(code, dialect);
+        setExecDurationMs(Math.max(1, Math.round(performance.now() - t0)));
+        if (data.code !== 0 && data.stderr) {
+          setHasError(true);
+          setOutput(formatExecutionError(data.stderr, "sql"));
+        } else {
+          setHasError(false);
+          setOutput(data.stdout || "(Consulta executada sem retorno)");
+          if (trilhaSlug && exercicioSlug) {
+            recordCodeExecution(trilhaSlug, exercicioSlug, serializedSubmission);
+          }
+        }
+      } catch (err) {
+        setHasError(true);
+        setOutput(err instanceof Error ? err.message : "Erro ao executar consulta SQL.");
+      } finally {
+        setRunning(false);
+      }
       return;
     }
 

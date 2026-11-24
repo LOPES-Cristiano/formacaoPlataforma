@@ -1,0 +1,3 @@
+/* TODO: Estilize .hero com Grid 2 colunas, tipografia clamp() e responsividade */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, sans-serif; color: #0f172a; }

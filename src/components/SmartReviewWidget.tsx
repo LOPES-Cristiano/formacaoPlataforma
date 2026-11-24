@@ -33,9 +33,13 @@ const TRACK_LABELS: Record<ChallengeTrack, string> = {
   js: "JavaScript",
   "html-css": "HTML & CSS",
   web: "Web",
+  mysql: "MySQL",
+  postgresql: "PostgreSQL",
+  oracle: "Oracle SQL",
   "linux-terminal": "Linux",
   devops: "DevOps",
   seguranca: "Segurança",
+  "system-design": "System Design",
 };
 
 function normalizeTrackSlug(slug: string): ChallengeTrack | null {
@@ -44,6 +48,9 @@ function normalizeTrackSlug(slug: string): ChallengeTrack | null {
   if (s === "js" || s.includes("javascript")) return "js";
   if (s === "html-css" || s.includes("html") || s.includes("css")) return "html-css";
   if (s === "web" || s.includes("dom") || s.includes("browser")) return "web";
+  if (s === "mysql") return "mysql";
+  if (s === "postgresql" || s.includes("postgres")) return "postgresql";
+  if (s === "oracle" || s.includes("plsql")) return "oracle";
   if (s === "linux-terminal" || s.includes("linux") || s.includes("terminal")) {
     return "linux-terminal";
   }
@@ -52,6 +59,9 @@ function normalizeTrackSlug(slug: string): ChallengeTrack | null {
   }
   if (s === "seguranca" || s.includes("security") || s.includes("owasp")) {
     return "seguranca";
+  }
+  if (s === "system-design" || s.includes("system") || s.includes("escala")) {
+    return "system-design";
   }
   return null;
 }

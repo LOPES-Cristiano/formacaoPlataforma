@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { TRACKS, getTrackExercises } from "@/lib/tracks";
+import { CHEATSHEETS } from "@/lib/cheatsheets-data";
+import { SYSTEM_DESIGN_LESSONS } from "@/lib/system-design-lessons";
 
 export async function GET() {
   const trilhas = TRACKS.map((t) => ({
@@ -24,5 +26,24 @@ export async function GET() {
     }));
   });
 
-  return NextResponse.json({ trilhas, exercicios });
+  const cola = CHEATSHEETS.map((c) => ({
+    id: c.id,
+    track: c.track,
+    category: c.category,
+    title: c.title,
+    summary: c.summary,
+    href: `/cola`,
+  }));
+
+  const conceitos = Object.values(SYSTEM_DESIGN_LESSONS).flatMap((lesson) =>
+    lesson.steps.map((step, idx) => ({
+      id: `${lesson.exSlug}-step-${idx}`,
+      label: step.shortLabel,
+      lessonTitle: lesson.title,
+      beat: step.beat,
+      href: `/trilha/system-design/${lesson.exSlug}`,
+    }))
+  );
+
+  return NextResponse.json({ trilhas, exercicios, cola, conceitos });
 }

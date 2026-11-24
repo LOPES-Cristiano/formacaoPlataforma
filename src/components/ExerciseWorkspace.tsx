@@ -37,6 +37,8 @@ import { ExerciseGuideFlow } from "@/components/ExerciseGuideFlow";
 import { CommunitySolutions } from "@/components/CommunitySolutions";
 import { ExerciseQnaTab } from "@/components/ExerciseQnaTab";
 import { CodePlayground } from "@/components/CodePlayground";
+import { SystemDesignInteractiveStage } from "@/components/SystemDesignInteractiveStage";
+import { getSystemDesignLesson } from "@/lib/system-design-lessons";
 import { usePlatform } from "@/context/PlatformContext";
 
 interface ExerciseWorkspaceProps {
@@ -74,6 +76,15 @@ export function ExerciseWorkspace({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [conceptModalOpen, setConceptModalOpen] = useState(false);
   const [activeConceptId, setActiveConceptId] = useState<string | null>(null);
+  const systemDesignLesson = useMemo(
+    () => (track.slug === "system-design" ? getSystemDesignLesson(detail.slug) : null),
+    [detail.slug, track.slug]
+  );
+  const [sdViewMode, setSdViewMode] = useState<"visual" | "code">("visual");
+
+  useEffect(() => {
+    setSdViewMode("visual");
+  }, [detail.slug, track.slug]);
 
   function openConceptModal(conceptId: string | null = null) {
     setActiveConceptId(conceptId);
@@ -549,7 +560,38 @@ export function ExerciseWorkspace({
             />
           </button>
 
+          {/* Alternador Visual / Código exclusivo para aulas interativas de System Design */}
+          {systemDesignLesson && (
+            <div className="inline-flex items-center rounded-lg border border-brand-border/70 bg-brand-soft/40 p-0.5">
+              <button
+                type="button"
+                onClick={() => setSdViewMode("visual")}
+                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                  sdViewMode === "visual"
+                    ? "bg-brand text-brand-foreground shadow-2xs"
+                    : "text-foreground/80 hover:text-foreground"
+                }`}
+              >
+                <Sparkles className="h-3 w-3" aria-hidden="true" />
+                <span>Simulador Visual</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSdViewMode("code")}
+                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                  sdViewMode === "code"
+                    ? "bg-brand text-brand-foreground shadow-2xs"
+                    : "text-foreground/80 hover:text-foreground"
+                }`}
+              >
+                <Code2 className="h-3 w-3" aria-hidden="true" />
+                <span>Laboratório</span>
+              </button>
+            </div>
+          )}
+
           {/* Modo de Layout no Desktop */}
+          {(!systemDesignLesson || sdViewMode === "code") && (
           <div className="hidden lg:inline-flex items-center rounded-lg border border-border bg-surface-muted p-0.5">
             <button
               type="button"
@@ -593,6 +635,7 @@ export function ExerciseWorkspace({
               Código
             </button>
           </div>
+          )}
 
           {prevEx && (
             <Link href={`/trilha/${track.slug}/${prevEx.slug}`}>
@@ -622,6 +665,18 @@ export function ExerciseWorkspace({
       </div>
 
       {/* Main Workspace Area */}
+      {systemDesignLesson && sdViewMode === "visual" ? (
+        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5">
+          <div className="mx-auto w-full max-w-7xl">
+            <SystemDesignInteractiveStage
+              lesson={systemDesignLesson}
+              nextExerciseHref={nextExerciseHref}
+              nextExerciseTitle={nextEx?.title ?? null}
+              onSwitchToCode={() => setSdViewMode("code")}
+            />
+          </div>
+        </div>
+      ) : (
       <div
         className={`flex flex-1 min-h-0 flex-col overflow-hidden ${
           mobilePanel === "codigo" ? "p-1.5 sm:p-4" : "p-3 sm:p-4"
@@ -648,6 +703,7 @@ export function ExerciseWorkspace({
           </div>
         )}
       </div>
+      )}
 
       {/* Mobile Bottom IDE Navigation Bar (< lg) */}
       <nav

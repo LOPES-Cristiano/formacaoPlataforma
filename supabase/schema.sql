@@ -21,7 +21,7 @@ alter table public.perfil
 create table if not exists public.progresso_exercicio (
   id bigint generated always as identity primary key,
   usuario_id uuid references public.perfil(id) on delete cascade not null,
-  trilha_slug text not null check (trilha_slug in ('java', 'js', 'html-css', 'web', 'linux-terminal', 'devops', 'seguranca')),
+  trilha_slug text not null check (trilha_slug in ('java', 'js', 'html-css', 'web', 'mysql', 'postgresql', 'oracle', 'linux-terminal', 'devops', 'seguranca', 'system-design')),
   exercicio_slug text not null check (length(trim(exercicio_slug)) > 0),
   situacao text not null default 'em_andamento' check (situacao in ('em_andamento', 'concluido')),
   quiz_aprovado boolean not null default false,
@@ -210,7 +210,7 @@ create table if not exists public.certificado (
   id uuid default gen_random_uuid() primary key,
   codigo text not null unique,
   usuario_id uuid references public.perfil(id) on delete cascade not null,
-  trilha_slug text not null check (trilha_slug in ('java', 'js', 'html-css', 'web', 'linux-terminal', 'devops', 'seguranca')),
+  trilha_slug text not null check (trilha_slug in ('java', 'js', 'html-css', 'web', 'mysql', 'postgresql', 'oracle', 'linux-terminal', 'devops', 'seguranca', 'system-design')),
   nome_aluno text not null,
   nota_pct integer not null check (nota_pct >= 0 and nota_pct <= 100),
   acertos integer not null default 0,
@@ -238,7 +238,7 @@ create policy "Usuário atualiza próprio certificado"
 create table if not exists public.projeto_entrega (
   id uuid default gen_random_uuid() primary key,
   usuario_id uuid references public.perfil(id) on delete cascade not null,
-  trilha_slug text not null check (trilha_slug in ('java', 'js', 'html-css', 'web', 'linux-terminal', 'devops', 'seguranca')),
+  trilha_slug text not null check (trilha_slug in ('java', 'js', 'html-css', 'web', 'mysql', 'postgresql', 'oracle', 'linux-terminal', 'devops', 'seguranca', 'system-design')),
   missao_id text not null,
   titulo text not null,
   repo_url text not null,
@@ -266,7 +266,7 @@ create policy "Usuário atualiza próprio projeto"
 create table if not exists public.duvida_exercicio (
   id uuid default gen_random_uuid() primary key,
   usuario_id uuid references public.perfil(id) on delete cascade not null,
-  trilha_slug text not null check (trilha_slug in ('java', 'js', 'html-css', 'web', 'linux-terminal', 'devops', 'seguranca')),
+  trilha_slug text not null check (trilha_slug in ('java', 'js', 'html-css', 'web', 'mysql', 'postgresql', 'oracle', 'linux-terminal', 'devops', 'seguranca', 'system-design')),
   exercicio_slug text not null check (length(trim(exercicio_slug)) > 0),
   autor_nome text not null,
   autor_avatar text,

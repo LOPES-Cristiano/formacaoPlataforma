@@ -7,12 +7,15 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   Briefcase,
   Check,
+  CheckCircle2,
   ChevronDown,
   HelpCircle,
   LayoutList,
   Layers,
+  Lightbulb,
   Play,
   Sparkles,
   Terminal,
@@ -32,13 +35,35 @@ const VIEW_MODE_KEY = "formacao_guide_view_mode_v1";
 interface StepMeta {
   id: GuideStepId;
   label: string;
+  beat: string;
+  beatClass: string;
 }
 
 const GUIDE_STEPS: StepMeta[] = [
-  { id: "conceito", label: "Conceito" },
-  { id: "sintaxe", label: "Sintaxe" },
-  { id: "desafio", label: "Desafio" },
-  { id: "fixacao", label: "Fixação" },
+  {
+    id: "conceito",
+    label: "Conceito",
+    beat: "CONTEXTO",
+    beatClass: "border-sky-500/30 bg-sky-500/12 text-sky-700 dark:text-sky-300",
+  },
+  {
+    id: "sintaxe",
+    label: "Sintaxe",
+    beat: "TÉCNICA",
+    beatClass: "border-violet-500/30 bg-violet-500/12 text-violet-700 dark:text-violet-300",
+  },
+  {
+    id: "desafio",
+    label: "Desafio",
+    beat: "DESAFIO",
+    beatClass: "border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300",
+  },
+  {
+    id: "fixacao",
+    label: "Fixação",
+    beat: "RESUMO",
+    beatClass: "border-brand-border bg-brand-soft text-brand",
+  },
 ];
 
 export interface ExerciseGuideFlowProps {
@@ -72,7 +97,18 @@ export function ExerciseGuideFlow({
   const [activeStep, setActiveStep] = useState<GuideStepId>(
     isInProgressOrDone ? "desafio" : "conceito"
   );
+  const [maxReachedIdx, setMaxReachedIdx] = useState<number>(
+    isInProgressOrDone ? 2 : 0
+  );
   const [showHints, setShowHints] = useState(false);
+
+  function selectStep(stepId: GuideStepId) {
+    setActiveStep(stepId);
+    const idx = GUIDE_STEPS.findIndex((s) => s.id === stepId);
+    if (idx >= 0) {
+      setMaxReachedIdx((prev) => Math.max(prev, idx));
+    }
+  }
 
   useEffect(() => {
     try {
@@ -87,8 +123,37 @@ export function ExerciseGuideFlow({
 
   useEffect(() => {
     setActiveStep(isInProgressOrDone ? "desafio" : "conceito");
+    setMaxReachedIdx(isInProgressOrDone ? 2 : 0);
     setShowHints(false);
   }, [exKey, isInProgressOrDone]);
+
+  // Navegação por teclado (Alt+[ / Alt+] ou ←/→ fora de inputs e do editor Monaco)
+  useEffect(() => {
+    if (viewMode !== "guiado") return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable ||
+          target.closest(".monaco-editor"))
+      ) {
+        return;
+      }
+      const idx = GUIDE_STEPS.findIndex((s) => s.id === activeStep);
+      if (e.key === "ArrowRight" && idx < GUIDE_STEPS.length - 1) {
+        e.preventDefault();
+        selectStep(GUIDE_STEPS[idx + 1].id);
+      } else if (e.key === "ArrowLeft" && idx > 0) {
+        e.preventDefault();
+        selectStep(GUIDE_STEPS[idx - 1].id);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeStep, viewMode]);
 
   function handleChangeViewMode(mode: ViewMode) {
     setViewMode(mode);
@@ -143,17 +208,26 @@ export function ExerciseGuideFlow({
       )}
 
       {detail.practicalContext && (
-        <div className="rounded-lg border-l-2 border-brand bg-brand-soft/25 px-3 py-2.5 space-y-1">
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-brand">
-            <Briefcase className="h-3 w-3" aria-hidden="true" />
-            Onde se usa na prática
-          </p>
-          <p className="text-xs leading-relaxed text-foreground/90">
-            {detail.practicalContext.purpose}
-          </p>
-          <p className="text-[11px] leading-relaxed text-muted-foreground">
-            {detail.practicalContext.realWorld}
-          </p>
+        <div className="space-y-2.5">
+          <div className="rounded-xl border border-violet-500/30 bg-violet-500/10 px-3.5 py-2.5 space-y-1">
+            <p className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-violet-700 dark:text-violet-300">
+              <Sparkles className="h-3 w-3" aria-hidden="true" />
+              Ideia-Chave
+            </p>
+            <div className="text-xs leading-relaxed text-foreground/95">
+              <MarkdownDoc content={detail.practicalContext.purpose} />
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 space-y-1">
+            <p className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+              <Lightbulb className="h-3 w-3" aria-hidden="true" />
+              Bom Saber · Onde aparece no mercado
+            </p>
+            <div className="text-xs leading-relaxed text-foreground/90">
+              <MarkdownDoc content={detail.practicalContext.realWorld} />
+            </div>
+          </div>
         </div>
       )}
 
@@ -396,14 +470,53 @@ export function ExerciseGuideFlow({
     </div>
   );
 
+  const currentStepMeta = GUIDE_STEPS[activeIdx] ?? GUIDE_STEPS[0];
+
+  const learningObjectives = [
+    {
+      label: detail.guide?.conceptTitle
+        ? `Compreender ${detail.guide.conceptTitle}`
+        : `Entender o conceito de ${detail.topic.title}`,
+      done: maxReachedIdx >= 0,
+    },
+    {
+      label: "Analisar a sintaxe e o padrão de código na prática",
+      done: maxReachedIdx >= 1,
+    },
+    {
+      label:
+        detail.steps.length > 0
+          ? `Concluir as ${detail.steps.length} etapas práticas do desafio`
+          : "Implementar e validar a solução no editor",
+      done:
+        detail.steps.length > 0
+          ? stepsDoneCount >= detail.steps.length
+          : maxReachedIdx >= 2,
+    },
+    {
+      label: "Fixar o conhecimento com o quiz de revisão",
+      done: maxReachedIdx >= 3,
+    },
+  ];
+  const objectivesDone = learningObjectives.filter((o) => o.done).length;
+
   return (
     <div className="rounded-xl border border-border bg-card p-4 sm:p-5 space-y-4">
-      {/* Cabeçalho limpo fiel ao mockup: contador + título + 4 pílulas + barra 3px */}
+      {/* Cabeçalho estilo Designed to Scale: contador + beat badge + título + stepper numerado */}
       <div className="space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground tabular-nums">
-            {String(detail.number).padStart(2, "0")} / {String(totalExercises).padStart(2, "0")} EXERCÍCIOS
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground tabular-nums">
+              {String(detail.number).padStart(2, "0")} / {String(totalExercises).padStart(2, "0")}
+            </span>
+            {viewMode === "guiado" && (
+              <span
+                className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${currentStepMeta.beatClass}`}
+              >
+                {currentStepMeta.beat}
+              </span>
+            )}
+          </div>
 
           <div
             role="group"
@@ -446,21 +559,27 @@ export function ExerciseGuideFlow({
         {viewMode === "guiado" && (
           <div className="space-y-2.5">
             <div className="grid grid-cols-4 gap-1.5">
-              {GUIDE_STEPS.map((step) => {
+              {GUIDE_STEPS.map((step, idx) => {
                 const isActive = activeStep === step.id;
+                const isVisited = idx < maxReachedIdx || (idx <= maxReachedIdx && !isActive);
                 return (
                   <button
                     key={step.id}
                     type="button"
-                    onClick={() => setActiveStep(step.id)}
+                    onClick={() => selectStep(step.id)}
                     aria-current={isActive ? "step" : undefined}
-                    className={`rounded-md py-1.5 px-1 text-center text-[11px] font-semibold transition cursor-pointer truncate ${
+                    className={`inline-flex items-center justify-center gap-1 rounded-md py-1.5 px-1.5 text-center text-[11px] font-semibold transition cursor-pointer truncate ${
                       isActive
-                        ? "bg-brand-soft text-brand"
+                        ? "bg-brand text-brand-foreground shadow-2xs"
+                        : isVisited
+                        ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20"
                         : "bg-surface-muted/80 text-muted-foreground hover:text-foreground"
                     }`}
                   >
-                    {step.label}
+                    <span className="text-[10px] font-bold opacity-85">
+                      {isVisited && !isActive ? "✓" : `${idx + 1}.`}
+                    </span>
+                    <span className="truncate">{step.label}</span>
                   </button>
                 );
               })}
@@ -498,33 +617,72 @@ export function ExerciseGuideFlow({
             </motion.div>
           </AnimatePresence>
 
-          {/* Rodapé discreto de navegação entre etapas */}
-          <div className="flex items-center justify-between gap-2 border-t border-border/70 pt-3">
-            {prevStep ? (
-              <button
-                type="button"
-                onClick={() => setActiveStep(prevStep.id)}
-                className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground transition cursor-pointer"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{prevStep.label}</span>
-              </button>
-            ) : (
-              <span />
-            )}
+          {/* Rodapé de navegação entre etapas + dica de teclado */}
+          <div className="space-y-3 border-t border-border/70 pt-3">
+            <div className="flex items-center justify-between gap-2">
+              {prevStep ? (
+                <button
+                  type="button"
+                  onClick={() => selectStep(prevStep.id)}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground transition cursor-pointer"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{prevStep.label}</span>
+                </button>
+              ) : (
+                <span />
+              )}
 
-            {nextStep ? (
-              <button
-                type="button"
-                onClick={() => setActiveStep(nextStep.id)}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline transition cursor-pointer"
-              >
-                <span>Próximo: {nextStep.label}</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            ) : (
-              <span />
-            )}
+              <span className="hidden sm:inline text-[10px] text-muted-foreground">
+                <kbd className="font-mono">← →</kbd> etapa
+              </span>
+
+              {nextStep ? (
+                <button
+                  type="button"
+                  onClick={() => selectStep(nextStep.id)}
+                  className="inline-flex items-center gap-1 rounded-md bg-brand-soft px-2.5 py-1 text-xs font-semibold text-brand hover:bg-brand-soft/80 transition cursor-pointer"
+                >
+                  <span>Próximo: {nextStep.label}</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              ) : (
+                <span />
+              )}
+            </div>
+
+            {/* Checklist dinâmico VOCÊ VAI APRENDER */}
+            <div className="rounded-xl border border-border/80 bg-surface-muted/35 p-3 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <p className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
+                  <BookOpen className="h-3 w-3 text-brand" aria-hidden="true" />
+                  Você vai aprender
+                </p>
+                <span className="text-[10px] font-bold tabular-nums text-muted-foreground">
+                  {objectivesDone}/{learningObjectives.length}
+                </span>
+              </div>
+              <ul className="space-y-1.5">
+                {learningObjectives.map((obj, i) => (
+                  <li
+                    key={i}
+                    className={`flex items-start gap-2 text-[11px] leading-snug transition-colors ${
+                      obj.done ? "text-foreground" : "text-muted-foreground"
+                    }`}
+                  >
+                    <CheckCircle2
+                      className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+                        obj.done
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : "text-border"
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span>{obj.label}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </>
       ) : (

@@ -1,0 +1,4 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, sans-serif; padding: 2rem; }
+.acoes { display: flex; gap: 0.75rem; margin-top: 1rem; }
+#toast-container { position: fixed; top: 1rem; right: 1rem; display: grid; gap: 0.5rem; width: 300px; }

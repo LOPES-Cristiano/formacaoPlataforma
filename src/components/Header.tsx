@@ -50,6 +50,21 @@ interface BuscaPayload {
     title: string;
     href: string;
   }[];
+  cola?: {
+    id: string;
+    track: string;
+    category: string;
+    title: string;
+    summary: string;
+    href: string;
+  }[];
+  conceitos?: {
+    id: string;
+    label: string;
+    lessonTitle: string;
+    beat: string;
+    href: string;
+  }[];
 }
 
 const MAIN_NAV = [
@@ -61,13 +76,17 @@ const MAIN_NAV = [
 ];
 
 const TRACK_SHORTCUTS = [
-  { href: "/trilha/java", label: "Java 25", badge: "50 ex" },
-  { href: "/trilha/js", label: "JavaScript", badge: "50 ex" },
-  { href: "/trilha/html-css", label: "HTML5 & CSS3", badge: "15 ex" },
-  { href: "/trilha/web", label: "Web Completo", badge: "25 ex" },
-  { href: "/trilha/linux-terminal", label: "Linux & Bash", badge: "20 ex" },
-  { href: "/trilha/devops", label: "DevOps", badge: "15 ex" },
-  { href: "/trilha/seguranca", label: "Segurança", badge: "20 ex" },
+  { href: "/trilha/java", label: "Java 25", badge: "60 ex" },
+  { href: "/trilha/js", label: "JavaScript", badge: "60 ex" },
+  { href: "/trilha/html-css", label: "HTML5 & CSS3", badge: "30 ex" },
+  { href: "/trilha/web", label: "Web Completo", badge: "35 ex" },
+  { href: "/trilha/mysql", label: "MySQL", badge: "50 ex" },
+  { href: "/trilha/postgresql", label: "PostgreSQL", badge: "50 ex" },
+  { href: "/trilha/oracle", label: "Oracle SQL", badge: "50 ex" },
+  { href: "/trilha/linux-terminal", label: "Linux & Bash", badge: "30 ex" },
+  { href: "/trilha/devops", label: "DevOps", badge: "30 ex" },
+  { href: "/trilha/seguranca", label: "Segurança", badge: "30 ex" },
+  { href: "/trilha/system-design", label: "System Design", badge: "12 aulas" },
 ];
 
 export function Header() {
@@ -194,7 +213,27 @@ export function Header() {
       keywords: [ex.trackSlug, ex.slug, `ex${ex.number}`, ex.trackTitle],
     }));
 
-    return [...baseItems, ...trackItems, ...exerciseItems];
+    const conceptItems: CommandItem[] = (buscaData?.conceitos ?? []).map((c) => ({
+      id: `concept-${c.id}`,
+      label: `${c.label} · ${c.lessonTitle}`,
+      description: `System Design · ${c.beat}`,
+      icon: Compass,
+      href: c.href,
+      group: "Conceitos — System Design",
+      keywords: [c.label, c.lessonTitle, c.beat, "system-design", "arquitetura"],
+    }));
+
+    const colaItems: CommandItem[] = (buscaData?.cola ?? []).map((c) => ({
+      id: `cola-${c.id}`,
+      label: c.title,
+      description: `Cola Dev · ${c.category} — ${c.summary}`,
+      icon: Lightbulb,
+      href: c.href,
+      group: "Folhas de Cola (Sintaxe)",
+      keywords: [c.track, c.category, c.title, "cola", "cheatsheet"],
+    }));
+
+    return [...baseItems, ...trackItems, ...conceptItems, ...colaItems, ...exerciseItems];
   }, [buscaData, perfil?.github_usuario, toggle]);
 
   const displayName =

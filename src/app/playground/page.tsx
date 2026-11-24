@@ -8,7 +8,7 @@ import { Button, SegmentedControl } from "lopes-ui";
 import { CodePlayground } from "@/components/CodePlayground";
 import { CHEATSHEETS } from "@/lib/cheatsheets-data";
 
-type SandboxMode = "java" | "javascript" | "html" | "bash";
+type SandboxMode = "java" | "javascript" | "html" | "bash" | "sql";
 
 const TEMPLATES: Record<
   SandboxMode,
@@ -125,6 +125,18 @@ echo "--- Erros encontrados ---"
 grep "ERROR" projeto/logs/app.log
 `,
   },
+  sql: {
+    starterCode: `-- Playground SQL (MySQL / PostgreSQL / Oracle)
+-- Tabelas prontas: clientes, produtos, pedidos, itens_pedido, departamentos, funcionarios
+
+SELECT c.nome, c.cidade, COUNT(p.id) AS total_pedidos, SUM(p.total) AS valor_gasto
+FROM clientes c
+INNER JOIN pedidos p ON p.cliente_id = c.id
+WHERE p.status = 'PAGO'
+GROUP BY c.nome, c.cidade
+ORDER BY valor_gasto DESC;
+`,
+  },
 };
 
 function PlaygroundContent() {
@@ -137,8 +149,13 @@ function PlaygroundContent() {
     [snippetId]
   );
 
+  const snippetLang =
+    matchedSnippet && matchedSnippet.playgroundLang !== "sql"
+      ? matchedSnippet.playgroundLang
+      : undefined;
+
   const initialMode: SandboxMode =
-    matchedSnippet?.playgroundLang ??
+    snippetLang ??
     (langParam === "java" ||
     langParam === "javascript" ||
     langParam === "html" ||
@@ -190,6 +207,7 @@ function PlaygroundContent() {
               { value: "java", label: "Java 25" },
               { value: "javascript", label: "JavaScript" },
               { value: "html", label: "HTML / CSS / JS" },
+              { value: "sql", label: "SQL" },
               { value: "bash", label: "Bash / Linux" },
             ]}
           />

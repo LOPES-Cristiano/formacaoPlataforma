@@ -184,6 +184,93 @@ export const MISSION_PROJECTS: Record<TrackSlug, MissionProject> = {
     estimatedHours: 7,
     difficulty: "Avançado",
   },
+  mysql: {
+    id: "capstone-mysql-ecommerce-modelagem",
+    trackSlug: "mysql",
+    title: "Banco de Dados E-Commerce & Relatórios Gerenciais (MySQL)",
+    subtitle: "Modelagem relacional normalizada, índices compostos, views, triggers de estoque e stored procedures",
+    scenario:
+      "A loja virtual 'VarejoPlus' cresceu rapidamente, mas suas consultas de faturamento levam mais de 12 segundos e o estoque frequentemente fica inconsistente em promoções. Você foi contratado para projetar o schema relacional completo em MySQL 8, criar views analíticas, automatizar baixas de estoque com triggers e otimizar as queries críticas com EXPLAIN.",
+    requirements: [
+      "Modelar schema em 3ª Forma Normal com tabelas `clientes`, `categorias`, `produtos`, `pedidos`, `itens_pedido` e `pagamentos`, incluindo PKs, FKs, constraints CHECK e tipos DECIMAL para dinheiro.",
+      "Escrever consultas gerenciais com JOINs, GROUP BY e HAVING para faturamento mensal, ticket médio, top 10 produtos mais vendidos e clientes sem compras nos últimos 90 dias.",
+      "Criar Views (`vw_resumo_vendas`, `vw_estoque_critico`) e Stored Procedure `sp_fechar_pedido` rodando dentro de transação ACID (`START TRANSACTION` / `COMMIT` / `ROLLBACK`).",
+      "Implementar Trigger `trg_baixa_estoque` após inserção em `itens_pedido` para atualizar estoque e registrar auditoria em tabela de log.",
+      "Documentar análise `EXPLAIN` antes e depois da criação de índices compostos nas consultas mais pesadas.",
+    ],
+    deliverables: [
+      "Repositório GitHub com scripts organizados (`01_schema.sql`, `02_seed.sql`, `03_views_triggers.sql`, `04_queries_relatorios.sql`)",
+      "Diagrama ER (Mermaid ou imagem) documentando tabelas e cardinalidades no README.md",
+      "Evidência comparativa de `EXPLAIN` mostrando redução de Full Table Scan para uso de índice",
+    ],
+    estimatedHours: 7,
+    difficulty: "Intermediário",
+  },
+  postgresql: {
+    id: "capstone-postgresql-saas-analytics",
+    trackSlug: "postgresql",
+    title: "Plataforma Multi-Tenant de Analytics & Eventos (PostgreSQL)",
+    subtitle: "JSONB com índice GIN, CTEs recursivas, Window Functions, Full-Text Search e isolamento transacional",
+    scenario:
+      "A startup de SaaS 'MetricPulse' coleta eventos de uso de centenas de empresas clientes e precisa de um motor analítico direto no PostgreSQL capaz de calcular retenção por coorte, ranking de funcionalidades, busca textual instantânea em logs e consultas rápidas sobre metadados semi-estruturados em JSONB.",
+    requirements: [
+      "Modelar tabelas multi-tenant (`organizacoes`, `usuarios`, `assinaturas`, `eventos`) usando `UUID`, `TIMESTAMPTZ`, `NUMERIC` e coluna `payload JSONB` com índice GIN.",
+      "Construir consultas analíticas com CTEs (`WITH`) e Window Functions (`ROW_NUMBER`, `RANK`, `LAG`, `SUM() OVER`) para receita recorrente mensal (MRR), crescimento mês a mês e ranking por plano.",
+      "Implementar Full-Text Search em português (`to_tsvector('portuguese', ...)`, `to_tsquery`) com coluna gerada e índice GIN para buscar rapidamente em tickets/eventos.",
+      "Criar Materialized View para o dashboard executivo com estratégia de atualização `REFRESH MATERIALIZED VIEW CONCURRENTLY`.",
+      "Demonstrar controle de concorrência com `SELECT ... FOR UPDATE` ou `ON CONFLICT DO UPDATE` (upsert idempotente) e plano de execução via `EXPLAIN (ANALYZE, BUFFERS)`.",
+    ],
+    deliverables: [
+      "Repositório GitHub com migrations SQL, script de seed volumoso (`generate_series`) e bateria de queries analíticas",
+      "Arquivo `docker-compose.yml` subindo PostgreSQL 16 pronto para reproduzir o projeto com um comando",
+      "README.md com prints dos resultados das Window Functions e análise de `EXPLAIN ANALYZE`",
+    ],
+    estimatedHours: 8,
+    difficulty: "Avançado",
+  },
+  oracle: {
+    id: "capstone-oracle-core-financeiro-plsql",
+    trackSlug: "oracle",
+    title: "Núcleo Financeiro & Auditoria Corporativa (Oracle SQL & PL/SQL)",
+    subtitle: "Sequences, funções analíticas, Packages PL/SQL, cursores, tratamento de exceções e triggers de auditoria",
+    scenario:
+      "Uma cooperativa de crédito precisa modernizar seu módulo de contas e lançamentos em Oracle Database. Toda movimentação financeira exige rastreabilidade completa, validação estrita de saldo, cálculo de extratos acumulados com funções analíticas e rotinas encapsuladas em Packages PL/SQL com tratamento profissional de exceções.",
+    requirements: [
+      "Criar schema corporativo com `contas`, `clientes`, `lancamentos` e `auditoria_contas`, usando `NUMBER(14,2)`, `VARCHAR2`, `TIMESTAMP`, constraints nomeadas e `SEQUENCE` / `IDENTITY`.",
+      "Desenvolver consultas com funções analíticas Oracle (`SUM() OVER`, `DENSE_RANK()`, `LAG()`, `NVL`/`COALESCE`, `FETCH FIRST N ROWS ONLY`) para gerar extrato com saldo acumulado linha a linha.",
+      "Construir um Package PL/SQL (`PKG_CONTA_FINANCEIRA`) com specification e body contendo procedures para depósito, saque e transferência atômica com `SAVEPOINT` e `ROLLBACK`.",
+      "Implementar exceções customizadas (`e_saldo_insuficiente`, `PRAGMA EXCEPTION_INIT`) e cursor parametrizado para fechamento mensal de tarifas/rendimentos.",
+      "Criar Trigger de auditoria (`TRG_AUDITORIA_LANCAMENTO`) gravando usuário (`USER`), data (`SYSTIMESTAMP`), valor anterior e valor novo a cada alteração sensível.",
+    ],
+    deliverables: [
+      "Repositório GitHub com scripts DDL, Package PL/SQL, Triggers, consultas analíticas e bloco anônimo de testes",
+      "Documentação no README.md explicando a arquitetura do Package e os cenários de exceção validados",
+      "Log de execução (`DBMS_OUTPUT`) comprovando transferências válidas, bloqueio de saldo insuficiente e trilha de auditoria",
+    ],
+    estimatedHours: 8,
+    difficulty: "Avançado",
+  },
+  "system-design": {
+    id: "capstone-system-design-url-shortener",
+    trackSlug: "system-design",
+    title: "Arquitetura & Protótipo de Encurtador de URL em Escala",
+    subtitle: "Design completo (HLD + LLD) com Base62, Cache-Aside com TTL, Rate Limiter e fila assíncrona de analytics",
+    scenario:
+      "Uma plataforma de marketing digital precisa substituir um serviço terceiro de links curtos por uma arquitetura própria capaz de suportar 100.000 redirecionamentos por segundo, bloquear bots com Rate Limiting e contabilizar cliques sem travar o caminho crítico.",
+    requirements: [
+      "Documentar a estimativa de capacidade (contas de guardanapo: DAU, req/s médio, pico 3x, servidores e armazenamento anual).",
+      "Implementar o codificador Base62 sem colisões, Cache-Aside em memória com TTL e Rate Limiter Token Bucket.",
+      "Separar o caminho crítico de redirecionamento (`302`) da contagem assíncrona de cliques via fila/stream com tratamento de DLQ.",
+      "Desenhar o diagrama de arquitetura completo (Load Balancer, APIs stateless, Redis, Banco Sharded e Analytics) explicando os trade-offs.",
+    ],
+    deliverables: [
+      "Repositório GitHub com protótipo executável em Node.js ou Java + testes de carga básicos",
+      "Documento `ARCHITECTURE.md` com diagramas Mermaid, contas de guardanapo e análise de pontos de falha",
+      "README.md com instruções claras de execução local",
+    ],
+    estimatedHours: 6,
+    difficulty: "Avançado",
+  },
 };
 
 export function getProjectSubmissions(): Record<string, ProjectSubmission> {

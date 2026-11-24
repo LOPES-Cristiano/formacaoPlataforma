@@ -477,6 +477,174 @@ console.log(sanitizeLog({ user: "ana", cpf: "123.456.789-00", token: "abc" }));`
         "Logs são acessados por múltiplos sistemas e pessoas; senhas, tokens e PII devem ser omitidos ou mascarados (`[REDACTED]`) para cumprir segurança e LGPD.",
     },
   },
+
+  "mysql:primeiros-passos": {
+    estimatedMinutes: 2,
+    flowSteps: [
+      "Escolher exatamente as colunas desejadas com SELECT",
+      "Filtrar registros relevantes usando WHERE, LIKE, IN ou BETWEEN",
+      "Ordenar e limitar a saída com ORDER BY e LIMIT",
+    ],
+    realWorldUse:
+      "Dashboards de vendas, catálogos de e-commerce e telas de busca em APIs executam milhares de consultas SELECT com filtros e ordenação por segundo no MySQL.",
+    pillars: [
+      {
+        term: "SELECT & Aliases (AS)",
+        category: "SQL / MySQL",
+        summary: "Liste apenas as colunas necessárias (evite SELECT * em produção) e use AS para nomes legíveis.",
+        snippet: `SELECT nome, preco AS valor_unitario\nFROM produtos;`,
+      },
+      {
+        term: "WHERE com Operadores",
+        category: "SQL / MySQL",
+        summary: "Combine condições com AND/OR, faixas com BETWEEN, listas com IN e padrões de texto com LIKE.",
+        snippet: `SELECT nome, preco FROM produtos\nWHERE categoria IN ('Periféricos', 'Monitores')\n  AND preco BETWEEN 100 AND 1500;`,
+      },
+      {
+        term: "ORDER BY & LIMIT",
+        category: "SQL / MySQL",
+        summary: "Ordene resultados com ASC/DESC e pagine grandes volumes com LIMIT e OFFSET.",
+        snippet: `SELECT nome, preco FROM produtos\nORDER BY preco DESC\nLIMIT 5;`,
+      },
+      {
+        term: "NULL com IS NULL",
+        category: "SQL / MySQL",
+        summary: "NULL representa ausência de valor: nunca compare com = NULL, sempre use IS NULL ou IS NOT NULL.",
+        snippet: `SELECT nome FROM clientes\nWHERE telefone IS NOT NULL;`,
+      },
+    ],
+    codeTitle: "Consulta de Catálogo Filtrado no MySQL",
+    codeExample: `SELECT nome, categoria, preco
+FROM produtos
+WHERE ativo = 1
+  AND preco >= 150.00
+  AND nome LIKE '%Pro%'
+ORDER BY preco DESC
+LIMIT 10;`,
+    avoidSnippet: `SELECT * FROM clientes WHERE email = NULL; -- nunca retorna linhas!`,
+    preferSnippet: `SELECT id, nome, email FROM clientes WHERE email IS NULL;`,
+    commonMistake:
+      "Usar `= NULL` em vez de `IS NULL` no WHERE, ou esquecer a ordem das cláusulas (SELECT → FROM → WHERE → ORDER BY → LIMIT).",
+    microCheck: {
+      question: "Qual cláusula verifica corretamente se a coluna `desconto` não possui valor preenchido no MySQL?",
+      options: [
+        "WHERE desconto = NULL",
+        "WHERE desconto IS NULL",
+        "WHERE desconto == ''",
+      ],
+      correctIndex: 1,
+      explanation:
+        "Em SQL, qualquer comparação com `= NULL` resulta em UNKNOWN (falso no WHERE). Para testar valores nulos, use sempre `IS NULL` ou `IS NOT NULL`.",
+    },
+  },
+
+  "postgresql:primeiros-passos": {
+    estimatedMinutes: 2,
+    flowSteps: [
+      "Projetar colunas e converter tipos de forma limpa com casting ::",
+      "Filtrar textos sem diferenciar maiúsculas usando ILIKE e tratar nulos com COALESCE",
+      "Ordenar resultados com NULLS LAST e paginar com LIMIT/OFFSET",
+    ],
+    realWorldUse:
+      "Aplicações SaaS, fintechs e plataformas modernas (como Supabase e AWS RDS) dependem do PostgreSQL para consultas expressivas, tipagem rigorosa e buscas rápidas.",
+    pillars: [
+      {
+        term: "ILIKE (Busca Case-Insensitive)",
+        category: "PostgreSQL",
+        summary: "Enquanto LIKE diferencia maiúsculas de minúsculas no PostgreSQL, ILIKE ignora caixa automaticamente.",
+        snippet: `SELECT nome, email FROM usuarios\nWHERE nome ILIKE '%silva%';`,
+      },
+      {
+        term: "Casting com ::",
+        category: "PostgreSQL",
+        summary: "Atalho idiomático do PostgreSQL para converter tipos (ex.: texto para integer, numeric ou date).",
+        snippet: `SELECT '2026-05-01'::date AS inicio,\n       (preco * 0.9)::numeric(10,2) AS com_desconto\nFROM planos;`,
+      },
+      {
+        term: "COALESCE & NULLS LAST",
+        category: "PostgreSQL",
+        summary: "Substitua valores nulos por um padrão com COALESCE e controle onde nulos aparecem no ORDER BY.",
+        snippet: `SELECT nome, COALESCE(apelido, nome) AS exibicao\nFROM usuarios\nORDER BY ultimo_login DESC NULLS LAST;`,
+      },
+    ],
+    codeTitle: "Busca Paginada e Idiomática no PostgreSQL",
+    codeExample: `SELECT
+  id,
+  nome,
+  COALESCE(cidade, 'Não informada') AS cidade,
+  criado_em::date AS data_cadastro
+FROM clientes
+WHERE nome ILIKE '%ana%'
+  AND ativo = TRUE
+ORDER BY criado_em DESC NULLS LAST
+LIMIT 20 OFFSET 0;`,
+    avoidSnippet: `SELECT nome FROM usuarios WHERE nome LIKE '%ana%'; -- perde 'Ana' no PostgreSQL!`,
+    preferSnippet: `SELECT nome FROM usuarios WHERE nome ILIKE '%ana%'; -- encontra 'Ana' e 'ANA'`,
+    commonMistake:
+      "Usar aspas duplas para strings literais (`WHERE status = \"ativo\"`) — no PostgreSQL aspas duplas identificam colunas/tabelas; textos exigem aspas simples (`'ativo'`).",
+    microCheck: {
+      question: "Qual operador do PostgreSQL faz busca por padrão de texto ignorando maiúsculas e minúsculas?",
+      options: ["LIKE", "ILIKE", "MATCH"],
+      correctIndex: 1,
+      explanation:
+        "No PostgreSQL, `LIKE` é sensível a maiúsculas/minúsculas (case-sensitive), enquanto `ILIKE` realiza comparação case-insensitive.",
+    },
+  },
+
+  "oracle:primeiros-passos": {
+    estimatedMinutes: 2,
+    flowSteps: [
+      "Testar expressões, datas e funções usando a tabela virtual DUAL",
+      "Filtrar e tratar nulos com NVL / COALESCE e aliases claros",
+      "Ordenar e limitar linhas com ORDER BY e FETCH FIRST N ROWS ONLY",
+    ],
+    realWorldUse:
+      "Sistemas bancários, ERPs e grandes corporações rodam sobre Oracle Database — conhecer DUAL, SYSDATE, NVL e FETCH FIRST é o passaporte para operar ambientes enterprise.",
+    pillars: [
+      {
+        term: "Tabela DUAL",
+        category: "Oracle SQL",
+        summary: "No Oracle, todo SELECT exige uma cláusula FROM; use FROM DUAL para avaliar cálculos e funções.",
+        snippet: `SELECT SYSDATE AS hoje, 10 * 5 AS total\nFROM DUAL;`,
+      },
+      {
+        term: "NVL e COALESCE",
+        category: "Oracle SQL",
+        summary: "Substitua valores NULL em cálculos e relatórios para evitar que somas ou concatenações quebrem.",
+        snippet: `SELECT nome, salario + NVL(comissao, 0) AS remuneracao\nFROM funcionarios;`,
+      },
+      {
+        term: "FETCH FIRST N ROWS ONLY",
+        category: "Oracle SQL",
+        summary: "Oracle não usa LIMIT — desde o Oracle 12c, use FETCH FIRST N ROWS ONLY após o ORDER BY.",
+        snippet: `SELECT nome, salario\nFROM funcionarios\nORDER BY salario DESC\nFETCH FIRST 5 ROWS ONLY;`,
+      },
+    ],
+    codeTitle: "Top Salários e Remuneração no Oracle",
+    codeExample: `SELECT
+  nome,
+  departamento,
+  salario + NVL(bonus, 0) AS total_mensal
+FROM funcionarios
+WHERE ativo = 'S'
+ORDER BY total_mensal DESC
+FETCH FIRST 5 ROWS ONLY;`,
+    avoidSnippet: `SELECT nome FROM funcionarios ORDER BY salario DESC LIMIT 5; -- erro de sintaxe no Oracle!`,
+    preferSnippet: `SELECT nome FROM funcionarios ORDER BY salario DESC FETCH FIRST 5 ROWS ONLY;`,
+    commonMistake:
+      "Tentar usar `LIMIT 5` ou `SELECT 1 + 1;` sem `FROM DUAL` no Oracle — ambos causam erro de sintaxe (`ORA-00923` / `ORA-00933`).",
+    microCheck: {
+      question: "Como limitar uma consulta aos 5 primeiros registros após um `ORDER BY` no Oracle Database moderno (12c+)?",
+      options: [
+        "LIMIT 5",
+        "TOP 5",
+        "FETCH FIRST 5 ROWS ONLY",
+      ],
+      correctIndex: 2,
+      explanation:
+        "O Oracle Database segue o padrão ANSI `FETCH FIRST N ROWS ONLY` (e também suporta `OFFSET M ROWS FETCH NEXT N ROWS ONLY` para paginação).",
+    },
+  },
 };
 
 function inferFlowSteps(trackSlug: TrackSlug, topic: TrackTopic): [string, string, string] {
@@ -682,6 +850,25 @@ function inferAvoidPrefer(
     return {
       avoidSnippet: `FROM node:latest\nRUN npm install\nCOPY . .`,
       preferSnippet: `FROM node:22-alpine\nCOPY package*.json ./\nRUN npm ci --omit=dev\nCOPY . .`,
+    };
+  }
+
+  if (trackSlug === "mysql" || trackSlug === "postgresql" || trackSlug === "oracle") {
+    if (id.includes("join")) {
+      return {
+        avoidSnippet: `SELECT * FROM pedidos, clientes; -- produto cartesiano sem ON!`,
+        preferSnippet: `SELECT p.id, c.nome\nFROM pedidos p\nINNER JOIN clientes c ON c.id = p.cliente_id;`,
+      };
+    }
+    if (id.includes("agreg") || id.includes("window") || id.includes("analitic")) {
+      return {
+        avoidSnippet: `SELECT departamento, nome, COUNT(*) FROM equipe GROUP BY departamento;`,
+        preferSnippet: `SELECT departamento, COUNT(*) AS total FROM equipe GROUP BY departamento;`,
+      };
+    }
+    return {
+      avoidSnippet: `DELETE FROM pedidos; -- apaga a tabela inteira sem WHERE!`,
+      preferSnippet: `DELETE FROM pedidos WHERE status = 'CANCELADO' AND criado_em < '2025-01-01';`,
     };
   }
 

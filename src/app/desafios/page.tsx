@@ -148,9 +148,13 @@ export default function DesafiosPage() {
                 { value: "js", label: "JavaScript" },
                 { value: "html-css", label: "HTML & CSS" },
                 { value: "web", label: "Web" },
+                { value: "mysql", label: "MySQL" },
+                { value: "postgresql", label: "PostgreSQL" },
+                { value: "oracle", label: "Oracle" },
                 { value: "linux-terminal", label: "Linux" },
                 { value: "devops", label: "DevOps" },
                 { value: "seguranca", label: "Segurança" },
+                { value: "system-design", label: "System Design" },
               ]}
             />
           </div>

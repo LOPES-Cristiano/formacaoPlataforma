@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercício 30 - Filtro Multi-Critério</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Exercício 30 — Filtro Multi-Critério</h1>
+  <section class="filtros">
+    <input id="filtro-texto" type="search" placeholder="Buscar produto...">
+    <select id="filtro-categoria">
+      <option value="">Todas categorias</option>
+      <option value="Hardware">Hardware</option>
+      <option value="Periféricos">Periféricos</option>
+      <option value="Áudio">Áudio</option>
+    </select>
+    <input id="filtro-preco" type="number" placeholder="Preço máximo">
+    <select id="filtro-ordem">
+      <option value="asc">Menor preço</option>
+      <option value="desc">Maior preço</option>
+    </select>
+  </section>
+  <p id="contador"></p>
+  <div id="catalogo" class="catalogo"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

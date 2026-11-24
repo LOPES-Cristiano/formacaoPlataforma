@@ -42,6 +42,16 @@ export function translateSandboxError(
     lang === "linux" ||
     (!lang &&
       /(command not found|Permission denied|No such file or directory)/i.test(text));
+  const isSql =
+    lang === "sql" ||
+    lang === "mysql" ||
+    lang === "postgresql" ||
+    lang === "postgres" ||
+    lang === "oracle" ||
+    (!lang &&
+      /(no such table|doesn't exist|relation ".*" does not exist|ORA-\d+|You have an error in your SQL syntax|syntax error at or near|ambiguous column|column reference .* is ambiguous|FOREIGN KEY constraint|violates foreign key|only_full_group_by|must appear in the GROUP BY|not a GROUP BY expression)/i.test(
+        text
+      ));
 
   // ---------- JAVA ----------
   if (isJava || /cannot find symbol|';' expected|NullPointerException|ArrayIndexOutOfBoundsException|incompatible types|should be declared in a file named/i.test(text)) {
@@ -276,6 +286,100 @@ export function translateSandboxError(
         explanation:
           "O shell encontrou um caractere inesperado (como aspas não fechadas, `;` ou `if`/`for` sem `fi`/`done`).",
         tip: "Verifique se todas as aspas estão fechadas e se blocos `if ... then ... fi` e `for ... do ... done` têm espaços corretos ao redor de `[ ]`.",
+        category: "sintaxe",
+      };
+    }
+  }
+
+  // ---------- SQL (MySQL / PostgreSQL / Oracle / SQLite) ----------
+  if (isSql) {
+    if (/(no such table|Table '[^']+' doesn't exist|relation "[^"]+" does not exist|ORA-00942)/i.test(text)) {
+      const tableMatch = text.match(
+        /(?:no such table:\s*([A-Za-z0-9_."]+)|Table '([^']+)' doesn't exist|relation "([^"]+)" does not exist)/i
+      );
+      const tableName = tableMatch?.[1] ?? tableMatch?.[2] ?? tableMatch?.[3];
+      return {
+        title: tableName
+          ? `Tabela "${tableName}" não encontrada`
+          : "Tabela não existe no banco de dados",
+        explanation: tableName
+          ? `O banco de dados não encontrou a tabela \`${tableName}\`. Isso acontece por erro de digitação, plural/singular trocado ou porque o comando \`CREATE TABLE\` ainda não foi executado.`
+          : "A consulta faz referência a uma tabela que não existe no schema atual.",
+        tip: "Confira exatamente o nome da tabela no enunciado (ex.: `clientes` vs `cliente`) e verifique se ela já foi criada antes do `SELECT` ou `INSERT`.",
+        category: "referencia",
+      };
+    }
+
+    if (/(ambiguous column|Column '[^']+' in .* is ambiguous|column reference "[^"]+" is ambiguous|ORA-00918)/i.test(text)) {
+      const colMatch = text.match(
+        /(?:ambiguous column name:\s*([A-Za-z0-9_]+)|Column '([^']+)'|column reference "([^"]+)")/i
+      );
+      const colName = colMatch?.[1] ?? colMatch?.[2] ?? colMatch?.[3];
+      return {
+        title: colName
+          ? `Coluna "${colName}" é ambígua no JOIN`
+          : "Coluna ambígua em consulta com JOIN",
+        explanation: colName
+          ? `Mais de uma tabela envolvida no \`JOIN\` possui uma coluna chamada \`${colName}\` (muito comum com \`id\` ou \`nome\`), então o banco não sabe de qual tabela ler.`
+          : "Duas ou mais tabelas do `JOIN` possuem uma coluna com o mesmo nome e o banco não conseguiu decidir qual usar.",
+        tip: "Sempre qualifique a coluna usando o apelido (alias) da tabela: por exemplo, `c.id` ou `p.nome` em vez de apenas `id` ou `nome`.",
+        category: "referencia",
+      };
+    }
+
+    if (/(FOREIGN KEY constraint|foreign key constraint fails|violates foreign key constraint|ORA-02291|ORA-02292)/i.test(text)) {
+      return {
+        title: "Violação de chave estrangeira (Foreign Key)",
+        explanation:
+          "Você tentou inserir um registro apontando para um ID pai que não existe, ou tentou excluir um registro pai que ainda possui registros filhos vinculados.",
+        tip: "Na inserção, garanta que o registro referenciado já exista na tabela pai. Na exclusão, remova/atualize os registros filhos primeiro ou configure `ON DELETE CASCADE` quando fizer sentido.",
+        category: "execucao",
+      };
+    }
+
+    if (/(only_full_group_by|must appear in the GROUP BY clause|not a GROUP BY expression|ORA-00979)/i.test(text)) {
+      return {
+        title: "Coluna fora do GROUP BY",
+        explanation:
+          "Quando você usa funções de agregação (`COUNT`, `SUM`, `AVG`) com `GROUP BY`, toda coluna listada no `SELECT` precisa estar dentro de uma função de agregação ou listada no `GROUP BY`.",
+        tip: "Adicione todas as colunas não agregadas do `SELECT` na cláusula `GROUP BY` (ex.: `SELECT departamento, COUNT(*) FROM funcionarios GROUP BY departamento`).",
+        category: "sintaxe",
+      };
+    }
+
+    if (/(no such column|Unknown column|column "[^"]+" does not exist|ORA-00904)/i.test(text)) {
+      const colMatch = text.match(
+        /(?:no such column:\s*([A-Za-z0-9_.]+)|Unknown column '([^']+)'|column "([^"]+)" does not exist)/i
+      );
+      const colName = colMatch?.[1] ?? colMatch?.[2] ?? colMatch?.[3];
+      return {
+        title: colName
+          ? `Coluna "${colName}" não encontrada`
+          : "Coluna inválida na consulta SQL",
+        explanation: colName
+          ? `O banco de dados não encontrou a coluna \`${colName}\` nas tabelas consultadas. Em SQL, textos literais devem usar aspas simples (\`'valor'\`), nunca aspas duplas.`
+          : "Uma coluna mencionada na consulta não existe na tabela ou foi digitada com grafia incorreta.",
+        tip: "Verifique o nome exato das colunas na definição da tabela e lembre-se de usar aspas simples (`'texto'`) para valores de texto no `WHERE`.",
+        category: "referencia",
+      };
+    }
+
+    if (/(UNIQUE constraint failed|Duplicate entry|violates unique constraint|ORA-00001)/i.test(text)) {
+      return {
+        title: "Registro duplicado (Chave Única / PRIMARY KEY)",
+        explanation:
+          "Você tentou inserir ou atualizar um valor que já existe em uma coluna protegida por `PRIMARY KEY` ou restrição `UNIQUE` (como `id`, `email` ou `cpf`).",
+        tip: "Use um identificador ainda não cadastrado, deixe o auto-incremento gerar o ID automaticamente ou utilize `ON DUPLICATE KEY UPDATE` / `ON CONFLICT DO UPDATE` se quiser atualizar.",
+        category: "execucao",
+      };
+    }
+
+    if (/(You have an error in your SQL syntax|syntax error at or near|near "[^"]*": syntax error|SQL syntax|ORA-00933|ORA-00900|ORA-00923)/i.test(text)) {
+      return {
+        title: "Erro de sintaxe SQL",
+        explanation:
+          "O banco de dados não conseguiu interpretar a estrutura do comando SQL. Isso costuma ocorrer por falta de vírgula entre colunas, vírgula sobrando antes do `FROM`, palavra-chave fora de ordem ou aspas/parênteses abertos.",
+        tip: "Confira a ordem padrão das cláusulas: `SELECT` → `FROM` → `JOIN` → `WHERE` → `GROUP BY` → `HAVING` → `ORDER BY` → `LIMIT`, e verifique vírgulas e parênteses.",
         category: "sintaxe",
       };
     }

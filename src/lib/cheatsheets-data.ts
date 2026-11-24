@@ -1,7 +1,18 @@
 export interface CheatSheetSnippet {
   id: string;
-  track: "java" | "js" | "html-css" | "web" | "linux-terminal" | "devops" | "seguranca";
-  playgroundLang: "java" | "javascript" | "html" | "bash";
+  track:
+    | "java"
+    | "js"
+    | "html-css"
+    | "web"
+    | "mysql"
+    | "postgresql"
+    | "oracle"
+    | "linux-terminal"
+    | "devops"
+    | "seguranca"
+    | "system-design";
+  playgroundLang: "java" | "javascript" | "html" | "bash" | "sql";
   category: string;
   title: string;
   summary: string;
@@ -390,5 +401,232 @@ const assinatura = crypto
   .digest("hex");
 
 console.log("HMAC-SHA256:", assinatura);`,
+  },
+  {
+    id: "sd-contas-guardanapo",
+    track: "system-design",
+    playgroundLang: "javascript",
+    category: "Capacidade",
+    title: "Contas de Guardanapo (Back-of-the-Envelope)",
+    summary: "Fórmulas rápidas para converter DAU em req/s médio, pico (3x) e número de servidores.",
+    code: `const dau = 10_000_000;
+const reqPorDia = dau * 20;
+const mediaRps = Math.round(reqPorDia / 86_400);
+const picoRps = mediaRps * 3;
+const servidores = Math.ceil((picoRps / 1000) * 1.3);
+
+console.log({ mediaRps, picoRps, servidores });`,
+  },
+  {
+    id: "sd-resiliencia-padroes",
+    track: "system-design",
+    playgroundLang: "javascript",
+    category: "Resiliência",
+    title: "Cache-Aside, Token Bucket e Circuit Breaker",
+    summary: "Checklist rápido dos 3 padrões essenciais para proteger APIs e bancos em produção.",
+    code: `// 1. Cache-Aside: lê Redis -> se MISS, lê DB e grava com TTL + jitter
+// 2. Token Bucket: limita rajadas na borda e retorna HTTP 429 + Retry-After
+// 3. Circuit Breaker: CLOSED -> OPEN (fail-fast) -> HALF_OPEN (sonda)
+console.log("Proteja a borda, cacheie o quente e isole falhas!");`,
+  },
+  // ── MYSQL ───────────────────────────────────────────────────────────────────
+  {
+    id: "mysql-select-filtros-limit",
+    track: "mysql",
+    playgroundLang: "javascript",
+    category: "Consultas & Filtros",
+    title: "SELECT, WHERE, LIKE, IN e Paginação (LIMIT)",
+    summary: "Filtrar registros com múltiplos critérios, ordenar e limitar resultados no MySQL.",
+    code: `SELECT id, nome, categoria, preco
+FROM produtos
+WHERE ativo = 1
+  AND categoria IN ('Notebooks', 'Monitores')
+  AND preco BETWEEN 800 AND 5000
+  AND nome LIKE '%Pro%'
+ORDER BY preco DESC
+LIMIT 10 OFFSET 0;`,
+  },
+  {
+    id: "mysql-joins-group-having",
+    track: "mysql",
+    playgroundLang: "javascript",
+    category: "JOINs & Agregações",
+    title: "INNER/LEFT JOIN com GROUP BY e HAVING",
+    summary: "Cruzar clientes e pedidos para calcular faturamento e filtrar grupos agregados.",
+    code: `SELECT c.nome,
+       COUNT(p.id) AS qtd_pedidos,
+       COALESCE(SUM(p.valor_total), 0) AS total_gasto
+FROM clientes c
+LEFT JOIN pedidos p ON p.cliente_id = c.id
+GROUP BY c.id, c.nome
+HAVING total_gasto >= 500
+ORDER BY total_gasto DESC;`,
+  },
+  {
+    id: "mysql-ddl-chaves-indices",
+    track: "mysql",
+    playgroundLang: "javascript",
+    category: "Modelagem & Índices",
+    title: "CREATE TABLE com FK, CHECK e Índice Composto",
+    summary: "Definir tabelas normalizadas com integridade referencial e índice para consultas rápidas.",
+    code: `CREATE TABLE pedidos (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  cliente_id BIGINT NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'ABERTO',
+  valor_total DECIMAL(10,2) NOT NULL CHECK (valor_total >= 0),
+  criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_pedidos_cliente FOREIGN KEY (cliente_id) REFERENCES clientes(id),
+  INDEX idx_pedidos_cliente_status (cliente_id, status)
+);`,
+  },
+  {
+    id: "mysql-transacao-explain",
+    track: "mysql",
+    playgroundLang: "javascript",
+    category: "Transações & Tuning",
+    title: "Transação ACID e Análise de Plano com EXPLAIN",
+    summary: "Executar atualizações atômicas com COMMIT/ROLLBACK e inspecionar uso de índices.",
+    code: `START TRANSACTION;
+UPDATE contas SET saldo = saldo - 200.00 WHERE id = 1 AND saldo >= 200.00;
+UPDATE contas SET saldo = saldo + 200.00 WHERE id = 2;
+COMMIT;
+
+EXPLAIN SELECT id, valor_total FROM pedidos WHERE cliente_id = 42 AND status = 'PAGO';`,
+  },
+  // ── POSTGRESQL ──────────────────────────────────────────────────────────────
+  {
+    id: "pg-cte-window-functions",
+    track: "postgresql",
+    playgroundLang: "javascript",
+    category: "CTEs & Analytics",
+    title: "CTE (WITH) + Window Functions (RANK, LAG, SUM OVER)",
+    summary: "Calcular ranking por categoria e variação mensal sem colapsar as linhas.",
+    code: `WITH vendas_mensais AS (
+  SELECT date_trunc('month', criado_em)::date AS mes,
+         SUM(valor_total) AS receita
+  FROM pedidos
+  GROUP BY 1
+)
+SELECT mes,
+       receita,
+       LAG(receita) OVER (ORDER BY mes) AS receita_anterior,
+       SUM(receita) OVER (ORDER BY mes) AS acumulado
+FROM vendas_mensais;`,
+  },
+  {
+    id: "pg-jsonb-operadores-gin",
+    track: "postgresql",
+    playgroundLang: "javascript",
+    category: "JSONB & Índices",
+    title: "Consultas JSONB (->, ->>, @>) com Índice GIN",
+    summary: "Extrair campos de documentos JSONB e filtrar estruturas aninhadas em alta velocidade.",
+    code: `CREATE INDEX idx_eventos_payload_gin ON eventos USING GIN (payload);
+
+SELECT id,
+       payload->>'tipo' AS tipo_evento,
+       (payload->'meta'->>'latencia_ms')::int AS latencia
+FROM eventos
+WHERE payload @> '{"plano": "enterprise", "ativo": true}';`,
+  },
+  {
+    id: "pg-upsert-returning",
+    track: "postgresql",
+    playgroundLang: "javascript",
+    category: "DML Avançado",
+    title: "Upsert Idempotente (ON CONFLICT) com RETURNING",
+    summary: "Inserir ou atualizar em um único comando atômico e retornar o registro gravado.",
+    code: `INSERT INTO estoque (produto_id, quantidade)
+VALUES (101, 15)
+ON CONFLICT (produto_id)
+DO UPDATE SET quantidade = estoque.quantidade + EXCLUDED.quantidade
+RETURNING produto_id, quantidade;`,
+  },
+  {
+    id: "pg-fts-explain-analyze",
+    track: "postgresql",
+    playgroundLang: "javascript",
+    category: "Busca & Performance",
+    title: "Full-Text Search (tsvector) e EXPLAIN ANALYZE",
+    summary: "Pesquisar textos em português com ranking de relevância e medir custo real da query.",
+    code: `SELECT titulo,
+       ts_rank(to_tsvector('portuguese', corpo), plainto_tsquery('portuguese', 'indice composto')) AS score
+FROM artigos
+WHERE to_tsvector('portuguese', corpo) @@ plainto_tsquery('portuguese', 'indice composto')
+ORDER BY score DESC;
+
+EXPLAIN (ANALYZE, BUFFERS) SELECT * FROM pedidos WHERE cliente_id = 10;`,
+  },
+  // ── ORACLE ──────────────────────────────────────────────────────────────────
+  {
+    id: "oracle-dual-nvl-fetch",
+    track: "oracle",
+    playgroundLang: "javascript",
+    category: "Fundamentos Oracle",
+    title: "DUAL, NVL/COALESCE, SYSDATE e FETCH FIRST",
+    summary: "Expressões idiomáticas do Oracle SQL para nulos, datas e paginação ANSI.",
+    code: `SELECT SYSDATE AS agora,
+       TO_CHAR(SYSDATE, 'DD/MM/YYYY HH24:MI') AS formatada
+FROM DUAL;
+
+SELECT nome, salario + NVL(comissao, 0) AS total
+FROM funcionarios
+ORDER BY total DESC
+FETCH FIRST 5 ROWS ONLY;`,
+  },
+  {
+    id: "oracle-analiticas-listagg",
+    track: "oracle",
+    playgroundLang: "javascript",
+    category: "Funções Analíticas",
+    title: "DENSE_RANK, SUM OVER e LISTAGG no Oracle",
+    summary: "Ranking por departamento, saldo acumulado e concatenação ordenada de strings.",
+    code: `SELECT departamento_id,
+       nome,
+       salario,
+       DENSE_RANK() OVER (PARTITION BY departamento_id ORDER BY salario DESC) AS pos,
+       SUM(salario) OVER (PARTITION BY departamento_id ORDER BY id) AS folha_acumulada
+FROM funcionarios;
+
+SELECT departamento_id,
+       LISTAGG(nome, ', ') WITHIN GROUP (ORDER BY nome) AS equipe
+FROM funcionarios
+GROUP BY departamento_id;`,
+  },
+  {
+    id: "oracle-sequence-merge",
+    track: "oracle",
+    playgroundLang: "javascript",
+    category: "DDL & Carga Incremental",
+    title: "SEQUENCE (NEXTVAL) e MERGE INTO (Upsert)",
+    summary: "Gerar chaves primárias com sequence e sincronizar tabelas com MERGE.",
+    code: `CREATE SEQUENCE seq_pedidos START WITH 1 INCREMENT BY 1 NOCACHE;
+
+MERGE INTO clientes dest
+USING staging_clientes src ON (dest.cpf = src.cpf)
+WHEN MATCHED THEN
+  UPDATE SET dest.nome = src.nome, dest.atualizado_em = SYSTIMESTAMP
+WHEN NOT MATCHED THEN
+  INSERT (id, cpf, nome) VALUES (seq_pedidos.NEXTVAL, src.cpf, src.nome);`,
+  },
+  {
+    id: "oracle-plsql-bloco-excecao",
+    track: "oracle",
+    playgroundLang: "javascript",
+    category: "PL/SQL",
+    title: "Bloco PL/SQL com %TYPE, Cursor e EXCEPTION",
+    summary: "Estrutura padrão de rotina corporativa em PL/SQL com tratamento de NO_DATA_FOUND.",
+    code: `DECLARE
+  v_salario funcionarios.salario%TYPE;
+BEGIN
+  SELECT salario INTO v_salario
+  FROM funcionarios
+  WHERE id = 10;
+
+  DBMS_OUTPUT.PUT_LINE('Salário encontrado: ' || v_salario);
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN
+    DBMS_OUTPUT.PUT_LINE('Funcionário não localizado.');
+END;
+/`,
   },
 ];

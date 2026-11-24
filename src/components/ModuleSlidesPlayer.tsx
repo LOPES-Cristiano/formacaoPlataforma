@@ -39,6 +39,14 @@ const SLIDE_LABELS = [
   "Check",
 ] as const;
 
+const SLIDE_BEATS = [
+  { label: "CONTEXTO", cls: "border-sky-500/30 bg-sky-500/12 text-sky-700 dark:text-sky-300" },
+  { label: "FLUXO", cls: "border-violet-500/30 bg-violet-500/12 text-violet-700 dark:text-violet-300" },
+  { label: "PEÇAS-CHAVE", cls: "border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300" },
+  { label: "CASO & ARMADILHA", cls: "border-amber-500/30 bg-amber-500/12 text-amber-700 dark:text-amber-300" },
+  { label: "RESUMO", cls: "border-brand-border bg-brand-soft text-brand" },
+] as const;
+
 const TOTAL_SLIDES = SLIDE_LABELS.length;
 const SWIPE_THRESHOLD_PX = 50;
 const OPTION_LETTERS = ["A", "B", "C", "D", "E"];
@@ -204,6 +212,11 @@ export function ModuleSlidesPlayer({
               Concluída
             </Badge>
           )}
+          <span
+            className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${SLIDE_BEATS[slideIndex].cls}`}
+          >
+            {SLIDE_BEATS[slideIndex].label}
+          </span>
           <Badge variant="neutral" className="px-2.5 py-0.5 text-[11px] tabular-nums">
             Slide {slideIndex + 1}/{TOTAL_SLIDES}
           </Badge>
@@ -574,17 +587,22 @@ export function ModuleSlidesPlayer({
             Anterior
           </Button>
 
-          <div className="flex items-center gap-1.5" aria-hidden="true">
-            {SLIDE_LABELS.map((label, idx) => (
-              <span
-                key={label}
-                className={`h-1.5 rounded-full transition-all ${
-                  idx === slideIndex
-                    ? "w-5 bg-brand"
-                    : "w-1.5 bg-muted-foreground/30"
-                }`}
-              />
-            ))}
+          <div className="flex flex-col items-center gap-1" aria-hidden="true">
+            <div className="flex items-center gap-1.5">
+              {SLIDE_LABELS.map((label, idx) => (
+                <span
+                  key={label}
+                  className={`h-1.5 rounded-full transition-all ${
+                    idx === slideIndex
+                      ? "w-5 bg-brand"
+                      : "w-1.5 bg-muted-foreground/30"
+                  }`}
+                />
+              ))}
+            </div>
+            <span className="hidden sm:inline text-[10px] text-muted-foreground">
+              ← → navegar slides
+            </span>
           </div>
 
           {slideIndex < TOTAL_SLIDES - 1 ? (
@@ -594,7 +612,7 @@ export function ModuleSlidesPlayer({
               onClick={goNext}
               rightIcon={<ChevronRight className="h-4 w-4" />}
             >
-              Próximo
+              Próximo: {SLIDE_LABELS[slideIndex + 1]}
             </Button>
           ) : (
             <Link href={firstExerciseHref}>

@@ -15,6 +15,7 @@ const FOOTER_COLUMNS = [
       { label: "Linux & Terminal (Bash)", href: "/trilha/linux-terminal" },
       { label: "DevOps & Infraestrutura", href: "/trilha/devops" },
       { label: "Segurança & AppSec", href: "/trilha/seguranca" },
+      { label: "System Design & Escala", href: "/trilha/system-design" },
     ],
   },
   {
