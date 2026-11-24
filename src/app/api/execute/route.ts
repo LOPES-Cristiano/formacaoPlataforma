@@ -8,6 +8,73 @@ import { JAVA_DEBUG_DRIVER_SOURCE } from "@/lib/java-debugger";
 
 const execFileAsync = promisify(execFile);
 
+const MAX_PAYLOAD_CHARS = 65_536; // 64 KB
+const MAX_FILES = 20;
+const MAX_OUTPUT_BYTES = 64 * 1024; // 64 KB
+const MAX_DEBUG_OUTPUT_BYTES = 2 * 1024 * 1024; // 2 MB
+
+// Rate limiter em memória por IP (janela deslizante: 20 req/min)
+const RATE_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX = 20;
+const rateLimitStore = new Map<string, number[]>();
+
+function getClientIp(req: NextRequest): string {
+  const forwarded = req.headers.get("x-forwarded-for");
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  return req.headers.get("x-real-ip")?.trim() || "local";
+}
+
+function checkRateLimit(ip: string): { allowed: boolean; retryAfterSec: number } {
+  const now = Date.now();
+  const windowStart = now - RATE_WINDOW_MS;
+
+  // Limpeza periódica para evitar crescimento ilimitado em memória
+  if (rateLimitStore.size > 2000) {
+    for (const [key, timestamps] of rateLimitStore.entries()) {
+      const recent = timestamps.filter((ts) => ts > windowStart);
+      if (recent.length === 0) rateLimitStore.delete(key);
+      else rateLimitStore.set(key, recent);
+    }
+  }
+
+  const timestamps = (rateLimitStore.get(ip) ?? []).filter((ts) => ts > windowStart);
+  if (timestamps.length >= RATE_LIMIT_MAX) {
+    const oldest = timestamps[0] ?? now;
+    const retryAfterSec = Math.max(1, Math.ceil((oldest + RATE_WINDOW_MS - now) / 1000));
+    rateLimitStore.set(ip, timestamps);
+    return { allowed: false, retryAfterSec };
+  }
+
+  timestamps.push(now);
+  rateLimitStore.set(ip, timestamps);
+  return { allowed: true, retryAfterSec: 0 };
+}
+
+/**
+ * Ambiente mínimo e sanitizado para execução local de fallback.
+ * Impede vazamento de SUPABASE_SERVICE_ROLE_KEY, SANDBOX_SECRET e demais variáveis do .env.
+ */
+function buildSafeEnv(tmpDir: string): NodeJS.ProcessEnv {
+  const safe: NodeJS.ProcessEnv = {
+    PATH: process.env.PATH ?? "",
+    HOME: tmpDir,
+    TMPDIR: tmpDir,
+    TEMP: tmpDir,
+    TMP: tmpDir,
+    LANG: "C.UTF-8",
+    NODE_ENV: "production",
+  };
+  if (process.platform === "win32") {
+    safe.SystemRoot = process.env.SystemRoot;
+    safe.ComSpec = process.env.ComSpec;
+    safe.USERPROFILE = tmpDir;
+  }
+  return safe;
+}
+
 async function ensureDebugDriverCompiled(): Promise<string> {
   const driverDir = path.join(os.tmpdir(), "formacao-jdi-driver-v2");
   const classFile = path.join(driverDir, "__FormacaoDebugDriver.class");
@@ -52,6 +119,20 @@ function collectJavaFiles(dir: string): string[] {
 }
 
 export async function POST(req: NextRequest) {
+  const clientIp = getClientIp(req);
+  const rate = checkRateLimit(clientIp);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      {
+        error: `Muitas execuções em sequência. Aguarde ${rate.retryAfterSec}s antes de tentar novamente.`,
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rate.retryAfterSec) },
+      }
+    );
+  }
+
   let tmpDir = "";
   try {
     const { language, code, mode, files, entryFile } = (await req.json()) as {
@@ -69,6 +150,33 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (language !== "java" && language !== "javascript") {
+      return NextResponse.json(
+        { error: "Linguagem não suportada neste endpoint." },
+        { status: 400 }
+      );
+    }
+
+    if (Array.isArray(files) && files.length > MAX_FILES) {
+      return NextResponse.json(
+        { error: `Limite máximo de ${MAX_FILES} arquivos por execução excedido.` },
+        { status: 400 }
+      );
+    }
+
+    const totalChars =
+      (typeof code === "string" ? code.length : 0) +
+      (Array.isArray(files)
+        ? files.reduce((acc, f) => acc + (typeof f?.content === "string" ? f.content.length : 0), 0)
+        : 0);
+
+    if (totalChars > MAX_PAYLOAD_CHARS) {
+      return NextResponse.json(
+        { error: "O código enviado excede o limite de 64 KB por execução." },
+        { status: 413 }
+      );
+    }
+
     const sandboxUrl = process.env.SANDBOX_API_URL;
     if (sandboxUrl) {
       const res = await fetch(sandboxUrl, {
@@ -78,16 +186,18 @@ export async function POST(req: NextRequest) {
           "x-sandbox-secret": process.env.SANDBOX_SECRET ?? "",
         },
         body: JSON.stringify({ language, code, mode: mode ?? "run", files, entryFile }),
+        signal: AbortSignal.timeout(18_000),
       });
       const data = await res.json();
       // Se estiver em modo debug e o sandbox remoto ainda estiver na versão antiga (sem `steps`),
       // faz fallback automático para o JDK local (jdk.jdi)
       if (mode !== "debug" || Array.isArray(data.steps) || data.error) {
-        return NextResponse.json(data, { status: res.ok ? 200 : 502 });
+        return NextResponse.json(data, { status: res.ok ? 200 : res.status === 429 ? 429 : 502 });
       }
     }
 
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "formacao-exec-"));
+    const safeEnv = buildSafeEnv(tmpDir);
     const inputFiles: VirtualFilePayload[] =
       Array.isArray(files) && files.length > 0
         ? files
@@ -113,10 +223,17 @@ export async function POST(req: NextRequest) {
         fs.writeFileSync(/*turbopackIgnore: true*/ entryPath, code ?? "", "utf-8");
       }
 
-      const { stdout, stderr } = await execFileAsync("node", [entryPath], {
-        cwd: tmpDir,
-        timeout: 5000,
-      });
+      const { stdout, stderr } = await execFileAsync(
+        "node",
+        ["--max-old-space-size=96", entryPath],
+        {
+          cwd: tmpDir,
+          env: safeEnv,
+          timeout: 5000,
+          maxBuffer: MAX_OUTPUT_BYTES,
+          killSignal: "SIGKILL",
+        }
+      );
       return NextResponse.json({ stdout, stderr, code: 0 });
     }
 
@@ -169,12 +286,32 @@ export async function POST(req: NextRequest) {
     }
 
     if (mode === "debug") {
-      await execFileAsync("javac", ["-g", "-d", outDir, ...javaFiles], { timeout: 10000 });
+      await execFileAsync("javac", ["-J-Xmx192m", "-g", "-d", outDir, ...javaFiles], {
+        cwd: tmpDir,
+        env: safeEnv,
+        timeout: 10000,
+        maxBuffer: MAX_OUTPUT_BYTES,
+        killSignal: "SIGKILL",
+      });
       const driverDir = await ensureDebugDriverCompiled();
       const { stdout, stderr } = await execFileAsync(
         "java",
-        ["-cp", driverDir, "__FormacaoDebugDriver", mainClassName, outDir],
-        { timeout: 10000, maxBuffer: 2 * 1024 * 1024 }
+        [
+          "-Xmx128m",
+          `-Djava.io.tmpdir=${tmpDir}`,
+          "-cp",
+          driverDir,
+          "__FormacaoDebugDriver",
+          mainClassName,
+          outDir,
+        ],
+        {
+          cwd: tmpDir,
+          env: safeEnv,
+          timeout: 10000,
+          maxBuffer: MAX_DEBUG_OUTPUT_BYTES,
+          killSignal: "SIGKILL",
+        }
       );
       const markerIdx = stdout.indexOf("__DEBUG_JSON__");
       if (markerIdx !== -1) {
@@ -190,16 +327,38 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    await execFileAsync("javac", ["-d", outDir, ...javaFiles], { timeout: 10000 });
-    const { stdout, stderr } = await execFileAsync("java", ["-cp", outDir, mainClassName], {
-      timeout: 5000,
+    await execFileAsync("javac", ["-J-Xmx192m", "-d", outDir, ...javaFiles], {
+      cwd: tmpDir,
+      env: safeEnv,
+      timeout: 10000,
+      maxBuffer: MAX_OUTPUT_BYTES,
+      killSignal: "SIGKILL",
     });
+    const { stdout, stderr } = await execFileAsync(
+      "java",
+      ["-Xmx128m", `-Djava.io.tmpdir=${tmpDir}`, "-cp", outDir, mainClassName],
+      {
+        cwd: tmpDir,
+        env: safeEnv,
+        timeout: 5000,
+        maxBuffer: MAX_OUTPUT_BYTES,
+        killSignal: "SIGKILL",
+      }
+    );
     return NextResponse.json({ stdout, stderr, code: 0 });
   } catch (err: unknown) {
-    const e = err as { stderr?: string; stdout?: string; message?: string };
+    const e = err as { stderr?: string; stdout?: string; message?: string; killed?: boolean; signal?: string };
+    const isMaxBuffer = typeof e.message === "string" && e.message.includes("maxBuffer");
+    const isTimedOut = Boolean(e.killed && e.signal === "SIGKILL");
+    const friendlyStderr = isMaxBuffer
+      ? "Saída do programa excedeu o limite máximo permitido (64 KB). Verifique se há loops imprimindo demais."
+      : isTimedOut
+      ? "Tempo limite de execução excedido. Verifique se há loops infinitos no código."
+      : e.stderr || e.message || "Erro ao executar código.";
+
     return NextResponse.json({
       stdout: e.stdout ?? "",
-      stderr: e.stderr || e.message || "Erro ao executar código.",
+      stderr: friendlyStderr,
       code: 1,
     });
   } finally {
