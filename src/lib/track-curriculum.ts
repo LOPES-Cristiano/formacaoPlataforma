@@ -642,6 +642,12 @@ const JAVA_OVERRIDES: Partial<Record<number, ExercisePracticalContext>> = {
     realWorld:
       "Sistemas bancários e corporativos onde precisão de tipos e segurança em tempo de compilação são essenciais.",
   },
+  2: {
+    purpose:
+      "Consolida o uso de variáveis combinando textos com `+` e formatando valores decimais (como preços) com `System.out.printf`, sem complicação de objetos ainda.",
+    realWorld:
+      "Exibição de recibos, notas fiscais, relatórios no terminal e logs legíveis para o usuário.",
+  },
   5: {
     purpose:
       "Explica como converter tipos explicitamente (casting) no Java sem perder o controle sobre arredondamentos ou incompatibilidades.",
@@ -935,3 +941,112 @@ export function getExercisePracticalContext(
   }
   return null;
 }
+
+export interface TrackOverview {
+  level: string;
+  prerequisites: string;
+  headline: string;
+  learnings: string[];
+  realWorldSummary: string;
+}
+
+export const TRACK_OVERVIEWS: Record<TrackSlug, TrackOverview> = {
+  java: {
+    level: "Iniciante ao Intermediário",
+    prerequisites: "Nenhum — começa do zero absoluto",
+    headline: "Domine lógica de programação, estruturas de dados e Orientação a Objetos com Java 25.",
+    learnings: [
+      "Tipos primitivos (int, double, boolean), Strings, casting e operadores",
+      "Controle de fluxo com if/else, switch moderno e laços for/while",
+      "Arrays fixos, ArrayList, busca, filtragem e métodos reutilizáveis",
+      "Orientação a Objetos na prática: classes, construtores, encapsulamento e composição",
+      "Debug passo a passo (JDI) inspecionando variáveis em memória linha a linha",
+    ],
+    realWorldSummary:
+      "Base sólida para construir APIs backend com Spring Boot, microsserviços corporativos e sistemas de alta confiabilidade.",
+  },
+  js: {
+    level: "Iniciante ao Intermediário",
+    prerequisites: "Nenhum — começa do zero absoluto",
+    headline: "Aprenda JavaScript moderno (ES2022+) com Node.js resolvendo 50 desafios progressivos.",
+    learnings: [
+      "Declaração segura com const/let, template strings e conversão de tipos",
+      "Condicionais, operadores lógicos e laços de repetição (for, while, for...of)",
+      "Manipulação de Arrays com push, filter, map, find e reduce",
+      "Funções declarativas, arrow functions, objetos literais e coleções",
+      "Resolução de problemas reais como média de turma, busca, filtro e mini-cadastros",
+    ],
+    realWorldSummary:
+      "Essencial para atuar tanto no Frontend (React, Next.js) quanto no Backend (Node.js, APIs REST e automações).",
+  },
+  "html-css": {
+    level: "Iniciante",
+    prerequisites: "Nenhum — ideal como primeira trilha web",
+    headline: "Construa interfaces modernas, semânticas, responsivas e acessíveis com HTML5 e CSS3.",
+    learnings: [
+      "HTML5 semântico (header, main, section, article, footer) e acessibilidade",
+      "Formulários com labels associados, tabelas estilizadas e links seguros",
+      "Box Model (padding, border, margin), tipografia, cores e pseudo-classe :hover",
+      "Layouts profissionais com Flexbox, CSS Grid e Media Queries responsivas",
+      "Variáveis CSS (:root / var()) e posicionamento sticky/fixed",
+    ],
+    realWorldSummary:
+      "Você será capaz de transformar qualquer layout ou protótipo do Figma em páginas web responsivas e bem estruturadas.",
+  },
+  web: {
+    level: "Intermediário",
+    prerequisites: "Noções básicas de HTML, CSS e JavaScript",
+    headline: "Una HTML, CSS e JavaScript manipulando o DOM, eventos, localStorage e APIs externas.",
+    learnings: [
+      "Seleção e alteração do DOM com querySelector, textContent e classList",
+      "Eventos de clique, input em tempo real, validação de formulários e preventDefault",
+      "Componentes interativos: Dark Mode, Modal acessível, Abas, Accordion e Toasts",
+      "Persistência de dados no navegador com localStorage + JSON",
+      "Consumo de APIs REST com Fetch API, async/await, loading e tratamento de erros",
+    ],
+    realWorldSummary:
+      "Culmina em mini-aplicações reais (To-Do List, Busca de CEP, Carrinho e Dashboard CRUD) prontas para portfólio.",
+  },
+  "linux-terminal": {
+    level: "Iniciante ao Intermediário",
+    prerequisites: "Nenhum — terminal virtual integrado no navegador",
+    headline: "Perca o medo da linha de comando e automatize tarefas com Bash e ferramentas Unix.",
+    learnings: [
+      "Navegação e gerenciamento de arquivos (pwd, ls, cd, mkdir, cp, mv, rm, cat)",
+      "Pipes (|) e redirecionamento (>, >>) para encadear comandos",
+      "Busca e processamento de texto/logs com grep, sed, awk, sort, uniq e wc",
+      "Permissões de arquivos e diretórios com chmod (notação octal e simbólica)",
+      "Shell Scripting com variáveis, condicionais, laços e automação de rotinas",
+    ],
+    realWorldSummary:
+      "Indispensável para operar servidores Linux, containers Docker, pipelines CI/CD e investigar logs em produção.",
+  },
+  devops: {
+    level: "Intermediário",
+    prerequisites: "Noções básicas de lógica e terminal",
+    headline: "Aprenda os pilares de infraestrutura moderna: 12-Factor, logs, Docker, CI/CD e deploy.",
+    learnings: [
+      "Gestão de variáveis de ambiente (.env) e validação fail-fast no boot",
+      "Logs estruturados em JSON, análise de erros e monitoramento de latência/SLOs",
+      "Boas práticas de Dockerfile, Docker Compose, portas e healthchecks",
+      "Pipelines de CI/CD (lint, build, testes) e gates de qualidade automatizados",
+      "Estratégias de entrega segura: Blue-Green, Canary e Rollback automático",
+    ],
+    realWorldSummary:
+      "Prepara você para empacotar, publicar, monitorar e manter aplicações em produção com segurança e previsibilidade.",
+  },
+  seguranca: {
+    level: "Intermediário",
+    prerequisites: "Noções básicas de Web/JavaScript e terminal",
+    headline: "Pense como Blue Team e AppSec defendendo aplicações contra vazamentos e ataques OWASP.",
+    learnings: [
+      "Secret Scanning para caçar chaves vazadas e mascaramento de dados (LGPD / PII)",
+      "Defesa contra XSS, SQL Injection, Path Traversal, SSRF e CSRF",
+      "Headers de segurança HTTP, políticas de CORS e validação por allowlist",
+      "Hashing seguro de senhas, assinatura HMAC e validação de tokens JWT",
+      "Controle de acesso (RBAC), rate limiting contra força bruta e análise forense",
+    ],
+    realWorldSummary:
+      "Habilidades críticas para escrever código resistente a vulnerabilidades desde o primeiro commit.",
+  },
+};
