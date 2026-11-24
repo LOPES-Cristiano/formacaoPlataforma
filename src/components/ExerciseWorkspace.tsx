@@ -21,6 +21,7 @@ import {
   Lightbulb,
   ListChecks,
   Maximize2,
+  MessageCircleQuestion,
   Sparkles,
   StickyNote,
   Square,
@@ -31,10 +32,10 @@ import { Badge, Button, Card, Drawer, Progress, SplitPane } from "lopes-ui";
 import type { ExerciseData, ExerciseSummary, TrackMeta, TrackTopic } from "@/lib/tracks";
 import { CHEATSHEETS } from "@/lib/cheatsheets-data";
 import { MarkdownDoc } from "@/components/MarkdownDoc";
-import { ExerciseHelpCard } from "@/components/ExerciseHelpCard";
 import { ConceptHelpModal } from "@/components/ConceptHelpModal";
-import { QuizCard } from "@/components/QuizCard";
+import { ExerciseGuideFlow } from "@/components/ExerciseGuideFlow";
 import { CommunitySolutions } from "@/components/CommunitySolutions";
+import { ExerciseQnaTab } from "@/components/ExerciseQnaTab";
 import { CodePlayground } from "@/components/CodePlayground";
 import { usePlatform } from "@/context/PlatformContext";
 
@@ -46,7 +47,7 @@ interface ExerciseWorkspaceProps {
   nextEx: ExerciseSummary | null;
 }
 
-type LeftTab = "guia" | "dicas" | "notas" | "solucoes";
+type LeftTab = "guia" | "dicas" | "notas" | "solucoes" | "duvidas";
 type DesktopLayout = "split" | "reading" | "coding";
 
 export function ExerciseWorkspace({
@@ -174,315 +175,109 @@ export function ExerciseWorkspace({
 
   const useDesktopSplit = isDesktop && desktopLayout === "split";
 
+  const leftTabs = [
+    { id: "guia" as const, label: "Instruções", icon: BookOpen, desktopOnly: true },
+    { id: "dicas" as const, label: "Cola Rápida", icon: Lightbulb, desktopOnly: false },
+    {
+      id: "notas" as const,
+      label: noteDraft.trim() ? "Notas •" : "Minhas Notas",
+      icon: StickyNote,
+      desktopOnly: false,
+    },
+    { id: "solucoes" as const, label: "Comunidade", icon: Users, desktopOnly: false },
+    { id: "duvidas" as const, label: "Dúvidas", icon: MessageCircleQuestion, desktopOnly: false },
+  ];
+
   const leftColumnContent = (
     <div
-      className={`h-full flex-col gap-3 overflow-hidden min-h-0 ${
+      className={`h-full flex-col lg:flex-row gap-2.5 overflow-hidden min-h-0 ${
         useDesktopSplit ? "flex pr-1" : mobilePanel === "codigo" ? "hidden" : "flex"
       } ${!useDesktopSplit && desktopLayout === "coding" ? "lg:hidden" : "lg:flex"}`}
     >
-      {/* Sub-abas do painel esquerdo (no mobile só aparece na aba Apoio; no desktop sempre visível) */}
-      <div
-        className={`no-scrollbar items-center gap-1 overflow-x-auto border-b border-border pb-2 shrink-0 ${
-          mobilePanel === "guia" ? "hidden lg:flex" : "flex"
-        }`}
+      {/* Rail lateral vertical no Desktop (estilo IDE minimalista) */}
+      <aside
+        aria-label="Ferramentas do exercício"
+        className="hidden lg:flex w-10 shrink-0 flex-col items-center gap-1.5 rounded-xl border border-border bg-surface-muted/45 py-2"
       >
-        {[
-          { id: "guia" as const, label: "Instruções", icon: BookOpen, desktopOnly: true },
-          { id: "dicas" as const, label: "Cola Rápida", icon: Lightbulb, desktopOnly: false },
-          {
-            id: "notas" as const,
-            label: noteDraft.trim() ? "Notas •" : "Minhas Notas",
-            icon: StickyNote,
-            desktopOnly: false,
-          },
-          { id: "solucoes" as const, label: "Comunidade", icon: Users, desktopOnly: false },
-        ].map((tab) => {
+        {leftTabs.map((tab) => {
           const Icon = tab.icon;
           const active = leftTab === tab.id;
           return (
             <button
               key={tab.id}
               type="button"
-              aria-selected={active}
+              title={tab.label}
+              aria-label={tab.label}
+              aria-pressed={active}
               onClick={() => setLeftTab(tab.id)}
-              className={`relative shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
-                tab.desktopOnly ? "hidden lg:inline-flex" : "inline-flex"
-              } ${
+              className={`relative flex h-8 w-8 items-center justify-center rounded-lg transition cursor-pointer ${
                 active
-                  ? "text-brand-soft-foreground font-semibold"
+                  ? "bg-brand-soft text-brand shadow-2xs"
                   : "text-muted-foreground hover:bg-surface-hover hover:text-foreground"
               }`}
             >
-              {active && (
-                <motion.span
-                  layoutId="workspace-left-tab-pill"
-                  transition={{ type: "spring", stiffness: 450, damping: 32 }}
-                  className="absolute inset-0 rounded-lg bg-brand-soft border border-brand-border"
-                />
-              )}
-              <Icon className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
-              <span className="relative z-10">{tab.label}</span>
+              <Icon className="h-4 w-4" aria-hidden="true" />
             </button>
           );
         })}
+      </aside>
+
+      {/* Sub-abas horizontais no Mobile (apenas na aba Apoio) */}
+      <div
+        className={`no-scrollbar items-center gap-1 overflow-x-auto border-b border-border pb-2 shrink-0 lg:hidden ${
+          mobilePanel === "guia" ? "hidden" : "flex"
+        }`}
+      >
+        {leftTabs
+          .filter((tab) => !tab.desktopOnly)
+          .map((tab) => {
+            const Icon = tab.icon;
+            const active = leftTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                aria-selected={active}
+                onClick={() => setLeftTab(tab.id)}
+                className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+                  active
+                    ? "text-brand-soft-foreground font-semibold"
+                    : "text-muted-foreground hover:bg-surface-hover hover:text-foreground"
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="workspace-left-tab-pill"
+                    transition={{ type: "spring", stiffness: 450, damping: 32 }}
+                    className="absolute inset-0 rounded-lg bg-brand-soft border border-brand-border"
+                  />
+                )}
+                <Icon className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
+                <span className="relative z-10">{tab.label}</span>
+              </button>
+            );
+          })}
       </div>
 
       {/* Conteúdo rolável da aba ativa */}
-      <div className="flex-1 overflow-y-auto pr-1 space-y-4 min-h-0">
+      <div className="flex-1 overflow-y-auto pr-0.5 space-y-4 min-h-0">
         {leftTab === "guia" && (
-          <>
-            {/* ETAPA 1: Aprenda antes de codar (O que você vai usar para resolver este exercício) */}
-            <section
-              aria-label="Aprenda antes de codar"
-              className="rounded-xl border border-brand-border/80 bg-brand-soft/35 p-4 space-y-3.5"
-            >
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand text-brand-foreground shadow-xs">
-                    <GraduationCap className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-brand">
-                      1. Aprenda antes de codar
-                    </p>
-                    <h2 className="text-xs sm:text-sm font-bold text-foreground">
-                      {detail.guide?.conceptTitle ?? "Conceitos usados neste exercício"}
-                    </h2>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => openConceptModal(detail.concepts[0]?.id ?? "mini-aula")}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-brand-border bg-surface px-2.5 py-1.5 text-[11px] font-semibold text-brand hover:bg-brand-soft transition cursor-pointer"
-                >
-                  <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Ver guia & sintaxe</span>
-                </button>
-              </div>
-
-              {/* Chips clicáveis dos conceitos usados — abre o modal de O que significa / Para que serve / Como fazer / Sintaxe */}
-              {detail.concepts.length > 0 && (
-                <div className="space-y-1.5">
-                  <p className="text-[11px] font-medium text-muted-foreground">
-                    Clique em qualquer item abaixo para ver <strong className="text-foreground">o que significa</strong>,{" "}
-                    <strong className="text-foreground">para que serve</strong> e{" "}
-                    <strong className="text-foreground">como escrever a sintaxe</strong>:
-                  </p>
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    {detail.concepts.map((concept) => (
-                      <button
-                        key={concept.id}
-                        type="button"
-                        onClick={() => openConceptModal(concept.id)}
-                        className="group flex flex-col items-start gap-1 rounded-xl border border-border bg-surface/95 p-2.5 text-left hover:border-brand-border hover:bg-surface transition cursor-pointer"
-                      >
-                        <div className="flex w-full items-center justify-between gap-2">
-                          <span className="text-xs font-semibold text-foreground group-hover:text-brand transition">
-                            {concept.term}
-                          </span>
-                          <span className="shrink-0 rounded-md bg-brand-soft px-1.5 py-0.5 text-[10px] font-semibold text-brand">
-                            Ver
-                          </span>
-                        </div>
-                        <span className="line-clamp-2 text-[11px] leading-snug text-muted-foreground">
-                          {concept.shortMeaning}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Mini-aula rápida + Exemplo de Sintaxe (para todas as trilhas) */}
-              {(detail.guide || detail.sections.concept) && (
-                <details
-                  open
-                  className="topic-accordion rounded-xl border border-border bg-surface/90 overflow-hidden"
-                >
-                  <summary className="flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold text-foreground cursor-pointer select-none hover:bg-surface-hover/50 transition">
-                    <ChevronDown
-                      className="topic-chevron h-3.5 w-3.5 shrink-0 text-muted-foreground"
-                      aria-hidden="true"
-                    />
-                    <BookOpenCheck className="h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
-                    <span>Como funciona & exemplo de sintaxe</span>
-                  </summary>
-
-                  <div className="border-t border-border/70 px-3.5 py-3 space-y-2.5 bg-card/70">
-                    {detail.guide ? (
-                      <>
-                        <div className="text-xs leading-relaxed text-foreground/90">
-                          <MarkdownDoc content={detail.guide.howItWorks} />
-                        </div>
-                        <div>
-                          <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                            Exemplo de sintaxe (outro cenário)
-                          </p>
-                          <MarkdownDoc content={`\`\`\`\n${detail.guide.syntaxExample}\n\`\`\``} />
-                        </div>
-                      </>
-                    ) : (
-                      <div className="text-xs leading-relaxed text-foreground/90">
-                        <MarkdownDoc content={detail.sections.concept} />
-                      </div>
-                    )}
-                  </div>
-                </details>
-              )}
-            </section>
-
-            {/* ETAPA 2: Descrição do Exercício (padronizada: Objetivo → O que fazer + Checklist → Resultado esperado) */}
-            <section
-              aria-label="Descrição do exercício"
-              className="rounded-xl border border-border bg-card p-4 sm:p-5 shadow-[var(--shadow-card)] space-y-4"
-            >
-              <div className="flex flex-wrap items-start justify-between gap-2 border-b border-border/70 pb-3">
-                <div className="space-y-0.5">
-                  <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-brand">
-                    <Target className="h-3.5 w-3.5" aria-hidden="true" />
-                    2. Descrição do Exercício
-                  </p>
-                  <h2 className="text-sm sm:text-base font-bold tracking-tight text-foreground">
-                    {detail.title}
-                  </h2>
-                </div>
-                <span className="rounded-md border border-border bg-surface-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
-                  Módulo {String(detail.topic.order).padStart(2, "0")} · {detail.topic.title}
-                </span>
-              </div>
-
-              {detail.sections.objective || detail.sections.instructions || detail.sections.expected ? (
-                <div className="space-y-4">
-                  {/* Objetivo */}
-                  {detail.sections.objective && (
-                    <div className="space-y-1.5">
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                        Objetivo
-                      </h3>
-                      <MarkdownDoc content={detail.sections.objective} />
-                    </div>
-                  )}
-
-                  {/* O que fazer (integrado com Checklist interativo — sem duplicar passos!) */}
-                  {(detail.steps.length > 0 || detail.sections.instructions) && (
-                    <div className="space-y-2.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                          O que fazer (Passo a passo)
-                        </h3>
-                        {detail.steps.length > 0 && (
-                          <span className="text-xs font-medium tabular-nums text-muted-foreground">
-                            {stepsDoneCount}/{detail.steps.length} concluídos
-                          </span>
-                        )}
-                      </div>
-
-                      {detail.steps.length > 0 ? (
-                        <>
-                          <Progress
-                            value={Math.round((stepsDoneCount / detail.steps.length) * 100)}
-                            size="sm"
-                            tone={stepsDoneCount === detail.steps.length ? "success" : "primary"}
-                          />
-                          <div className="space-y-1.5 pt-0.5">
-                            {detail.steps.map((step, idx) => {
-                              const checked = Boolean(checkedSteps[idx]);
-                              return (
-                                <button
-                                  key={idx}
-                                  type="button"
-                                  onClick={() => toggleStep(idx)}
-                                  className={`flex w-full items-start gap-2.5 rounded-lg border px-3 py-2 text-left text-xs transition cursor-pointer ${
-                                    checked
-                                      ? "border-success-border/60 bg-success-soft/30 text-muted-foreground line-through"
-                                      : "border-border bg-surface hover:bg-surface-hover text-foreground"
-                                  }`}
-                                >
-                                  {checked ? (
-                                    <motion.span
-                                      key="checked"
-                                      initial={{ scale: 0.6 }}
-                                      animate={{ scale: 1 }}
-                                      transition={{ type: "spring", stiffness: 500, damping: 24 }}
-                                      className="mt-0.5 shrink-0"
-                                    >
-                                      <CheckSquare className="h-4 w-4 text-success" />
-                                    </motion.span>
-                                  ) : (
-                                    <Square className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-                                  )}
-                                  <span className="leading-snug">{step}</span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </>
-                      ) : (
-                        <MarkdownDoc content={detail.sections.instructions} />
-                      )}
-                    </div>
-                  )}
-
-                  {/* Resultado esperado */}
-                  {detail.sections.expected && (
-                    <div className="space-y-1.5">
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                        Resultado esperado
-                      </h3>
-                      <MarkdownDoc content={detail.sections.expected} />
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <MarkdownDoc content={detail.readme} />
-              )}
-
-              {/* O que você aprende e onde usa na prática (logo após a descrição do exercício) */}
-              {detail.practicalContext && (
-                <div className="rounded-xl border border-border bg-surface-muted/45 p-3.5 space-y-2">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-brand">
-                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                    O que você aprende & onde usa na prática
-                  </span>
-                  <p className="text-xs leading-relaxed text-foreground/90">
-                    {detail.practicalContext.purpose}
-                  </p>
-                  <div className="flex items-start gap-2 rounded-lg border border-border/70 bg-surface/85 px-3 py-2 text-xs text-muted-foreground">
-                    <Briefcase
-                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand"
-                      aria-hidden="true"
-                    />
-                    <span>
-                      <strong className="font-semibold text-foreground">
-                        No dia a dia de projetos:{" "}
-                      </strong>
-                      {detail.practicalContext.realWorld}
-                    </span>
-                  </div>
-                </div>
-              )}
-            </section>
-
-            {/* ETAPA 3: Apoio sob demanda (Dicas Progressivas + Armadilha Comum) */}
-            <ExerciseHelpCard
-              guide={detail.guide}
-              readmeHint={detail.sections.hint}
-              exerciseKey={exKey}
-              onOpenConceptsModal={() =>
-                openConceptModal(detail.concepts[0]?.id ?? "mini-aula")
-              }
-            />
-
-            {/* ETAPA 4: Fixação (Quiz) */}
-            <QuizCard
-              question={detail.quiz.question}
-              options={detail.quiz.options}
-              correctIndex={detail.quiz.correctIndex}
-              trilhaSlug={track.slug}
-              exercicioSlug={detail.slug}
-              exercicioTitulo={detail.title}
-            />
-          </>
+          <ExerciseGuideFlow
+            track={track}
+            detail={detail}
+            totalExercises={allExercises.length}
+            exKey={exKey}
+            checkedSteps={checkedSteps}
+            stepsDoneCount={stepsDoneCount}
+            toggleStep={toggleStep}
+            openConceptModal={openConceptModal}
+            nextExerciseHref={nextExerciseHref}
+            isInProgressOrDone={
+              currentProgress?.situacao === "em_andamento" ||
+              currentProgress?.situacao === "concluido"
+            }
+            onGoToCode={() => setMobilePanel("codigo")}
+          />
         )}
 
         {leftTab === "dicas" && (
@@ -562,6 +357,15 @@ export function ExerciseWorkspace({
             trilhaSlug={track.slug}
             exercicioSlug={detail.slug}
             defaultOpen
+          />
+        )}
+
+        {leftTab === "duvidas" && (
+          <ExerciseQnaTab
+            key={`${track.slug}:${detail.slug}:qna`}
+            trilhaSlug={track.slug}
+            exercicioSlug={detail.slug}
+            exercicioTitulo={detail.title}
           />
         )}
       </div>
