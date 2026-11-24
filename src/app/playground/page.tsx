@@ -160,8 +160,8 @@ function PlaygroundContent() {
   }, [matchedSnippet, modo]);
 
   return (
-    <main className="mx-auto flex w-full w-full flex-1 flex-col px-4 sm:px-6 lg:px-8 py-5 sm:py-6 gap-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <main className="mx-auto flex w-full flex-1 flex-col px-4 sm:px-6 lg:px-8 py-4 gap-3 lg:h-[calc(100dvh-4rem)] lg:overflow-hidden">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between shrink-0">
         <div>
           <h1 className="flex items-center gap-2 text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             <Terminal className="h-5 w-5 text-brand" />
@@ -196,7 +196,7 @@ function PlaygroundContent() {
         </div>
       </div>
 
-      <div className="flex-1 h-[calc(100dvh-14rem)] min-h-[560px]">
+      <div className="flex flex-1 flex-col min-h-[520px] lg:min-h-0">
         <CodePlayground
           key={`${modo}:${matchedSnippet?.id ?? "default"}`}
           language={modo}
