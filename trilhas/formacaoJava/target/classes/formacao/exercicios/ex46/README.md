@@ -1,4 +1,4 @@
-﻿# Exercício 46 — Desafio: Buscar Pessoa por Nome
+# Exercício 46 — Desafio: Buscar Pessoa por Nome
 
 ## 🎯 Objetivo
 Implementar busca em lista de objetos.
