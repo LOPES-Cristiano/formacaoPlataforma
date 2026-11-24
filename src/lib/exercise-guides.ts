@@ -44,24 +44,32 @@ function buildLogicGuide(lang: Lang, num: number): ExerciseGuide | null {
       };
 
     case 2:
+      if (isJava) {
+        return {
+          conceptTitle: "Concatenação (+) e Formatação com printf",
+          howItWorks:
+            "Use `+` no `System.out.println` para juntar texto com variáveis. Quando quiser controlar exatamente quantas casas decimais aparecem (como preços em reais), use `System.out.printf(\"R$ %.2f%n\", valor)`.",
+          syntaxExample: `String item = "Caneta";\nint qtd = 5;\ndouble preco = 3.5;\nSystem.out.println("Item: " + item + " (" + qtd + " un.)");\nSystem.out.printf("Preço: R$ %.2f%n", preco);`,
+          hints: [
+            "Declare as 3 variáveis no início do `main`: `String produto`, `int quantidade` e `double preco`.",
+            "Monte a primeira linha usando `System.out.println(\"Produto: \" + produto + \" (\" + quantidade + \" un.)\");`.",
+            "Na segunda linha, use `System.out.printf(\"Preço: R$ %.2f%n\", preco);` — o `%n` pula uma linha no final.",
+          ],
+          commonMistake:
+            "Usar `println` no lugar de `printf` quando quer formatar `%.2f`, ou esquecer o `%n` no final do `printf`.",
+        };
+      }
       return {
-        conceptTitle: isJava ? "Instanciando Objetos com new" : "Objetos Literais e Propriedades",
-        howItWorks: isJava
-          ? "Um objeto nasce a partir de uma classe usando `new NomeDaClasse(...)`. Depois de criado, você acessa seus atributos ou métodos usando ponto (`.`)."
-          : "Um objeto literal agrupa pares `chave: valor` dentro de chaves `{}`. Para ler um dado do objeto, use `objeto.propriedade`.",
-        syntaxExample: isJava
-          ? `Produto p = new Produto("Caderno", 19.90);\nSystem.out.println(p.getNome());`
-          : `const produto = { nome: "Caderno", preco: 19.9 };\nconsole.log(produto.nome, produto.preco);`,
+        conceptTitle: "Objetos Literais e Propriedades",
+        howItWorks:
+          "Um objeto literal agrupa pares `chave: valor` dentro de chaves `{}`. Para ler um dado do objeto, use `objeto.propriedade`.",
+        syntaxExample: `const produto = { nome: "Caderno", preco: 19.9 };\nconsole.log(produto.nome, produto.preco);`,
         hints: [
-          isJava
-            ? "Veja no código inicial qual construtor ou atributos `Pessoa` e `Carro` possuem e crie uma instância de cada com `new`."
-            : "Crie dois objetos com `{ ... }`: um `pessoa` (ex: `nome`, `idade`) e um `carro` (ex: `marca`, `modelo`, `ano`).",
+          "Crie dois objetos com `{ ... }`: um `pessoa` (ex: `nome`, `idade`) e um `carro` (ex: `marca`, `modelo`, `ano`).",
           "Acesse cada propriedade com ponto (ex: `pessoa.nome`, `carro.modelo`) e imprima os dados no console.",
           "Confira se os nomes dos campos/métodos batem exatamente com o que foi pedido no enunciado.",
         ],
-        commonMistake: isJava
-          ? "Tentar imprimir o objeto direto (`System.out.println(pessoa)`) sem chamar seus atributos ou `toString()`, o que imprime o código de memória."
-          : "Esquecer a vírgula entre uma propriedade e outra dentro de `{ ... }`.",
+        commonMistake: "Esquecer a vírgula entre uma propriedade e outra dentro de `{ ... }`.",
       };
 
     case 3:
