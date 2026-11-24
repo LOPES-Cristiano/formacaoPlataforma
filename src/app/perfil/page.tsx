@@ -38,15 +38,16 @@ import {
 } from "lopes-ui";
 import { TRACKS } from "@/lib/track-meta";
 import { usePlatform } from "@/context/PlatformContext";
-import { ACHIEVEMENTS, getLevelInfo, type AchievementDef } from "@/lib/gamification";
+import {
+  ACHIEVEMENTS,
+  computeStudyStreak,
+  getLevelInfo,
+  TRACK_TOTALS,
+  type AchievementDef,
+} from "@/lib/gamification";
+import { getLocalCertificates, type CertificateRecord } from "@/lib/certificates";
+import { ActivityHeatmap } from "@/components/ActivityHeatmap";
 import { SpotlightCard } from "@/components/tech/SpotlightCard";
-
-const TRACK_TOTALS: Record<string, number> = {
-  java: 50,
-  js: 50,
-  "html-css": 15,
-  web: 25,
-};
 
 const ICON_MAP: Record<AchievementDef["iconName"], typeof Rocket> = {
   Terminal,
@@ -78,6 +79,31 @@ export default function PerfilPage() {
   } = usePlatform();
 
   const [guestName, setGuestName] = useState<string | null>(null);
+  const [certs, setCerts] = useState<CertificateRecord[]>([]);
+
+  useEffect(() => {
+    const local = getLocalCertificates();
+    setCerts(local);
+    if (isAuthenticated) {
+      fetch("/api/certificados")
+        .then((r) => (r.ok ? r.json() : { certificados: [] }))
+        .then((data: { certificados?: CertificateRecord[] }) => {
+          const remote = data.certificados ?? [];
+          if (remote.length > 0) {
+            const byCode = new Map<string, CertificateRecord>();
+            for (const c of [...local, ...remote]) byCode.set(c.codigo, c);
+            setCerts(Array.from(byCode.values()));
+          }
+        })
+        .catch(() => {});
+    }
+  }, [isAuthenticated]);
+
+  const streak = useMemo(
+    () => computeStudyStreak(Object.values(progressMap)),
+    [progressMap]
+  );
+  const portfolioHref = `/dev/${perfil?.github_usuario || "local"}`;
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState("");
   const [savingName, setSavingName] = useState(false);
@@ -265,8 +291,8 @@ export default function PerfilPage() {
                   : "Você está praticando sem login. Entre na sua conta para salvar seu XP na nuvem e aparecer no Ranking!"}
               </p>
 
-              {!isAuthenticated && (
-                <div className="pt-1">
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                {!isAuthenticated && (
                   <Link href="/login">
                     <Button
                       variant="brand"
@@ -276,8 +302,17 @@ export default function PerfilPage() {
                       Conectar conta gratuita
                     </Button>
                   </Link>
-                </div>
-              )}
+                )}
+                <Link href={portfolioHref}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    leftIcon={<Globe className="h-3.5 w-3.5" />}
+                  >
+                    Ver Portfólio Público
+                  </Button>
+                </Link>
+              </div>
             </div>
           </div>
 
@@ -328,10 +363,61 @@ export default function PerfilPage() {
             title: "Trilhas Exploradas",
             numericValue: tracksStarted,
             numberFormat: "integer",
-            suffix: " / 4",
+            suffix: ` / ${TRACKS.length}`,
           },
         ]}
       />
+
+      {/* Heatmap de Constância (90 dias) */}
+      <ActivityHeatmap
+        dailyCounts={streak.dailyCounts}
+        title="Sua Constância nos Últimos 90 Dias"
+      />
+
+      {/* Certificados Emitidos */}
+      {certs.length > 0 && (
+        <section className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-bold tracking-tight text-foreground">
+              Certificados de Autoridade ({certs.length})
+            </h2>
+            <Link
+              href={portfolioHref}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
+            >
+              Ver no portfólio
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {certs.map((cert) => {
+              const trackObj = TRACKS.find((t) => t.slug === cert.trilha_slug);
+              return (
+                <Link
+                  key={cert.codigo}
+                  href={`/certificado/${cert.codigo}`}
+                  className="group rounded-xl border border-border bg-card p-4 transition hover:border-brand-border hover:shadow-sm"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-brand-soft text-brand">
+                      <Award className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <Badge variant="success" className="text-[11px]">
+                      Nota {cert.nota_pct}%
+                    </Badge>
+                  </div>
+                  <p className="mt-3 text-sm font-bold text-foreground group-hover:text-brand transition">
+                    {trackObj?.title ?? cert.trilha_slug}
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    Código: <span className="font-mono">{cert.codigo}</span> · {cert.carga_horaria}h
+                  </p>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Progresso por Trilha */}
       <section className="space-y-4">
