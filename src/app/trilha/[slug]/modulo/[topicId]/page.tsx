@@ -70,8 +70,8 @@ export default async function ModuleSlidesPage({
   if (!deck) notFound();
 
   const exercises = getTrackExercises(track.slug);
-  const firstExercise =
-    exercises.find((ex) => ex.topic.id === topic.id) ?? exercises[0] ?? null;
+  const moduleExercises = exercises.filter((ex) => ex.topic.id === topic.id);
+  const firstExercise = moduleExercises[0] ?? exercises[0] ?? null;
 
   const firstExerciseHref = firstExercise
     ? `/trilha/${track.slug}/${firstExercise.slug}`
@@ -87,6 +87,7 @@ export default async function ModuleSlidesPage({
       deck={deck}
       firstExerciseHref={firstExerciseHref}
       firstExerciseLabel={firstExerciseLabel}
+      moduleExercises={moduleExercises}
     />
   );
 }
