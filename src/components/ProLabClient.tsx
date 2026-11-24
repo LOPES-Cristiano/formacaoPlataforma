@@ -1,24 +1,30 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Editor from "@monaco-editor/react";
 import {
   Briefcase,
   CheckCircle2,
+  Code2,
   Lightbulb,
   Play,
   RotateCcw,
   Terminal,
   XCircle,
 } from "lucide-react";
-import { Badge, Button, Card, toast } from "lopes-ui";
+import { Badge, Button, Progress, SegmentedControl, toast, useTheme } from "lopes-ui";
 import {
   PRO_LAB_STORAGE_KEY,
   PRO_LAB_TICKETS,
   type ProLabTicket,
   type TicketType,
 } from "@/lib/pro-lab-tickets";
+import { SpotlightCard } from "@/components/tech/SpotlightCard";
 
-const TYPE_VARIANTS: Record<TicketType, "danger" | "info" | "warning" | "primary" | "success"> = {
+const TYPE_VARIANTS: Record<
+  TicketType,
+  "danger" | "info" | "warning" | "primary" | "success"
+> = {
   Bugfix: "danger",
   Feature: "info",
   Refactoring: "warning",
@@ -28,6 +34,8 @@ const TYPE_VARIANTS: Record<TicketType, "danger" | "info" | "warning" | "primary
 };
 
 export function ProLabClient() {
+  const { mode } = useTheme();
+  const [filterType, setFilterType] = useState<string>("todos");
   const [selectedId, setSelectedId] = useState(PRO_LAB_TICKETS[0].id);
   const [codeByTicket, setCodeByTicket] = useState<Record<string, string>>({});
   const [solvedIds, setSolvedIds] = useState<string[]>([]);
@@ -44,10 +52,19 @@ export function ProLabClient() {
     }
   }, []);
 
+  const filteredTickets = useMemo(() => {
+    if (filterType === "todos") return PRO_LAB_TICKETS;
+    return PRO_LAB_TICKETS.filter((t) => t.type === filterType);
+  }, [filterType]);
+
   const ticket: ProLabTicket =
     PRO_LAB_TICKETS.find((t) => t.id === selectedId) ?? PRO_LAB_TICKETS[0];
   const currentCode = codeByTicket[ticket.id] ?? ticket.starterCode;
   const isSolved = solvedIds.includes(ticket.id);
+  const overallPct = Math.round((solvedIds.length / PRO_LAB_TICKETS.length) * 100);
+  const virtualFileName =
+    ticket.language === "java" ? "EstoqueService.java" : "solucao.js";
+  const isDarkTheme = mode === "dark";
 
   function handleSelectTicket(id: string) {
     setSelectedId(id);
@@ -111,30 +128,60 @@ export function ProLabClient() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <Badge variant="primary" className="gap-1">
-              <Briefcase className="h-3.5 w-3.5" />
+      {/* Cabeçalho limpo + progresso */}
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="primary" className="gap-1.5 px-2.5 py-0.5 text-xs">
+              <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
               Etapa 5 — Experiência Profissional
             </Badge>
-            <Badge variant="neutral">
-              {solvedIds.length}/{PRO_LAB_TICKETS.length} demandas entregues
+            <Badge variant="neutral" className="px-2.5 py-0.5 text-xs tabular-nums">
+              {solvedIds.length}/{PRO_LAB_TICKETS.length} entregues
             </Badge>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
             Laboratório Profissional
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground max-w-2xl">
-            Simule o dia a dia de uma equipe de engenharia: receba tickets com contexto de negócio, critérios de aceite, código existente e valide sua solução com testes automatizados.
+          <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
+            Resolva tickets reais simulados com contexto de negócio, critérios de aceite e validação automática via testes unitários.
           </p>
+        </div>
+
+        <div className="flex flex-col gap-2 sm:items-end">
+          <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
+            <span>Progresso do backlog</span>
+            <div className="w-28">
+              <Progress
+                value={overallPct}
+                size="sm"
+                tone={overallPct === 100 ? "success" : "primary"}
+              />
+            </div>
+            <span className="font-bold text-foreground tabular-nums">{overallPct}%</span>
+          </div>
+          <div className="overflow-x-auto max-w-full">
+            <SegmentedControl
+              size="sm"
+              value={filterType}
+              onChange={(val) => setFilterType(val)}
+              data={[
+                { value: "todos", label: "Todos" },
+                { value: "Bugfix", label: "Bugfix" },
+                { value: "Security", label: "Security" },
+                { value: "Performance", label: "Performance" },
+                { value: "Feature", label: "Feature" },
+              ]}
+            />
+          </div>
         </div>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-12">
+      {/* Workbench em 2 colunas */}
+      <div className="grid gap-5 lg:grid-cols-12 items-start">
         {/* Backlog de Tickets */}
-        <div className="lg:col-span-4 space-y-2.5">
-          {PRO_LAB_TICKETS.map((t) => {
+        <aside className="lg:col-span-4 space-y-2.5">
+          {filteredTickets.map((t) => {
             const active = t.id === ticket.id;
             const done = solvedIds.includes(t.id);
             return (
@@ -142,150 +189,204 @@ export function ProLabClient() {
                 key={t.id}
                 type="button"
                 onClick={() => handleSelectTicket(t.id)}
-                className={`w-full text-left rounded-xl border p-3.5 transition cursor-pointer ${
+                className={`w-full text-left rounded-2xl border p-4 transition cursor-pointer ${
                   active
-                    ? "border-brand bg-brand-soft/40 shadow-2xs"
-                    : "border-border bg-surface hover:bg-surface-hover"
+                    ? "border-brand bg-brand-soft/35 shadow-xs"
+                    : "border-border bg-card hover:border-brand/40 hover:bg-surface-hover"
                 }`}
               >
-                <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-mono text-xs font-bold text-brand">{t.code}</span>
-                    <Badge variant={TYPE_VARIANTS[t.type]}>{t.type}</Badge>
-                    <Badge variant="neutral">{t.language.toUpperCase()}</Badge>
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-mono text-xs font-bold text-brand">
+                      {t.code}
+                    </span>
+                    <Badge variant={TYPE_VARIANTS[t.type]} className="text-[10px]">
+                      {t.type}
+                    </Badge>
+                    <Badge variant="neutral" className="text-[10px] font-mono">
+                      {t.language.toUpperCase()}
+                    </Badge>
                   </div>
-                  {done && <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />}
+                  {done && (
+                    <CheckCircle2
+                      className="h-4 w-4 text-emerald-500 shrink-0"
+                      aria-hidden="true"
+                    />
+                  )}
                 </div>
-                <div className="text-sm font-semibold text-foreground">{t.title}</div>
-                <div className="mt-1 flex items-center gap-2 text-[11px] text-muted-foreground">
+                <p className="text-sm font-bold text-foreground leading-snug">
+                  {t.title}
+                </p>
+                <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
                   <span>{t.difficulty}</span>
                   <span>•</span>
-                  <span>{t.xp} XP</span>
+                  <span className="font-semibold text-foreground/80">{t.xp} XP</span>
                 </div>
               </button>
             );
           })}
-        </div>
+        </aside>
 
-        {/* Detalhe do Ticket + Editor */}
+        {/* Área do Ticket Ativo + Editor Monaco */}
         <div className="lg:col-span-8 space-y-4">
-          <Card className="p-5 bg-surface space-y-4">
+          {/* Briefing e Critérios de Aceite */}
+          <SpotlightCard className="rounded-2xl border-border bg-card p-5 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-sm font-bold text-brand">{ticket.code}</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono text-sm font-extrabold text-brand">
+                  {ticket.code}
+                </span>
                 <Badge variant={TYPE_VARIANTS[ticket.type]}>{ticket.type}</Badge>
                 <Badge variant="neutral">{ticket.difficulty}</Badge>
+                <Badge variant="neutral">{ticket.xp} XP</Badge>
               </div>
               {isSolved && (
                 <Badge variant="success" className="gap-1">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                   Entregue & Aprovado
                 </Badge>
               )}
             </div>
 
-            <div>
-              <h2 className="text-lg font-bold text-foreground">{ticket.title}</h2>
-              <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
+            <div className="space-y-1.5">
+              <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
+                {ticket.title}
+              </h2>
+              <p className="text-sm text-muted-foreground leading-relaxed">
                 {ticket.context}
               </p>
             </div>
 
-            <div className="rounded-xl border border-border bg-surface-muted/40 p-4">
-              <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">
+            <div className="rounded-xl border border-border bg-surface-muted/40 p-4 space-y-2.5">
+              <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Critérios de aceite
               </div>
-              <ul className="space-y-1.5 text-xs text-foreground">
+              <ul className="space-y-2 text-xs sm:text-sm text-foreground">
                 {ticket.acceptanceCriteria.map((c, idx) => (
-                  <li key={idx} className="flex items-start gap-2">
+                  <li key={idx} className="flex items-start gap-2.5">
                     <CheckCircle2
-                      className={`h-3.5 w-3.5 shrink-0 mt-0.5 ${
-                        isSolved ? "text-emerald-500" : "text-muted-foreground/50"
+                      className={`h-4 w-4 shrink-0 mt-0.5 ${
+                        isSolved ? "text-emerald-500" : "text-muted-foreground/45"
                       }`}
+                      aria-hidden="true"
                     />
-                    <span>{c}</span>
+                    <span className="leading-relaxed">{c}</span>
                   </li>
                 ))}
               </ul>
             </div>
+          </SpotlightCard>
 
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                  <Terminal className="h-3.5 w-3.5 text-brand" />
-                  <span>Código da demanda ({ticket.language})</span>
-                </label>
-                <div className="flex items-center gap-1.5">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    leftIcon={<Lightbulb className="h-3.5 w-3.5" />}
-                    onClick={() => setShowHint((v) => !v)}
-                  >
-                    {showHint ? "Ocultar dica" : "Ver dica"}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    leftIcon={<RotateCcw className="h-3.5 w-3.5" />}
-                    onClick={() => {
-                      setCodeByTicket((p) => ({ ...p, [ticket.id]: ticket.starterCode }));
-                      setOutput(null);
-                    }}
-                  >
-                    Resetar
-                  </Button>
-                </div>
+          {/* Editor de Código com Monaco integrado ao Tema */}
+          <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-muted/50 px-4 py-2.5">
+              <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
+                <Code2 className="h-4 w-4 text-brand" aria-hidden="true" />
+                <span className="font-mono">{virtualFileName}</span>
+                <Badge variant="neutral" className="text-[10px]">
+                  {ticket.language}
+                </Badge>
               </div>
 
-              {showHint && (
-                <div className="rounded-lg border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-foreground">
-                  <strong>Dica:</strong> {ticket.hint}
-                </div>
-              )}
+              <div className="flex items-center gap-1.5">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  leftIcon={<Lightbulb className="h-3.5 w-3.5" />}
+                  onClick={() => setShowHint((v) => !v)}
+                >
+                  {showHint ? "Ocultar dica" : "Dica"}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  leftIcon={<RotateCcw className="h-3.5 w-3.5" />}
+                  onClick={() => {
+                    setCodeByTicket((p) => ({ ...p, [ticket.id]: ticket.starterCode }));
+                    setOutput(null);
+                  }}
+                >
+                  Resetar
+                </Button>
+                <Button
+                  variant="brand"
+                  size="sm"
+                  loading={running}
+                  leftIcon={<Play className="h-3.5 w-3.5" />}
+                  onClick={() => void handleRunTests()}
+                >
+                  Rodar Testes
+                </Button>
+              </div>
+            </div>
 
-              <textarea
-                rows={13}
-                spellCheck={false}
+            {showHint && (
+              <div className="border-b border-amber-500/25 bg-amber-500/8 px-4 py-3 text-xs sm:text-sm text-foreground flex items-start gap-2">
+                <Lightbulb
+                  className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5"
+                  aria-hidden="true"
+                />
+                <span>
+                  <strong>Dica:</strong> {ticket.hint}
+                </span>
+              </div>
+            )}
+
+            <div className="h-[320px] w-full">
+              <Editor
+                height="100%"
+                language={ticket.language === "java" ? "java" : "javascript"}
+                theme={isDarkTheme ? "vs-dark" : "vs"}
                 value={currentCode}
-                onChange={(e) =>
-                  setCodeByTicket((p) => ({ ...p, [ticket.id]: e.target.value }))
+                onChange={(val) =>
+                  setCodeByTicket((p) => ({ ...p, [ticket.id]: val ?? "" }))
                 }
-                className="w-full rounded-xl border border-border bg-zinc-950 p-4 font-mono text-xs text-zinc-100 leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand/40"
+                options={{
+                  minimap: { enabled: false },
+                  fontSize: 13,
+                  lineHeight: 22,
+                  scrollBeyondLastLine: false,
+                  padding: { top: 14, bottom: 14 },
+                  tabSize: 2,
+                  automaticLayout: true,
+                }}
               />
             </div>
 
-            <div className="flex items-center gap-3">
-              <Button
-                variant="brand"
-                loading={running}
-                leftIcon={<Play className="h-4 w-4" />}
-                onClick={() => void handleRunTests()}
-              >
-                Rodar Testes dos Critérios de Aceite
-              </Button>
-            </div>
-
-            {output && (
-              <div
-                className={`rounded-xl border p-4 text-xs font-mono whitespace-pre-wrap ${
-                  output.passed
-                    ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                    : "border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300"
-                }`}
-              >
-                <div className="flex items-center gap-2 font-sans font-bold mb-1">
-                  {output.passed ? (
-                    <CheckCircle2 className="h-4 w-4 shrink-0" />
-                  ) : (
-                    <XCircle className="h-4 w-4 shrink-0" />
-                  )}
-                  <span>{output.passed ? "Testes aprovados!" : "Testes falharam"}</span>
+            {/* Saída dos testes */}
+            <div className="border-t border-border bg-surface-muted/35 px-4 py-3.5">
+              {!output ? (
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Terminal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>
+                    Clique em <strong>Rodar Testes</strong> para validar sua solução contra os critérios de aceite.
+                  </span>
                 </div>
-                {output.log}
-              </div>
-            )}
-          </Card>
+              ) : (
+                <div
+                  className={`rounded-xl border p-3.5 text-xs leading-relaxed ${
+                    output.passed
+                      ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                      : "border-rose-500/35 bg-rose-500/10 text-rose-700 dark:text-rose-300"
+                  }`}
+                >
+                  <div className="flex items-center gap-2 font-bold mb-1">
+                    {output.passed ? (
+                      <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    ) : (
+                      <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    )}
+                    <span>
+                      {output.passed ? "Todos os testes passaram!" : "Testes falharam"}
+                    </span>
+                  </div>
+                  <pre className="font-mono whitespace-pre-wrap text-[12px]">
+                    {output.log}
+                  </pre>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </div>
