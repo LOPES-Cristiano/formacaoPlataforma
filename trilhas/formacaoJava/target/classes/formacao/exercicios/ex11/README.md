@@ -1,4 +1,4 @@
-﻿# Exercício 11 — Positivo, Negativo ou Zero
+# Exercício 11 — Positivo, Negativo ou Zero
 
 ## 🎯 Objetivo
 Usar if, else if e else.
