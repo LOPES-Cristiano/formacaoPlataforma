@@ -1,20 +1,17 @@
 package formacao.exercicios.ex02;
 
-import formacao.model.Carro;
-import formacao.model.Pessoa;
-
 public class Exercicio02 {
 
     public static void main(String[] args) {
-        // TODO: 1. Crie um objeto Pessoa
-        // Dica: Pessoa pessoa = new Pessoa("João", "123.456.789-00", 25, "11999999999");
+        // TODO: 1. Declare String produto = "Caderno";
 
-        // TODO: 2. Crie um objeto Carro
-        // Dica: Carro carro = new Carro("Fusca", "Azul");
+        // TODO: 2. Declare int quantidade = 3;
 
-        // TODO: 3. Ligue o carro usando carro.setEstaLigado(true);
+        // TODO: 3. Declare double preco = 14.5;
 
-        // TODO: 4. Imprima os dados no console usando os getters (ex: pessoa.getNome(), carro.getModelo(), etc.)
+        // TODO: 4. Imprima "Produto: " + produto + " (" + quantidade + " un.)" com System.out.println
+
+        // TODO: 5. Imprima o preço com 2 casas decimais usando System.out.printf("Preço: R$ %.2f%n", preco);
 
     }
 }
