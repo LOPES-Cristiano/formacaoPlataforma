@@ -8,7 +8,8 @@ const FOOTER_COLUMNS = [
   {
     title: "Trilhas Práticas",
     links: [
-      { label: "Java 25 (50 exercícios)", href: "/trilha/java" },
+      { label: "Etapa 0 — Introdução à Tecnologia", href: "/trilha/introducao" },
+      { label: "Java 25 (60 exercícios)", href: "/trilha/java" },
       { label: "JavaScript Node.js", href: "/trilha/js" },
       { label: "HTML5 & CSS3", href: "/trilha/html-css" },
       { label: "Web Completo", href: "/trilha/web" },
@@ -21,6 +22,8 @@ const FOOTER_COLUMNS = [
   {
     title: "Ferramentas",
     links: [
+      { label: "Avaliação Diagnóstica", href: "/diagnostico" },
+      { label: "Laboratório Profissional", href: "/lab" },
       { label: "Desafios Rápidos", href: "/desafios" },
       { label: "Playground Livre", href: "/playground" },
       { label: "Cola Dev (Sintaxe)", href: "/cola" },
