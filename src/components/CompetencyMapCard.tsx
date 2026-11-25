@@ -22,7 +22,7 @@ export function CompetencyMapCard() {
   const srsQueue = computeSpacedReviewQueue(progressMap, 4);
 
   return (
-    <div className="grid gap-4 lg:grid-cols-12">
+    <div className="grid gap-4 lg:grid-cols-12 lg:items-start">
       <Card className="p-5 bg-surface lg:col-span-7 space-y-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
