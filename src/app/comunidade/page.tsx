@@ -166,20 +166,20 @@ export default function ComunidadePage() {
       </div>
 
       {carregando ? (
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2 xl:grid-cols-3">
           {[0, 1, 2].map((i) => (
             <Skeleton key={i} className="h-72 rounded-2xl" />
           ))}
         </div>
       ) : (
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2 xl:grid-cols-3">
           {filtradas.map((sol) => {
             const displayCode = cleanDisplayCode(sol.codigo_enviado);
             const fileName = FILE_BY_LANG[sol.linguagem.toLowerCase()] ?? "solucao.txt";
             return (
               <article
                 key={sol.id}
-                className="gb group flex flex-col gap-4 overflow-hidden rounded-2xl border border-border bg-card/85 p-5 backdrop-blur transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-floating)]"
+                className="gb group flex min-w-0 flex-col gap-4 overflow-hidden rounded-2xl border border-border bg-card/85 p-5 backdrop-blur transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-floating)]"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2.5">
