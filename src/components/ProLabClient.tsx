@@ -794,7 +794,7 @@ export function ProLabClient() {
 
         <div className="hidden sm:block h-4 w-px bg-border shrink-0" aria-hidden="true" />
 
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 flex-1">
+        <div className="no-scrollbar scroll-fade-x flex flex-1 items-center gap-1.5 overflow-x-auto pb-0.5">
           {filteredTickets.map((t) => {
             const active = t.id === ticket.id;
             const done = solvedIds.includes(t.id);
