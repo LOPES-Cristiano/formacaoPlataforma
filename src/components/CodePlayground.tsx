@@ -1591,14 +1591,14 @@ export function CodePlayground({
               aria-label="Abas do painel de saída"
               className="flex items-center justify-between gap-2 border-b border-border bg-surface-muted/50 px-2 sm:px-3 shrink-0"
             >
-              <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto">
+              <div className="no-scrollbar scroll-fade-x flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto">
                 {isWeb && (
                   <button
                     type="button"
                     role="tab"
                     aria-selected={activeOutputTab === "preview"}
                     onClick={() => setOutputTab("preview")}
-                    className={`relative inline-flex shrink-0 items-center gap-1.5 px-2.5 py-2 text-xs font-medium transition cursor-pointer border-b-2 -mb-px ${
+                    className={`relative inline-flex shrink-0 items-center gap-1.5 px-2 py-2 text-xs font-medium transition cursor-pointer border-b-2 -mb-px ${
                       activeOutputTab === "preview"
                         ? "border-brand text-foreground font-semibold"
                         : "border-transparent text-muted-foreground hover:text-foreground"
@@ -1615,7 +1615,7 @@ export function CodePlayground({
                     role="tab"
                     aria-selected={activeOutputTab === "terminal"}
                     onClick={() => setOutputTab("terminal")}
-                    className={`relative inline-flex shrink-0 items-center gap-1.5 px-2.5 py-2 text-xs font-medium transition cursor-pointer border-b-2 -mb-px ${
+                    className={`relative inline-flex shrink-0 items-center gap-1.5 px-2 py-2 text-xs font-medium transition cursor-pointer border-b-2 -mb-px ${
                       activeOutputTab === "terminal"
                         ? "border-brand text-foreground font-semibold"
                         : "border-transparent text-muted-foreground hover:text-foreground"
@@ -1624,7 +1624,7 @@ export function CodePlayground({
                     <Terminal className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
                     <span>Terminal</span>
                     {execDurationMs !== null && (
-                      <span className="rounded bg-surface px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground border border-border tabular-nums">
+                      <span className="rounded bg-surface px-1 py-0.5 font-mono text-[10px] text-muted-foreground border border-border tabular-nums">
                         {execDurationMs}ms
                       </span>
                     )}
@@ -1637,7 +1637,7 @@ export function CodePlayground({
                     role="tab"
                     aria-selected={activeOutputTab === "testes"}
                     onClick={() => setOutputTab("testes")}
-                    className={`relative inline-flex shrink-0 items-center gap-1.5 px-2.5 py-2 text-xs font-medium transition cursor-pointer border-b-2 -mb-px ${
+                    className={`relative inline-flex shrink-0 items-center gap-1.5 px-2 py-2 text-xs font-medium transition cursor-pointer border-b-2 -mb-px ${
                       activeOutputTab === "testes"
                         ? "border-brand text-foreground font-semibold"
                         : "border-transparent text-muted-foreground hover:text-foreground"
