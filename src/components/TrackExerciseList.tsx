@@ -34,6 +34,8 @@ import {
 import type { ExerciseSummary, TrackMeta, TrackTopic } from "@/lib/tracks";
 import { usePlatform } from "@/context/PlatformContext";
 import { SpotlightCard } from "@/components/tech/SpotlightCard";
+import { Pill } from "@/components/tech/Pill";
+import { TrackBrandIcon } from "@/components/tech/TrackBrandIcon";
 import { MissionProjectModal } from "@/components/MissionProjectModal";
 import { ModuleSlidesPlayer } from "@/components/ModuleSlidesPlayer";
 
@@ -200,7 +202,7 @@ export function TrackExerciseList({
   }
 
   return (
-    <main className="mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6 pb-20 sm:pt-8 md:pb-8 space-y-6">
+    <main className="mx-auto w-full max-w-[1280px] space-y-8 px-4 pb-20 pt-6 sm:px-6 sm:pt-8 md:pb-10 lg:px-8">
       <Link
         href="/"
         className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition"
@@ -209,109 +211,112 @@ export function TrackExerciseList({
         Voltar para todas as trilhas
       </Link>
 
-      {/* Track Header Card */}
-      <SpotlightCard className="rounded-2xl p-5 sm:p-7">
-        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="primary" className="px-2.5 py-0.5 text-xs">
-                {track.badge}
-              </Badge>
-              <Badge variant="neutral" className="px-2.5 py-0.5 text-xs">
-                {allTopics.length} missões
-              </Badge>
-              <Badge variant="neutral" className="px-2.5 py-0.5 text-xs uppercase">
-                {track.language === "java"
-                  ? "Java 25"
-                  : track.language === "javascript"
-                    ? "Node.js"
-                    : track.language === "bash"
-                      ? "Bash / Linux"
-                      : track.language === "sql"
-                        ? track.slug === "postgresql"
-                          ? "PostgreSQL"
-                          : track.slug === "oracle"
-                            ? "Oracle SQL"
-                            : "MySQL"
+      {/* Track Header (hero) */}
+      <section className="relative grid gap-8 py-2 sm:py-6 lg:grid-cols-12 lg:items-center">
+        <div className="space-y-5 lg:col-span-8">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-card shadow-2xs">
+              <TrackBrandIcon slug={track.slug} className="h-6 w-6" />
+            </span>
+            <Pill variant="primary">{track.badge}</Pill>
+            <Pill variant="neutral">{allTopics.length} missões</Pill>
+            <Pill variant="neutral">
+              {track.language === "java"
+                ? "Java 25"
+                : track.language === "javascript"
+                  ? "Node.js"
+                  : track.language === "bash"
+                    ? "Bash / Linux"
+                    : track.language === "sql"
+                      ? track.slug === "postgresql"
+                        ? "PostgreSQL"
+                        : track.slug === "oracle"
+                          ? "Oracle SQL"
+                          : "MySQL"
+                      : track.language === "interactive"
+                        ? "Interativo"
                         : "HTML / CSS / JS"}
-              </Badge>
-              <Badge variant="neutral" className="px-2.5 py-0.5 text-xs tabular-nums">
-                Até {exercises.length * 25} XP
-              </Badge>
-            </div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-              {track.title}
-            </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl">
-              {overview?.headline ?? track.description}
-            </p>
-            <div className="flex flex-wrap items-center gap-2 pt-2">
-              {nextPending && (
-                <Link href={`/trilha/${track.slug}/${nextPending.slug}`}>
-                  <Button
-                    variant="brand"
-                    size="sm"
-                    leftIcon={<Play className="h-3.5 w-3.5" />}
-                  >
-                    {completedCount === 0
-                      ? "Iniciar Exercício 01"
-                      : completedCount === exercises.length
-                        ? "Revisar Trilha"
-                        : `Continuar (${nextPending.slug.toUpperCase()})`}
-                  </Button>
-                </Link>
-              )}
-              <a
-                href="#projeto-portfolio"
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
-                  projectSubmission
-                    ? "border-success-border/70 bg-success-soft/30 text-success hover:border-success"
-                    : "border-border bg-surface/80 text-muted-foreground hover:border-brand-border hover:text-foreground hover:bg-surface-hover"
-                }`}
-              >
-                <Rocket className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>Projeto de Portfólio</span>
-                {projectSubmission && (
-                  <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
-                )}
-              </a>
-              <a
-                href="#prova-certificado"
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
-                  examUnlocked
-                    ? "border-success-border/70 bg-success-soft/30 text-success hover:border-success"
-                    : "border-border bg-surface/80 text-muted-foreground hover:border-brand-border hover:text-foreground hover:bg-surface-hover"
-                }`}
-              >
-                <Award className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>Prova & Certificado</span>
-              </a>
-            </div>
+            </Pill>
+            <Pill variant="neutral">Até {exercises.length * 25} XP</Pill>
           </div>
 
-          <div className="flex items-center gap-4 rounded-xl border border-border bg-surface-muted/60 p-4 sm:flex-col sm:justify-center sm:min-w-[140px]">
-            <Progress
-              variant="circular"
-              value={pct}
-              size="md"
-              tone={pct === 100 ? "success" : "primary"}
-              showValue
-            />
-            <div className="text-left sm:text-center">
-              <p className="text-xs font-semibold text-foreground tabular-nums">
-                {completedCount} de {exercises.length}
-              </p>
-              <p className="text-[11px] text-muted-foreground">exercícios concluídos</p>
-            </div>
+          <h1 className="text-3xl font-black leading-[1.08] tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+            {track.title}
+          </h1>
+          <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
+            {overview?.headline ?? track.description}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            {nextPending && (
+              <Link href={`/trilha/${track.slug}/${nextPending.slug}`}>
+                <Button
+                  variant="brand"
+                  size="lg"
+                  leftIcon={<Play className="h-4 w-4" />}
+                  className="font-bold shadow-[0_10px_30px_-10px_var(--brand)]"
+                >
+                  {completedCount === 0
+                    ? "Iniciar exercício 01"
+                    : completedCount === exercises.length
+                      ? "Revisar trilha"
+                      : `Continuar (${nextPending.slug.toUpperCase()})`}
+                </Button>
+              </Link>
+            )}
+            <a
+              href="#projeto-portfolio"
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition ${
+                projectSubmission
+                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300"
+                  : "border-border bg-card/80 text-muted-foreground hover:border-brand/50 hover:text-foreground"
+              }`}
+            >
+              <Rocket className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              Projeto de portfólio
+              {projectSubmission && <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />}
+            </a>
+            <a
+              href="#prova-certificado"
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition ${
+                examUnlocked
+                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300"
+                  : "border-border bg-card/80 text-muted-foreground hover:border-brand/50 hover:text-foreground"
+              }`}
+            >
+              <Award className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              Prova &amp; certificado
+            </a>
           </div>
         </div>
-      </SpotlightCard>
+
+        <div className="gb flex items-center gap-5 rounded-2xl border border-border bg-card/85 p-5 backdrop-blur lg:col-span-4 lg:flex-col lg:justify-center lg:py-7">
+          <Progress
+            variant="circular"
+            value={pct}
+            size="md"
+            tone={pct === 100 ? "success" : "primary"}
+            showValue
+          />
+          <div className="text-left lg:text-center">
+            <p className="text-lg font-extrabold tabular-nums text-foreground">
+              {completedCount} <span className="text-sm font-semibold text-muted-foreground">de {exercises.length}</span>
+            </p>
+            <p className="text-xs text-muted-foreground">exercícios concluídos</p>
+            {!examUnlocked && exercises.length > 0 && (
+              <p className="mt-2 text-[11px] text-muted-foreground">
+                Faltam <strong className="text-foreground">{remainingForExam}</strong> para liberar a prova
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
 
       {/* O que você vai aprender nesta trilha + Mapa de Módulos */}
       {overview && (
         <section
           aria-label="O que você vai aprender nesta trilha"
-          className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-5 shadow-[var(--shadow-card)]"
+          className="gb space-y-5 rounded-2xl border border-border bg-card/85 p-5 shadow-[var(--shadow-card)] backdrop-blur sm:p-6"
         >
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border/70 pb-3.5">
             <div className="flex items-center gap-2">
@@ -332,13 +337,13 @@ export function TrackExerciseList({
             </div>
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-12">
+          <div className="space-y-6">
             {/* Lista de competências */}
-            <div className="lg:col-span-6 space-y-3">
+            <div className="space-y-3">
               <p className="text-xs font-bold uppercase tracking-wider text-brand">
                 Competências & Conteúdo Prático
               </p>
-              <ul className="space-y-2">
+              <ul className="grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
                 {overview.learnings.map((item) => (
                   <li
                     key={item}
@@ -351,23 +356,10 @@ export function TrackExerciseList({
                   </li>
                 ))}
               </ul>
-
-              <div className="flex items-start gap-2.5 rounded-xl border border-brand-border/60 bg-brand-soft/35 p-3 text-xs leading-relaxed text-foreground/90">
-                <Briefcase
-                  className="mt-0.5 h-4 w-4 shrink-0 text-brand"
-                  aria-hidden="true"
-                />
-                <span>
-                  <strong className="font-semibold text-foreground">
-                    Onde você aplica na prática:{" "}
-                  </strong>
-                  {overview.realWorldSummary}
-                </span>
-              </div>
             </div>
 
             {/* Mapa visual dos módulos da trilha */}
-            <div className="lg:col-span-6 space-y-2.5">
+            <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   <Sparkles className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
@@ -384,7 +376,7 @@ export function TrackExerciseList({
                 )}
               </div>
 
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
                 {allTopics.map(({ topic, total, completed }) => {
                   const isSelected = selectedTopicId === topic.id;
                   const topicPct = total > 0 ? Math.round((completed / total) * 100) : 0;
@@ -407,7 +399,7 @@ export function TrackExerciseList({
                             Missão {topic.order}
                           </span>
                           <span className="text-[10px] font-semibold tabular-nums text-muted-foreground">
-                            {completed}/{total}
+                            {completed > 0 ? `${completed}/${total}` : `${total} ex.`}
                           </span>
                         </div>
                         <p className="text-xs font-bold text-foreground line-clamp-1">
@@ -417,16 +409,26 @@ export function TrackExerciseList({
                           {topic.subtitle}
                         </p>
                       </div>
-                      <Progress
-                        value={topicPct}
-                        size="sm"
-                        tone={completed === total && total > 0 ? "success" : "primary"}
-                      />
+                      {completed > 0 && (
+                        <Progress
+                          value={topicPct}
+                          size="sm"
+                          tone={completed === total && total > 0 ? "success" : "primary"}
+                        />
+                      )}
                     </button>
                   );
                 })}
               </div>
             </div>
+          </div>
+
+          <div className="flex items-start gap-3 rounded-2xl border border-brand/25 bg-brand-soft/30 p-4 text-sm leading-relaxed text-foreground/90">
+            <Briefcase className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
+            <span>
+              <strong className="font-semibold text-foreground">Onde você aplica na prática: </strong>
+              {overview.realWorldSummary}
+            </span>
           </div>
         </section>
       )}
@@ -466,7 +468,7 @@ export function TrackExerciseList({
               </span>
               <span>{topic.title}</span>
               <span className="tabular-nums text-[10px] opacity-75">
-                ({completed}/{total})
+                {completed > 0 ? `(${completed}/${total})` : `(${total})`}
               </span>
             </button>
           );
@@ -620,19 +622,20 @@ export function TrackExerciseList({
                     </div>
 
                     <div className="flex items-center gap-3 pl-6 sm:pl-0 shrink-0">
-                      <div className="w-28 sm:w-28">
-                        <Progress
-                          value={topicPct}
-                          size="sm"
-                          tone={topicDone ? "success" : "primary"}
-                        />
-                      </div>
-                      <Badge
-                        variant={topicDone ? "success" : "neutral"}
-                        className="px-2.5 py-0.5 text-[11px] tabular-nums"
-                      >
-                        {completedInTopic}/{totalInTopic} concluídos
-                      </Badge>
+                      {completedInTopic > 0 && (
+                        <div className="w-28 sm:w-28">
+                          <Progress
+                            value={topicPct}
+                            size="sm"
+                            tone={topicDone ? "success" : "primary"}
+                          />
+                        </div>
+                      )}
+                      <span className="whitespace-nowrap rounded-full border border-border bg-surface-muted/70 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-muted-foreground">
+                        {completedInTopic > 0
+                          ? `${completedInTopic}/${totalInTopic} concluídos`
+                          : `${totalInTopic} exercícios`}
+                      </span>
                     </div>
                   </summary>
 
