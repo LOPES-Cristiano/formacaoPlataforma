@@ -31,7 +31,6 @@ import {
   Badge,
   Button,
   Card,
-  KpiCarousel,
   Progress,
   SegmentedControl,
   useTheme,
@@ -209,7 +208,7 @@ export default function PerfilPage() {
   }
 
   return (
-    <main className="mx-auto w-full w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+    <main className="mx-auto w-full max-w-[1280px] space-y-10 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
       {/* Profile Hero Card */}
       <SpotlightCard className="rounded-2xl p-5 sm:p-8">
         <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
@@ -334,45 +333,39 @@ export default function PerfilPage() {
         </div>
       </SpotlightCard>
 
-      {/* KPI Summary */}
-      <KpiCarousel
-        desktopColumns={4}
-        mobileCardWidth="half"
-        items={[
-          {
-            id: "perfil-xp",
-            title: "XP Acumulado",
-            numericValue: xp,
-            numberFormat: "integer",
-            suffix: " XP",
-          },
-          {
-            id: "perfil-concluidos",
-            title: "Exercícios Resolvidos",
-            numericValue: completedEntries.length,
-            numberFormat: "integer",
-          },
-          {
-            id: "perfil-conquistas",
-            title: "Medalhas Desbloqueadas",
-            numericValue: unlockedSet.size,
-            numberFormat: "integer",
-            suffix: ` / ${ACHIEVEMENTS.length}`,
-          },
-          {
-            id: "perfil-trilhas",
-            title: "Trilhas Exploradas",
-            numericValue: tracksStarted,
-            numberFormat: "integer",
-            suffix: ` / ${TRACKS.length}`,
-          },
-        ]}
-      />
+      {/* KPIs */}
+      <section aria-label="Resumo" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[
+          { id: "xp", icon: Sparkles, label: "XP acumulado", value: xp, suffix: " XP" },
+          { id: "done", icon: CheckCircle2, label: "Exercícios resolvidos", value: completedEntries.length, suffix: "" },
+          { id: "medals", icon: Award, label: "Medalhas", value: unlockedSet.size, suffix: ` / ${ACHIEVEMENTS.length}` },
+          { id: "tracks", icon: Layers, label: "Trilhas exploradas", value: tracksStarted, suffix: ` / ${TRACKS.length}` },
+        ].map((kpi) => {
+          const Icon = kpi.icon;
+          return (
+            <div
+              key={kpi.id}
+              className="gb flex flex-col gap-4 rounded-2xl border border-border bg-card/85 p-5 backdrop-blur"
+            >
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-brand ring-1 ring-brand/20">
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-3xl font-black tabular-nums tracking-tight text-foreground">
+                  {kpi.value}
+                  <span className="ml-1 text-sm font-semibold text-muted-foreground">{kpi.suffix}</span>
+                </p>
+                <p className="mt-0.5 text-xs font-medium text-muted-foreground">{kpi.label}</p>
+              </div>
+            </div>
+          );
+        })}
+      </section>
 
       {/* Heatmap de Constância (90 dias) */}
       <ActivityHeatmap
         dailyCounts={streak.dailyCounts}
-        title="Sua Constância nos Últimos 90 Dias"
+        title="Sua constância nos últimos 12 meses"
       />
 
       {/* Mapa de Competências & Revisão Espaçada (SRS) */}
