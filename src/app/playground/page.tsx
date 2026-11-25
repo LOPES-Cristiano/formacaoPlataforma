@@ -2,13 +2,20 @@
 
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Lightbulb, Terminal } from "lucide-react";
+import { Braces, Coffee, Database, Globe, Lightbulb, Terminal } from "lucide-react";
 import Link from "next/link";
-import { Button, SegmentedControl } from "lopes-ui";
 import { CodePlayground } from "@/components/CodePlayground";
 import { CHEATSHEETS } from "@/lib/cheatsheets-data";
 
 type SandboxMode = "java" | "javascript" | "html" | "bash" | "sql";
+
+const MODES: Array<{ value: SandboxMode; label: string; icon: typeof Terminal }> = [
+  { value: "java", label: "Java 25", icon: Coffee },
+  { value: "javascript", label: "JavaScript", icon: Braces },
+  { value: "html", label: "HTML / CSS / JS", icon: Globe },
+  { value: "sql", label: "SQL", icon: Database },
+  { value: "bash", label: "Bash / Linux", icon: Terminal },
+];
 
 const TEMPLATES: Record<
   SandboxMode,
@@ -178,39 +185,56 @@ function PlaygroundContent() {
 
   return (
     <main className="mx-auto flex w-full flex-1 flex-col px-4 sm:px-6 lg:px-8 py-4 gap-3 lg:h-[calc(100dvh-4rem)] lg:overflow-hidden">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between shrink-0">
-        <div>
-          <h1 className="flex items-center gap-2 text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-            <Terminal className="h-5 w-5 text-brand" />
-            Playground Livre
-          </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground">
-            Experimente ideias, algoritmos e layouts em Java 25, Node.js ou HTML/CSS/JS.
-          </p>
+      <div className="flex shrink-0 flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <div className="flex items-center gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand ring-1 ring-brand/20">
+            <Terminal className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div>
+            <h1 className="text-xl font-black tracking-tight text-foreground sm:text-2xl">
+              Playground livre
+            </h1>
+            <p className="text-xs text-muted-foreground sm:text-sm">
+              Teste ideias, algoritmos e layouts sem instalar nada.
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Link href="/cola">
-            <Button
-              variant="outline"
-              size="sm"
-              leftIcon={<Lightbulb className="h-3.5 w-3.5 text-brand" />}
-            >
-              Cola Dev
-            </Button>
+          <div
+            role="group"
+            aria-label="Linguagem do playground"
+            className="no-scrollbar flex gap-1 overflow-x-auto rounded-2xl border border-border bg-card/80 p-1 backdrop-blur"
+          >
+            {MODES.map((m) => {
+              const Icon = m.icon;
+              const active = modo === m.value;
+              return (
+                <button
+                  key={m.value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setModo(m.value)}
+                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                    active
+                      ? "bg-brand text-brand-foreground shadow-sm"
+                      : "text-muted-foreground hover:bg-surface-hover hover:text-foreground"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  {m.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <Link
+            href="/cola"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card/80 px-3 py-2 text-xs font-semibold text-muted-foreground transition hover:border-brand/50 hover:text-foreground"
+          >
+            <Lightbulb className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+            Cola Dev
           </Link>
-          <SegmentedControl
-            size="sm"
-            value={modo}
-            onChange={(val) => setModo(val as SandboxMode)}
-            data={[
-              { value: "java", label: "Java 25" },
-              { value: "javascript", label: "JavaScript" },
-              { value: "html", label: "HTML / CSS / JS" },
-              { value: "sql", label: "SQL" },
-              { value: "bash", label: "Bash / Linux" },
-            ]}
-          />
         </div>
       </div>
 
