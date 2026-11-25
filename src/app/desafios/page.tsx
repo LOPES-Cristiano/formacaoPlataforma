@@ -174,7 +174,7 @@ export default function DesafiosPage() {
         <div
           role="group"
           aria-label="Filtrar por tipo de desafio"
-          className="no-scrollbar flex gap-1.5 overflow-x-auto"
+          className="no-scrollbar scroll-fade-x flex gap-1.5 overflow-x-auto"
         >
           {categoryChips.map((chip) => (
             <button
@@ -368,7 +368,9 @@ export default function DesafiosPage() {
                           >
                             {OPTION_LETTERS[idx] ?? idx + 1}
                           </span>
-                          <span className="flex-1 leading-snug">{opt}</span>
+                          <span className="flex-1 leading-snug">
+                            <InlineMd text={opt} />
+                          </span>
                           {revealCorrect && (
                             <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                               Correta
