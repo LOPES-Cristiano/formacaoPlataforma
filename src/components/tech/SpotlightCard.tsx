@@ -13,6 +13,10 @@ export function SpotlightCard({
   ...props
 }: SpotlightCardProps) {
   const ref = useRef<HTMLDivElement>(null);
+  // O conteudo fica em um wrapper interno: repassa utilitarios space-y-* para ele, senao nunca teriam efeito.
+  const tokens = className.split(/\s+/).filter(Boolean);
+  const innerSpacing = tokens.filter((c) => /^space-y-/.test(c)).join(" ");
+  const outerClassName = tokens.filter((c) => !/^space-y-/.test(c)).join(" ");
 
   const handlePointerMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
@@ -31,10 +35,10 @@ export function SpotlightCard({
     <div
       ref={ref}
       onPointerMove={handlePointerMove}
-      className={`spotlight-card relative overflow-hidden rounded-xl border border-border bg-card shadow-[var(--shadow-card)] transition-colors duration-200 hover:border-[var(--spotlight-border)] ${className}`}
+      className={`spotlight-card relative overflow-hidden rounded-xl border border-border bg-card shadow-[var(--shadow-card)] transition-colors duration-200 hover:border-[var(--spotlight-border)] ${outerClassName}`}
       {...props}
     >
-      <div className="relative z-[2] h-full">{children}</div>
+      <div className={`relative z-[2] h-full ${innerSpacing}`}>{children}</div>
     </div>
   );
 }
