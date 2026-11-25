@@ -48,6 +48,7 @@ export function SiteFooter() {
   const hideFooter =
     isExerciseIde ||
     pathname === "/login" ||
+    pathname === "/redefinir-senha" ||
     pathname.startsWith("/playground") ||
     pathname.startsWith("/desafios");
   if (hideFooter) return null;
@@ -55,10 +56,10 @@ export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative mt-20 overflow-hidden border-t border-border bg-surface/60 pb-16 backdrop-blur-sm md:pb-0">
+    <footer className="relative mt-24 overflow-hidden border-t border-border bg-surface/60 pb-16 backdrop-blur-sm md:pb-0">
       <div className="mx-auto w-full max-w-[1480px] px-4 sm:px-6 lg:px-10">
         {/* Chamada para acao */}
-        <div className="gb relative -mt-10 overflow-hidden rounded-3xl border border-border bg-card/90 p-6 shadow-[var(--shadow-floating)] backdrop-blur sm:p-9">
+        <div className="gb relative mt-14 overflow-hidden rounded-3xl border border-border bg-card/90 p-6 shadow-[var(--shadow-floating)] backdrop-blur sm:p-9">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-brand/20 blur-3xl"
@@ -86,7 +87,7 @@ export function SiteFooter() {
           {/* Brand Column */}
           <div className="space-y-3 lg:col-span-2">
             <Link href="/" className="inline-flex items-center gap-2.5 font-bold text-foreground">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-[color-mix(in_oklab,var(--brand)_55%,#7c3aed)] text-brand-foreground shadow-[0_4px_14px_-4px_var(--brand)]">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-[color-mix(in_oklab,var(--brand)_55%,#0ea5e9)] text-brand-foreground shadow-[0_4px_14px_-4px_var(--brand)]">
                 <Code2 className="h-4 w-4" aria-hidden="true" />
               </span>
               <span className="text-base tracking-tight">Formação Dev</span>
