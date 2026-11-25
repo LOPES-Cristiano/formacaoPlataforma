@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { CalendarDays } from "lucide-react";
 
 interface ActivityHeatmapProps {
@@ -13,6 +13,9 @@ interface HeatmapCell {
   count: number;
   isFuture: boolean;
 }
+
+const WEEKS = 53;
+const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
 function toIsoDay(d: Date): string {
   const year = d.getUTCFullYear();
@@ -33,26 +36,33 @@ const WEEKDAY_LABELS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
 export function ActivityHeatmap({
   dailyCounts,
-  title = "Atividade de Estudos (últimas 13 semanas)",
+  title = "Atividade de estudos (últimos 12 meses)",
 }: ActivityHeatmapProps) {
-  const { weeks, totalInPeriod, activeDays } = useMemo(() => {
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const { weeks, monthLabels, totalInPeriod, activeDays } = useMemo(() => {
     const now = new Date();
     const todayUtc = new Date(
       Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
     );
     const todayDow = todayUtc.getUTCDay(); // 0 = Dom .. 6 = Sáb
 
-    // 13 colunas (semanas), começando no domingo de 12 semanas atrás
+    // 53 colunas (semanas), começando no domingo de 52 semanas atrás
     const startDate = new Date(todayUtc);
-    startDate.setUTCDate(startDate.getUTCDate() - (12 * 7 + todayDow));
+    startDate.setUTCDate(startDate.getUTCDate() - ((WEEKS - 1) * 7 + todayDow));
 
     const builtWeeks: HeatmapCell[][] = [];
+    const labels: string[] = [];
     let total = 0;
     let active = 0;
+    let lastMonth = -1;
 
     const cursor = new Date(startDate);
-    for (let w = 0; w < 13; w++) {
+    for (let w = 0; w < WEEKS; w++) {
       const column: HeatmapCell[] = [];
+      const month = cursor.getUTCMonth();
+      labels.push(month !== lastMonth ? MONTHS[month] : "");
+      lastMonth = month;
       for (let d = 0; d < 7; d++) {
         const isFuture = cursor.getTime() > todayUtc.getTime();
         const dateStr = toIsoDay(cursor);
@@ -69,19 +79,26 @@ export function ActivityHeatmap({
 
     return {
       weeks: builtWeeks,
+      monthLabels: labels,
       totalInPeriod: total,
       activeDays: active,
     };
   }, [dailyCounts]);
 
+  // Em telas estreitas, comeca mostrando as semanas mais recentes.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, []);
+
   return (
-    <div className="rounded-xl border border-border bg-card p-4 sm:p-5 space-y-4">
+    <div className="gb space-y-4 rounded-2xl border border-border bg-card/85 p-5 backdrop-blur sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <CalendarDays className="h-4 w-4 text-brand shrink-0" aria-hidden="true" />
+          <CalendarDays className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
           <h3 className="text-sm font-bold text-foreground">{title}</h3>
         </div>
-        <p className="text-xs text-muted-foreground tabular-nums">
+        <p className="text-xs tabular-nums text-muted-foreground">
           <strong className="font-semibold text-foreground">{totalInPeriod}</strong>{" "}
           {totalInPeriod === 1 ? "exercício" : "exercícios"} em{" "}
           <strong className="font-semibold text-foreground">{activeDays}</strong>{" "}
@@ -89,55 +106,62 @@ export function ActivityHeatmap({
         </p>
       </div>
 
-      <div className="overflow-x-auto thin-scrollbar pb-1">
-        <div className="inline-flex items-start gap-2 min-w-max">
+      <div ref={scrollRef} className="thin-scrollbar overflow-x-auto pb-2">
+        <div className="flex min-w-max items-start gap-2">
           {/* Rótulos dos dias da semana */}
           <div
-            className="grid grid-rows-7 gap-1.5 pr-1 text-[10px] leading-none text-muted-foreground select-none"
+            className="sticky left-0 z-[1] mt-[18px] grid grid-rows-7 gap-1 bg-card pr-1 text-[10px] leading-none text-muted-foreground select-none"
             aria-hidden="true"
           >
             {WEEKDAY_LABELS.map((label, idx) => (
-              <span
-                key={label}
-                className="flex h-3.5 sm:h-4 items-center justify-end"
-              >
+              <span key={label} className="flex h-3.5 items-center justify-end sm:h-[18px]">
                 {idx === 1 || idx === 3 || idx === 5 ? label : ""}
               </span>
             ))}
           </div>
 
-          {/* Grade de 13 semanas x 7 dias */}
-          <div
-            className="grid grid-flow-col grid-rows-7 gap-1.5"
-            role="grid"
-            aria-label={title}
-          >
-            {weeks.map((week, wIdx) =>
-              week.map((cell, dIdx) => {
-                const tooltip = `${cell.dateStr}: ${cell.count} ${
-                  cell.count === 1 ? "exercício" : "exercícios"
-                }`;
-                return (
-                  <div
-                    key={`${wIdx}-${dIdx}-${cell.dateStr}`}
-                    role="gridcell"
-                    title={cell.isFuture ? undefined : tooltip}
-                    aria-label={cell.isFuture ? undefined : tooltip}
-                    className={`h-3.5 w-3.5 sm:h-4 sm:w-4 rounded-[4px] border transition-colors ${getIntensityClass(
-                      cell.count,
-                      cell.isFuture
-                    )}`}
-                  />
-                );
-              })
-            )}
+          <div className="space-y-1">
+            {/* Rótulos dos meses */}
+            <div
+              className="grid auto-cols-[18px] grid-flow-col gap-0 text-[10px] leading-none text-muted-foreground select-none sm:auto-cols-[22px]"
+              aria-hidden="true"
+            >
+              {monthLabels.map((label, i) => (
+                <span key={i} className="h-3.5 whitespace-nowrap">
+                  {label}
+                </span>
+              ))}
+            </div>
+
+            {/* Grade de 53 semanas x 7 dias */}
+            <div className="grid grid-flow-col grid-rows-7 gap-1" role="grid" aria-label={title}>
+              {weeks.map((week, wIdx) =>
+                week.map((cell, dIdx) => {
+                  const tooltip = `${cell.dateStr}: ${cell.count} ${
+                    cell.count === 1 ? "exercício" : "exercícios"
+                  }`;
+                  return (
+                    <div
+                      key={`${wIdx}-${dIdx}-${cell.dateStr}`}
+                      role="gridcell"
+                      title={cell.isFuture ? undefined : tooltip}
+                      aria-label={cell.isFuture ? undefined : tooltip}
+                      className={`h-3.5 w-3.5 rounded-[4px] border transition-colors sm:h-[18px] sm:w-[18px] ${getIntensityClass(
+                        cell.count,
+                        cell.isFuture
+                      )}`}
+                    />
+                  );
+                })
+              )}
+            </div>
           </div>
         </div>
       </div>
 
       {/* Legenda */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-border/60 text-[11px] text-muted-foreground">
-        <span>Últimos ~91 dias de prática contínua</span>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3 text-[11px] text-muted-foreground">
+        <span>Últimos 12 meses de prática</span>
         <div className="inline-flex items-center gap-1.5" aria-label="Legenda de intensidade">
           <span>Menos</span>
           <span
