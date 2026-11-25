@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { ArrowRight, Brain, Clock, Compass } from "lucide-react";
-import { Badge, Card, Progress } from "lopes-ui";
+import { Progress } from "lopes-ui";
 import { usePlatform } from "@/context/PlatformContext";
 import {
   computeCompetencyMap,
   computeSpacedReviewQueue,
 } from "@/lib/competency-map";
+import { Pill } from "@/components/tech/Pill";
 
 const LEVEL_VARIANT = {
   Inicial: "neutral",
@@ -22,55 +23,63 @@ export function CompetencyMapCard() {
   const srsQueue = computeSpacedReviewQueue(progressMap, 4);
 
   return (
-    <div className="grid gap-4 lg:grid-cols-12 lg:items-start">
-      <Card className="p-5 bg-surface lg:col-span-7 space-y-4">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Compass className="h-4 w-4 text-brand" />
-            <h2 className="text-base font-bold text-foreground">
+    <div className="grid gap-5 lg:grid-cols-12 lg:items-start">
+      <section className="gb space-y-4 rounded-2xl border border-border bg-card/85 p-5 backdrop-blur sm:p-6 lg:col-span-7">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand ring-1 ring-brand/20">
+              <Compass className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <h2 className="text-base font-extrabold tracking-tight text-foreground">
               Mapa de Competências
             </h2>
           </div>
-          <Badge variant="neutral">Domínio por eixo</Badge>
+          <Pill variant="neutral">Domínio por eixo</Pill>
         </div>
-        <p className="text-xs text-muted-foreground">
-          Avalia sua evolução real por área da engenharia de software (não apenas XP acumulado).
+        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+          Avalia sua evolução real por área da engenharia de software, além do XP acumulado.
         </p>
-        <div className="space-y-3">
+        <div className="space-y-3.5 pt-1">
           {axes.map((axis) => (
-            <div key={axis.id} className="space-y-1">
-              <div className="flex items-center justify-between gap-2 text-xs">
+            <div key={axis.id} className="space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-semibold text-foreground">{axis.label}</span>
                 <div className="flex items-center gap-2">
                   <span className="text-muted-foreground tabular-nums">
                     {axis.completed}/{axis.total} ({axis.masteryPct}%)
                   </span>
-                  <Badge variant={LEVEL_VARIANT[axis.level]}>{axis.level}</Badge>
+                  <Pill variant={LEVEL_VARIANT[axis.level]}>{axis.level}</Pill>
                 </div>
               </div>
-              <Progress value={axis.masteryPct} />
+              <Progress
+                value={axis.masteryPct}
+                size="sm"
+                tone={axis.masteryPct >= 80 ? "success" : "primary"}
+              />
             </div>
           ))}
         </div>
-      </Card>
+      </section>
 
-      <Card className="p-5 bg-surface lg:col-span-5 space-y-4">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Brain className="h-4 w-4 text-brand" />
-            <h2 className="text-base font-bold text-foreground">
+      <section className="gb space-y-4 rounded-2xl border border-border bg-card/85 p-5 backdrop-blur sm:p-6 lg:col-span-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand ring-1 ring-brand/20">
+              <Brain className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <h2 className="text-base font-extrabold tracking-tight text-foreground">
               Revisão Espaçada (SRS)
             </h2>
           </div>
-          <Badge variant="info">{srsQueue.length} pendentes</Badge>
+          <Pill variant="info">{srsQueue.length} pendentes</Pill>
         </div>
-        <p className="text-xs text-muted-foreground">
-          Exercícios já concluídos que entraram na janela ideal de revisão para retenção de longo prazo.
+        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+          Exercícios já concluídos que entraram na janela ideal de revisão para fixação de longo prazo.
         </p>
 
         {srsQueue.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border p-5 text-center text-xs text-muted-foreground">
-            Nenhuma revisão vencida no momento. Conclua novos exercícios e volte em alguns dias para reforçar a memória!
+          <div className="rounded-xl border-2 border-dashed border-border bg-surface-muted/30 p-5 text-center text-xs sm:text-sm text-muted-foreground leading-relaxed">
+            Nenhuma revisão vencida no momento. Conclua novos exercícios e volte em alguns dias para reforçar a memória.
           </div>
         ) : (
           <div className="space-y-2">
@@ -85,16 +94,16 @@ export function CompetencyMapCard() {
                     {item.trilhaSlug} • {item.exercicioSlug.toUpperCase()}
                   </div>
                   <div className="flex items-center gap-1 text-[11px] text-muted-foreground mt-0.5">
-                    <Clock className="h-3 w-3" />
+                    <Clock className="h-3 w-3" aria-hidden="true" />
                     <span>Concluído há {item.daysSinceCompleted} dia(s)</span>
                   </div>
                 </div>
-                <ArrowRight className="h-3.5 w-3.5 text-brand shrink-0" />
+                <ArrowRight className="h-3.5 w-3.5 text-brand shrink-0" aria-hidden="true" />
               </Link>
             ))}
           </div>
         )}
-      </Card>
+      </section>
     </div>
   );
 }
