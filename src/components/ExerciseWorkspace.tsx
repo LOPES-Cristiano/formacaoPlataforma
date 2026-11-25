@@ -615,12 +615,17 @@ export function ExerciseWorkspace({
 
           {/* Modo de Layout no Desktop */}
           {!isCustomInteractiveStage && (!systemDesignLesson || sdViewMode === "code") && (
-          <div className="hidden lg:inline-flex items-center rounded-lg border border-border bg-surface-muted p-0.5">
+          <div
+            role="group"
+            aria-label="Layout da tela"
+            className="hidden lg:inline-flex items-center rounded-lg border border-border bg-surface-muted p-0.5"
+          >
             <button
               type="button"
               onClick={() => setDesktopLayout("reading")}
               title="Expandir instruções"
               aria-label="Modo foco na leitura"
+              aria-pressed={desktopLayout === "reading"}
               className={`rounded-md px-2 py-1 text-[11px] font-medium transition cursor-pointer ${
                 desktopLayout === "reading"
                   ? "bg-surface text-foreground shadow-2xs"
@@ -632,8 +637,9 @@ export function ExerciseWorkspace({
             <button
               type="button"
               onClick={() => setDesktopLayout("split")}
-              title="Visão dividida 50/50"
+              title="Instruções e código lado a lado"
               aria-label="Modo visão dividida"
+              aria-pressed={desktopLayout === "split"}
               className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition cursor-pointer ${
                 desktopLayout === "split"
                   ? "bg-surface text-foreground shadow-2xs"
@@ -641,13 +647,14 @@ export function ExerciseWorkspace({
               }`}
             >
               <Columns2 className="h-3 w-3" aria-hidden="true" />
-              50/50
+              Dividido
             </button>
             <button
               type="button"
               onClick={() => setDesktopLayout("coding")}
               title="Focar no editor de código"
               aria-label="Modo foco no código"
+              aria-pressed={desktopLayout === "coding"}
               className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition cursor-pointer ${
                 desktopLayout === "coding"
                   ? "bg-surface text-foreground shadow-2xs"
