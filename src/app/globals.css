@@ -670,3 +670,44 @@ body::after {
     overflow-x: auto;
   }
 }
+
+/* Indicador de rolagem horizontal suave (Modern Web Guidance: tabs / scrollability-affordance-hints) */
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@supports (animation-timeline: scroll(self inline)) {
+  .scroll-fade-x {
+    --fade-size: 2rem;
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+      linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+    animation:
+      scroll-fade-reveal-start linear both,
+      scroll-fade-hide-end linear both;
+    animation-timeline: scroll(self inline);
+    animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+    scroll-padding-inline: var(--fade-size);
+  }
+
+  @keyframes scroll-fade-reveal-start {
+    to {
+      --fade-start: var(--fade-size);
+    }
+  }
+
+  @keyframes scroll-fade-hide-end {
+    from {
+      --fade-end: var(--fade-size);
+    }
+  }
+}
