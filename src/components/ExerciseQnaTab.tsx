@@ -481,7 +481,7 @@ export function ExerciseQnaTab({
                     onChange={(e) => setCodigoTrecho(e.target.value)}
                     maxLength={8000}
                     placeholder="Cole aqui o trecho relevante do seu código..."
-                    className="w-full rounded-lg border border-border bg-surface-muted/70 dark:bg-zinc-950 px-3 py-2 font-mono text-xs text-foreground placeholder:text-muted-foreground focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25 resize-y"
+                    className="w-full rounded-lg border border-border bg-surface-muted/70 dark:bg-background px-3 py-2 font-mono text-xs text-foreground placeholder:text-muted-foreground focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25 resize-y"
                   />
                 )}
               </div>
@@ -629,7 +629,7 @@ export function ExerciseQnaTab({
                 </p>
 
                 {duvida.codigo_trecho && (
-                  <pre className="max-h-48 overflow-auto rounded-lg border border-border bg-surface-muted/70 dark:bg-zinc-950 p-3 font-mono text-xs text-foreground">
+                  <pre className="max-h-48 overflow-auto rounded-lg border border-border bg-surface-muted/70 dark:bg-background p-3 font-mono text-xs text-foreground">
                     <code>{duvida.codigo_trecho}</code>
                   </pre>
                 )}

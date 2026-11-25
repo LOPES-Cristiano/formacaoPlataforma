@@ -375,6 +375,59 @@ export function runSqlQuery(script: string, dialect: SqlDialect = "mysql"): SqlE
       continue;
     }
 
+    // ALTER TABLE <tabela> ADD [COLUMN] <coluna>
+    const alterAddMatch = normalized.match(
+      /^ALTER\s+TABLE\s+([\w"`]+)\s+ADD\s+(?:COLUMN\s+)?([\w"`]+)/i
+    );
+    if (alterAddMatch) {
+      const tableName = alterAddMatch[1].replace(/["`]/g, "").toLowerCase();
+      const colName = alterAddMatch[2].replace(/["`]/g, "");
+      const table = db[tableName];
+      if (table) {
+        if (!table.columns.includes(colName)) {
+          table.columns.push(colName);
+          for (const row of table.rows) {
+            row[colName] = null;
+          }
+        }
+        outputs.push(`[${dialect.toUpperCase()}] Coluna '${colName}' adicionada à tabela '${tableName}'.`);
+        continue;
+      }
+    }
+
+    // CREATE [OR REPLACE] VIEW <nome> AS <SELECT ...>
+    const createViewMatch = normalized.match(
+      /^CREATE\s+(?:OR\s+REPLACE\s+)?VIEW\s+([\w"`]+)\s+AS\s+(SELECT\s+[\s\S]+)$/i
+    );
+    if (createViewMatch) {
+      const viewName = createViewMatch[1].replace(/["`]/g, "").toLowerCase();
+      const viewQuery = createViewMatch[2].trim();
+      const preview = runSqlQuery(viewQuery, dialect);
+      if (preview.code === 0) {
+        // Materializa a view em memória para consultas SELECT subsequentes no mesmo script
+        const lines = preview.stdout.split("\n").filter((l) => l.trim().length > 0);
+        if (lines.length >= 3 && lines[0].includes("|")) {
+          const cols = lines[0].split("|").map((c) => c.trim());
+          const rows: SqlRow[] = [];
+          for (let li = 2; li < lines.length; li++) {
+            if (/^\(\d+\s+linha/.test(lines[li].trim())) break;
+            const vals = lines[li].split("|").map((v) => v.trim());
+            const r: SqlRow = {};
+            cols.forEach((c, idx) => {
+              const raw = vals[idx] ?? "";
+              if (raw === "NULL" || raw === "") r[c] = null;
+              else if (/^-?\d+(\.\d+)?$/.test(raw)) r[c] = Number(raw);
+              else r[c] = raw;
+            });
+            rows.push(r);
+          }
+          db[viewName] = { columns: cols, rows };
+        }
+      }
+      outputs.push(`[${dialect.toUpperCase()}] View '${viewName}' criada com sucesso.`);
+      continue;
+    }
+
     // CREATE INDEX / VIEW / TRIGGER / PROCEDURE / SEQUENCE / ALTER TABLE / BEGIN PL/SQL
     if (/^(CREATE\s+(OR\s+REPLACE\s+)?(UNIQUE\s+)?(INDEX|VIEW|TRIGGER|PROCEDURE|FUNCTION|SEQUENCE|PACKAGE)|ALTER\s+TABLE|DROP\s+|GRANT\s+|REVOKE\s+|BEGIN\b|DECLARE\b|EXPLAIN\b|START\s+TRANSACTION|COMMIT|ROLLBACK)/i.test(normalized)) {
       const verb = normalized.split(/\s+/).slice(0, 2).join(" ").toUpperCase();

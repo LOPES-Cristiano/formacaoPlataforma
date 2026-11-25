@@ -1,0 +1,18 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, sans-serif; background: #020617; color: #f8fafc; min-height: 100vh; display: grid; place-items: center; }
+
+.planeta {
+  width: 220px;
+  height: 120px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  /* TODO: aplique shorthand animation completa */
+}
+
+/* TODO: crie @keyframes flutuar e .planeta:hover { animation-play-state: paused; } */

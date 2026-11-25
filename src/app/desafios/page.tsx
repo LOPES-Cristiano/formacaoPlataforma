@@ -150,6 +150,7 @@ export default function DesafiosPage() {
                 { value: "java", label: "Java 25" },
                 { value: "js", label: "JavaScript" },
                 { value: "html-css", label: "HTML & CSS" },
+                { value: "css-avancado", label: "CSS Avançado" },
                 { value: "web", label: "Web" },
                 { value: "mysql", label: "MySQL" },
                 { value: "postgresql", label: "PostgreSQL" },
@@ -227,7 +228,7 @@ export default function DesafiosPage() {
                   </div>
 
                   {item.code && (
-                    <pre className="overflow-x-auto rounded-xl border border-border bg-surface-muted/80 dark:bg-zinc-950 p-3.5 font-mono text-xs leading-relaxed text-foreground">
+                    <pre className="overflow-x-auto rounded-xl border border-border bg-surface-muted/80 dark:bg-background p-3.5 font-mono text-xs leading-relaxed text-foreground">
                       <code>{item.code}</code>
                     </pre>
                   )}

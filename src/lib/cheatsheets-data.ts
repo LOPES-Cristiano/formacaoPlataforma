@@ -9,6 +9,7 @@ export interface CheatSheetSnippet {
     | "java"
     | "js"
     | "html-css"
+    | "css-avancado"
     | "web"
     | "mysql"
     | "postgresql"
@@ -633,5 +634,198 @@ EXCEPTION
     DBMS_OUTPUT.PUT_LINE('Funcionário não localizado.');
 END;
 /`,
+  },
+  {
+    id: "intro-arquitetura-logica",
+    track: "introducao",
+    playgroundLang: "javascript",
+    category: "Etapa 0 — Fundamentos",
+    title: "Mapa Mental: Entrada → Processamento → Saída e Camadas Web",
+    summary: "Fluxo básico de qualquer algoritmo e divisão entre Frontend, Backend e Banco de Dados.",
+    code: `// 1. Entrada → Processamento → Saída
+const valorCompra = 100;
+const desconto = valorCompra >= 100 ? valorCompra * 0.10 : 0;
+const valorFinal = valorCompra - desconto;
+console.log("Final: R$", valorFinal.toFixed(2));
+
+// 2. Camadas de um Sistema Web
+// Frontend (Navegador)  → Interface, botões, formulários
+// Backend  (Servidor)   → Regras de negócio, autenticação, segurança
+// Banco    (Persistência) → Armazenamento durável (PostgreSQL, MySQL, Oracle)`,
+  },
+  {
+    id: "git-comandos-essenciais",
+    track: "git-github",
+    playgroundLang: "bash",
+    category: "Versionamento",
+    title: "Fluxo Diário de Git (Branches, Stash, Revert e Tags)",
+    summary: "Comandos essenciais para trabalhar com segurança em equipe sem reescrever histórico publicado.",
+    code: `# Iniciar, preparar e commitar
+git status
+git add .
+git commit -m "feat: adiciona filtro de busca"
+
+# Trabalhar em branch isolada
+git switch -c feat/nova-tela
+git fetch origin
+git pull origin main
+
+# Guardar trabalho temporário e desfazer com segurança
+git stash && git stash pop
+git revert <hash-do-commit>
+
+# Marcar release
+git tag -a v1.0.0 -m "Primeira versão"`,
+  },
+  {
+    id: "http-rest-status-headers",
+    track: "http-apis",
+    playgroundLang: "javascript",
+    category: "APIs REST",
+    title: "Métodos HTTP, Status Codes e Requisição com Fetch + JWT",
+    summary: "Referência rápida de verbos REST, códigos 2xx/4xx/5xx e consumo autenticado via fetch.",
+    code: `// Status mais comuns:
+// 200 OK | 201 Created | 204 No Content
+// 400 Bad Request | 401 Unauthorized | 403 Forbidden | 404 Not Found | 429 Too Many Requests
+// 500 Internal Server Error | 502 Bad Gateway
+
+const res = await fetch("https://api.exemplo.com/v1/pedidos?page=1&limit=20", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "Authorization": "Bearer SEU_TOKEN_JWT",
+  },
+  body: JSON.stringify({ produtoId: 10, quantidade: 2 }),
+});
+
+if (!res.ok) throw new Error("Erro HTTP " + res.status);
+const pedido = await res.json();`,
+  },
+  {
+    id: "spring-controller-dto-validation",
+    track: "spring-boot",
+    playgroundLang: "java",
+    category: "REST & Validação",
+    title: "Controller REST + Record DTO + Bean Validation + @Transactional",
+    summary: "Padrão moderno em Java 25 e Spring Boot com injeção por construtor e DTO imutável.",
+    code: `public record CriarProdutoDTO(
+    @NotBlank String nome,
+    @Positive BigDecimal preco
+) {}
+
+@RestController
+@RequestMapping("/api/produtos")
+public class ProdutoController {
+    private final ProdutoService service;
+
+    public ProdutoController(ProdutoService service) {
+        this.service = service;
+    }
+
+    @PostMapping
+    public ResponseEntity<ProdutoResponse> criar(@Valid @RequestBody CriarProdutoDTO dto) {
+        return ResponseEntity.status(201).body(service.criar(dto));
+    }
+}`,
+  },
+  {
+    id: "spring-exception-handler",
+    track: "spring-boot",
+    playgroundLang: "java",
+    category: "Resiliência",
+    title: "Tratamento Global de Erros com @RestControllerAdvice",
+    summary: "Mapeamento centralizado de exceções de domínio para respostas HTTP padronizadas.",
+    code: `@RestControllerAdvice
+public class GlobalExceptionHandler {
+    @ExceptionHandler(RecursoNaoEncontradoException.class)
+    public ResponseEntity<Map<String, String>> handleNotFound(RecursoNaoEncontradoException ex) {
+        return ResponseEntity.status(404).body(Map.of("erro", ex.getMessage()));
+    }
+
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<Map<String, String>> handleConflict(IllegalStateException ex) {
+        return ResponseEntity.status(409).body(Map.of("erro", ex.getMessage()));
+    }
+}`,
+  },
+  {
+    id: "react-next-hooks-app-router",
+    track: "react-nextjs",
+    playgroundLang: "javascript",
+    category: "React & Next.js",
+    title: "Estado Imutável, Hooks e Server vs Client Components",
+    summary: "Boas práticas de estado imutável no React 19 e separação de responsabilidades no Next.js App Router.",
+    code: `"use client"; // Use apenas quando precisar de estado, eventos ou browser APIs
+import { useState, useEffect } from "react";
+
+interface Tarefa { id: number; titulo: string; feita: boolean; }
+
+export function ListaTarefas() {
+  const [tarefas, setTarefas] = useState<Tarefa[]>([]);
+
+  useEffect(() => {
+    // Executa uma vez na montagem
+  }, []);
+
+  function adicionar(titulo: string) {
+    // Atualização imutável (nunca faça tarefas.push)
+    setTarefas((prev) => [...prev, { id: Date.now(), titulo, feita: false }]);
+  }
+
+  return <ul>{tarefas.map((t) => <li key={t.id}>{t.titulo}</li>)}</ul>;
+}`,
+  },
+  {
+    id: "cssadv-shorthands-sombras-bordas",
+    track: "css-avancado",
+    playgroundLang: "html",
+    category: "Shorthands & Visuais",
+    title: "Shorthands Multi-Valor: margin, border-radius Elíptico e box-shadow",
+    summary: "Cola rápida da regra TRouBLe (1 a 4 valores), barra '/' no border-radius e sombras realistas em camadas.",
+    code: `/* margin / padding (TRouBLe: Top Right Bottom Left) */
+.box {
+  margin: 0 auto 24px;               /* topo | laterais | baixo */
+  padding: 12px 24px 16px 20px;      /* topo | dir | baixo | esq */
+  padding-inline: 24px;              /* esq + dir (lógico) */
+  margin-block: 16px;                /* topo + baixo (lógico) */
+
+  /* border-radius elíptico (horizontais / verticais) */
+  border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+
+  /* box-shadow multi-camada: [inset] x y blur spread cor */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 4px 12px -2px rgba(0, 0, 0, 0.35),
+    0 20px 40px -12px rgba(56, 189, 248, 0.25);
+}`,
+  },
+  {
+    id: "cssadv-nesting-has-animacoes",
+    track: "css-avancado",
+    playgroundLang: "html",
+    category: "CSS Moderno & Animações",
+    title: "CSS Nesting (&), :has(), @container, Stagger e prefers-reduced-motion",
+    summary: "Padrões modernos de interatividade 100% CSS, animações 60fps e acessibilidade.",
+    code: `.card {
+  container-type: inline-size;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  &:hover { transform: translateY(-6px); }
+  &:has(input:checked) { border-color: #38bdf8; }
+}
+
+/* Entrada escalonada (stagger) */
+.item {
+  animation: entrar 0.45s ease both;
+  animation-delay: calc(var(--i) * 100ms);
+}
+
+/* Acessibilidade de movimento */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}`,
   },
 ];

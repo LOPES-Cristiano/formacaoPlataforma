@@ -258,7 +258,8 @@ export async function POST(req: NextRequest) {
 
     const respostasAtualizadas = [...normalizeRespostas(existente.respostas), novaResposta];
 
-    const { data, error } = await supabase
+    const writeClient = adminSupabase ?? supabase;
+    const { data, error } = await writeClient
       .from("duvida_exercicio")
       .update({ respostas: respostasAtualizadas })
       .eq("id", duvidaId)
@@ -281,7 +282,7 @@ export async function POST(req: NextRequest) {
   // acao === "resolver"
   const { data: existente, error: fetchErr } = await supabase
     .from("duvida_exercicio")
-    .select("id, resolvida")
+    .select("id, usuario_id, resolvida")
     .eq("id", duvidaId)
     .maybeSingle();
 
@@ -290,6 +291,12 @@ export async function POST(req: NextRequest) {
   }
   if (!existente) {
     return NextResponse.json({ error: "Dúvida não encontrada." }, { status: 404 });
+  }
+  if (existente.usuario_id !== user.id) {
+    return NextResponse.json(
+      { error: "Apenas o autor da dúvida pode alterar o status de resolução." },
+      { status: 403 }
+    );
   }
 
   const novoEstado =

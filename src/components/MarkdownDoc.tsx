@@ -27,7 +27,7 @@ function CodeSnippetBlock({ code }: { code: string }) {
   }
 
   return (
-    <div className="code-copy-wrap relative my-3 overflow-hidden rounded-xl border border-border bg-surface-muted/80 dark:bg-zinc-950">
+    <div className="code-copy-wrap relative my-3 overflow-hidden rounded-xl border border-border bg-surface-muted/80 dark:bg-background">
       <div className="absolute right-2.5 top-2.5 flex items-center gap-1.5">
         <span role="status" className="sr-only">
           {statusMsg}

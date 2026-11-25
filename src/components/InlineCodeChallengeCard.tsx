@@ -114,7 +114,7 @@ export function InlineCodeChallengeCard({
           {/* Code Block with Interactive Inline Slot */}
           {item.code && codeParts && (
             <div className="relative">
-              <pre className="overflow-x-auto rounded-xl border border-border bg-surface-muted/80 dark:bg-zinc-950 p-3.5 font-mono text-xs leading-relaxed text-foreground">
+              <pre className="overflow-x-auto rounded-xl border border-border bg-surface-muted/80 dark:bg-background p-3.5 font-mono text-xs leading-relaxed text-foreground">
                 <code>
                   {codeParts.hasBlank
                     ? codeParts.parts.map((part, i) => {

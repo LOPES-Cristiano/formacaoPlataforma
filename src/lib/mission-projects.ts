@@ -340,6 +340,22 @@ export const MISSION_PROJECTS: Record<TrackSlug, MissionProject> = {
     estimatedHours: 12,
     difficulty: "Avançado",
   },
+  "css-avancado": {
+    id: "capstone-css-avancado-showcase",
+    trackSlug: "css-avancado",
+    title: "Design System & Vitrine Interativa 100% CSS Moderno",
+    subtitle: "Cards 3D, shorthands multi-valor, Nesting nativo, :has(), @container e animações acessíveis",
+    scenario:
+      "Construa uma vitrine de componentes modernos (nível Linear/Vercel) usando apenas HTML e CSS avançado — sem frameworks CSS e sem JavaScript para estados visuais.",
+    requirements: [
+      "Usar CSS Nesting nativo (&), @layer e color-mix() para organizar tokens e temas.",
+      "Implementar pelo menos 1 interação com :has(input:checked), 1 card 3D Flip e 1 componente adaptativo com @container.",
+      "Aplicar sombras multi-camada, animação escalonada (--i) e proteção com prefers-reduced-motion.",
+    ],
+    deliverables: ["Repositório GitHub com HTML/CSS puro e link de preview (GitHub Pages ou Vercel)"],
+    estimatedHours: 6,
+    difficulty: "Intermediário",
+  },
   "react-nextjs": {
     id: "capstone-react-nextjs-admin",
     trackSlug: "react-nextjs",

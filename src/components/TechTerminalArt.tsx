@@ -28,7 +28,7 @@ export function TechTerminalArt() {
   return (
     <div
       aria-label="Demonstração interativa do terminal"
-      className="hidden xl:flex flex-col justify-between w-80 shrink-0 rounded-xl border border-border bg-surface-muted/80 dark:bg-zinc-950/90 p-4 font-mono text-[11px] leading-relaxed shadow-inner overflow-hidden"
+      className="hidden xl:flex flex-col justify-between w-80 shrink-0 rounded-xl border border-border bg-surface-muted/80 dark:bg-background/90 p-4 font-mono text-[11px] leading-relaxed shadow-inner overflow-hidden"
     >
       {/* Header & Pause Control (WCAG 2.2.2) */}
       <div className="flex items-center justify-between pb-2.5 mb-2 border-b border-border/70">

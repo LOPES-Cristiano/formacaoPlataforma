@@ -21,7 +21,7 @@ alter table public.perfil
 create table if not exists public.progresso_exercicio (
   id bigint generated always as identity primary key,
   usuario_id uuid references public.perfil(id) on delete cascade not null,
-  trilha_slug text not null check (trilha_slug in ('java', 'js', 'html-css', 'web', 'mysql', 'postgresql', 'oracle', 'linux-terminal', 'devops', 'seguranca', 'system-design')),
+  trilha_slug text not null check (trilha_slug in ('introducao', 'git-github', 'http-apis', 'spring-boot', 'react-nextjs', 'java', 'js', 'html-css', 'css-avancado', 'web', 'mysql', 'postgresql', 'oracle', 'linux-terminal', 'devops', 'seguranca', 'system-design')),
   exercicio_slug text not null check (length(trim(exercicio_slug)) > 0),
   situacao text not null default 'em_andamento' check (situacao in ('em_andamento', 'concluido')),
   quiz_aprovado boolean not null default false,
@@ -210,7 +210,7 @@ create table if not exists public.certificado (
   id uuid default gen_random_uuid() primary key,
   codigo text not null unique,
   usuario_id uuid references public.perfil(id) on delete cascade not null,
-  trilha_slug text not null check (trilha_slug in ('java', 'js', 'html-css', 'web', 'mysql', 'postgresql', 'oracle', 'linux-terminal', 'devops', 'seguranca', 'system-design')),
+  trilha_slug text not null check (trilha_slug in ('introducao', 'git-github', 'http-apis', 'spring-boot', 'react-nextjs', 'java', 'js', 'html-css', 'css-avancado', 'web', 'mysql', 'postgresql', 'oracle', 'linux-terminal', 'devops', 'seguranca', 'system-design')),
   nome_aluno text not null,
   nota_pct integer not null check (nota_pct >= 0 and nota_pct <= 100),
   acertos integer not null default 0,
@@ -220,25 +220,24 @@ create table if not exists public.certificado (
   unique (usuario_id, trilha_slug)
 );
 
+create index if not exists idx_certificado_codigo on public.certificado (codigo);
+create index if not exists idx_certificado_usuario on public.certificado (usuario_id);
+
 alter table public.certificado enable row level security;
 
 drop policy if exists "Certificados são públicos para verificação" on public.certificado;
 create policy "Certificados são públicos para verificação"
   on public.certificado for select using (true);
 
+-- Emissão e atualização de certificados ocorrem exclusivamente no servidor (service_role)
 drop policy if exists "Usuário emite próprio certificado" on public.certificado;
-create policy "Usuário emite próprio certificado"
-  on public.certificado for insert with check (auth.uid() = usuario_id);
-
 drop policy if exists "Usuário atualiza próprio certificado" on public.certificado;
-create policy "Usuário atualiza próprio certificado"
-  on public.certificado for update using (auth.uid() = usuario_id) with check (auth.uid() = usuario_id);
 
 -- 9. Projetos de Portfólio entregues por Missão
 create table if not exists public.projeto_entrega (
   id uuid default gen_random_uuid() primary key,
   usuario_id uuid references public.perfil(id) on delete cascade not null,
-  trilha_slug text not null check (trilha_slug in ('java', 'js', 'html-css', 'web', 'mysql', 'postgresql', 'oracle', 'linux-terminal', 'devops', 'seguranca', 'system-design')),
+  trilha_slug text not null check (trilha_slug in ('introducao', 'git-github', 'http-apis', 'spring-boot', 'react-nextjs', 'java', 'js', 'html-css', 'css-avancado', 'web', 'mysql', 'postgresql', 'oracle', 'linux-terminal', 'devops', 'seguranca', 'system-design')),
   missao_id text not null,
   titulo text not null,
   repo_url text not null,
@@ -247,6 +246,8 @@ create table if not exists public.projeto_entrega (
   data_entrega timestamptz not null default now(),
   unique (usuario_id, trilha_slug, missao_id)
 );
+
+create index if not exists idx_projeto_entrega_usuario on public.projeto_entrega (usuario_id);
 
 alter table public.projeto_entrega enable row level security;
 
@@ -262,11 +263,15 @@ drop policy if exists "Usuário atualiza próprio projeto" on public.projeto_ent
 create policy "Usuário atualiza próprio projeto"
   on public.projeto_entrega for update using (auth.uid() = usuario_id) with check (auth.uid() = usuario_id);
 
+drop policy if exists "Usuário remove próprio projeto" on public.projeto_entrega;
+create policy "Usuário remove próprio projeto"
+  on public.projeto_entrega for delete using (auth.uid() = usuario_id);
+
 -- 10. Dúvidas contextualizadas por exercício
 create table if not exists public.duvida_exercicio (
   id uuid default gen_random_uuid() primary key,
   usuario_id uuid references public.perfil(id) on delete cascade not null,
-  trilha_slug text not null check (trilha_slug in ('java', 'js', 'html-css', 'web', 'mysql', 'postgresql', 'oracle', 'linux-terminal', 'devops', 'seguranca', 'system-design')),
+  trilha_slug text not null check (trilha_slug in ('introducao', 'git-github', 'http-apis', 'spring-boot', 'react-nextjs', 'java', 'js', 'html-css', 'css-avancado', 'web', 'mysql', 'postgresql', 'oracle', 'linux-terminal', 'devops', 'seguranca', 'system-design')),
   exercicio_slug text not null check (length(trim(exercicio_slug)) > 0),
   autor_nome text not null,
   autor_avatar text,
@@ -277,6 +282,9 @@ create table if not exists public.duvida_exercicio (
   resolvida boolean not null default false,
   data_cadastro timestamptz not null default now()
 );
+
+create index if not exists idx_duvida_exercicio_ctx
+  on public.duvida_exercicio (trilha_slug, exercicio_slug, data_cadastro desc);
 
 alter table public.duvida_exercicio enable row level security;
 
@@ -289,5 +297,8 @@ create policy "Usuário autenticado cria dúvida"
   on public.duvida_exercicio for insert with check (auth.uid() = usuario_id);
 
 drop policy if exists "Usuário autenticado responde ou atualiza dúvida" on public.duvida_exercicio;
-create policy "Usuário autenticado responde ou atualiza dúvida"
-  on public.duvida_exercicio for update using (auth.uid() is not null);
+drop policy if exists "Autor atualiza própria dúvida" on public.duvida_exercicio;
+create policy "Autor atualiza própria dúvida"
+  on public.duvida_exercicio for update
+  using (auth.uid() = usuario_id)
+  with check (auth.uid() = usuario_id);

@@ -37,6 +37,7 @@ const TRACK_LABELS: Record<ChallengeTrack, string> = {
   java: "Java 25",
   js: "JavaScript",
   "html-css": "HTML & CSS",
+  "css-avancado": "CSS Avançado",
   web: "Web",
   mysql: "MySQL",
   postgresql: "PostgreSQL",
@@ -56,6 +57,7 @@ function normalizeTrackSlug(slug: string): ChallengeTrack | null {
   if (s === "react-nextjs" || s.includes("react") || s.includes("next")) return "react-nextjs";
   if (s === "java" || s.includes("java")) return "java";
   if (s === "js" || s.includes("javascript")) return "js";
+  if (s === "css-avancado" || s.includes("avancado")) return "css-avancado";
   if (s === "html-css" || s.includes("html") || s.includes("css")) return "html-css";
   if (s === "web" || s.includes("dom") || s.includes("browser")) return "web";
   if (s === "mysql") return "mysql";
@@ -355,7 +357,7 @@ export function SmartReviewWidget() {
               </div>
 
               {currentQuestion.code && (
-                <pre className="overflow-x-auto rounded-xl border border-border bg-surface-muted/80 dark:bg-zinc-950 p-3.5 font-mono text-xs leading-relaxed text-foreground">
+                <pre className="overflow-x-auto rounded-xl border border-border bg-surface-muted/80 dark:bg-background p-3.5 font-mono text-xs leading-relaxed text-foreground">
                   <code>
                     {BLANK_SPLIT_REGEX.test(currentQuestion.code)
                       ? currentQuestion.code.split(BLANK_SPLIT_REGEX).map((part, idx) => {

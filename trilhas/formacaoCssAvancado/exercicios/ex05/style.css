@@ -1,0 +1,14 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; min-height: 100vh; display: grid; place-items: center; }
+
+.profile-card {
+  width: 280px;
+  padding: 28px 24px;
+  border-radius: 18px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  text-align: center;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+
+  /* TODO: aninhe &:hover, .avatar, .nome, .cargo e .acao (com &:hover e &:active) aqui dentro */
+}

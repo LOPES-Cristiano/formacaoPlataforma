@@ -250,15 +250,15 @@ export function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-16 border-b border-header-border bg-header/90 text-header-foreground backdrop-blur-md transition-colors">
-        <div className="mx-auto flex h-full w-full items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-40 h-16 px-2 py-2 sm:px-4 text-header-foreground">
+        <div className="mx-auto flex h-full w-full max-w-[1480px] items-center justify-between gap-2 sm:gap-4 rounded-2xl border border-header-border/80 bg-header/75 px-3 sm:px-4 shadow-[0_8px_30px_-12px_rgba(0,0,0,0.25)] backdrop-blur-xl backdrop-saturate-150 transition-colors">
           {/* Brand + Desktop Nav */}
           <div className="flex min-w-0 items-center gap-2.5 lg:gap-6">
             <Link
               href="/"
               className="group flex min-w-0 items-center gap-2 font-semibold text-foreground hover:opacity-95 transition"
             >
-              <span className="tech-spring-hover flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand text-brand-foreground shadow-xs group-hover:scale-105 group-hover:-rotate-3">
+              <span className="tech-spring-hover flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-[color-mix(in_oklab,var(--brand)_55%,#7c3aed)] text-brand-foreground shadow-[0_4px_14px_-4px_var(--brand)] group-hover:scale-105 group-hover:-rotate-3">
                 <Code2 className="h-4 w-4" aria-hidden="true" />
               </span>
               <span className="truncate text-sm font-bold tracking-tight">Formação Dev</span>
@@ -286,7 +286,7 @@ export function Header() {
                       <motion.span
                         layoutId="header-active-nav"
                         transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                        className="absolute inset-0 rounded-lg border border-brand-border bg-brand-soft"
+                        className="absolute inset-0 rounded-xl border border-brand-border bg-brand-soft shadow-[0_0_18px_-6px_var(--brand)]"
                       />
                     )}
                     <Icon className="relative z-[1] h-3.5 w-3.5" aria-hidden="true" />

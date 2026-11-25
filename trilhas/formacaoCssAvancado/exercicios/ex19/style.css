@@ -1,0 +1,14 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, sans-serif; background: #0b1120; color: #f8fafc; padding: 40px 20px 120px; }
+.barra-leitura {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, #38bdf8, #a855f7);
+  transform-origin: left;
+  /* TODO: animation: crescer-barra linear both; animation-timeline: scroll(); */
+}
+.artigo { max-width: 520px; margin: 0 auto; display: grid; gap: 36px; }
+.bloco { min-height: 220px; padding: 28px; border-radius: 18px; background: #1e293b; border: 1px solid #334155; display: grid; place-items: center; font-weight: 700; }
+
+/* TODO: @keyframes crescer-barra e @keyframes revelar */

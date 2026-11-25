@@ -26,7 +26,7 @@ const COMPETENCY_AXES: Array<{ id: string; label: string; tracks: string[] }> = 
   { id: "ferramentas", label: "Git, HTTP & Terminal", tracks: ["git-github", "http-apis", "linux-terminal"] },
   { id: "dados", label: "Banco de Dados & SQL", tracks: ["postgresql", "mysql", "oracle"] },
   { id: "backend", label: "Especialização Backend", tracks: ["spring-boot"] },
-  { id: "frontend", label: "Especialização Frontend", tracks: ["html-css", "web", "react-nextjs"] },
+  { id: "frontend", label: "Especialização Frontend", tracks: ["html-css", "css-avancado", "web", "react-nextjs"] },
   { id: "engenharia", label: "Engenharia, DevOps & AppSec", tracks: ["devops", "seguranca", "system-design"] },
 ];
 

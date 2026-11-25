@@ -6,16 +6,22 @@ export type TicketType =
   | "Security"
   | "Testing";
 
+export type TicketPriority = "P0 Crítico" | "P1 Alta" | "P2 Média";
+
 export interface ProLabTicket {
   id: string;
   code: string;
   title: string;
   type: TicketType;
+  priority: TicketPriority;
+  estimatedMin: number;
+  fileName: string;
   language: "java" | "javascript";
   difficulty: "Básica" | "Intermediária" | "Avançada";
   xp: number;
   context: string;
   acceptanceCriteria: string[];
+  testCases: string[];
   starterCode: string;
   /** Código de teste anexado automaticamente para validar os critérios de aceite */
   testHarness: string;
@@ -24,6 +30,7 @@ export interface ProLabTicket {
 }
 
 export const PRO_LAB_STORAGE_KEY = "formacao_pro_lab_solved_v1";
+export const PRO_LAB_DRAFTS_STORAGE_KEY = "formacao_pro_lab_drafts_v1";
 
 export const PRO_LAB_TICKETS: ProLabTicket[] = [
   {
@@ -31,6 +38,9 @@ export const PRO_LAB_TICKETS: ProLabTicket[] = [
     code: "#0042",
     title: "Corrigir venda com estoque insuficiente",
     type: "Bugfix",
+    priority: "P0 Crítico",
+    estimatedMin: 10,
+    fileName: "EstoqueService.java",
     language: "java",
     difficulty: "Intermediária",
     xp: 250,
@@ -41,6 +51,11 @@ export const PRO_LAB_TICKETS: ProLabTicket[] = [
       "Impedir estoque negativo (inclusive em vendas concorrentes usando synchronized).",
       "Lançar IllegalStateException com mensagem clara quando saldo for insuficiente.",
       "Rejeitar quantidades <= 0 com IllegalArgumentException.",
+    ],
+    testCases: [
+      "realizarVenda(3) com saldo 5 → reduz saldo para 2",
+      "realizarVenda(4) com saldo 2 → lança IllegalStateException e mantém saldo 2",
+      "realizarVenda(0) → lança IllegalArgumentException",
     ],
     starterCode: `class EstoqueService {
     private int saldo;
@@ -95,6 +110,9 @@ public class Main {
     code: "#0043",
     title: "Corrigir desconto incorreto no valor limite (R$ 100)",
     type: "Bugfix",
+    priority: "P1 Alta",
+    estimatedMin: 5,
+    fileName: "checkoutDesconto.js",
     language: "javascript",
     difficulty: "Básica",
     xp: 120,
@@ -104,6 +122,11 @@ public class Main {
       "Conceder 10% de desconto em compras a partir de R$ 100,00 (valor >= 100).",
       "Não aplicar desconto para compras abaixo de R$ 100,00.",
       "Arredondar para 2 casas decimais.",
+    ],
+    testCases: [
+      "calcularTotalComDesconto(80) → retorna 80 (sem desconto)",
+      "calcularTotalComDesconto(100) → retorna 90 (10% aplicado no limite)",
+      "calcularTotalComDesconto(150) → retorna 135",
     ],
     starterCode: `function calcularTotalComDesconto(valor) {
   // BUG: usa > em vez de >=
@@ -126,6 +149,9 @@ console.log("LAB_TESTS_PASSED");
     code: "#0044",
     title: "Corrigir autorização insuficiente (IDOR / RBAC)",
     type: "Security",
+    priority: "P0 Crítico",
+    estimatedMin: 8,
+    fileName: "pedidoAuth.js",
     language: "javascript",
     difficulty: "Intermediária",
     xp: 220,
@@ -135,6 +161,12 @@ console.log("LAB_TESTS_PASSED");
       "Permitir acesso se o usuário for o dono do pedido (pedido.usuarioId === usuario.id).",
       "Permitir acesso se o usuário tiver role === 'ADMIN'.",
       "Negar acesso (retornar false) para todos os demais casos.",
+    ],
+    testCases: [
+      "Dono do pedido (u1) → retorna true",
+      "Usuário com role ADMIN → retorna true",
+      "Outro usuário comum (u2) → retorna false",
+      "Usuário nulo / anônimo → retorna false",
     ],
     starterCode: `function podeVisualizarPedido(usuario, pedido) {
   // FALHA DE SEGURANÇA: libera qualquer usuário logado!
@@ -156,6 +188,9 @@ console.log("LAB_TESTS_PASSED");
     code: "#0045",
     title: "Otimizar busca de duplicados de O(n²) para O(n)",
     type: "Performance",
+    priority: "P1 Alta",
+    estimatedMin: 10,
+    fileName: "conciliacaoPedidos.js",
     language: "javascript",
     difficulty: "Intermediária",
     xp: 200,
@@ -164,6 +199,10 @@ console.log("LAB_TESTS_PASSED");
     acceptanceCriteria: [
       "Retornar array com os IDs duplicados (sem repetir o mesmo ID na saída).",
       "Executar em menos de 100ms para 20.000 itens usando Set.",
+    ],
+    testCases: [
+      "encontrarDuplicados([1, 2, 3, 2, 4, 1, 2]) → retorna [1, 2]",
+      "Lote de 20.000 itens → retorna 10.000 duplicados em < 250ms",
     ],
     starterCode: `function encontrarDuplicados(ids) {
   const vistos = new Set();
@@ -190,6 +229,9 @@ console.log("LAB_TESTS_PASSED");
     code: "#0046",
     title: "Implementar Feature: Cadastro de Fornecedor com Validação de CNPJ",
     type: "Feature",
+    priority: "P2 Média",
+    estimatedMin: 8,
+    fileName: "fornecedorService.js",
     language: "javascript",
     difficulty: "Básica",
     xp: 160,
@@ -199,6 +241,10 @@ console.log("LAB_TESTS_PASSED");
       "Remover caracteres não numéricos do CNPJ.",
       "Lançar erro se o CNPJ limpo não tiver 14 dígitos.",
       "Retornar objeto `{ nome, cnpjLimpo }` com nome sem espaços extras nas pontas.",
+    ],
+    testCases: [
+      "cadastrarFornecedor('  Tech Parts Ltda  ', '12.345.678/0001-99') → normaliza nome e CNPJ",
+      "cadastrarFornecedor('X', '12345') → lança Error de CNPJ inválido",
     ],
     starterCode: `function cadastrarFornecedor(nome, cnpj) {
   // TODO: limpe o cnpj, valide 14 dígitos e retorne { nome: nome.trim(), cnpjLimpo }

@@ -125,9 +125,9 @@ export function TechBentoSection() {
       className="grid gap-4 lg:grid-cols-12"
     >
       {/* Left (7 cols): Dark Interactive IDE Runtime Switcher */}
-      <div className="lg:col-span-7 flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 text-zinc-100 shadow-[var(--shadow-card)]">
+      <div className="lg:col-span-7 flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-800 dark:border-border bg-zinc-950 dark:bg-background text-zinc-100 shadow-[var(--shadow-card)]">
         {/* IDE Top Bar with Sliding Runtime Tabs */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/90 bg-zinc-900/70 px-4 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/90 dark:border-border bg-zinc-900/70 dark:bg-surface-muted/70 px-4 py-2.5">
           <div className="flex items-center gap-1" role="tablist" aria-label="Runtimes disponíveis">
             {RUNTIME_DEMOS.map((demo) => {
               const selected = demo.id === activeDemo.id;
@@ -146,7 +146,7 @@ export function TechBentoSection() {
                     <motion.span
                       layoutId="bento-runtime-tab"
                       transition={{ type: "spring", stiffness: 440, damping: 32 }}
-                      className="absolute inset-0 rounded-lg bg-zinc-800 border border-zinc-700/80"
+                      className="absolute inset-0 rounded-lg bg-zinc-800 dark:bg-surface-hover border border-zinc-700/80 dark:border-border-strong"
                     />
                   )}
                   <span className="relative z-[1]">{demo.label}</span>
@@ -195,7 +195,7 @@ export function TechBentoSection() {
               </div>
 
               {/* Execution Output Strip */}
-              <div className="rounded-xl border border-zinc-800 bg-zinc-900/80 px-3.5 py-2.5">
+              <div className="rounded-xl border border-zinc-800 dark:border-border bg-zinc-900/80 dark:bg-surface-muted/80 px-3.5 py-2.5">
                 <div className="mb-1 flex items-center justify-between text-[10px] text-zinc-500">
                   <span className="inline-flex items-center gap-1.5 text-emerald-400">
                     <Play className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
@@ -212,7 +212,7 @@ export function TechBentoSection() {
         </div>
 
         {/* IDE Bottom Action Strip */}
-        <div className="flex items-center justify-between gap-3 border-t border-zinc-800/90 bg-zinc-900/40 px-5 py-2.5 text-xs">
+        <div className="flex items-center justify-between gap-3 border-t border-zinc-800/90 dark:border-border bg-zinc-900/40 dark:bg-surface-muted/40 px-5 py-2.5 text-xs">
           <span className="text-zinc-400">
             Execução direta no navegador, sem instalar nada.
           </span>

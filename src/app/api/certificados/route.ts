@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import {
   EXAM_MIN_PASS_PCT,
   TRACK_HOURS,
+  buildProficiencyExam,
   generateCertificateCode,
   isValidTrackSlug,
   type CertificateRecord,
@@ -73,9 +74,7 @@ export async function GET(req: NextRequest) {
 
 interface CreateCertificateBody {
   trilha_slug?: string;
-  nota_pct?: number;
-  acertos?: number;
-  total_questoes?: number;
+  respostas?: Record<string, number>;
   nome_aluno?: string;
 }
 
@@ -98,38 +97,30 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const notaPct =
-    typeof body.nota_pct === "number" && Number.isFinite(body.nota_pct)
-      ? Math.round(body.nota_pct)
-      : NaN;
-
-  if (Number.isNaN(notaPct) || notaPct < EXAM_MIN_PASS_PCT || notaPct > 100) {
+  if (!body.respostas || typeof body.respostas !== "object" || Array.isArray(body.respostas)) {
     return NextResponse.json(
-      {
-        error: `nota_pct deve ser um número entre ${EXAM_MIN_PASS_PCT} e 100.`,
-      },
+      { error: "O mapa de respostas da prova é obrigatório para emissão do certificado." },
       { status: 400 }
     );
   }
 
-  const totalQuestoes =
-    typeof body.total_questoes === "number" && Number.isFinite(body.total_questoes)
-      ? Math.round(body.total_questoes)
-      : NaN;
-  const acertos =
-    typeof body.acertos === "number" && Number.isFinite(body.acertos)
-      ? Math.round(body.acertos)
-      : NaN;
+  // Correção autoritativa no servidor (ignora qualquer nota enviada pelo cliente)
+  const examQuestions = buildProficiencyExam(trilhaSlug, 10);
+  const totalQuestoes = examQuestions.length;
+  const acertos = examQuestions.reduce((acc, q) => {
+    const marked = body.respostas?.[q.id];
+    return typeof marked === "number" && marked === q.correctIndex ? acc + 1 : acc;
+  }, 0);
+  const notaPct = totalQuestoes > 0 ? Math.round((acertos / totalQuestoes) * 100) : 0;
 
-  if (
-    Number.isNaN(totalQuestoes) ||
-    totalQuestoes <= 0 ||
-    Number.isNaN(acertos) ||
-    acertos < 0 ||
-    acertos > totalQuestoes
-  ) {
+  if (notaPct < EXAM_MIN_PASS_PCT) {
     return NextResponse.json(
-      { error: "acertos e total_questoes inválidos." },
+      {
+        error: `Nota insuficiente (${notaPct}%). É necessário atingir pelo menos ${EXAM_MIN_PASS_PCT}% para emitir o certificado.`,
+        nota_pct: notaPct,
+        acertos,
+        total_questoes: totalQuestoes,
+      },
       { status: 400 }
     );
   }
@@ -203,7 +194,8 @@ export async function POST(req: NextRequest) {
       { onConflict: "id", ignoreDuplicates: true }
     );
 
-    const { data, error } = await supabase
+    const writeClient = adminSupabase ?? supabase;
+    const { data, error } = await writeClient
       .from("certificado")
       .upsert(
         {

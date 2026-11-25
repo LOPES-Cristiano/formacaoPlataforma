@@ -24,6 +24,7 @@ export type TrackSlug =
   | "java"
   | "js"
   | "html-css"
+  | "css-avancado"
   | "web"
   | "linux-terminal"
   | "devops"
@@ -154,6 +155,16 @@ export const TRACKS: TrackMeta[] = [
     folder: "formacaoHtmlCss",
     exercisesDir: "exercicios",
     badge: "30 exercícios",
+  },
+  {
+    slug: "css-avancado",
+    title: "CSS Avançado, UI & Animações",
+    description: "Shorthands multi-valor (margin, border-radius, box-shadow), CSS Nesting, :has(), transformações 3D, @keyframes, Scroll Animations e Container Queries.",
+    language: "html",
+    folder: "formacaoCssAvancado",
+    exercisesDir: "exercicios",
+    badge: "24 exercícios",
+    prerequisites: ["html-css"],
   },
   {
     slug: "web",

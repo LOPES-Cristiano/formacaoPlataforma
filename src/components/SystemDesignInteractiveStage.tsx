@@ -756,8 +756,8 @@ export function SystemDesignInteractiveStage({
 
               {/* Callout IDEIA-CHAVE */}
               {step.keyIdea && (
-                <div className="rounded-xl border border-violet-500/30 bg-violet-500/10 p-3.5 space-y-1">
-                  <p className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-violet-700 dark:text-violet-300">
+                <div className="rounded-xl border border-brand-border bg-brand-soft p-3.5 space-y-1">
+                  <p className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-brand-soft-foreground">
                     <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                     Ideia-Chave
                   </p>

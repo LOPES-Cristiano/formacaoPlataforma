@@ -652,89 +652,50 @@ export function TrackExerciseList({
                         : track.title;
 
                       return (
-                        <div className="space-y-2.5">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setOpenSlidesTopicId(slidesExpanded ? null : topic.id)
-                            }
-                            aria-expanded={slidesExpanded}
-                            className={`w-full text-left group flex items-center justify-between gap-3 rounded-xl border px-3.5 sm:px-4 py-3 transition-all duration-150 cursor-pointer ${
-                              slidesExpanded
-                                ? "border-brand bg-brand-soft/45 shadow-2xs"
-                                : slidesSeen
-                                ? "border-success-border/70 bg-success-soft/20 hover:border-success"
-                                : "border-brand-border/60 bg-brand-soft/25 hover:border-brand hover:bg-brand-soft/40"
-                            }`}
-                          >
-                            <div className="flex flex-1 items-start sm:items-center gap-3 min-w-0">
-                              <span
-                                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border mt-0.5 sm:mt-0 ${
-                                  slidesSeen
-                                    ? "bg-success-soft text-success border-success-border/60"
-                                    : "bg-brand-soft text-brand border-brand-border/60"
-                                }`}
-                              >
-                                <Presentation className="h-4 w-4" aria-hidden="true" />
-                              </span>
-                              <div className="min-w-0 space-y-0.5">
-                                <p className="text-[11px] font-bold uppercase tracking-wider text-brand">
-                                  Passo 0 · Apresentação Interativa (~2 min)
-                                </p>
-                                <p className="truncate text-sm font-semibold text-foreground group-hover:text-brand transition-colors">
-                                  Introdução: {topic.title}
-                                </p>
-                                <p className="line-clamp-1 text-xs text-muted-foreground">
-                                  Fluxo animado ao vivo, conceitos-chave e micro-check aqui dentro do módulo
-                                </p>
-                              </div>
+                        <Link
+                          href={`/trilha/${track.slug}/modulo/${topic.id}`}
+                          className={`w-full text-left group flex items-center justify-between gap-3 rounded-xl border px-3.5 sm:px-4 py-3 transition-all duration-150 ${
+                            slidesSeen
+                              ? "border-success-border/70 bg-success-soft/20 hover:border-success"
+                              : "border-brand-border/60 bg-brand-soft/25 hover:border-brand hover:bg-brand-soft/40"
+                          }`}
+                        >
+                          <div className="flex flex-1 items-start sm:items-center gap-3 min-w-0">
+                            <span
+                              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border mt-0.5 sm:mt-0 ${
+                                slidesSeen
+                                  ? "bg-success-soft text-success border-success-border/60"
+                                  : "bg-brand-soft text-brand border-brand-border/60"
+                              }`}
+                            >
+                              <GraduationCap className="h-4 w-4" aria-hidden="true" />
+                            </span>
+                            <div className="min-w-0 space-y-0.5">
+                              <p className="text-[11px] font-bold uppercase tracking-wider text-brand">
+                                Aula Introdutória em Cards · Passo 0
+                              </p>
+                              <p className="truncate text-sm font-semibold text-foreground group-hover:text-brand transition-colors">
+                                Introdução: {topic.title}
+                              </p>
+                              <p className="line-clamp-1 text-xs text-muted-foreground">
+                                Leitura guiada em cards, animações interativas e micro-check antes dos exercícios
+                              </p>
                             </div>
+                          </div>
 
-                            <div className="flex shrink-0 items-center gap-2">
-                              {slidesSeen ? (
-                                <Badge variant="success" className="px-2.5 py-0.5 text-[11px]">
-                                  Visto ✓
-                                </Badge>
-                              ) : (
-                                <Badge variant="primary" className="px-2.5 py-0.5 text-[11px]">
-                                  {slidesExpanded ? "Aberto" : "Abrir aqui"}
-                                </Badge>
-                              )}
-                              <ChevronDown
-                                className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ${
-                                  slidesExpanded ? "rotate-180 text-brand" : ""
-                                }`}
-                              />
-                            </div>
-                          </button>
-
-                          <AnimatePresence initial={false}>
-                            {slidesExpanded && deck && (
-                              <motion.div
-                                key={`embedded-slides-${topic.id}`}
-                                initial={{ opacity: 0, y: -8 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -8 }}
-                                transition={{ duration: 0.22, ease: "easeOut" }}
-                              >
-                                <ModuleSlidesPlayer
-                                  track={track}
-                                  deck={deck}
-                                  firstExerciseHref={firstExHref}
-                                  firstExerciseLabel={firstExLabel}
-                                  embedded
-                                  onClose={() => setOpenSlidesTopicId(null)}
-                                  onCompleted={() =>
-                                    setCompletedSlides((prev) => ({
-                                      ...prev,
-                                      [`${track.slug}:${topic.id}`]: new Date().toISOString(),
-                                    }))
-                                  }
-                                />
-                              </motion.div>
+                          <div className="flex shrink-0 items-center gap-2">
+                            {slidesSeen ? (
+                              <Badge variant="success" className="px-2.5 py-0.5 text-[11px]">
+                                Concluída ✓
+                              </Badge>
+                            ) : (
+                              <Badge variant="primary" className="px-2.5 py-0.5 text-[11px]">
+                                Abrir aula
+                              </Badge>
                             )}
-                          </AnimatePresence>
-                        </div>
+                            <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-brand transition-colors" />
+                          </div>
+                        </Link>
                       );
                     })()}
 

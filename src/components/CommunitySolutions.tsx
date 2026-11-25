@@ -144,7 +144,7 @@ export function CommunitySolutions({
                           )}
                         </button>
                       </div>
-                      <pre className="max-h-56 overflow-auto rounded-lg border border-border bg-surface-muted/70 dark:bg-zinc-950 p-3 font-mono text-xs text-foreground">
+                      <pre className="max-h-56 overflow-auto rounded-lg border border-border bg-surface-muted/70 dark:bg-background p-3 font-mono text-xs text-foreground">
                         <code>{s.codigo_enviado}</code>
                       </pre>
                     </div>

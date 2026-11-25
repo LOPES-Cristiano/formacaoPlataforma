@@ -49,6 +49,7 @@ export default function ColaDevPage() {
               { value: "java", label: "Java 25" },
               { value: "js", label: "JavaScript" },
               { value: "html-css", label: "HTML & CSS" },
+              { value: "css-avancado", label: "CSS Avançado" },
               { value: "web", label: "Web & DOM" },
               { value: "linux-terminal", label: "Linux & Bash" },
               { value: "devops", label: "DevOps" },
@@ -95,19 +96,25 @@ export default function ColaDevPage() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <Badge variant="primary" className="px-2.5 py-0.5 text-[11px] uppercase">
-                    {item.track === "java"
-                      ? "Java 25"
-                      : item.track === "js"
-                        ? "JavaScript"
-                        : item.track === "html-css"
-                          ? "HTML & CSS"
-                          : item.track === "web"
-                            ? "Web DOM"
-                            : item.track === "linux-terminal"
-                              ? "Linux & Bash"
-                              : item.track === "devops"
-                                ? "DevOps"
-                                : "Segurança"}
+                    {({
+                      introducao: "Etapa 0",
+                      "git-github": "Git & GitHub",
+                      "http-apis": "HTTP & APIs",
+                      "spring-boot": "Spring Boot",
+                      "react-nextjs": "React & Next.js",
+                      java: "Java 25",
+                      js: "JavaScript",
+                      "html-css": "HTML & CSS",
+                      "css-avancado": "CSS Avançado",
+                      web: "Web DOM",
+                      mysql: "MySQL",
+                      postgresql: "PostgreSQL",
+                      oracle: "Oracle SQL",
+                      "linux-terminal": "Linux & Bash",
+                      devops: "DevOps",
+                      seguranca: "Segurança",
+                      "system-design": "System Design",
+                    }[item.track] ?? item.track)}
                   </Badge>
                   <Badge variant="neutral" className="px-2 py-0.5 text-[11px]">
                     {item.category}

@@ -16,6 +16,7 @@ export const TRACK_TOTALS: Record<string, number> = {
   java: 60,
   js: 60,
   "html-css": 30,
+  "css-avancado": 24,
   web: 35,
   mysql: 50,
   postgresql: 50,
@@ -111,10 +112,12 @@ export const LEVELS: {
   badgeVariant: LevelInfo["badgeVariant"];
 }[] = [
   { level: 1, title: "Iniciante", minXp: 0, badgeVariant: "neutral" },
-  { level: 2, title: "Dev Júnior", minXp: 100, badgeVariant: "info" },
-  { level: 3, title: "Dev Pleno", minXp: 300, badgeVariant: "primary" },
-  { level: 4, title: "Dev Sênior", minXp: 700, badgeVariant: "success" },
-  { level: 5, title: "Especialista", minXp: 1500, badgeVariant: "warning" },
+  { level: 2, title: "Dev Júnior", minXp: 150, badgeVariant: "info" },
+  { level: 3, title: "Dev Pleno", minXp: 450, badgeVariant: "primary" },
+  { level: 4, title: "Dev Sênior", minXp: 1000, badgeVariant: "success" },
+  { level: 5, title: "Especialista", minXp: 2000, badgeVariant: "warning" },
+  { level: 6, title: "Staff Engineer", minXp: 3500, badgeVariant: "primary" },
+  { level: 7, title: "Principal Engineer", minXp: 6000, badgeVariant: "warning" },
 ];
 
 export function getLevelInfo(xp: number): LevelInfo {
@@ -213,7 +216,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   {
     id: "quatro-trilhas",
     title: "Poliglota Dev",
-    description: "Concluiu exercícios nas 4 trilhas (Java, JS, HTML/CSS e Web).",
+    description: "Concluiu exercícios em pelo menos 4 trilhas diferentes.",
     xpBonus: 150,
     iconName: "Globe",
     check: (s) => s.tracksStartedCount >= 4,

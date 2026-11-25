@@ -198,9 +198,7 @@ export default function TrackProficiencyExamPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           trilha_slug: track.slug as TrackSlug,
-          nota_pct: notaPct,
-          acertos,
-          total_questoes: total,
+          respostas: answers,
           nome_aluno: finalName,
         }),
       });

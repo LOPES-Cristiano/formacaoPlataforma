@@ -1,0 +1,23 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; padding: 24px; }
+.stage { max-width: 680px; margin: 0 auto; }
+.card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; max-width: 520px; }
+.card h2 { font-size: 1rem; margin-bottom: 6px; color: #38bdf8; }
+.card p { font-size: 0.9rem; color: #cbd5e1; }
+
+.card-1 {
+  /* TODO: aplique padding com 2 valores e margin com 3 valores */
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.card-2 {
+  /* TODO: aplique margin e padding com 4 valores distintos (topo direita baixo esquerda) */
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.card-3 {
+  /* TODO: aplique padding-block, padding-inline e margin-inline: auto */
+  padding: 12px;
+}

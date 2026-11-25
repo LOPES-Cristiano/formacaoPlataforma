@@ -219,7 +219,7 @@ export default function ComunidadePage() {
                   </div>
                 </div>
 
-                <pre className="max-h-56 overflow-auto rounded-lg border border-border bg-surface-muted/70 dark:bg-zinc-950 p-3 font-mono text-xs leading-relaxed text-foreground">
+                <pre className="max-h-56 overflow-auto rounded-lg border border-border bg-surface-muted/70 dark:bg-background p-3 font-mono text-xs leading-relaxed text-foreground">
                   <code>{displayCode}</code>
                 </pre>
               </Card>

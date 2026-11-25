@@ -6,9 +6,9 @@ import {
   TRACKS,
   TRACK_TOPICS,
 } from "@/lib/tracks";
-import { getModuleSlideDeck } from "@/lib/module-slides";
+import { getModuleLesson } from "@/lib/module-lessons";
 import { buildPageMetadata } from "@/lib/seo";
-import { ModuleSlidesPlayer } from "@/components/ModuleSlidesPlayer";
+import { ModuleLessonReader } from "@/components/ModuleLessonReader";
 
 export function generateStaticParams() {
   return TRACKS.flatMap((track) =>
@@ -30,30 +30,30 @@ export async function generateMetadata({
   if (!track) {
     return buildPageMetadata({
       title: "Módulo não encontrado",
-      description: "A introdução do módulo solicitada não foi encontrada.",
+      description: "A aula introdutória do módulo solicitado não foi encontrada.",
       path: `/trilha/${slug}/modulo/${topicId}`,
       noIndex: true,
     });
   }
 
-  const deck = getModuleSlideDeck(track.slug, topicId);
-  if (!deck) {
+  const lesson = getModuleLesson(track.slug, topicId);
+  if (!lesson) {
     return buildPageMetadata({
       title: "Módulo não encontrado",
-      description: "A introdução do módulo solicitada não foi encontrada.",
+      description: "A aula introdutória do módulo solicitado não foi encontrada.",
       path: `/trilha/${track.slug}/modulo/${topicId}`,
       noIndex: true,
     });
   }
 
   return buildPageMetadata({
-    title: `${deck.title} — Slides (${track.title})`,
-    description: `${deck.subtitle}. Introdução rápida em 5 slides antes dos exercícios de ${track.title}.`,
-    path: `/trilha/${track.slug}/modulo/${deck.topicId}`,
+    title: `${lesson.title} — Aula em Cards (${track.title})`,
+    description: `${lesson.subtitle}. Aula interativa em cards com visualizações animadas antes dos exercícios de ${track.title}.`,
+    path: `/trilha/${track.slug}/modulo/${lesson.topicId}`,
   });
 }
 
-export default async function ModuleSlidesPage({
+export default async function ModuleLessonPage({
   params,
 }: {
   params: Promise<{ slug: string; topicId: string }>;
@@ -66,8 +66,8 @@ export default async function ModuleSlidesPage({
   const topic = topics.find((t) => t.id === topicId);
   if (!topic) notFound();
 
-  const deck = getModuleSlideDeck(track.slug, topic.id);
-  if (!deck) notFound();
+  const lesson = getModuleLesson(track.slug, topic.id);
+  if (!lesson) notFound();
 
   const exercises = getTrackExercises(track.slug);
   const moduleExercises = exercises.filter((ex) => ex.topic.id === topic.id);
@@ -82,12 +82,13 @@ export default async function ModuleSlidesPage({
     : track.title;
 
   return (
-    <ModuleSlidesPlayer
+    <ModuleLessonReader
       track={track}
-      deck={deck}
+      lesson={lesson}
+      allTopics={topics}
+      moduleExercises={moduleExercises}
       firstExerciseHref={firstExerciseHref}
       firstExerciseLabel={firstExerciseLabel}
-      moduleExercises={moduleExercises}
     />
   );
 }

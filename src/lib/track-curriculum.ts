@@ -149,6 +149,56 @@ export const TRACK_TOPICS: Record<TrackSlug, TrackTopic[]> = {
       to: 60,
     },
   ],
+  "css-avancado": [
+    {
+      id: "shorthands-compostas",
+      order: 1,
+      title: "Shorthands & Propriedades Compostas",
+      subtitle: "margin/padding (1 a 4 valores + lógicas), border-radius elíptico, box-shadow em camadas e múltiplos backgrounds",
+      from: 1,
+      to: 4,
+    },
+    {
+      id: "nesting-seletores-cascata",
+      order: 2,
+      title: "CSS Nesting Nativo, Seletores Modernos & Cascata",
+      subtitle: "Aninhamento nativo (&), :has(), :is(), pseudo-elementos criativos, @layer e color-mix()",
+      from: 5,
+      to: 8,
+    },
+    {
+      id: "transformacoes-3d-recortes",
+      order: 3,
+      title: "Transformações 2D, 3D & Recortes",
+      subtitle: "transform-origin, Card 3D Flip (preserve-3d), profundidade translateZ, clip-path e mask-image",
+      from: 9,
+      to: 12,
+    },
+    {
+      id: "transicoes-microinteracoes",
+      order: 4,
+      title: "Transições, Curvas de Tempo & Microinterações",
+      subtitle: "cubic-bezier, steps(), performance na GPU, Switch/Floating Label e acordeão 0fr → 1fr",
+      from: 13,
+      to: 16,
+    },
+    {
+      id: "animacoes-keyframes-scroll",
+      order: 5,
+      title: "Animações Avançadas com @keyframes & Scroll",
+      subtitle: "Shorthand animation completa, stagger com --i, Scroll-Driven Animations e prefers-reduced-motion",
+      from: 17,
+      to: 20,
+    },
+    {
+      id: "responsividade-moderna-projetos",
+      order: 6,
+      title: "Responsividade Moderna & Projetos de UI",
+      subtitle: "Container Queries (@container), clamp(), borda iluminada com @property e vitrine final",
+      from: 21,
+      to: 24,
+    },
+  ],
   "html-css": [
     {
       id: "primeiros-passos",
@@ -1310,6 +1360,20 @@ export const TRACK_OVERVIEWS: Record<TrackSlug, TrackOverview> = {
     ],
     realWorldSummary:
       "Essencial para atuar tanto no Frontend (React, Next.js) quanto no Backend (Node.js, APIs REST e automações).",
+  },
+  "css-avancado": {
+    level: "Intermediário / Avançado",
+    prerequisites: "Fundamentos de HTML5 & CSS3 (Box Model, Flexbox e Grid)",
+    headline: "Domine shorthands multi-valor, CSS Nesting nativo, :has(), sombras realistas, 3D, animações 60fps e Container Queries.",
+    learnings: [
+      "Leitura e escrita fluente de shorthands multi-valor (margin, padding, border-radius elíptico, box-shadow em camadas e animation)",
+      "CSS Nesting nativo (&), :has(), @layer e color-mix() para Design Systems modernos",
+      "Transformações 2D/3D (perspective, preserve-3d, translateZ), clip-path e mask-image",
+      "Microinterações 60fps na GPU, curvas cubic-bezier/steps(), Stagger Animations e Scroll-Driven Animations",
+      "Container Queries (@container), escala fluida com clamp() e acessibilidade com prefers-reduced-motion",
+    ],
+    realWorldSummary:
+      "Você será capaz de criar interfaces com acabamento de produto moderno (nível Linear/Vercel/Stripe) usando CSS puro, performático e acessível.",
   },
   "html-css": {
     level: "Iniciante",

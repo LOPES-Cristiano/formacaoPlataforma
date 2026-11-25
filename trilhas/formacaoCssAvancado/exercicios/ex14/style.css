@@ -1,0 +1,21 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; min-height: 100vh; display: grid; place-items: center; }
+
+.item {
+  width: 300px;
+  padding: 28px;
+  border-radius: 18px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  /* TODO: transition múltipla para transform, border-color e box-shadow */
+}
+.item:hover {
+  /* TODO: translateY(-8px) scale(1.02), borda #38bdf8 e sombra */
+}
+.legenda {
+  margin-top: 10px;
+  color: #94a3b8;
+  font-size: 0.9rem;
+  /* TODO: opacity: 0; transform: translateY(8px); transition com delay */
+}
+/* TODO: .item:hover .legenda { opacity: 1; transform: translateY(0); } */

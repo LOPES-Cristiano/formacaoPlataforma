@@ -22,10 +22,10 @@ export const CAREER_PATHS: CareerPath[] = [
   {
     id: "todas",
     title: "Todas as Trilhas",
-    subtitle: "Explore livremente todas as 16 tecnologias e etapas da formação completa.",
+    subtitle: "Explore livremente todas as 17 tecnologias e etapas da formação completa.",
     targetRole: "Formação Completa",
-    estimatedHours: 348,
-    badge: "16 trilhas",
+    estimatedHours: 368,
+    badge: "17 trilhas",
     trackSlugs: [
       "introducao",
       "git-github",
@@ -33,6 +33,7 @@ export const CAREER_PATHS: CareerPath[] = [
       "java",
       "js",
       "html-css",
+      "css-avancado",
       "web",
       "postgresql",
       "mysql",
@@ -51,11 +52,12 @@ export const CAREER_PATHS: CareerPath[] = [
     subtitle:
       "Da Etapa 0 ao Full-Stack profissional: Git, HTTP/APIs, React & Next.js, Java & Spring Boot, PostgreSQL (núcleo SQL), DevOps e System Design.",
     targetRole: "Engenheiro Full-Stack Jr/Pleno",
-    estimatedHours: 240,
+    estimatedHours: 260,
     badge: "Mais popular",
     trackSlugs: [
       "introducao",
       "html-css",
+      "css-avancado",
       "js",
       "web",
       "git-github",
@@ -74,9 +76,9 @@ export const CAREER_PATHS: CareerPath[] = [
     subtitle:
       "Domine HTML5, CSS3, JavaScript, Git, consumo de APIs REST e especialização em TypeScript, React & Next.js.",
     targetRole: "Dev Front-End",
-    estimatedHours: 115,
-    badge: "6 trilhas",
-    trackSlugs: ["html-css", "js", "web", "git-github", "http-apis", "react-nextjs"],
+    estimatedHours: 135,
+    badge: "7 trilhas",
+    trackSlugs: ["html-css", "css-avancado", "js", "web", "git-github", "http-apis", "react-nextjs"],
   },
   {
     id: "back-end",
