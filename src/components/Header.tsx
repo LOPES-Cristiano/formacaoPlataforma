@@ -258,7 +258,7 @@ export function Header() {
               href="/"
               className="group flex min-w-0 items-center gap-2 font-semibold text-foreground hover:opacity-95 transition"
             >
-              <span className="tech-spring-hover flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-[color-mix(in_oklab,var(--brand)_55%,#7c3aed)] text-brand-foreground shadow-[0_4px_14px_-4px_var(--brand)] group-hover:scale-105 group-hover:-rotate-3">
+              <span className="tech-spring-hover flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-[color-mix(in_oklab,var(--brand)_55%,#0ea5e9)] text-brand-foreground shadow-[0_4px_14px_-4px_var(--brand)] group-hover:scale-105 group-hover:-rotate-3">
                 <Code2 className="h-4 w-4" aria-hidden="true" />
               </span>
               <span className="truncate text-sm font-bold tracking-tight">Formação Dev</span>
