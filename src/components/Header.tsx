@@ -328,7 +328,7 @@ export function Header() {
             {/* Desktop User / Login */}
             <div className="hidden md:flex items-center gap-2 pl-1">
               {loading ? (
-                <div className="h-8 w-24 animate-pulse rounded-lg bg-surface-muted" />
+                <div className="h-8 w-[84px] animate-pulse rounded-lg bg-surface-muted" />
               ) : isAuthenticated && perfil ? (
                 <div className="flex items-center gap-2">
                   <Link
