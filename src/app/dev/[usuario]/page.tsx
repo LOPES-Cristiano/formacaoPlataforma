@@ -536,7 +536,7 @@ export default function DevPortfolioPage() {
       <section>
         <ActivityHeatmap
           dailyCounts={streak.dailyCounts}
-          title="Mapa de Atividade de Estudos (13 semanas)"
+          title="Atividade de estudos (últimos 12 meses)"
         />
       </section>
 
