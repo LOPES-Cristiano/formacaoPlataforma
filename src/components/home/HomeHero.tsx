@@ -94,7 +94,7 @@ export function HomeHero({
       <div className="relative lg:col-span-6">
         <div
           aria-hidden="true"
-          className="absolute -inset-6 -z-10 rounded-[3rem] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--brand)_28%,transparent),transparent)] blur-2xl"
+          className="absolute inset-0 -z-10 rounded-[3rem] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--brand)_28%,transparent),transparent)] blur-2xl sm:-inset-6"
         />
 
         <div className="gb overflow-hidden rounded-2xl border border-border bg-card/90 shadow-[var(--shadow-floating)] backdrop-blur">
