@@ -24,7 +24,6 @@ import {
   XCircle,
 } from "lucide-react";
 import {
-  Badge,
   Button,
   Drawer,
   Progress,
@@ -40,6 +39,7 @@ import {
   type TicketPriority,
   type TicketType,
 } from "@/lib/pro-lab-tickets";
+import { Pill } from "@/components/tech/Pill";
 
 const TYPE_VARIANTS: Record<
   TicketType,
@@ -311,9 +311,9 @@ export function ProLabClient() {
             <span className="font-mono text-sm font-extrabold text-brand">
               {ticket.code}
             </span>
-            <Badge variant={TYPE_VARIANTS[ticket.type]} className="text-[11px]">
+            <Pill variant={TYPE_VARIANTS[ticket.type]} className="text-[11px]">
               {ticket.type}
-            </Badge>
+            </Pill>
             <span
               className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-bold ${PRIORITY_STYLES[ticket.priority]}`}
             >
@@ -322,10 +322,10 @@ export function ProLabClient() {
           </div>
 
           {isSolved ? (
-            <Badge variant="success" className="inline-flex items-center gap-1 text-[11px]">
+            <Pill variant="success" className="inline-flex items-center gap-1 text-[11px]">
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               Aprovado
-            </Badge>
+            </Pill>
           ) : (
             <span className="inline-flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
@@ -339,9 +339,9 @@ export function ProLabClient() {
         </h2>
 
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <Badge variant="neutral" className="text-[10px] font-mono">
+          <Pill variant="neutral" className="text-[10px] font-mono">
             {ticket.language.toUpperCase()}
-          </Badge>
+          </Pill>
           <span>•</span>
           <span>{ticket.difficulty}</span>
           <span>•</span>
@@ -700,19 +700,19 @@ export function ProLabClient() {
 
       {/* Cabeçalho compacto da Sprint */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="space-y-1">
+        <div className="space-y-2.5">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="primary" className="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs">
+            <Pill variant="primary" className="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs">
               <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
               Lab Pro • Sprint Ativa
-            </Badge>
-            <Badge variant="neutral" className="px-2.5 py-0.5 text-xs tabular-nums">
+            </Pill>
+            <Pill variant="neutral" className="px-2.5 py-0.5 text-xs tabular-nums">
               {solvedIds.length}/{PRO_LAB_TICKETS.length} entregues
-            </Badge>
-            <Badge variant="neutral" className="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs tabular-nums">
+            </Pill>
+            <Pill variant="neutral" className="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs tabular-nums">
               <Sparkles className="h-3 w-3 text-amber-500" aria-hidden="true" />
               {earnedXp}/{totalXp} XP
-            </Badge>
+            </Pill>
           </div>
           <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">
             Laboratório Profissional
@@ -917,12 +917,12 @@ export function ProLabClient() {
                     <span className="font-mono text-xs font-bold text-brand">
                       {t.code}
                     </span>
-                    <Badge variant={TYPE_VARIANTS[t.type]} className="text-[10px]">
+                    <Pill variant={TYPE_VARIANTS[t.type]} className="text-[10px]">
                       {t.type}
-                    </Badge>
-                    <Badge variant="neutral" className="text-[10px] font-mono">
+                    </Pill>
+                    <Pill variant="neutral" className="text-[10px] font-mono">
                       {t.language.toUpperCase()}
-                    </Badge>
+                    </Pill>
                   </div>
                   {done && (
                     <CheckCircle2
