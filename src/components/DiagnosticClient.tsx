@@ -25,7 +25,7 @@ import {
   Target,
   XCircle,
 } from "lucide-react";
-import { Badge, Button, Progress } from "lopes-ui";
+import { Button, Progress } from "lopes-ui";
 import {
   DIAGNOSTIC_GOALS,
   DIAGNOSTIC_QUESTIONS,
@@ -38,6 +38,7 @@ import {
 } from "@/lib/diagnostic";
 import { TRACKS } from "@/lib/track-meta";
 import { SpotlightCard } from "@/components/tech/SpotlightCard";
+import { Pill } from "@/components/tech/Pill";
 
 const OPTION_LETTERS = ["A", "B", "C", "D"] as const;
 
@@ -63,6 +64,7 @@ export function DiagnosticClient() {
   const [savedResult, setSavedResult] = useState<DiagnosticResult | null>(null);
   const [showReview, setShowReview] = useState(false);
   const [liveStatus, setLiveStatus] = useState("");
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const saved = loadSavedDiagnostic();
@@ -72,6 +74,7 @@ export function DiagnosticClient() {
       if (saved.goal) setGoal(saved.goal);
       setPhase("result");
     }
+    setReady(true);
   }, []);
 
   const totalQuestions = DIAGNOSTIC_QUESTIONS.length;
@@ -217,6 +220,10 @@ export function DiagnosticClient() {
   /* =========================================================================
      FASE 1: BOAS-VINDAS & ESCOLHA DE OBJETIVO
      ========================================================================= */
+  if (!ready) {
+    return <div className="mx-auto min-h-[60vh] max-w-6xl" aria-busy="true" />;
+  }
+
   if (phase === "intro") {
     const steps = [
       { icon: Target, title: "Escolha seu objetivo", text: "Frontend, backend, fullstack ou do zero." },
@@ -434,14 +441,14 @@ export function DiagnosticClient() {
         <SpotlightCard className="rounded-2xl border-border bg-card p-6 sm:p-8 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="primary" className="inline-flex items-center gap-1.5 px-3 py-1 text-xs">
+              <Pill variant="primary" className="inline-flex items-center gap-1.5 px-3 py-1 text-xs">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 Diagnóstico Concluído
-              </Badge>
+              </Pill>
               {result.goal && (
-                <Badge variant="neutral" className="px-3 py-1 text-xs">
+                <Pill variant="neutral" className="px-3 py-1 text-xs">
                   Objetivo: {DIAGNOSTIC_GOALS.find((g) => g.id === result.goal)?.title}
-                </Badge>
+                </Pill>
               )}
             </div>
             <Button
@@ -542,9 +549,9 @@ export function DiagnosticClient() {
                     <span className="text-[11px] font-bold uppercase tracking-wider text-brand">
                       Passo 1 — Comece por aqui
                     </span>
-                    <Badge variant="primary" className="text-[10px]">
+                    <Pill variant="primary" className="text-[10px]">
                       {recTrack.badge}
-                    </Badge>
+                    </Pill>
                   </div>
                   <h2 className="text-lg sm:text-xl font-extrabold text-foreground">
                     {recTrack.title}
@@ -623,9 +630,9 @@ export function DiagnosticClient() {
                   const t = TRACKS.find((item) => item.slug === slug);
                   return (
                     <Link key={slug} href={`/trilha/${slug}`}>
-                      <Badge variant="success" className="px-2.5 py-1 text-xs hover:opacity-85">
+                      <Pill variant="success" className="px-2.5 py-1 text-xs hover:opacity-85">
                         {t?.title ?? slug}
-                      </Badge>
+                      </Pill>
                     </Link>
                   );
                 })}
@@ -665,9 +672,9 @@ export function DiagnosticClient() {
                     <span className="text-xs font-bold text-foreground truncate group-hover:text-brand transition-colors">
                       {area.shortLabel}
                     </span>
-                    <Badge variant={statusVariant} className="text-[10px] shrink-0">
+                    <Pill variant={statusVariant} className="text-[10px] shrink-0">
                       {statusLabel}
-                    </Badge>
+                    </Pill>
                   </div>
                   <Progress
                     value={area.pct}
@@ -728,9 +735,9 @@ export function DiagnosticClient() {
                           <span className="font-mono text-xs font-bold text-muted-foreground">
                             #{idx + 1}
                           </span>
-                          <Badge variant="neutral" className="text-[10px]">
+                          <Pill variant="neutral" className="text-[10px]">
                             {q.areaShortLabel}
-                          </Badge>
+                          </Pill>
                         </div>
                         {isCorrect ? (
                           <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
@@ -852,17 +859,17 @@ export function DiagnosticClient() {
       <SpotlightCard className="rounded-2xl border-border bg-card p-6 sm:p-8 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="primary" className="px-2.5 py-0.5 text-xs">
+            <Pill variant="primary" className="px-2.5 py-0.5 text-xs">
               {currentQuestion.areaLabel}
-            </Badge>
-            <Badge variant="neutral" className="px-2.5 py-0.5 text-[11px]">
+            </Pill>
+            <Pill variant="neutral" className="px-2.5 py-0.5 text-[11px]">
               {currentQuestion.difficulty}
-            </Badge>
+            </Pill>
           </div>
           {isSkippedSelected && (
-            <Badge variant="warning" className="text-[11px]">
+            <Pill variant="warning" className="text-[11px]">
               Marcada como “Ainda não sei”
-            </Badge>
+            </Pill>
           )}
         </div>
 
