@@ -212,7 +212,7 @@ export default function RoadmapPage() {
           return (
             <li
               key={stage.slug}
-              className={`relative ${isRight ? "lg:mt-16" : ""}`}
+              className={`relative ${isRight ? "lg:mt-24" : ""}`}
             >
               {/* No da linha do tempo */}
               <span
