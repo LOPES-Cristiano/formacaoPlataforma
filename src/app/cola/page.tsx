@@ -91,7 +91,7 @@ export default function ColaDevPage() {
         <div
           role="group"
           aria-label="Filtrar por tecnologia"
-          className="no-scrollbar flex gap-1.5 overflow-x-auto"
+          className="no-scrollbar scroll-fade-x flex min-w-0 flex-1 gap-1.5 overflow-x-auto"
         >
           {FILTERS.map((f) => (
             <button
