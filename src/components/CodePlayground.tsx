@@ -1591,7 +1591,7 @@ export function CodePlayground({
               aria-label="Abas do painel de saída"
               className="flex items-center justify-between gap-2 border-b border-border bg-surface-muted/50 px-2 sm:px-3 shrink-0"
             >
-              <div className="no-scrollbar flex items-center gap-0.5 overflow-x-auto">
+              <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto">
                 {isWeb && (
                   <button
                     type="button"
@@ -2033,14 +2033,35 @@ export function CodePlayground({
                   /* Terminal Tab */
                   <div className="flex-1 min-h-0 flex flex-col">
                     <div className="flex-1 min-h-0 overflow-auto">
-                      <pre
-                        className={`font-mono text-xs leading-relaxed whitespace-pre-wrap ${
-                          hasError ? "text-danger" : "text-foreground"
-                        }`}
-                      >
-                        {output ||
-                          "Pressione Ctrl+Enter ou clique em 'Executar' para testar seu código no Sandbox."}
-                      </pre>
+                      {output ? (
+                        <pre
+                          className={`font-mono text-xs leading-relaxed whitespace-pre-wrap ${
+                            hasError ? "text-danger" : "text-foreground"
+                          }`}
+                        >
+                          {output}
+                        </pre>
+                      ) : (
+                        <div className="flex h-full min-h-24 flex-col items-center justify-center gap-2 py-4 text-center">
+                          <span className="font-mono text-xl font-bold text-brand" aria-hidden="true">
+                            &gt;_
+                          </span>
+                          <p className="text-xs font-medium text-foreground">
+                            A saída do seu código aparece aqui.
+                          </p>
+                          <p className="text-[11px] text-muted-foreground">
+                            Pressione{" "}
+                            <kbd className="rounded border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-[10px]">
+                              Ctrl
+                            </kbd>{" "}
+                            +{" "}
+                            <kbd className="rounded border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-[10px]">
+                              Enter
+                            </kbd>{" "}
+                            ou clique em Executar.
+                          </p>
+                        </div>
+                      )}
                     </div>
 
                     {/* Terminal Status Footer */}
