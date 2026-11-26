@@ -294,7 +294,7 @@ function PlaygroundContent() {
               Playground Livre
             </h1>
             <span className={`${s.mono} ${s.muted} hidden text-xs md:inline`}>
-              · 603 exercícios em 17 trilhas
+              · 609 exercícios em 17 trilhas
             </span>
           </div>
 

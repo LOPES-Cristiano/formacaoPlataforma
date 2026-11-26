@@ -140,7 +140,7 @@ const TRACK_SHORTCUTS = [
   { href: "/trilha/spring-boot", label: "Spring Boot", badge: "24 ex" },
   { href: "/trilha/react-nextjs", label: "React & Next.js", badge: "24 ex" },
   { href: "/trilha/html-css", label: "HTML5 & CSS3", badge: "30 ex" },
-  { href: "/trilha/css-avancado", label: "CSS Avançado", badge: "24 ex" },
+  { href: "/trilha/css-avancado", label: "CSS Avançado", badge: "30 ex" },
   { href: "/trilha/web", label: "Web Completo", badge: "35 ex" },
   { href: "/trilha/mysql", label: "MySQL", badge: "50 ex" },
   { href: "/trilha/postgresql", label: "PostgreSQL", badge: "50 ex" },
