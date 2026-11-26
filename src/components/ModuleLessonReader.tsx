@@ -468,7 +468,9 @@ export function ModuleLessonReader({
   const [sidebarTab, setSidebarTab] = useState<"mapa" | "modulos">("mapa");
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [introDone, setIntroDone] = useState(false);
-  const [benchMode, setBenchMode] = useState<"lesson" | "track">("lesson");
+  const [benchMode, setBenchMode] = useState<"track" | "lesson">(() =>
+    trackBench ? "track" : "lesson",
+  );
   const [stageCollapsed, setStageCollapsed] = useState(false);
 
   const cardRefs = useRef<Array<HTMLElement | null>>([]);
