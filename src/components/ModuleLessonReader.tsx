@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import Editor, { type OnMount } from "@monaco-editor/react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowLeft,
@@ -23,7 +24,7 @@ import {
   X,
   XCircle,
 } from "lucide-react";
-import { toast } from "lopes-ui";
+import { toast, useTheme } from "lopes-ui";
 import type { ExerciseSummary, TrackMeta } from "@/lib/track-meta";
 import type { TrackTopic } from "@/lib/track-curriculum";
 import type { LessonFlowStep, ModuleLesson } from "@/lib/module-lessons";
@@ -83,17 +84,35 @@ function InlineRichText({ text }: { text: string }) {
   );
 }
 
+function resolveMonacoLanguage(track: TrackMeta, sampleCode = ""): string {
+  const trimmed = sampleCode.trim();
+  if (track.slug === "css-avancado" || (track.slug === "html-css" && !trimmed.startsWith("<"))) {
+    return "css";
+  }
+  if (track.slug === "react-nextjs") return "typescript";
+  if (track.language === "java") return "java";
+  if (track.language === "javascript") return "javascript";
+  if (track.language === "sql") return "sql";
+  if (track.language === "bash") return "shell";
+  if (track.language === "html") return "html";
+  return "plaintext";
+}
+
 function CopyableCodeBlock({
   title,
   code,
-  highlightLines = [],
+  language = "java",
 }: {
   title: string;
   code: string;
+  language?: string;
   highlightLines?: number[];
 }) {
+  const { theme } = useTheme();
   const [copied, setCopied] = useState(false);
-  const lines = code.split("\n");
+  const lineCount = Math.max(3, code.split("\n").length);
+  const editorHeight = Math.min(460, lineCount * 22 + 24);
+  const isDark = theme === "dark";
 
   async function handleCopy() {
     try {
@@ -107,20 +126,23 @@ function CopyableCodeBlock({
   }
 
   return (
-    <div className={`overflow-hidden rounded-xl border ${s.line} bg-[#0d1117] text-zinc-100`}>
-      <div className="flex items-center justify-between border-b border-white/10 bg-[#161b22] px-4 py-2">
-        <span className={`${s.mono} inline-flex items-center gap-2 text-xs text-emerald-400`}>
-          <Code2 className="h-4 w-4" aria-hidden="true" />
-          <span className="text-zinc-200">{title}</span>
+    <div className="overflow-hidden rounded-none border border-border/55 bg-[var(--iso-paper)]">
+      <div
+        className="flex min-h-[40px] items-center justify-between border-b border-border/50 px-4 py-1.5"
+        style={{ background: "var(--iso-stage)" }}
+      >
+        <span className={`${s.mono} inline-flex items-center gap-2 text-xs font-semibold`}>
+          <Code2 className="h-4 w-4" style={{ color: "var(--iso-brand-left)" }} aria-hidden="true" />
+          <span>{title}</span>
         </span>
         <button
           type="button"
           onClick={handleCopy}
-          className={`${s.mono} inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-zinc-200 transition hover:bg-white/10 cursor-pointer`}
+          className={`${s.btn} !rounded-none !px-2.5 !py-1 !text-[11px] cursor-pointer`}
         >
           {copied ? (
             <>
-              <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+              <Check className="h-3.5 w-3.5" style={{ color: "var(--iso-ok-left)" }} aria-hidden="true" />
               <span>Copiado</span>
             </>
           ) : (
@@ -131,24 +153,192 @@ function CopyableCodeBlock({
           )}
         </button>
       </div>
-      <div className={`${s.mono} overflow-x-auto p-4 text-xs leading-relaxed sm:text-[13px]`}>
-        {lines.map((line, idx) => {
-          const lineNo = idx + 1;
-          const highlighted = highlightLines.includes(lineNo);
-          return (
-            <div
-              key={idx}
-              className={`flex gap-4 rounded px-2 py-0.5 ${
-                highlighted ? "border-l-2 border-emerald-400 bg-emerald-500/15" : ""
-              }`}
+      <div style={{ height: editorHeight }}>
+        <Editor
+          height="100%"
+          language={language}
+          theme={isDark ? "vs-dark" : "light"}
+          value={code}
+          options={{
+            readOnly: true,
+            domReadOnly: true,
+            minimap: { enabled: false },
+            scrollBeyondLastLine: false,
+            wordWrap: "on",
+            fontSize: 13.5,
+            lineHeight: 22,
+            padding: { top: 12, bottom: 12 },
+            lineNumbersMinChars: 3,
+            folding: false,
+            renderLineHighlight: "none",
+            overviewRulerLanes: 0,
+            scrollbar: {
+              vertical: lineCount > 19 ? "auto" : "hidden",
+              horizontal: "auto",
+              alwaysConsumeMouseWheel: false,
+            },
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
+function CompareCodeBlock({
+  avoid,
+  prefer,
+  avoidLabel = "Evite",
+  preferLabel = "Prefira",
+  language = "java",
+}: {
+  avoid: string;
+  prefer: string;
+  avoidLabel?: string;
+  preferLabel?: string;
+  language?: string;
+}) {
+  const { theme } = useTheme();
+  const [copied, setCopied] = useState(false);
+  const avoidLines = avoid.split("\n");
+  const preferLines = prefer.split("\n");
+  const maxLines = Math.max(3, avoidLines.length, preferLines.length);
+  const editorHeight = Math.min(440, maxLines * 22 + 28);
+  const isDark = theme === "dark";
+
+  const changedLines = useMemo(() => {
+    const avoidChanged: number[] = [];
+    const preferChanged: number[] = [];
+    const len = Math.max(avoidLines.length, preferLines.length);
+    for (let i = 0; i < len; i++) {
+      if ((avoidLines[i] ?? "").trim() !== (preferLines[i] ?? "").trim()) {
+        if (i < avoidLines.length && avoidLines[i]!.trim().length > 0) avoidChanged.push(i + 1);
+        if (i < preferLines.length && preferLines[i]!.trim().length > 0) preferChanged.push(i + 1);
+      }
+    }
+    return { avoidChanged, preferChanged };
+  }, [avoidLines, preferLines]);
+
+  const decorateUnderline = (lineNumbers: number[], className: string): OnMount => {
+    return (editor, monaco) => {
+      const model = editor.getModel();
+      if (!model || lineNumbers.length === 0) return;
+      editor.createDecorationsCollection(
+        lineNumbers.map((ln) => {
+          const lineText = model.getLineContent(ln);
+          const firstNonSpace = Math.max(1, lineText.search(/\S/) + 1);
+          const lastCol = Math.max(firstNonSpace, lineText.trimEnd().length + 1);
+          return {
+            range: new monaco.Range(ln, firstNonSpace, ln, lastCol),
+            options: { inlineClassName: className },
+          };
+        }),
+      );
+    };
+  };
+
+  async function handleCopyPrefer() {
+    try {
+      await navigator.clipboard.writeText(prefer);
+      setCopied(true);
+      toast.success("Código recomendado copiado!");
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      toast.error("Não foi possível copiar.");
+    }
+  }
+
+  const sharedEditorOptions = {
+    readOnly: true,
+    domReadOnly: true,
+    minimap: { enabled: false },
+    scrollBeyondLastLine: false,
+    wordWrap: "on" as const,
+    fontSize: 13.5,
+    lineHeight: 22,
+    padding: { top: 12, bottom: 12 },
+    lineNumbersMinChars: 3,
+    folding: false,
+    renderLineHighlight: "none" as const,
+    overviewRulerLanes: 0,
+    scrollbar: {
+      vertical: (maxLines > 18 ? "auto" : "hidden") as "auto" | "hidden",
+      horizontal: "auto" as const,
+      alwaysConsumeMouseWheel: false,
+    },
+  };
+
+  return (
+    <div className="overflow-hidden rounded-none border border-border/55 bg-[var(--iso-paper)]">
+      <style>{`
+        .iso-cmp-avoid-ul { border-bottom: 1.5px solid rgba(229, 83, 75, 0.55); }
+        .iso-cmp-prefer-ul { border-bottom: 1.5px solid rgba(47, 158, 106, 0.6); }
+      `}</style>
+      <div className="grid grid-cols-1 divide-y divide-border/50 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+        {/* Lado esquerdo: Evite */}
+        <div className="min-w-0">
+          <div
+            className="flex min-h-[40px] items-center justify-between border-b border-border/45 px-4 py-1.5"
+            style={{ background: "var(--iso-stage)" }}
+          >
+            <span className={`${s.mono} inline-flex items-center gap-2 text-xs font-bold text-[#d2453d]`}>
+              <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">{avoidLabel}</span>
+            </span>
+          </div>
+          <div style={{ height: editorHeight }}>
+            <Editor
+              height="100%"
+              language={language}
+              theme={isDark ? "vs-dark" : "light"}
+              value={avoid}
+              onMount={decorateUnderline(changedLines.avoidChanged, "iso-cmp-avoid-ul")}
+              options={sharedEditorOptions}
+            />
+          </div>
+        </div>
+
+        {/* Lado direito: Prefira */}
+        <div className="min-w-0">
+          <div
+            className="flex min-h-[40px] items-center justify-between gap-2 border-b border-border/45 px-4 py-1.5"
+            style={{ background: "var(--iso-stage)" }}
+          >
+            <span
+              className={`${s.mono} inline-flex min-w-0 items-center gap-2 text-xs font-bold`}
+              style={{ color: "var(--iso-ok-left)" }}
             >
-              <span className="w-5 shrink-0 select-none text-right text-zinc-500 tabular-nums">
-                {lineNo}
-              </span>
-              <span className="whitespace-pre text-zinc-100">{line || " "}</span>
-            </div>
-          );
-        })}
+              <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">{preferLabel}</span>
+            </span>
+            <button
+              type="button"
+              onClick={handleCopyPrefer}
+              className={`${s.btn} !rounded-none !px-2.5 !py-1 !text-[11px] shrink-0 cursor-pointer`}
+            >
+              {copied ? (
+                <>
+                  <Check className="h-3.5 w-3.5" style={{ color: "var(--iso-ok-left)" }} aria-hidden="true" />
+                  <span>Copiado</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Copiar</span>
+                </>
+              )}
+            </button>
+          </div>
+          <div style={{ height: editorHeight }}>
+            <Editor
+              height="100%"
+              language={language}
+              theme={isDark ? "vs-dark" : "light"}
+              value={prefer}
+              onMount={decorateUnderline(changedLines.preferChanged, "iso-cmp-prefer-ul")}
+              options={sharedEditorOptions}
+            />
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -279,6 +469,7 @@ export function ModuleLessonReader({
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [introDone, setIntroDone] = useState(false);
   const [benchMode, setBenchMode] = useState<"lesson" | "track">("lesson");
+  const [stageCollapsed, setStageCollapsed] = useState(false);
 
   const cardRefs = useRef<Array<HTMLElement | null>>([]);
   const totalRailItems = lesson.cards.length + 1; // cards + micro-check
@@ -543,48 +734,48 @@ export function ModuleLessonReader({
   );
 
   const synchronizedLessonStage = (
-    <aside
-      aria-label="Palco isométrico sincronizado da aula"
-      className="2xl:sticky 2xl:top-[4.5rem]"
+    <section
+      aria-label="Bancada isométrica da aula"
+      className={`${s.stage} overflow-hidden`}
     >
-      <div className={`${s.stage} flex flex-col overflow-hidden`}>
-        <div className={`flex flex-wrap items-center justify-between gap-2 border-b ${s.line} px-3.5 py-2.5`}>
-          <div className="flex min-w-0 items-center gap-2">
-            <span className={s.pillBrand}>Bancada da Aula</span>
-            <span className={`${s.mono} ${s.muted} truncate text-[11px] tabular-nums`}>
-              {String(activeCardIndex + 1).padStart(2, "0")}/{String(totalRailItems).padStart(2, "0")} ·{" "}
-              {activeEntry.sub}
-            </span>
-          </div>
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => scrollToCard(activeCardIndex - 1)}
-              disabled={activeCardIndex === 0}
-              aria-label="Card anterior"
-              className={`${s.mini} cursor-pointer`}
-            >
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToCard(activeCardIndex + 1)}
-              disabled={activeCardIndex >= totalRailItems - 1}
-              aria-label="Próximo card"
-              className={`${s.mini} cursor-pointer`}
-            >
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          </div>
+      <div className={`flex flex-wrap items-center justify-between gap-2 border-b ${s.line} px-4 py-2.5`}>
+        <div className="flex min-w-0 items-center gap-2">
+          <span className={s.pillBrand}>Bancada da Aula</span>
+          <span className={`${s.mono} ${s.muted} truncate text-[11px] tabular-nums`}>
+            {String(activeCardIndex + 1).padStart(2, "0")}/{String(totalRailItems).padStart(2, "0")} ·{" "}
+            {activeEntry.sub}
+          </span>
         </div>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => scrollToCard(activeCardIndex - 1)}
+            disabled={activeCardIndex === 0}
+            aria-label="Card anterior"
+            className={`${s.mini} cursor-pointer`}
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToCard(activeCardIndex + 1)}
+            disabled={activeCardIndex >= totalRailItems - 1}
+            aria-label="Próximo card"
+            className={`${s.mini} cursor-pointer`}
+          >
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
 
-        <div className="relative flex items-center justify-center px-2 py-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center">
+        <div className="relative flex items-center justify-center px-3 py-3">
           <BenchFigure
             key={`${lesson.trackSlug}:${lesson.topicId}`}
             scene={lessonScene}
             step={activeCardIndex}
             tilt
-            className="max-h-[260px] 2xl:max-h-[300px]"
+            className="max-h-[260px] sm:max-h-[300px]"
             label={`Bancada da missão ${lesson.title}, etapa ${activeCardIndex + 1}: ${activeEntry.label}`}
             onPartClick={(partId) => {
               const targetIdx = partToStep[partId];
@@ -593,59 +784,65 @@ export function ModuleLessonReader({
           />
         </div>
 
-        {/* Régua sincronizada de passos 01..0N */}
-        <ol
-          className={`grid gap-1.5 border-t ${s.line} px-3.5 py-2.5 overflow-x-auto`}
-          style={{
-            gridTemplateColumns: `repeat(${totalRailItems}, minmax(${totalRailItems > 6 ? "56px" : "0"}, 1fr))`,
-          }}
-          aria-label="Passos da aula na bancada"
-        >
-          {railEntries.map((entry) => {
-            const on = entry.idx === activeCardIndex;
-            const filled = entry.idx <= activeCardIndex;
-            return (
-              <li key={entry.idx}>
-                <button
-                  type="button"
-                  onClick={() => scrollToCard(entry.idx)}
-                  aria-current={on ? "step" : undefined}
-                  className="w-full cursor-pointer text-left"
-                >
-                  <div className={s.step}>
-                    <div
-                      className={s.stepFill}
-                      style={{
-                        transform: filled ? "scaleX(1)" : "scaleX(0)",
-                        transition: "transform 0.32s cubic-bezier(0.23, 1, 0.32, 1)",
-                      }}
-                    />
-                  </div>
-                  <span
-                    className={`${s.mono} mt-1 block truncate text-[9.5px] font-bold uppercase tracking-[0.08em] ${
-                      on ? "" : s.muted
-                    }`}
-                  >
-                    {String(entry.idx + 1).padStart(2, "0")} {entry.sub}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
+        <div className={`flex h-full flex-col justify-between gap-3 border-t lg:border-l lg:border-t-0 ${s.line} bg-[var(--iso-paper)] p-4 sm:p-5`}>
+          <div className="space-y-1.5">
+            <span className={`${s.mono} ${s.muted} text-[10.5px] font-bold uppercase tracking-[0.12em]`}>
+              Etapa {String(activeCardIndex + 1).padStart(2, "0")} de {String(totalRailItems).padStart(2, "0")}
+            </span>
+            <h2 className="text-base font-extrabold leading-snug tracking-tight sm:text-lg">
+              {activeEntry.label}
+            </h2>
+            <p className={`${s.muted} text-xs leading-relaxed sm:text-[13px]`}>
+              {activeCardIndex === lesson.cards.length
+                ? checkPassed
+                  ? "Missão validada! Selo verde aceso e +10 XP empilhados na bancada."
+                  : "Responda o Micro-Check no último card para acender o selo verde e destravar +10 XP."
+                : "Role pelos cards abaixo ou clique nas etapas para pular direto ao ponto e ver o conceito ganhar forma física."}
+            </p>
+          </div>
 
-        <div className={`border-t ${s.line} bg-[var(--iso-paper)] px-3.5 py-2.5`}>
-          <p className="truncate text-xs font-bold">{activeEntry.label}</p>
-          <p className={`${s.muted} mt-0.5 text-[11.5px] leading-snug`}>
-            {activeCardIndex === lesson.cards.length
-              ? checkPassed
-                ? "Missão validada! Selo verde aceso e +10 XP empilhados na bancada."
-                : "Responda o Micro-Check para acender o selo verde e destravar +10 XP."
-              : "Role pelos cards ou clique na régua acima para ver cada conceito ganhar forma física."}
-          </p>
+          <ol
+            className="grid gap-1.5 pt-2 overflow-x-auto"
+            style={{
+              gridTemplateColumns: `repeat(${totalRailItems}, minmax(${totalRailItems > 6 ? "52px" : "0"}, 1fr))`,
+            }}
+            aria-label="Passos da aula na bancada"
+          >
+            {railEntries.map((entry) => {
+              const on = entry.idx === activeCardIndex;
+              const filled = entry.idx <= activeCardIndex;
+              return (
+                <li key={entry.idx}>
+                  <button
+                    type="button"
+                    onClick={() => scrollToCard(entry.idx)}
+                    aria-current={on ? "step" : undefined}
+                    className="w-full cursor-pointer text-left"
+                  >
+                    <div className={s.step}>
+                      <div
+                        className={s.stepFill}
+                        style={{
+                          transform: filled ? "scaleX(1)" : "scaleX(0)",
+                          transition: "transform 0.32s cubic-bezier(0.23, 1, 0.32, 1)",
+                        }}
+                      />
+                    </div>
+                    <span
+                      className={`${s.mono} mt-1 block truncate text-[9.5px] font-bold uppercase tracking-[0.08em] ${
+                        on ? "" : s.muted
+                      }`}
+                    >
+                      {String(entry.idx + 1).padStart(2, "0")} {entry.sub}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
         </div>
       </div>
-    </aside>
+    </section>
   );
 
   return (
@@ -716,7 +913,7 @@ export function ModuleLessonReader({
         </aside>
 
         <main className="min-w-0 flex-1 px-4 pt-5 pb-24 sm:px-6 lg:px-8 lg:pb-14 xl:px-10">
-          <div className="mx-auto max-w-5xl 2xl:max-w-[1380px] space-y-6">
+          <div className="mx-auto max-w-6xl xl:max-w-[1320px] space-y-6">
             {/* HERO COMPACTO DA MISSÃO */}
             <section className={`${s.card} px-5 py-5 sm:px-7 sm:py-6 space-y-4`}>
               <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
@@ -763,63 +960,70 @@ export function ModuleLessonReader({
                 </div>
               </div>
 
-              {/* Alternador 1-clique quando trackBench estiver disponível */}
-              {trackBench && (
-                <div
-                  className={`flex flex-wrap items-center justify-between gap-2 border-t ${s.line} pt-3.5`}
-                >
-                  <span className={`${s.mono} ${s.muted} text-[10.5px] font-bold uppercase tracking-[0.1em]`}>
-                    Modo de visualização 3D
-                  </span>
-                  <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Alternar bancada isométrica">
+              {/* Alternador 1-clique + controle de exibição da bancada 3D */}
+              <div
+                className={`flex flex-wrap items-center justify-between gap-2 border-t ${s.line} pt-3.5`}
+              >
+                <span className={`${s.mono} ${s.muted} text-[10.5px] font-bold uppercase tracking-[0.1em]`}>
+                  Visualização Isométrica 3D
+                </span>
+                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Alternar bancada isométrica">
+                  <button
+                    type="button"
+                    aria-pressed={!stageCollapsed && benchMode === "lesson"}
+                    onClick={() => {
+                      setBenchMode("lesson");
+                      setStageCollapsed(false);
+                    }}
+                    className={`${s.opt} ${!stageCollapsed && benchMode === "lesson" ? s.optOn : ""} inline-flex items-center gap-1.5 cursor-pointer`}
+                  >
+                    <Boxes className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Cena desta Aula (Cards)</span>
+                  </button>
+                  {trackBench && (
                     <button
                       type="button"
-                      aria-pressed={benchMode === "lesson"}
-                      onClick={() => setBenchMode("lesson")}
-                      className={`${s.opt} ${benchMode === "lesson" ? s.optOn : ""} inline-flex items-center gap-1.5 cursor-pointer`}
-                    >
-                      <Boxes className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Cena desta Aula (Cards)</span>
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={benchMode === "track"}
-                      onClick={() => setBenchMode("track")}
-                      className={`${s.opt} ${benchMode === "track" ? s.optOn : ""} inline-flex items-center gap-1.5 cursor-pointer`}
+                      aria-pressed={!stageCollapsed && benchMode === "track"}
+                      onClick={() => {
+                        setBenchMode("track");
+                        setStageCollapsed(false);
+                      }}
+                      className={`${s.opt} ${!stageCollapsed && benchMode === "track" ? s.optOn : ""} inline-flex items-center gap-1.5 cursor-pointer`}
                     >
                       <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Bancada Completa da Trilha</span>
+                      <span>Bancada da Trilha</span>
                     </button>
-                  </div>
+                  )}
+                  <button
+                    type="button"
+                    aria-pressed={stageCollapsed}
+                    onClick={() => setStageCollapsed((v) => !v)}
+                    className={`${s.opt} ${stageCollapsed ? s.optOn : ""} cursor-pointer`}
+                  >
+                    {stageCollapsed ? "Mostrar palco 3D" : "Focar só no texto"}
+                  </button>
                 </div>
-              )}
+              </div>
             </section>
 
-            {/* MODO BANCADA COMPLETA DA TRILHA */}
-            {trackBench && benchMode === "track" && (
-              <section aria-label="Bancada completa da trilha">
-                <TrackBenchDeck
-                  spec={trackBench}
-                  initialStep={currentTopicIdx >= 0 ? currentTopicIdx : 0}
-                  trackSlug={track.slug}
-                  autoPlay={false}
-                />
-              </section>
+            {/* PALCO ISOMÉTRICO HORIZONTAL ACIMA DOS CARDS (SEM 3ª COLUNA) */}
+            {!stageCollapsed && (
+              benchMode === "track" && trackBench ? (
+                <section aria-label="Bancada completa da trilha">
+                  <TrackBenchDeck
+                    spec={trackBench}
+                    initialStep={currentTopicIdx >= 0 ? currentTopicIdx : 0}
+                    trackSlug={track.slug}
+                    autoPlay={false}
+                  />
+                </section>
+              ) : (
+                synchronizedLessonStage
+              )
             )}
 
-            {/* CONTEÚDO PRINCIPAL + PALCO SINCRONIZADO DA AULA */}
-            <div
-              className={
-                benchMode === "lesson"
-                  ? "grid grid-cols-[minmax(0,1fr)] gap-6 2xl:grid-cols-[minmax(0,1fr)_390px] 2xl:items-start"
-                  : "space-y-6"
-              }
-            >
-              {/* Em telas < 2xl, o palco sincronizado aparece logo acima do Card 01; em >= 2xl fica fixo ao lado */}
-              {benchMode === "lesson" && (
-                <div className="order-first 2xl:order-last">{synchronizedLessonStage}</div>
-              )}
-
+            {/* CONTEÚDO PRINCIPAL EM COLUNA AMPLA E DESTACADA */}
+            <div className="space-y-6">
               <div className="min-w-0 space-y-6">
                 {/* CARDS DIDÁTICOS VERTICAIS */}
                 {lesson.cards.map((card, idx) => (
@@ -855,12 +1059,9 @@ export function ModuleLessonReader({
                     )}
 
                     <div className={`${s.card} space-y-5 p-6 sm:p-8`}>
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <span className={s.pillBrand}>{card.badge}</span>
-                        <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">
-                          {card.title}
-                        </h2>
-                      </div>
+                      <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">
+                        {card.title}
+                      </h2>
 
                       <div className={`${s.muted} max-w-4xl space-y-3 text-[15px] leading-relaxed sm:text-base`}>
                         {card.paragraphs.map((p, pIdx) => (
@@ -887,47 +1088,19 @@ export function ModuleLessonReader({
                         <CopyableCodeBlock
                           title={card.codeBlock.title}
                           code={card.codeBlock.code}
+                          language={resolveMonacoLanguage(track, card.codeBlock.code)}
                           highlightLines={card.codeBlock.highlightLines}
                         />
                       )}
 
                       {card.compare && (
-                        <div className="grid gap-4 md:grid-cols-2">
-                          <div
-                            className="space-y-2.5 rounded-xl border p-4"
-                            style={{
-                              borderColor: "color-mix(in oklab, #e5534b 38%, var(--iso-line))",
-                              background: "color-mix(in oklab, #e5534b 6%, var(--iso-paper))",
-                            }}
-                          >
-                            <div className={`${s.mono} flex items-center gap-1.5 text-xs font-bold text-[#d2453d]`}>
-                              <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                              <span>{card.compare.avoidLabel ?? "Evite"}</span>
-                            </div>
-                            <pre className={`${s.mono} ${s.code} !max-h-none`}>
-                              {card.compare.avoid}
-                            </pre>
-                          </div>
-
-                          <div
-                            className="space-y-2.5 rounded-xl border p-4"
-                            style={{
-                              borderColor: "color-mix(in oklab, var(--iso-ok-left) 40%, var(--iso-line))",
-                              background: "color-mix(in oklab, var(--iso-ok-left) 7%, var(--iso-paper))",
-                            }}
-                          >
-                            <div
-                              className={`${s.mono} flex items-center gap-1.5 text-xs font-bold`}
-                              style={{ color: "var(--iso-ok-left)" }}
-                            >
-                              <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                              <span>{card.compare.preferLabel ?? "Prefira"}</span>
-                            </div>
-                            <pre className={`${s.mono} ${s.code} !max-h-none`}>
-                              {card.compare.prefer}
-                            </pre>
-                          </div>
-                        </div>
+                        <CompareCodeBlock
+                          avoid={card.compare.avoid}
+                          prefer={card.compare.prefer}
+                          avoidLabel={card.compare.avoidLabel}
+                          preferLabel={card.compare.preferLabel}
+                          language={resolveMonacoLanguage(track, card.compare.prefer)}
+                        />
                       )}
 
                       {card.takeaway && (
