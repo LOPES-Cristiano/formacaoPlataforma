@@ -2,19 +2,19 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <title>Ex16 — Acordeão com Grid 0fr → 1fr</title>
+  <title>Ex16 — Card 3D Flip</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="acordeao">
-    <label class="cabecalho">
-      <input type="checkbox" />
-      <span>Como animar height: auto no CSS moderno?</span>
-      <span class="seta">▾</span>
-    </label>
-    <div class="conteudo-wrap">
-      <div class="conteudo-inner">
-        <p>Usando <code>grid-template-rows: 0fr</code> para <code>1fr</code> com <code>overflow: hidden</code> no filho direto — suave, exato e sem precisar chutar valores de max-height!</p>
+  <div class="flip-scene">
+    <div class="flip-card">
+      <div class="face frente">
+        <span>FRENTE</span>
+        <h2>Passe o mouse</h2>
+      </div>
+      <div class="face verso">
+        <span>VERSO 3D</span>
+        <p>Feito 100% com CSS 3D!</p>
       </div>
     </div>
   </div>

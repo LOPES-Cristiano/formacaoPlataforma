@@ -2,23 +2,15 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <title>Ex24 — Desafio Final CSS Avançado</title>
+  <title>Ex24 — Stagger Animations</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="vitrine">
-    <header class="topo">
-      <h1>Vitrine CSS Avançado</h1>
-      <label class="toggle-densidade">
-        <input id="modo-compacto" type="checkbox" />
-        <span>Modo Compacto (:has)</span>
-      </label>
-    </header>
-    <section class="grid">
-      <article class="showcase-card" style="--i: 0"><h3>Shorthands</h3><p>margin, border-radius e sombras em camadas.</p></article>
-      <article class="showcase-card" style="--i: 1"><h3>Nesting & :has()</h3><p>Interatividade limpa sem JavaScript.</p></article>
-      <article class="showcase-card" style="--i: 2"><h3>Animações 60fps</h3><p>Stagger, 3D e prefers-reduced-motion.</p></article>
-    </section>
+  <main class="lista">
+    <div class="card-stagger" style="--i: 0">01 — Shorthands</div>
+    <div class="card-stagger" style="--i: 1">02 — Nesting</div>
+    <div class="card-stagger" style="--i: 2">03 — Transform 3D</div>
+    <div class="card-stagger" style="--i: 3">04 — Stagger CSS</div>
   </main>
 </body>
 </html>

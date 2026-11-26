@@ -1,18 +1,18 @@
-# Exercício 22 — Escala Fluida com clamp(), min(), max() e aspect-ratio
+# Exercício 22 — Acordeão Suave sem Gambiarra (grid-template-rows: 0fr → 1fr)
 
 ## Objetivo
-Substituir dezenas de breakpoints de tipografia e espaçamento por funções matemáticas fluidas (`clamp()`) e manter proporção fixa com `aspect-ratio`.
+Animar a abertura e fechamento de conteúdo com altura dinâmica (`auto`) usando CSS Grid sem depender de `max-height` arbitrário.
 
 ## Conceito (Aprenda antes de codar)
-`clamp(min, ideal, max)` trava um valor entre um piso e um teto, escalando suavemente no meio (ex.: `font-size: clamp(1.5rem, 4vw, 3rem)`). Já `aspect-ratio: 16 / 9` garante proporção exata em vídeos e capas sem hack de `padding-top: 56.25%`.
+Animar `height: 0` para `height: auto` tradicionalmente falha no CSS. A técnica moderna usa `display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s ease;` no wrapper, passando para `1fr` quando aberto (com `overflow: hidden` no filho direto).
 
 ## O que fazer
-1. No `.hero-fluid`, use `padding: clamp(1.5rem, 5vw, 4rem)` e `width: min(100%, 640px)`.
-2. No `h1`, aplique `font-size: clamp(1.4rem, 4.5vw, 2.75rem)`.
-3. No `.capa-video`, aplique `aspect-ratio: 16 / 9`.
+1. No `.conteudo-wrap`, configure `display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s ease;`.
+2. No `.conteudo-inner`, adicione `overflow: hidden`.
+3. Quando `.acordeao:has(input:checked) .conteudo-wrap` estiver ativo, mude para `grid-template-rows: 1fr`.
 
 ## Dica
-Redimensione o painel de preview para ver o título e o padding escalarem de forma contínua e controlada!
+Note como estamos combinando duas técnicas modernas: `:has(input:checked)` + `grid-template-rows: 0fr -> 1fr`!
 
 ## Resultado esperado
-Hero fluido que se adapta suavemente a qualquer largura com card de mídia em proporção exata 16:9.
+Acordeão clicável que expande e recolhe suavemente exatamente até a altura real do texto interno.

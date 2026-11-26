@@ -2,17 +2,15 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <title>Ex19 — Scroll-Driven Animations</title>
+  <title>Ex19 — cubic-bezier e steps()</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="barra-leitura"></div>
-  <main class="artigo">
-    <h1>Role para ver a barra de progresso</h1>
-    <section class="bloco">Seção 1 — Scroll Timeline em CSS Puro</section>
-    <section class="bloco">Seção 2 — Zero JavaScript no Scroll</section>
-    <section class="bloco">Seção 3 — View Timeline ao Entrar na Tela</section>
-    <section class="bloco">Seção 4 — Performance Nativa do Compositor</section>
-  </main>
+  <section class="pista">
+    <p>Passe o mouse aqui para comparar as curvas:</p>
+    <div class="barra linear">linear</div>
+    <div class="barra elastica">cubic-bezier (mola)</div>
+    <div class="barra passos">steps(5)</div>
+  </section>
 </body>
 </html>

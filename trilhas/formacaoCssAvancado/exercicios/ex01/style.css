@@ -1,23 +1,27 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; padding: 24px; }
-.stage { max-width: 680px; margin: 0 auto; }
-.card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; max-width: 520px; }
-.card h2 { font-size: 1rem; margin-bottom: 6px; color: #38bdf8; }
-.card p { font-size: 0.9rem; color: #cbd5e1; }
+body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.5; }
 
-.card-1 {
-  /* TODO: aplique padding com 2 valores e margin com 3 valores */
-  padding: 12px;
-  margin-bottom: 12px;
+/* TODO: estilize a tag semântica header (substitua o seletor placeholder abaixo) */
+.topo-temp {
+  background: #1e293b;
+  padding: 20px 24px;
+  border-bottom: 1px solid #334155;
+}
+header h1 { font-size: 1.35rem; color: #f8fafc; }
+header p { font-size: 0.9rem; color: #94a3b8; margin-top: 4px; }
+
+/* TODO: estilize a tag semântica main com max-width: 720px; margin: 28px auto; padding: 0 20px; */
+main {
+  /* complete aqui */
 }
 
-.card-2 {
-  /* TODO: aplique margin e padding com 4 valores distintos (topo direita baixo esquerda) */
-  padding: 12px;
-  margin-bottom: 12px;
+/* TODO: estilize .card-curso com background #1e293b, border 1px solid #334155, border-radius 12px, padding 20px e margin-bottom 16px */
+.card-curso {
+  /* complete aqui */
 }
+.card-curso h2 { font-size: 1.05rem; color: #38bdf8; margin-bottom: 6px; }
+.card-curso p { font-size: 0.92rem; color: #cbd5e1; }
 
-.card-3 {
-  /* TODO: aplique padding-block, padding-inline e margin-inline: auto */
-  padding: 12px;
-}
+/* TODO: use o seletor de atributo [data-nivel="base"] para aplicar border-left: 4px solid #38bdf8; */
+
+/* TODO: estilize #rodape com text-align: center; color: #94a3b8; margin-top: 32px; padding-bottom: 24px; */

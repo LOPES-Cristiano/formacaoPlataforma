@@ -1,18 +1,19 @@
-# Exercício 16 — Acordeão Suave sem Gambiarra (grid-template-rows: 0fr → 1fr)
+# Exercício 16 — Card 3D Flip em CSS Puro (perspective e preserve-3d)
 
 ## Objetivo
-Animar a abertura e fechamento de conteúdo com altura dinâmica (`auto`) usando CSS Grid sem depender de `max-height` arbitrário.
+Construir um cartão interativo com frente e verso que gira 180 graus no eixo Y usando espaço 3D real do CSS.
 
 ## Conceito (Aprenda antes de codar)
-Animar `height: 0` para `height: auto` tradicionalmente falha no CSS. A técnica moderna usa `display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s ease;` no wrapper, passando para `1fr` quando aberto (com `overflow: hidden` no filho direto).
+Para um efeito 3D real no navegador, precisamos de 3 peças: (1) `perspective: 1000px` no container pai; (2) `transform-style: preserve-3d` no elemento que gira; (3) `backface-visibility: hidden` nas duas faces, com a face traseira pré-rotacionada em `rotateY(180deg)`.
 
 ## O que fazer
-1. No `.conteudo-wrap`, configure `display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s ease;`.
-2. No `.conteudo-inner`, adicione `overflow: hidden`.
-3. Quando `.acordeao:has(input:checked) .conteudo-wrap` estiver ativo, mude para `grid-template-rows: 1fr`.
+1. Adicione `perspective: 1000px` em `.flip-scene`.
+2. Adicione `transform-style: preserve-3d` e `transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1)` em `.flip-card`.
+3. Em `.flip-scene:hover .flip-card`, aplique `transform: rotateY(180deg)`.
+4. Em `.face`, aplique `backface-visibility: hidden`; em `.verso`, aplique `transform: rotateY(180deg)`.
 
 ## Dica
-Note como estamos combinando duas técnicas modernas: `:has(input:checked)` + `grid-template-rows: 0fr -> 1fr`!
+Sem `backface-visibility: hidden`, você verá a frente espelhada atravessando o verso durante o giro.
 
 ## Resultado esperado
-Acordeão clicável que expande e recolhe suavemente exatamente até a altura real do texto interno.
+Ao passar o mouse sobre o cartão, ele gira suavemente em 3D revelando o verso com informações adicionais.

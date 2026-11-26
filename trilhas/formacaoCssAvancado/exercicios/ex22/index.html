@@ -2,13 +2,21 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <title>Ex22 — clamp() e aspect-ratio</title>
+  <title>Ex22 — Acordeão com Grid 0fr → 1fr</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <section class="hero-fluid">
-    <h1>Tipografia Fluida com clamp()</h1>
-    <div class="capa-video">Proporção 16:9 Garantida</div>
-  </section>
+  <div class="acordeao">
+    <label class="cabecalho">
+      <input type="checkbox" />
+      <span>Como animar height: auto no CSS moderno?</span>
+      <span class="seta">▾</span>
+    </label>
+    <div class="conteudo-wrap">
+      <div class="conteudo-inner">
+        <p>Usando <code>grid-template-rows: 0fr</code> para <code>1fr</code> com <code>overflow: hidden</code> no filho direto — suave, exato e sem precisar chutar valores de max-height!</p>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

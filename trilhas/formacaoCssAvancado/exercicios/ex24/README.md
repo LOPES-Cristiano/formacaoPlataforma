@@ -1,19 +1,18 @@
-# Exercício 24 — Desafio Final — Vitrine Interativa 100% CSS Avançado
+# Exercício 24 — Stagger Animations (Entrada Escalonada com --i e calc())
 
 ## Objetivo
-Combinar CSS Nesting, `:has()`, `box-shadow` multi-camada, `border-radius`, `clamp()`, `@container`, animações escalonadas e `prefers-reduced-motion` em uma vitrine moderna.
+Criar animações de entrada em cascata onde cada item da lista aparece ligeiramente depois do anterior usando variáveis CSS.
 
 ## Conceito (Aprenda antes de codar)
-Este desafio reúne todo o repertório da trilha em um mini-sistema de UI sem JavaScript: seleção interativa de tema/filtro com `:has()`, cards fluidos com sombras em camadas e entrada escalonada acessível.
+Em vez de escrever 10 regras `:nth-child(n)`, basta passar `style="--i: 0"`, `style="--i: 1"` no HTML e calcular o atraso no CSS com `animation-delay: calc(var(--i) * 110ms)`. Usar `animation-fill-mode: both` garante que cada item fique invisível antes do seu delay começar.
 
 ## O que fazer
-1. Use `clamp()` no título da vitrine e `box-shadow` em camadas nos `.showcase-card`.
-2. Use CSS Nesting nativo com `&:hover` para elevar os cards com `transform` e destacar a borda.
-3. Use `.vitrine:has(#modo-compacto:checked)` para alternar o espaçamento e `border-radius` dos cards.
-4. Adicione entrada escalonada (`--i`) nos cards e proteja com `@media (prefers-reduced-motion: reduce)`.
+1. Crie `@keyframes entrar` indo de `opacity: 0; transform: translateY(18px)` para `opacity: 1; transform: translateY(0)`.
+2. Em `.card-stagger`, aplique `animation: entrar 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;`.
+3. Adicione `animation-delay: calc(var(--i) * 120ms);` em `.card-stagger`.
 
 ## Dica
-Combine tudo que aprendeu nos módulos 1 a 6 — teste alternando o checkbox 'Modo Compacto'!
+Sem `both` (ou `backwards`), os cards apareceriam visíveis antes do delay e só depois sumiriam para animar.
 
 ## Resultado esperado
-Vitrine interativa polida com animações fluidas, alternância de densidade via `:has()` e acessibilidade de movimento.
+Quatro cartões surgindo um após o outro em ritmo fluido de cascata.

@@ -1,18 +1,17 @@
-# Exercício 21 — Container Queries (@container e Unidades cqi)
+# Exercício 21 — Microinterações de UI (Switch Toggle + Floating Label)
 
 ## Objetivo
-Criar um componente de card que muda de layout (vertical → horizontal) com base na largura do seu **container pai**, não da janela inteira.
+Construir dois componentes clássicos de Design System — um Toggle Switch animado e um Input com Floating Label — usando 100% CSS.
 
 ## Conceito (Aprenda antes de codar)
-Media queries (`@media`) olham para a tela inteira; **Container Queries (`@container`)** olham para o espaço real disponível onde o componente foi colocado (ex.: sidebar estreita vs. área principal larga). Basta declarar `container-type: inline-size;` no pai.
+Combinando `:checked`, `+` (irmão adjacente), `:placeholder-shown` e `transition`, você cria microinterações táteis que normalmente as pessoas acham que exigem JavaScript.
 
 ## O que fazer
-1. Adicione `container-type: inline-size;` em `.card-wrapper`.
-2. Por padrão, mantenha `.produto-card` em coluna (`flex-direction: column`).
-3. Dentro de `@container (min-width: 360px)`, mude `.produto-card` para `flex-direction: row; align-items: center;`.
+1. Estilize `.switch-track` e a bolinha `.switch-track::after`; quando `input:checked + .switch-track` estiver ativo, mude o fundo para `#10b981` e mova a bolinha com `translateX(24px)`.
+2. No `.field`, posicione a `label` sobre o input e use `input:focus + label, input:not(:placeholder-shown) + label` para subir e reduzir a label.
 
 ## Dica
-O mesmo componente `.produto-card` aparecerá vertical na coluna estreita e horizontal na coluna larga — simultaneamente!
+Coloque `placeholder=" "` (um espaço) no input HTML para que `:placeholder-shown` funcione corretamente.
 
 ## Resultado esperado
-Dois containers lado a lado renderizando o mesmo HTML em layout horizontal (no espaço largo) e vertical (no espaço estreito).
+Switch clicável que desliza suavemente e campo de texto cuja label flutua para cima ao focar ou digitar.

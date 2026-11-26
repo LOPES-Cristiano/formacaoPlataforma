@@ -2,18 +2,24 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <title>Ex07 — Pseudo-elementos e Tooltips</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ex07 — Shorthands margin e padding</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="container">
-    <article class="card badge-ribbon">
-      <h2>Módulo de CSS Avançado</h2>
-      <p>Passe o mouse no botão abaixo para ver o tooltip via <code>attr()</code>.</p>
-      <button class="tooltip-btn" data-tooltip="Atalho: Ctrl + Enter para rodar!" type="button">
-        Executar Código
-      </button>
-    </article>
+  <main class="stage">
+    <section class="card card-1">
+      <h2>Card 1 — 2 e 3 valores</h2>
+      <p>Centralizado com <code>margin: 0 auto 20px</code> e <code>padding: 20px 32px</code>.</p>
+    </section>
+    <section class="card card-2">
+      <h2>Card 2 — 4 valores (TRouBLe)</h2>
+      <p>Topo, direita, baixo e esquerda com medidas diferentes.</p>
+    </section>
+    <section class="card card-3">
+      <h2>Card 3 — Propriedades Lógicas</h2>
+      <p>Usando <code>padding-block</code>, <code>padding-inline</code> e <code>margin-inline</code>.</p>
+    </section>
   </main>
 </body>
 </html>

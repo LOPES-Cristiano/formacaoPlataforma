@@ -1,18 +1,18 @@
-# Exercício 12 — Recortes e Máscaras (clip-path e mask-image)
+# Exercício 12 — Seletores Modernos: :has(), :is(), :where() e :not()
 
 ## Objetivo
-Recortar elementos em formas geométricas com `clip-path: polygon(...)` e criar bordas com fade suave em listas usando `mask-image`.
+Estilizar elementos pais com base no estado dos filhos usando `:has()` (o 'seletor de pai' do CSS) e reduzir repetição com `:is()`.
 
 ## Conceito (Aprenda antes de codar)
-`clip-path` define qual região do elemento fica visível (polígonos, círculos, elipses) e pode ser animado com `transition`. Já `mask-image: linear-gradient(...)` controla a transparência pixel a pixel, ideal para criar efeito de fade-out elegante no final de carrosséis e listas.
+`:has()` revolucionou o CSS ao permitir regras como `.plano:has(input:checked)` — o card inteiro muda de cor e sombra quando o radio/checkbox interno é marcado, **sem uma única linha de JavaScript**. Já `:is(h1, h2, h3)` agrupa seletores mantendo especificidade, enquanto `:where()` tem especificidade zero.
 
 ## O que fazer
-1. No `.hexagono`, aplique `clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0% 50%)`.
-2. No `.reveal-card`, recorte inicialmente com `clip-path: circle(35% at 50% 50%)` e expanda para `circle(75% at 50% 50%)` no `:hover`.
-3. Na `.lista-fade`, aplique `mask-image: linear-gradient(to bottom, black 60%, transparent 100%)`.
+1. Use `.plano:has(input:checked)` para mudar a borda para `#38bdf8`, o fundo e adicionar `box-shadow` ao plano selecionado.
+2. Use `.plano:has(input:checked) .tag` para destacar o selo interno do plano ativo.
+3. Use `.plano:not(:has(input:checked))` para reduzir levemente a opacidade dos planos não selecionados.
 
 ## Dica
-Para animar `clip-path`, use sempre a mesma função geométrica (ex.: `circle()` para `circle()`).
+Clique nos cartões no preview para ver o `:has(input:checked)` reagir instantaneamente sem JS!
 
 ## Resultado esperado
-Um hexágono recortado, um card com revelação circular no hover e uma lista com desvanecimento suave no fundo.
+Três cartões selecionáveis onde apenas o plano marcado fica em destaque luminoso usando CSS puro.

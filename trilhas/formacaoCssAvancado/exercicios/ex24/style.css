@@ -1,19 +1,13 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: system-ui, sans-serif; background: #020617; color: #f8fafc; min-height: 100vh; padding: clamp(1.25rem, 4vw, 3rem); }
-.vitrine { max-width: 860px; margin: 0 auto; display: grid; gap: 24px; }
-.topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
-.topo h1 { font-size: clamp(1.5rem, 4vw, 2.4rem); }
-.toggle-densidade { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: #1e293b; border: 1px solid #334155; cursor: pointer; font-size: 0.85rem; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
-
-.showcase-card {
-  padding: 24px;
-  border-radius: 18px;
+body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.lista { width: 320px; display: grid; gap: 12px; }
+.card-stagger {
+  padding: 16px 20px;
+  border-radius: 14px;
   background: #1e293b;
   border: 1px solid #334155;
-  /* TODO: box-shadow em camadas, CSS Nesting (&:hover) e animação stagger (--i) */
+  font-weight: 600;
+  /* TODO: animation entrar ... both + animation-delay: calc(var(--i) * 120ms) */
 }
-.showcase-card p { color: #94a3b8; font-size: 0.9rem; margin-top: 8px; }
 
-/* TODO: .vitrine:has(#modo-compacto:checked) .showcase-card { ... } */
-/* TODO: @media (prefers-reduced-motion: reduce) { ... } */
+/* TODO: @keyframes entrar */

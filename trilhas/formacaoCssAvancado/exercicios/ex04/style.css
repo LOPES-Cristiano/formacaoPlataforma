@@ -1,34 +1,30 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: system-ui, sans-serif; background: #020617; color: #e2e8f0; min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.5; }
 
-.banner {
-  max-width: 560px;
-  padding: 40px 32px;
-  border-radius: 20px;
-  border: 1px solid #1e293b;
-  text-align: center;
-  /* TODO: combine radial-gradient + linear-gradient no mesmo background */
-  background: #0f172a;
+.topo { background: #1e293b; border-bottom: 1px solid #334155; padding: 14px 24px; }
+.stage { max-width: 680px; margin: 28px auto; padding: 0 20px; }
+.bloco { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; }
+.bloco h2 { font-size: 1.15rem; margin-bottom: 10px; }
+.bloco p { color: #cbd5e1; font-size: 0.94rem; }
+
+/* TODO: remova list-style da ul dentro de .topbar-nav */
+.topbar-nav ul {
+  /* complete aqui */
 }
 
-.titulo-gradiente {
-  font-size: 2rem;
-  font-weight: 800;
-  margin-bottom: 12px;
-  /* TODO: aplique gradiente no texto com background-clip: text e color: transparent */
+/* TODO: mude os <li> para display: inline-block; e adicione margin-right: 8px; */
+.topbar-nav li {
+  /* complete aqui */
 }
 
-.banner p { color: #94a3b8; margin-bottom: 24px; }
-
-.btn-foco {
-  background: #2563eb;
-  color: #fff;
-  border: none;
-  padding: 12px 24px;
-  border-radius: 9999px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: outline-offset 0.2s ease;
+/* TODO: aplique display: inline-block; padding: 8px 14px; border-radius: 8px; nos links */
+.topbar-nav a {
+  color: #e2e8f0;
+  text-decoration: none;
+  background: #334155;
+  font-size: 0.9rem;
 }
+.topbar-nav a:hover { background: #38bdf8; color: #0f172a; }
 
-/* TODO: adicione :hover e :focus-visible com outline e outline-offset: 4px */
+/* TODO: estilize .badge-status com display: inline-block; padding: 4px 10px; border-radius: 999px;
+   background: #22c55e; color: #0f172a; font-size: 0.75rem; font-weight: 700; vertical-align: middle; margin-left: 8px; */

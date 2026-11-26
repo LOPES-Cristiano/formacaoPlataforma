@@ -3,23 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ex01 — Shorthands margin e padding</title>
+  <title>Ex01 — HTML Semântico + Seletores CSS</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="stage">
-    <section class="card card-1">
-      <h2>Card 1 — 2 e 3 valores</h2>
-      <p>Centralizado com <code>margin: 0 auto 20px</code> e <code>padding: 20px 32px</code>.</p>
-    </section>
-    <section class="card card-2">
-      <h2>Card 2 — 4 valores (TRouBLe)</h2>
-      <p>Topo, direita, baixo e esquerda com medidas diferentes.</p>
-    </section>
-    <section class="card card-3">
-      <h2>Card 3 — Propriedades Lógicas</h2>
-      <p>Usando <code>padding-block</code>, <code>padding-inline</code> e <code>margin-inline</code>.</p>
-    </section>
-  </main>
+  <!-- TODO: troque esta <div class="topo-temp"> pela tag semântica <header> -->
+  <div class="topo-temp">
+    <h1>Formação CSS Avançado</h1>
+    <p>Revisão de base: HTML semântico e seletores lado a lado</p>
+  </div>
+
+  <!-- TODO: troque esta <div class="conteudo-temp"> pela tag semântica <main> -->
+  <div class="conteudo-temp">
+    <!-- TODO: adicione class="card-curso" e data-nivel="base" neste <article> -->
+    <article>
+      <h2>Módulo 01 — Fundamentos Sólidos</h2>
+      <p>Tags semânticas dão significado ao documento e tornam seus seletores CSS muito mais claros.</p>
+    </article>
+
+    <article class="card-curso">
+      <h2>Módulo 02 — Layouts Modernos</h2>
+      <p>Este segundo card compartilha a classe <code>.card-curso</code>, mas não possui <code>data-nivel="base"</code>.</p>
+    </article>
+  </div>
+
+  <!-- TODO: adicione id="rodape" na tag <footer> abaixo -->
+  <footer>
+    <small>Trilha CSS Avançado • Exercício 01</small>
+  </footer>
 </body>
 </html>

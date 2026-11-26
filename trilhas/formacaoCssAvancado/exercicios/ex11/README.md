@@ -1,18 +1,18 @@
-# Exercício 11 — Profundidade 3D em Camadas (translateZ + Tilt)
+# Exercício 11 — CSS Nesting Nativo (&) sem Pré-processador
 
 ## Objetivo
-Criar sensação de parallax interno elevando elementos filhos no eixo Z (`translateZ`) enquanto o card inclina em `rotateX`/`rotateY`.
+Escrever estilos aninhados usando CSS Nesting nativo com o seletor `&`, incluindo pseudo-classes e `@media` dentro do próprio componente.
 
 ## Conceito (Aprenda antes de codar)
-Quando um container tem `transform-style: preserve-3d`, seus filhos podem 'flutuar' à frente dele usando `transform: translateZ(36px)`. Ao inclinar o card pai com `rotateX(8deg) rotateY(-8deg)`, os filhos parecem descolar fisicamente do fundo.
+O CSS moderno suporta **Nesting nativo** diretamente no navegador (sem Sass/SCSS). Dentro de `.card { ... }`, você pode aninhar `h2 { ... }`, `&:hover { ... }`, `& .badge { ... }` e até `@media (max-width: 500px) { ... }`, mantendo todo o estilo do componente coeso em um só bloco.
 
 ## O que fazer
-1. Configure `perspective: 900px` no `.palco` e `transform-style: preserve-3d` no `.card-3d`.
-2. No `.card-3d:hover`, incline com `transform: rotateX(10deg) rotateY(-10deg)`.
-3. Nos filhos `.chip` e `.titulo-3d`, aplique `transform: translateZ(40px)` para criar profundidade real.
+1. Dentro de `.profile-card`, aninhe os estilos de `.avatar`, `.nome`, `.cargo` e `.acao`.
+2. Use `&:hover` dentro de `.profile-card` para destacar a borda e elevar o card.
+3. Dentro de `.acao`, aninhe `&:hover` e `&:active` para feedback de clique.
 
 ## Dica
-Aumentar a sombra do card no hover reforça ainda mais a ilusão de elevação 3D.
+Sempre use `&` ao anexar pseudo-classes (`&:hover`, `&:focus`) ou modificadores (`&.destaque`).
 
 ## Resultado esperado
-Card estilo cartão bancário que inclina em 3D no hover enquanto o título e o selo flutuam à frente do fundo.
+Um card de perfil estilizado inteiramente com CSS Nesting nativo, respondendo suavemente ao hover e clique.

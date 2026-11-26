@@ -1,24 +1,17 @@
-/* TODO: declare @layer base, components, utilities; */
-:root { --brand: #6366f1; }
-
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: system-ui, sans-serif; background: #0b1120; color: #f8fafc; min-height: 100vh; display: grid; place-items: center; padding: 24px; }
-.box { max-width: 460px; display: grid; gap: 18px; }
+body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.galeria { display: flex; flex-wrap: wrap; gap: 28px; align-items: center; justify-content: center; }
+.box { width: 170px; height: 150px; display: grid; place-items: center; text-align: center; padding: 16px; font-weight: 700; }
 
-.alert {
-  padding: 16px 20px;
-  border-radius: 12px;
-  /* TODO: use color-mix(in srgb, var(--brand) ...) para background e border-color */
-  background: #1e293b;
-  border: 1px solid #334155;
+.balao {
+  background: #2563eb;
+  /* TODO: border-radius: 20px 20px 20px 4px; */
 }
-
-.btn {
-  padding: 12px 20px;
-  border-radius: 10px;
-  border: none;
-  background: var(--brand);
-  color: #fff;
-  font-weight: 700;
-  cursor: pointer;
+.folha {
+  background: linear-gradient(135deg, #10b981, #059669);
+  /* TODO: border-radius: 4px 36px 4px 36px; */
+}
+.blob {
+  background: linear-gradient(135deg, #ec4899, #8b5cf6);
+  /* TODO: border-radius com barra '/' para criar forma orgânica */
 }

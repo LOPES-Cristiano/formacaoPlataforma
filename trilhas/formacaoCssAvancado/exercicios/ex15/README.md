@@ -1,17 +1,18 @@
-# Exercício 15 — Microinterações de UI (Switch Toggle + Floating Label)
+# Exercício 15 — transform 2D e transform-origin (Ordem e Ponto de Pivô)
 
 ## Objetivo
-Construir dois componentes clássicos de Design System — um Toggle Switch animado e um Input com Floating Label — usando 100% CSS.
+Entender como `translate`, `scale`, `rotate` e `skew` se comportam juntos e como `transform-origin` altera o eixo de rotação/escala.
 
 ## Conceito (Aprenda antes de codar)
-Combinando `:checked`, `+` (irmão adjacente), `:placeholder-shown` e `transition`, você cria microinterações táteis que normalmente as pessoas acham que exigem JavaScript.
+A ordem das funções em `transform` importa: `translateX(40px) rotate(45deg)` produz resultado diferente de `rotate(45deg) translateX(40px)`. Além disso, `transform-origin: left center` muda o pivô do centro padrão (`50% 50%`) para a borda esquerda — essencial para barras de progresso e sublinhados animados.
 
 ## O que fazer
-1. Estilize `.switch-track` e a bolinha `.switch-track::after`; quando `input:checked + .switch-track` estiver ativo, mude o fundo para `#10b981` e mova a bolinha com `translateX(24px)`.
-2. No `.field`, posicione a `label` sobre o input e use `input:focus + label, input:not(:placeholder-shown) + label` para subir e reduzir a label.
+1. No `.link-sublinhado::after`, crie uma linha de 2px com `transform: scaleX(0)` e `transform-origin: left` que expande para `scaleX(1)` no `:hover`.
+2. No `.ponteiro`, use `transform-origin: bottom center` e gire `rotate(35deg)` no hover.
+3. No `.badge-inclinado`, combine `skewX(-12deg) scale(1.05)`.
 
 ## Dica
-Coloque `placeholder=" "` (um espaço) no input HTML para que `:placeholder-shown` funcione corretamente.
+Animar `transform: scaleX()` no lugar de `width` evita recálculo de layout e roda a 60fps na GPU.
 
 ## Resultado esperado
-Switch clicável que desliza suavemente e campo de texto cuja label flutua para cima ao focar ou digitar.
+Link com sublinhado que cresce da esquerda para a direita, ponteiro girando pela base e selo inclinado.

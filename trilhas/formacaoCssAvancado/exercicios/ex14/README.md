@@ -1,18 +1,18 @@
-# Exercício 14 — Shorthand transition Múltipla e Performance na GPU
+# Exercício 14 — Cascade Layers (@layer) e color-mix() para Design Systems
 
 ## Objetivo
-Escrever transições compostas com durações e delays diferentes por propriedade, priorizando `transform` e `opacity` para 60fps.
+Organizar a prioridade do CSS com `@layer` e gerar variações automáticas de hover/borda com `color-mix()` a partir de uma única cor base.
 
 ## Conceito (Aprenda antes de codar)
-Você pode animar propriedades com tempos e atrasos distintos na mesma regra: `transition: transform 0.3s ease, opacity 0.25s ease 0.1s, box-shadow 0.35s ease;`. Evite animar `top`, `left`, `width` ou `margin` (causam *reflow*); prefira sempre `transform` e `opacity`.
+Com `@layer reset, base, components, utilities;`, camadas declaradas depois sempre vencem as anteriores **independente da especificidade interna**. Já `color-mix(in srgb, var(--brand) 20%, transparent)` elimina a necessidade de declarar 10 tons manuais para cada cor.
 
 ## O que fazer
-1. Configure `transition` composta no `.item` com tempos diferentes para `transform`, `box-shadow` e `border-color`.
-2. Na `.legenda`, inicie com `opacity: 0; transform: translateY(8px)` e anime com delay de `0.08s` quando o card pai receber `:hover`.
-3. No `.item:hover`, eleve o card com `transform: translateY(-8px) scale(1.02)`.
+1. Declare a ordem `@layer base, components, utilities;` no topo do CSS.
+2. Defina `--brand: #6366f1;` no `:root` e use `color-mix(in srgb, var(--brand) 18%, transparent)` como fundo suave do `.alert`.
+3. Crie uma classe utilitária `.u-destaque` dentro de `@layer utilities` que sobrescreve o estilo de `.btn` mesmo tendo menor especificidade.
 
 ## Dica
-A ordem dos números no shorthand `transition` é sempre: **duração** primeiro, **delay** depois (`0.3s 0.1s`).
+Experimente trocar apenas o valor de `--brand` no `:root` e veja todo o componente adaptar fundo, borda e hover automaticamente!
 
 ## Resultado esperado
-Card que sobe suavemente no hover enquanto a legenda interna aparece logo em seguida com delay coreografado.
+Componentes temáticos gerados dinamicamente por `color-mix()` e prioridade controlada por `@layer`.

@@ -1,18 +1,29 @@
-# Exercício 01 — Shorthands de margin e padding (1 a 4 valores + Propriedades Lógicas)
+# Exercício 01 — Anatomia HTML Semântica + Seletores CSS (`tag`, `.classe`, `#id`, `[data-*]`)
 
 ## Objetivo
-Dominar a leitura e escrita de `margin` e `padding` com 1, 2, 3 e 4 valores (regra do sentido horário) e usar propriedades lógicas modernas (`margin-inline`, `padding-block`).
+Construir uma página com tags semânticas corretas no HTML e conectá-las lado a lado aos quatro principais tipos de seletores CSS: seletor de tag, `.classe`, `#id` e atributo `[data-*]`.
 
 ## Conceito (Aprenda antes de codar)
-No CSS, propriedades de espaçamento aceitam até 4 valores na ordem do relógio: **topo → direita → baixo → esquerda** (`margin: 12px 24px 8px 16px`). Com **2 valores** é `vertical horizontal`; com **3 valores** é `topo horizontal baixo`. Já `margin-inline` (esquerda/direita) e `padding-block` (topo/baixo) simplificam o código e respeitam idiomas RTL.
+CSS não existe isolado: cada seletor conversa diretamente com a estrutura do HTML.
+- **Tag (`header`, `main`)**: estiliza elementos semânticos estruturais pelo nome da tag.
+- **Classe (`.card-curso`)**: reutilizável em vários elementos para compartilhar visual de componente.
+- **ID (`#rodape`)**: identificador único na página (use com moderação para âncoras ou regiões únicas).
+- **Atributo (`[data-nivel="base"]`)**: perfeito para variar estados ou metadados sem poluir o HTML com dezenas de classes.
 
 ## O que fazer
-1. No `.card-1`, aplique `padding: 20px 32px` (vertical 20px, horizontal 32px) e `margin: 0 auto 20px` (topo 0, laterais auto para centralizar, baixo 20px).
-2. No `.card-2`, use 4 valores explícitos em `margin: 16px 8px 24px 32px` e `padding: 12px 28px 20px 16px` para observar a assimetria.
-3. No `.card-3`, substitua por propriedades lógicas: `padding-block: 18px`, `padding-inline: 28px` e `margin-inline: auto`.
+### No HTML (`index.html`)
+1. Substitua os `<div>` genéricos iniciais pelas tags semânticas `<header>` e `<main>`.
+2. Adicione `class="card-curso"` e `data-nivel="base"` no `<article>` do primeiro curso.
+3. Adicione `id="rodape"` na tag `<footer>` ao final da página.
+
+### No CSS (`style.css`)
+1. Estilize a tag `header` com fundo `#1e293b`, `padding: 20px 24px` e borda inferior `1px solid #334155`.
+2. Crie a regra `.card-curso` com fundo `#1e293b`, `border: 1px solid #334155`, `border-radius: 12px` e `padding: 20px`.
+3. Use o seletor `[data-nivel="base"]` para destacar o card com `border-left: 4px solid #38bdf8`.
+4. Estilize `#rodape` com texto centralizado, `color: #94a3b8` e `margin-top: 32px`.
 
 ## Dica
-Lembre do acrônimo **TRouBLe** (Top, Right, Bottom, Left) para nunca errar a ordem dos 4 valores.
+Sempre pergunte: "esse estilo é estrutural da página (`tag`), de um componente reutilizável (`.classe`), de um estado/metadado (`[data-*]`) ou de um elemento único (`#id`)?".
 
 ## Resultado esperado
-Três cartões visivelmente distintos demonstrando centralização com 3 valores, espaçamento assimétrico com 4 valores e espaçamento lógico moderno.
+Uma página semanticamente limpa com cabeçalho, card de curso com borda lateral azul-ciano aplicada via `data-nivel="base"` e rodapé discreto centralizado.

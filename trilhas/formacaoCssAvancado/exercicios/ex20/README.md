@@ -1,18 +1,18 @@
-# Exercício 20 — Acessibilidade em Movimento (prefers-reduced-motion)
+# Exercício 20 — Shorthand transition Múltipla e Performance na GPU
 
 ## Objetivo
-Garantir que animações intensas respeitem usuários que ativaram 'reduzir movimento' no sistema operacional sem quebrar a interface.
+Escrever transições compostas com durações e delays diferentes por propriedade, priorizando `transform` e `opacity` para 60fps.
 
 ## Conceito (Aprenda antes de codar)
-Pessoas com distúrbios vestibulares podem sentir desconforto com animações de zoom/rotação/parallax. A media query `@media (prefers-reduced-motion: reduce)` permite desativar ou simplificar transições e animações, mantendo a UI 100% funcional.
+Você pode animar propriedades com tempos e atrasos distintos na mesma regra: `transition: transform 0.3s ease, opacity 0.25s ease 0.1s, box-shadow 0.35s ease;`. Evite animar `top`, `left`, `width` ou `margin` (causam *reflow*); prefira sempre `transform` e `opacity`.
 
 ## O que fazer
-1. Crie uma animação `@keyframes pulsar` aplicada ao `.alerta-vivo`.
-2. Adicione o bloco `@media (prefers-reduced-motion: reduce)` reduzindo `animation-duration` e `transition-duration` para `0.01ms` e `animation-iteration-count: 1`.
-3. Mantenha o contraste e o destaque visual estático da borda mesmo quando o movimento estiver reduzido.
+1. Configure `transition` composta no `.item` com tempos diferentes para `transform`, `box-shadow` e `border-color`.
+2. Na `.legenda`, inicie com `opacity: 0; transform: translateY(8px)` e anime com delay de `0.08s` quando o card pai receber `:hover`.
+3. No `.item:hover`, eleve o card com `transform: translateY(-8px) scale(1.02)`.
 
 ## Dica
-Usar `0.01ms` com `iteration-count: 1` em vez de `animation: none` garante que eventos `animationend` e estados finais `forwards` continuem funcionando.
+A ordem dos números no shorthand `transition` é sempre: **duração** primeiro, **delay** depois (`0.3s 0.1s`).
 
 ## Resultado esperado
-Elemento animado normalmente no modo padrão e protegido por uma regra global acessível para `prefers-reduced-motion: reduce`.
+Card que sobe suavemente no hover enquanto a legenda interna aparece logo em seguida com delay coreografado.

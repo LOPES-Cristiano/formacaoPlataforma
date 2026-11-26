@@ -1,18 +1,26 @@
-# Exercício 06 — Seletores Modernos: :has(), :is(), :where() e :not()
+# Exercício 06 — Posicionamento (`relative`, `absolute`, `sticky`) & `z-index`
 
 ## Objetivo
-Estilizar elementos pais com base no estado dos filhos usando `:has()` (o 'seletor de pai' do CSS) e reduzir repetição com `:is()`.
+Estruturar o HTML corretamente para ancorar elementos flutuantes (`absolute` dentro de `relative`), fixar uma barra de topo durante a rolagem (`sticky`) e controlar empilhamento com `z-index`.
 
 ## Conceito (Aprenda antes de codar)
-`:has()` revolucionou o CSS ao permitir regras como `.plano:has(input:checked)` — o card inteiro muda de cor e sombra quando o radio/checkbox interno é marcado, **sem uma única linha de JavaScript**. Já `:is(h1, h2, h3)` agrupa seletores mantendo especificidade, enquanto `:where()` tem especificidade zero.
+- **`position: relative`**: cria o **contexto de posicionamento** (ancoragem) para filhos absolutos sem tirar o elemento do fluxo normal.
+- **`position: absolute`**: tira o elemento do fluxo e o posiciona em relação ao ancestral posicionado mais próximo (ou ao `<body>`, se você esquecer o `relative` no pai!).
+- **`position: sticky; top: 0`**: comporta-se como `relative` até atingir o topo da tela, quando passa a grudar durante o scroll.
+- **`z-index`**: define a ordem de empilhamento entre elementos posicionados (ex.: a barra `sticky` precisa passar **por cima** dos cards ao rolar).
 
 ## O que fazer
-1. Use `.plano:has(input:checked)` para mudar a borda para `#38bdf8`, o fundo e adicionar `box-shadow` ao plano selecionado.
-2. Use `.plano:has(input:checked) .tag` para destacar o selo interno do plano ativo.
-3. Use `.plano:not(:has(input:checked))` para reduzir levemente a opacidade dos planos não selecionados.
+### No HTML (`index.html`)
+1. Complete `<header class="barra-topo">` com o título da vitrine.
+2. Dentro de `<article class="produto-card">`, adicione `<span class="selo-novo">NOVO</span>` como filho direto do card, antes do bloco de conteúdo.
+
+### No CSS (`style.css`)
+1. Fixe `.barra-topo` no topo da tela com `position: sticky; top: 0; z-index: 10;`.
+2. Transforme `.produto-card` em âncora aplicando `position: relative;`.
+3. Posicione `.selo-novo` no canto superior direito do card com `position: absolute; top: 14px; right: 14px;`.
 
 ## Dica
-Clique nos cartões no preview para ver o `:has(input:checked)` reagir instantaneamente sem JS!
+Se um elemento com `position: absolute` voar para o canto da janela inteira em vez de ficar dentro do card, quase sempre faltou `position: relative` no container pai.
 
 ## Resultado esperado
-Três cartões selecionáveis onde apenas o plano marcado fica em destaque luminoso usando CSS puro.
+Ao rolar a página, a `.barra-topo` permanece presa no topo acima dos cards (`z-index: 10`), e o selo `NOVO` fica ancorado no canto superior direito de `.produto-card`.

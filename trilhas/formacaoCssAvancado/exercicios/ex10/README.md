@@ -1,19 +1,18 @@
-# Exercício 10 — Card 3D Flip em CSS Puro (perspective e preserve-3d)
+# Exercício 10 — Shorthands de background, Gradientes Múltiplos e outline-offset
 
 ## Objetivo
-Construir um cartão interativo com frente e verso que gira 180 graus no eixo Y usando espaço 3D real do CSS.
+Combinar múltiplos gradientes no mesmo `background`, aplicar gradiente em texto (`background-clip: text`) e criar foco elegante com `outline-offset`.
 
 ## Conceito (Aprenda antes de codar)
-Para um efeito 3D real no navegador, precisamos de 3 peças: (1) `perspective: 1000px` no container pai; (2) `transform-style: preserve-3d` no elemento que gira; (3) `backface-visibility: hidden` nas duas faces, com a face traseira pré-rotacionada em `rotateY(180deg)`.
+A propriedade `background` aceita várias camadas separadas por vírgula (a primeira fica por cima). Com `background-clip: text` + `color: transparent`, o texto herda qualquer gradiente. Já `outline` + `outline-offset` cria anéis de foco sem deslocar o layout (diferente de `border`).
 
 ## O que fazer
-1. Adicione `perspective: 1000px` em `.flip-scene`.
-2. Adicione `transform-style: preserve-3d` e `transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1)` em `.flip-card`.
-3. Em `.flip-scene:hover .flip-card`, aplique `transform: rotateY(180deg)`.
-4. Em `.face`, aplique `backface-visibility: hidden`; em `.verso`, aplique `transform: rotateY(180deg)`.
+1. No `.titulo-gradiente`, aplique `background: linear-gradient(90deg, #38bdf8, #a855f7, #ec4899)`, `background-clip: text` e `color: transparent`.
+2. No `.banner`, combine um `radial-gradient` translúcido sobre um `linear-gradient` escuro.
+3. No `.btn-foco:focus-visible` e `:hover`, aplique `outline: 2px solid #38bdf8` com `outline-offset: 4px`.
 
 ## Dica
-Sem `backface-visibility: hidden`, você verá a frente espelhada atravessando o verso durante o giro.
+Use também `-webkit-background-clip: text` junto de `background-clip: text` para máxima compatibilidade.
 
 ## Resultado esperado
-Ao passar o mouse sobre o cartão, ele gira suavemente em 3D revelando o verso com informações adicionais.
+Banner com fundo em camadas de gradiente, título com texto em gradiente vibrante e botão com anel `outline-offset` destacado.

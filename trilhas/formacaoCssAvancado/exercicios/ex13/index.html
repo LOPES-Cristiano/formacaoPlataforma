@@ -2,15 +2,18 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <title>Ex13 — cubic-bezier e steps()</title>
+  <title>Ex13 — Pseudo-elementos e Tooltips</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <section class="pista">
-    <p>Passe o mouse aqui para comparar as curvas:</p>
-    <div class="barra linear">linear</div>
-    <div class="barra elastica">cubic-bezier (mola)</div>
-    <div class="barra passos">steps(5)</div>
-  </section>
+  <main class="container">
+    <article class="card badge-ribbon">
+      <h2>Módulo de CSS Avançado</h2>
+      <p>Passe o mouse no botão abaixo para ver o tooltip via <code>attr()</code>.</p>
+      <button class="tooltip-btn" data-tooltip="Atalho: Ctrl + Enter para rodar!" type="button">
+        Executar Código
+      </button>
+    </article>
+  </main>
 </body>
 </html>

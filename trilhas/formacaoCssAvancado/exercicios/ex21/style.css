@@ -1,12 +1,13 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: system-ui, sans-serif; background: #0b1120; color: #f8fafc; padding: 24px; }
-.layout { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
-.largo { width: 420px; max-width: 100%; }
-.estreito { width: 220px; }
+body { font-family: system-ui, sans-serif; background: #0b1120; color: #f8fafc; min-height: 100vh; display: grid; place-items: center; }
+.painel { width: 320px; padding: 28px; border-radius: 18px; background: #1e293b; display: grid; gap: 28px; }
 
-.card-wrapper { /* TODO: container-type: inline-size; */ }
-.produto-card { display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 16px; background: #1e293b; border: 1px solid #334155; }
-.thumb { width: 72px; height: 72px; flex-shrink: 0; border-radius: 12px; background: linear-gradient(135deg, #38bdf8, #6366f1); display: grid; place-items: center; font-weight: 800; }
-.produto-card p { font-size: 0.85rem; color: #94a3b8; margin-top: 4px; }
+.switch { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.switch input { display: none; }
+.switch-track { position: relative; width: 52px; height: 28px; border-radius: 999px; background: #475569; transition: background 0.25s ease; }
+/* TODO: .switch-track::after (bolinha branca) e .switch input:checked + .switch-track */
 
-/* TODO: @container (min-width: 340px) { .produto-card { flex-direction: row; align-items: center; } } */
+.field { position: relative; }
+.field input { width: 100%; padding: 14px 12px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 0.95rem; }
+.field label { position: absolute; left: 12px; top: 14px; color: #94a3b8; pointer-events: none; transition: all 0.2s ease; }
+/* TODO: subir label quando input:focus ou input:not(:placeholder-shown) */

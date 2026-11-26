@@ -1,14 +1,39 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; min-height: 100vh; display: grid; place-items: center; }
 
-.profile-card {
-  width: 280px;
-  padding: 28px 24px;
-  border-radius: 18px;
+/* TODO: defina font-size: 16px; no elemento raiz html */
+html {
+  /* complete aqui */
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  background: #0f172a;
+  color: #e2e8f0;
+  line-height: 1.6;
+}
+
+/* TODO: aplique min-height: 100dvh; e padding: 2rem 1rem; em .pagina */
+.pagina {
+  /* complete aqui */
+}
+
+/* TODO: aplique width: 90%; max-width: 42rem; margin: 0 auto; padding: 2rem; em .artigo */
+.artigo {
   background: #1e293b;
   border: 1px solid #334155;
-  text-align: center;
-  transition: transform 0.25s ease, border-color 0.25s ease;
+  border-radius: 12px;
+}
 
-  /* TODO: aninhe &:hover, .avatar, .nome, .cargo e .acao (com &:hover e &:active) aqui dentro */
+/* TODO: estilize .artigo h1 com font-size: 2rem; margin-bottom: 0.75rem; color: #38bdf8; */
+
+/* TODO: estilize .lead com font-size: 1.125rem; color: #cbd5e1; margin-bottom: 1.5rem; */
+
+/* TODO: estilize .btn-escala com font-size: 1.1rem; padding: 0.75em 1.5em;
+   background: #38bdf8; color: #0f172a; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; */
+
+.artigo small {
+  display: block;
+  margin-top: 1.5rem;
+  font-size: 0.85rem;
+  color: #94a3b8;
 }

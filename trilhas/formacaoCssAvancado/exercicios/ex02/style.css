@@ -1,17 +1,48 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; min-height: 100vh; display: grid; place-items: center; padding: 24px; }
-.galeria { display: flex; flex-wrap: wrap; gap: 28px; align-items: center; justify-content: center; }
-.box { width: 170px; height: 150px; display: grid; place-items: center; text-align: center; padding: 16px; font-weight: 700; }
 
-.balao {
-  background: #2563eb;
-  /* TODO: border-radius: 20px 20px 20px 4px; */
+/* Herança: filhos herdam font-family e color definidos aqui */
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 28px;
+  line-height: 1.5;
 }
-.folha {
-  background: linear-gradient(135deg, #10b981, #059669);
-  /* TODO: border-radius: 4px 36px 4px 36px; */
+
+.stage { max-width: 640px; margin: 0 auto; }
+.subtitulo { color: #94a3b8; margin: 6px 0 24px; }
+.painel { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+.painel h2, .aviso h2 { font-size: 1rem; color: #38bdf8; margin-bottom: 8px; }
+.painel p { margin-bottom: 14px; color: #cbd5e1; }
+
+/* TODO: faça o button herdar a fonte do body com font-family: inherit; */
+button {
+  border: none;
+  border-radius: 8px;
+  padding: 10px 18px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
 }
-.blob {
-  background: linear-gradient(135deg, #ec4899, #8b5cf6);
-  /* TODO: border-radius com barra '/' para criar forma orgânica */
+
+/* Peso (1, 0, 0) — vence .btn e .btn-destaque mesmo estando acima! */
+#cta-principal {
+  /* TODO: defina background: #22c55e; e color: #0f172a; */
+}
+
+.btn { background: #334155; color: #e2e8f0; }
+.btn-destaque { background: #38bdf8; color: #0f172a; }
+
+/* TODO: observe a ordem da cascata! .aviso está DEPOIS de .aviso-urgente, então ela sobrescreve a borda.
+   Inverta a ordem para que .aviso-urgente vença naturalmente sem usar !important */
+.aviso-urgente {
+  background: #451a03;
+  border-color: #f59e0b;
+}
+
+.aviso {
+  background: #1e293b;
+  border: 2px solid #334155;
+  border-radius: 12px;
+  padding: 20px;
 }

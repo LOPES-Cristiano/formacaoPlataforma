@@ -2,29 +2,33 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <title>Ex06 — Seletor :has()</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ex06 — Posicionamento & z-index</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <form class="planos">
-    <label class="plano">
-      <input type="radio" name="plano" value="iniciante" checked />
-      <span class="tag">Base</span>
-      <h3>Iniciante</h3>
-      <p>HTML, CSS e Lógica</p>
-    </label>
-    <label class="plano">
-      <input type="radio" name="plano" value="fullstack" />
-      <span class="tag">Popular</span>
-      <h3>Full-Stack</h3>
-      <p>React, Java e SQL</p>
-    </label>
-    <label class="plano">
-      <input type="radio" name="plano" value="arquiteto" />
-      <span class="tag">Avançado</span>
-      <h3>System Design</h3>
-      <p>Escala e DevOps</p>
-    </label>
-  </form>
+  <!-- TODO: complete o conteúdo do <header class="barra-topo"> com um título <h1>Vitrine CSS</h1> -->
+  <header class="barra-topo"></header>
+
+  <main class="vitrine">
+    <article class="produto-card">
+      <!-- TODO: adicione <span class="selo-novo">NOVO</span> aqui dentro para ancorar no canto do card -->
+      <div class="produto-thumb">Preview</div>
+      <div class="produto-info">
+        <h2>Kit Fundamentos CSS</h2>
+        <p>Posicionamento relativo e absoluto trabalhando em conjunto com a hierarquia do HTML.</p>
+      </div>
+    </article>
+
+    <article class="produto-card">
+      <div class="produto-thumb">Preview</div>
+      <div class="produto-info">
+        <h2>Guia de Empilhamento</h2>
+        <p>Role a página para testar o comportamento <code>sticky</code> e o <code>z-index</code> da barra superior.</p>
+      </div>
+    </article>
+
+    <div class="espaco-scroll">Role a página para observar a barra fixa acima dos cards.</div>
+  </main>
 </body>
 </html>

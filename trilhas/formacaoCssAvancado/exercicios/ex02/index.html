@@ -2,14 +2,27 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <title>Ex02 — border-radius Avançado</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ex02 — Cascata, Herança & Especificidade</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="galeria">
-    <div class="box balao">Olá! Balão de chat</div>
-    <div class="box folha">Formato Folha</div>
-    <div class="box blob">Blob Orgânico</div>
+  <main class="stage">
+    <h1>Cascata, Herança e Especificidade</h1>
+    <p class="subtitulo">Todos os textos herdam <code>font-family</code> e <code>color</code> do <code>body</code>.</p>
+
+    <section class="painel">
+      <h2>1. Teste de Especificidade (ID vs Classe vs Tag)</h2>
+      <p>Mesmo que <code>#cta-principal</code> venha antes no CSS, ele tem peso (1, 0, 0).</p>
+      <!-- TODO: adicione class="btn btn-destaque" e id="cta-principal" neste botão -->
+      <button type="button" class="btn">Confirmar Matrícula</button>
+    </section>
+
+    <!-- TODO: adicione a classe aviso-urgente junto com aviso: class="aviso aviso-urgente" -->
+    <aside class="aviso">
+      <h2>2. Teste de Cascata (Empate de Especificidade)</h2>
+      <p>Quando duas classes têm o mesmo peso (0, 1, 0), a última regra no CSS vence.</p>
+    </aside>
   </main>
 </body>
 </html>

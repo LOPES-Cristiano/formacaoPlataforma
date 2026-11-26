@@ -1,18 +1,18 @@
-# Exercício 09 — transform 2D e transform-origin (Ordem e Ponto de Pivô)
+# Exercício 09 — box-shadow em Camadas (Elevação Realista, Glow e Inset)
 
 ## Objetivo
-Entender como `translate`, `scale`, `rotate` e `skew` se comportam juntos e como `transform-origin` altera o eixo de rotação/escala.
+Construir sombras realistas combinando múltiplas camadas separadas por vírgula, controlando `offset-x`, `offset-y`, `blur`, `spread` e `inset`.
 
 ## Conceito (Aprenda antes de codar)
-A ordem das funções em `transform` importa: `translateX(40px) rotate(45deg)` produz resultado diferente de `rotate(45deg) translateX(40px)`. Além disso, `transform-origin: left center` muda o pivô do centro padrão (`50% 50%`) para a borda esquerda — essencial para barras de progresso e sublinhados animados.
+A sintaxe completa é `box-shadow: [inset] offset-x offset-y blur spread cor`. Sombras profissionais raramente usam apenas 1 camada: empilhar uma sombra curta/nítida (contato) + uma sombra longa/difusa (ambiente) cria profundidade realista. Já `inset` projeta a sombra para dentro do elemento.
 
 ## O que fazer
-1. No `.link-sublinhado::after`, crie uma linha de 2px com `transform: scaleX(0)` e `transform-origin: left` que expande para `scaleX(1)` no `:hover`.
-2. No `.ponteiro`, use `transform-origin: bottom center` e gire `rotate(35deg)` no hover.
-3. No `.badge-inclinado`, combine `skewX(-12deg) scale(1.05)`.
+1. No `.elevacao`, adicione 3 camadas de sombra combinando contato curto e difusão ampla.
+2. No `.neon`, crie um efeito glow com 2 camadas (uma borda interna sutil `inset` + brilho externo colorido).
+3. No `.pressionado`, use `inset` duplo para simular um botão afundado na superfície.
 
 ## Dica
-Animar `transform: scaleX()` no lugar de `width` evita recálculo de layout e roda a 60fps na GPU.
+Separe cada camada de sombra com vírgula dentro da mesma propriedade `box-shadow`.
 
 ## Resultado esperado
-Link com sublinhado que cresce da esquerda para a direita, ponteiro girando pela base e selo inclinado.
+Três cartões exibindo elevação realista multi-camada, brilho neon colorido e efeito de profundidade interna (`inset`).

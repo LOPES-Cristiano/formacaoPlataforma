@@ -1,18 +1,18 @@
-# Exercício 18 — Stagger Animations (Entrada Escalonada com --i e calc())
+# Exercício 18 — Recortes e Máscaras (clip-path e mask-image)
 
 ## Objetivo
-Criar animações de entrada em cascata onde cada item da lista aparece ligeiramente depois do anterior usando variáveis CSS.
+Recortar elementos em formas geométricas com `clip-path: polygon(...)` e criar bordas com fade suave em listas usando `mask-image`.
 
 ## Conceito (Aprenda antes de codar)
-Em vez de escrever 10 regras `:nth-child(n)`, basta passar `style="--i: 0"`, `style="--i: 1"` no HTML e calcular o atraso no CSS com `animation-delay: calc(var(--i) * 110ms)`. Usar `animation-fill-mode: both` garante que cada item fique invisível antes do seu delay começar.
+`clip-path` define qual região do elemento fica visível (polígonos, círculos, elipses) e pode ser animado com `transition`. Já `mask-image: linear-gradient(...)` controla a transparência pixel a pixel, ideal para criar efeito de fade-out elegante no final de carrosséis e listas.
 
 ## O que fazer
-1. Crie `@keyframes entrar` indo de `opacity: 0; transform: translateY(18px)` para `opacity: 1; transform: translateY(0)`.
-2. Em `.card-stagger`, aplique `animation: entrar 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;`.
-3. Adicione `animation-delay: calc(var(--i) * 120ms);` em `.card-stagger`.
+1. No `.hexagono`, aplique `clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0% 50%)`.
+2. No `.reveal-card`, recorte inicialmente com `clip-path: circle(35% at 50% 50%)` e expanda para `circle(75% at 50% 50%)` no `:hover`.
+3. Na `.lista-fade`, aplique `mask-image: linear-gradient(to bottom, black 60%, transparent 100%)`.
 
 ## Dica
-Sem `both` (ou `backwards`), os cards apareceriam visíveis antes do delay e só depois sumiriam para animar.
+Para animar `clip-path`, use sempre a mesma função geométrica (ex.: `circle()` para `circle()`).
 
 ## Resultado esperado
-Quatro cartões surgindo um após o outro em ritmo fluido de cascata.
+Um hexágono recortado, um card com revelação circular no hover e uma lista com desvanecimento suave no fundo.

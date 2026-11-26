@@ -2,20 +2,29 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <title>Ex12 — clip-path e mask-image</title>
+  <title>Ex12 — Seletor :has()</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="grid">
-    <div class="hexagono">CSS</div>
-    <div class="reveal-card">Passe o mouse para revelar</div>
-    <ul class="lista-fade">
-      <li>Item 01 — Box Shadow</li>
-      <li>Item 02 — Border Radius</li>
-      <li>Item 03 — Nesting</li>
-      <li>Item 04 — Clip Path</li>
-      <li>Item 05 — Mask Image</li>
-    </ul>
-  </main>
+  <form class="planos">
+    <label class="plano">
+      <input type="radio" name="plano" value="iniciante" checked />
+      <span class="tag">Base</span>
+      <h3>Iniciante</h3>
+      <p>HTML, CSS e Lógica</p>
+    </label>
+    <label class="plano">
+      <input type="radio" name="plano" value="fullstack" />
+      <span class="tag">Popular</span>
+      <h3>Full-Stack</h3>
+      <p>React, Java e SQL</p>
+    </label>
+    <label class="plano">
+      <input type="radio" name="plano" value="arquiteto" />
+      <span class="tag">Avançado</span>
+      <h3>System Design</h3>
+      <p>Escala e DevOps</p>
+    </label>
+  </form>
 </body>
 </html>

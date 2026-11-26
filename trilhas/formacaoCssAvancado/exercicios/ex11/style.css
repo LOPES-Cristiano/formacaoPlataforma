@@ -1,19 +1,14 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: system-ui, sans-serif; background: #090d16; color: #f8fafc; min-height: 100vh; display: grid; place-items: center; }
-.palco { /* TODO: perspective: 900px; */ }
+body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; min-height: 100vh; display: grid; place-items: center; }
 
-.card-3d {
-  width: 310px;
-  padding: 28px;
-  border-radius: 20px;
-  background: linear-gradient(135deg, #1e293b, #0f172a);
-  border: 1px solid rgba(148, 163, 184, 0.25);
-  transition: transform 0.35s ease, box-shadow 0.35s ease;
-  /* TODO: transform-style: preserve-3d; */
+.profile-card {
+  width: 280px;
+  padding: 28px 24px;
+  border-radius: 18px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  text-align: center;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+
+  /* TODO: aninhe &:hover, .avatar, .nome, .cargo e .acao (com &:hover e &:active) aqui dentro */
 }
-.card-3d:hover {
-  /* TODO: rotateX(10deg) rotateY(-10deg) e sombra intensa */
-}
-.chip { display: inline-block; font-size: 0.7rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: #38bdf8; color: #0f172a; margin-bottom: 16px; /* TODO: translateZ(40px) */ }
-.titulo-3d { font-size: 1.5rem; margin-bottom: 6px; /* TODO: translateZ(30px) */ }
-.card-3d p { color: #94a3b8; font-size: 0.9rem; }

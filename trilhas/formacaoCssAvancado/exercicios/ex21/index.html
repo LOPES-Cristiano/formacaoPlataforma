@@ -2,23 +2,21 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <title>Ex21 — Container Queries</title>
+  <title>Ex21 — Microinterações de UI</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="layout">
-    <div class="card-wrapper largo">
-      <article class="produto-card">
-        <div class="thumb">UI</div>
-        <div><h3>Container Largo</h3><p>Muda para horizontal automaticamente.</p></div>
-      </article>
+  <form class="painel">
+    <label class="switch">
+      <input type="checkbox" />
+      <span class="switch-track"></span>
+      <span>Modo Noturno</span>
+    </label>
+
+    <div class="field">
+      <input id="email" type="email" placeholder=" " required />
+      <label for="email">Seu melhor e-mail</label>
     </div>
-    <div class="card-wrapper estreito">
-      <article class="produto-card">
-        <div class="thumb">UI</div>
-        <div><h3>Sidebar Estreita</h3><p>Fica vertical sem @media!</p></div>
-      </article>
-    </div>
-  </main>
+  </form>
 </body>
 </html>

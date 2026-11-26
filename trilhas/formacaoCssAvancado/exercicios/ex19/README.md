@@ -1,18 +1,19 @@
-# Exercício 19 — Scroll-Driven Animations (animation-timeline: scroll() e view())
+# Exercício 19 — Curvas de Tempo (cubic-bezier e steps())
 
 ## Objetivo
-Criar uma barra de progresso de leitura vinculada à rolagem da página e revelar blocos conforme entram na tela usando CSS puro.
+Comparar curvas de aceleração (`linear`, `ease-out`, `cubic-bezier` elástico e `steps()`) para dar personalidade às animações.
 
 ## Conceito (Aprenda antes de codar)
-Com `animation-timeline: scroll()`, o progresso de uma animação `@keyframes` é controlado pela posição da barra de rolagem (0% no topo, 100% no fundo) — zero JavaScript, rodando direto na thread do compositor!
+`cubic-bezier(x1, y1, x2, y2)` permite valores de `y` acima de `1` (ex.: `cubic-bezier(0.34, 1.56, 0.64, 1)`), criando um efeito mola (*overshoot*). Já `steps(6)` divide a animação em saltos discretos — perfeito para cursores piscando, relógios ou efeito máquina de escrever.
 
 ## O que fazer
-1. Crie `@keyframes crescer-barra { from { transform: scaleX(0); } to { transform: scaleX(1); } }`.
-2. Na `.barra-leitura`, aplique `transform-origin: left`, `animation: crescer-barra linear both` e `animation-timeline: scroll()`.
-3. Nos `.bloco`, adicione `animation: revelar linear both; animation-timeline: view(); animation-range: entry 0% cover 35%;`.
+1. Na `.barra.linear`, use `transition: transform 0.8s linear`.
+2. Na `.barra.elastica`, use `transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1)`.
+3. Na `.barra.passos`, use `transition: transform 0.8s steps(5)`.
+4. No `.pista:hover .barra`, mova todas com `transform: translateX(220px)` e observe a diferença.
 
 ## Dica
-Role a página no preview para ver a barra no topo acompanhar exatamente a leitura!
+Passe o mouse sobre a área `.pista` para disparar as 3 barras ao mesmo tempo e comparar o ritmo.
 
 ## Resultado esperado
-Barra fixa no topo que cresce de 0% a 100% conforme o scroll e blocos que surgem suavemente ao entrar na viewport.
+Três barras correndo simultaneamente no hover: uma constante, uma com efeito mola e uma avançando em 5 saltos discretos.

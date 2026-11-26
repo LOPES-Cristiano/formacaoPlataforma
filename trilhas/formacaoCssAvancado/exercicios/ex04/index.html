@@ -2,14 +2,31 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <title>Ex04 — Background Múltiplo e Outline</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ex04 — Display & Fluxo Normal</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <section class="banner">
-    <h1 class="titulo-gradiente">CSS Moderno em Camadas</h1>
-    <p>Múltiplos gradientes e foco acessível sem layout shift.</p>
-    <button class="btn-foco" type="button">Testar Foco (Tab ou Hover)</button>
-  </section>
+  <header class="topo">
+    <!-- TODO: estruture a navegação usando <nav class="topbar-nav"> com <ul>, <li> e <a> -->
+    <div class="topbar-nav">
+      <a href="#inicio">Início</a>
+      <a href="#modulos">Módulos</a>
+      <a href="#projetos">Projetos</a>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="bloco">
+      <h2>
+        Fluxo Normal do Documento
+        <!-- TODO: adicione <span class="badge-status">Ao vivo</span> aqui -->
+      </h2>
+      <p>
+        Elementos <code>block</code> empilham verticalmente; elementos <code>inline</code> fluem na linha;
+        e <code>inline-block</code> permite espaçamento vertical sem quebrar a linha.
+      </p>
+    </section>
+  </main>
 </body>
 </html>
