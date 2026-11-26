@@ -21,7 +21,7 @@ export const TRACK_HOURS: Record<TrackSlug, number> = {
   java: 45,
   js: 40,
   "html-css": 8,
-  "css-avancado": 20,
+  "css-avancado": 24,
   web: 15,
   mysql: 24,
   postgresql: 26,

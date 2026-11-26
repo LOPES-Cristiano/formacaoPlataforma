@@ -12,7 +12,17 @@ import {
 } from "./types";
 
 const CSS_AVANCADO_PARTS: PartDef[] = [
-  /* ── Passo 0: Box-shadow multi-camada & propriedades lógicas ────────── */
+  /* ── Passo 0: Revisão Base HTML Semântico + Motor CSS Lado a Lado ────── */
+  { id: "html-root", kind: "slab", tone: "ink", r: 6, bevel: 0.8, ariaLabel: "Árvore DOM HTML semântica", enter: () => ({ h: 0 }) },
+  { id: "html-hdr", kind: "slab", tone: "base", r: 3, bevel: 0.7, label: "<HEADER>", labelSize: 7.5, ariaLabel: "Elemento semântico header", bias: 1, enter: sinkTo(BZ) },
+  { id: "html-art", kind: "slab", tone: "mid", r: 3, bevel: 0.7, hatch: true, label: "<ARTICLE>", labelSize: 7.5, ariaLabel: "Elemento semântico article", bias: 1, enter: sinkTo(BZ) },
+  { id: "html-data", kind: "slab", tone: "brand", r: 3, bevel: 0.8, glow: true, label: "DATA-*", labelSize: 8, ariaLabel: "Atributo data-* para estado e seletores", spring: BOUNCY, bias: 2, enter: (p) => ({ z: p.z + 20 }) },
+  { id: "css-eng", kind: "slab", tone: "ink", r: 6, bevel: 0.8, ariaLabel: "Motor de regras CSS", enter: () => ({ h: 0 }) },
+  { id: "css-spec", kind: "slab", tone: "brand", r: 3, bevel: 0.8, hatch: true, label: "SPEC", labelSize: 8.5, ariaLabel: "Cálculo de especificidade e cascata", bias: 1, enter: sinkTo(BZ) },
+  { id: "css-bbox", kind: "slab", tone: "ok", r: 3, bevel: 0.9, glow: true, label: "B-BOX", labelSize: 8.5, ariaLabel: "Box Model com border-box", spring: BOUNCY, bias: 2, enter: sinkTo(BZ) },
+  { id: "css-pos", kind: "slab", tone: "screen", r: 3, steps: 4, label: "POS", labelSize: 8.5, ariaLabel: "Posicionamento e unidades fluidas", bias: 1, enter: sinkTo(BZ) },
+
+  /* ── Passo 1: Box-shadow multi-camada & propriedades lógicas ────────── */
   { id: "sh-umbra", kind: "slab", tone: "ink", r: 8, bevel: 0.6, ariaLabel: "Sombra ambiente ampla", enter: () => ({ h: 0 }) },
   { id: "sh-penumbra", kind: "slab", tone: "mid", r: 6, bevel: 0.7, ariaLabel: "Sombra intermediária", bias: 1, enter: sinkTo(BZ) },
   { id: "sh-key", kind: "slab", tone: "brand", r: 5, bevel: 0.9, hatch: true, label: "SHADOW X3", labelSize: 8, ariaLabel: "Card elevado com box-shadow composto", spring: BOUNCY, bias: 2, enter: (p) => ({ z: p.z + 24 }) },
@@ -59,6 +69,17 @@ const CSS_AVANCADO_PARTS: PartDef[] = [
   { id: "cq-w-media", kind: "slab", tone: "brand", r: 3, bevel: 0.7, hatch: true, label: "IMG", labelSize: 8.5, ariaLabel: "Mídia lateral no container largo", bias: 1, enter: sinkTo(BZ) },
   { id: "cq-w-body", kind: "slab", tone: "ok", r: 3, bevel: 0.7, label: "ROW 2COL", labelSize: 7.5, ariaLabel: "Conteúdo em 2 colunas via @container", bias: 1, enter: sinkTo(BZ) },
 ];
+
+const step0HtmlCssBase = (): Group => ({
+  "html-root": { x: 22, y: 32, w: 104, d: 144, z: BZ, h: 6, delay: 0 },
+  "html-hdr": { x: 32, y: 42, w: 84, d: 34, z: BZ + 6, h: 12, delay: 80 },
+  "html-art": { x: 32, y: 84, w: 84, d: 44, z: BZ + 6, h: 14, delay: 140 },
+  "html-data": { x: 32, y: 136, w: 84, d: 30, z: BZ + 6, h: 12, g: 1, delay: 210 },
+  "css-eng": { x: 168, y: 32, w: 110, d: 144, z: BZ, h: 6, delay: 40 },
+  "css-spec": { x: 178, y: 42, w: 90, d: 34, z: BZ + 6, h: 14, delay: 120 },
+  "css-bbox": { x: 178, y: 84, w: 90, d: 44, z: BZ + 6, h: 16, g: 1, delay: 180 },
+  "css-pos": { x: 178, y: 136, w: 90, d: 30, z: BZ + 6, h: 12, delay: 250 },
+});
 
 const step0LayersLogical = (): Group => ({
   "sh-umbra": { x: 26, y: 36, w: 128, d: 136, z: BZ, h: 4, delay: 0 },
@@ -115,12 +136,39 @@ const step5ContainerQueries = (): Group => ({
 
 const CSS_AVANCADO_WIRES: WireDef[] = [
   {
+    id: "w-html-spec",
+    points: [
+      [126, 59, BZ + 0.6],
+      [168, 59, BZ + 0.6],
+    ],
+    steps: [0],
+    tone: "brand",
+  },
+  {
+    id: "w-html-bbox",
+    points: [
+      [126, 106, BZ + 0.6],
+      [168, 106, BZ + 0.6],
+    ],
+    steps: [0],
+    tone: "ok",
+  },
+  {
+    id: "w-html-pos",
+    points: [
+      [126, 151, BZ + 0.6],
+      [168, 151, BZ + 0.6],
+    ],
+    steps: [0],
+    tone: "brand",
+  },
+  {
     id: "w-layer-has",
     points: [
       [150, 103, BZ + 0.6],
       [168, 103, BZ + 0.6],
     ],
-    steps: [1],
+    steps: [2],
     tone: "brand",
   },
   {
@@ -129,41 +177,46 @@ const CSS_AVANCADO_WIRES: WireDef[] = [
       [120, 54, BZ + 0.6],
       [120, 80, BZ + 0.6],
     ],
-    steps: [4],
+    steps: [5],
     tone: "brand",
   },
 ];
 
 const CSS_AVANCADO_CALLOUTS: CalloutDef[] = [
   /* Passo 0 */
-  { id: "ca-0a", part: "sh-key", text: "box-shadow em 3 camadas", tone: "brand", steps: [0], stem: 24 },
-  { id: "ca-0b", part: "log-inl-l", text: "padding-inline lógico", tone: "ok", steps: [0] },
-  { id: "ca-0c", part: "sh-umbra", text: "sombra difusa + contato", tone: "ink", steps: [0] },
+  { id: "ca-0a", part: "html-hdr", text: "HTML semântico + data-*", tone: "ink", steps: [0] },
+  { id: "ca-0b", part: "css-spec", text: "especificidade (0,2,1)", tone: "brand", steps: [0], stem: 24 },
+  { id: "ca-0c", part: "css-bbox", text: "box-sizing: border-box", tone: "ok", steps: [0] },
 
   /* Passo 1 */
-  { id: "ca-1a", part: "lay-comp", text: "@layer · ordem explícita", tone: "brand", steps: [1], stem: 24 },
-  { id: "ca-1b", part: "has-parent", text: ".card:has(:checked) reage", tone: "ok", steps: [1] },
-  { id: "ca-1c", part: "lay-reset", text: "reset sem !important", tone: "ink", steps: [1] },
+  { id: "ca-1a", part: "sh-key", text: "box-shadow em 3 camadas", tone: "brand", steps: [1], stem: 24 },
+  { id: "ca-1b", part: "log-inl-l", text: "padding-inline lógico", tone: "ok", steps: [1] },
+  { id: "ca-1c", part: "sh-umbra", text: "sombra difusa + contato", tone: "ink", steps: [1] },
 
   /* Passo 2 */
-  { id: "ca-2a", part: "st3d-stage", text: "perspective + preserve-3d", tone: "ink", steps: [2] },
-  { id: "ca-2b", part: "st3d-front", text: "translateZ(52px) em 3D", tone: "brand", steps: [2], stem: 24 },
-  { id: "ca-2c", part: "clip-prism", text: "clip-path geométrico", tone: "ok", steps: [2] },
+  { id: "ca-2a", part: "lay-comp", text: "@layer · ordem explícita", tone: "brand", steps: [2], stem: 24 },
+  { id: "ca-2b", part: "has-parent", text: ".card:has(:checked) reage", tone: "ok", steps: [2] },
+  { id: "ca-2c", part: "lay-reset", text: "reset sem !important", tone: "ink", steps: [2] },
 
   /* Passo 3 */
-  { id: "ca-3a", part: "gpu-puck", text: "transform + opacity 60fps", tone: "ok", steps: [3], stem: 22 },
-  { id: "ca-3b", part: "cpu-block", text: "top/width gera reflow", tone: "warn", steps: [3] },
-  { id: "ca-3c", part: "acc-head", text: "grid-rows: 0fr → 1fr", tone: "brand", steps: [3] },
+  { id: "ca-3a", part: "st3d-stage", text: "perspective + preserve-3d", tone: "ink", steps: [3] },
+  { id: "ca-3b", part: "st3d-front", text: "translateZ(52px) em 3D", tone: "brand", steps: [3], stem: 24 },
+  { id: "ca-3c", part: "clip-prism", text: "clip-path geométrico", tone: "ok", steps: [3] },
 
   /* Passo 4 */
-  { id: "ca-4a", part: "scr-prog", text: "animation-timeline:scroll", tone: "brand", steps: [4] },
-  { id: "ca-4b", part: "stg-3", text: "stagger com var(--i)", tone: "ok", steps: [4], stem: 24 },
-  { id: "ca-4c", part: "stg-0", text: "prefers-reduced-motion", tone: "ink", steps: [4] },
+  { id: "ca-4a", part: "gpu-puck", text: "transform + opacity 60fps", tone: "ok", steps: [4], stem: 22 },
+  { id: "ca-4b", part: "cpu-block", text: "top/width gera reflow", tone: "warn", steps: [4] },
+  { id: "ca-4c", part: "acc-head", text: "grid-rows: 0fr → 1fr", tone: "brand", steps: [4] },
 
   /* Passo 5 */
-  { id: "ca-5a", part: "cq-narrow", text: "estreito · empilha 1 col", tone: "ink", steps: [5] },
-  { id: "ca-5b", part: "cq-w-body", text: "@container largo · 2 cols", tone: "ok", steps: [5], stem: 24 },
-  { id: "ca-5c", part: "cq-w-media", text: "mesmo card, 2 layouts", tone: "brand", steps: [5] },
+  { id: "ca-5a", part: "scr-prog", text: "animation-timeline:scroll", tone: "brand", steps: [5] },
+  { id: "ca-5b", part: "stg-3", text: "stagger com var(--i)", tone: "ok", steps: [5], stem: 24 },
+  { id: "ca-5c", part: "stg-0", text: "prefers-reduced-motion", tone: "ink", steps: [5] },
+
+  /* Passo 6 */
+  { id: "ca-6a", part: "cq-narrow", text: "estreito · empilha 1 col", tone: "ink", steps: [6] },
+  { id: "ca-6b", part: "cq-w-body", text: "@container largo · 2 cols", tone: "ok", steps: [6], stem: 24 },
+  { id: "ca-6c", part: "cq-w-media", text: "mesmo card, 2 layouts", tone: "brand", steps: [6] },
 ];
 
 export const CSS_AVANCADO_BENCH: TrackBenchSpec = {
@@ -173,6 +226,7 @@ export const CSS_AVANCADO_BENCH: TrackBenchSpec = {
   scene: makeScene({
     parts: CSS_AVANCADO_PARTS,
     poses: [
+      step0HtmlCssBase(),
       step0LayersLogical(),
       step1CascadeHas(),
       step2PerspectiveClip(),
@@ -186,6 +240,18 @@ export const CSS_AVANCADO_BENCH: TrackBenchSpec = {
     headroom: 52,
   }),
   steps: [
+    {
+      topicId: "revisao-fundamentos-html-css",
+      tag: "HTML + CSS",
+      title: "Árvore HTML semântica conectada ao motor CSS",
+      text: "À esquerda, a estrutura HTML (<header>, <article>, atributos data-*) fornece os ganchos semânticos. Cabos animados ligam cada nó ao motor CSS à direita: cálculo de especificidade (SPEC), Box Model previsível com border-box (B-BOX) e posicionamento/unidades (POS).",
+      note: "Sem HTML semântico e box-sizing: border-box na base, seletores e layouts avançados viram remendos frágeis.",
+      changes: [
+        ["+", "Árvore HTML semântica (<header>, <article>, data-*) à esquerda"],
+        ["+", "Cabos ligando nós HTML aos módulos SPEC, B-BOX e POS do CSS"],
+      ],
+      code: `<article class="card" data-state="active">\n  <header class="card__hd">...</header>\n</article>\n/* .card[data-state="active"] -> (0,2,0) · box-sizing: border-box */`,
+    },
     {
       topicId: "shorthands-compostas",
       tag: "Camadas",
@@ -260,40 +326,48 @@ export const CSS_AVANCADO_BENCH: TrackBenchSpec = {
     },
   ],
   partToStep: {
-    "sh-umbra": 0,
-    "sh-penumbra": 0,
-    "sh-key": 0,
-    "log-base": 0,
-    "log-inl-l": 0,
-    "log-core": 0,
-    "log-inl-r": 0,
-    "lay-reset": 1,
-    "lay-base": 1,
-    "lay-comp": 1,
-    "has-parent": 1,
-    "has-child": 1,
-    "st3d-stage": 2,
-    "st3d-back": 2,
-    "st3d-mid": 2,
-    "st3d-front": 2,
-    "clip-prism": 2,
-    "gpu-rail": 3,
-    "gpu-puck": 3,
-    "cpu-rail": 3,
-    "cpu-block": 3,
-    "acc-head": 3,
-    "acc-body": 3,
-    "scr-track": 4,
-    "scr-prog": 4,
-    "stg-0": 4,
-    "stg-1": 4,
-    "stg-2": 4,
-    "stg-3": 4,
-    "cq-narrow": 5,
-    "cq-n-media": 5,
-    "cq-n-body": 5,
-    "cq-wide": 5,
-    "cq-w-media": 5,
-    "cq-w-body": 5,
+    "html-root": 0,
+    "html-hdr": 0,
+    "html-art": 0,
+    "html-data": 0,
+    "css-eng": 0,
+    "css-spec": 0,
+    "css-bbox": 0,
+    "css-pos": 0,
+    "sh-umbra": 1,
+    "sh-penumbra": 1,
+    "sh-key": 1,
+    "log-base": 1,
+    "log-inl-l": 1,
+    "log-core": 1,
+    "log-inl-r": 1,
+    "lay-reset": 2,
+    "lay-base": 2,
+    "lay-comp": 2,
+    "has-parent": 2,
+    "has-child": 2,
+    "st3d-stage": 3,
+    "st3d-back": 3,
+    "st3d-mid": 3,
+    "st3d-front": 3,
+    "clip-prism": 3,
+    "gpu-rail": 4,
+    "gpu-puck": 4,
+    "cpu-rail": 4,
+    "cpu-block": 4,
+    "acc-head": 4,
+    "acc-body": 4,
+    "scr-track": 5,
+    "scr-prog": 5,
+    "stg-0": 5,
+    "stg-1": 5,
+    "stg-2": 5,
+    "stg-3": 5,
+    "cq-narrow": 6,
+    "cq-n-media": 6,
+    "cq-n-body": 6,
+    "cq-wide": 6,
+    "cq-w-media": 6,
+    "cq-w-body": 6,
   },
 };

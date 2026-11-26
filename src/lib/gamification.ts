@@ -16,7 +16,7 @@ export const TRACK_TOTALS: Record<string, number> = {
   java: 90,
   js: 84,
   "html-css": 30,
-  "css-avancado": 24,
+  "css-avancado": 30,
   web: 35,
   mysql: 50,
   postgresql: 50,

@@ -159,11 +159,11 @@ export const TRACKS: TrackMeta[] = [
   {
     slug: "css-avancado",
     title: "CSS Avançado, UI & Animações",
-    description: "Shorthands multi-valor (margin, border-radius, box-shadow), CSS Nesting, :has(), transformações 3D, @keyframes, Scroll Animations e Container Queries.",
+    description: "Revisão prática de fundamentos (HTML semântico, especificidade, Box Model, display, unidades e position) até shorthands, CSS Nesting, :has(), 3D, @keyframes e Container Queries.",
     language: "html",
     folder: "formacaoCssAvancado",
     exercisesDir: "exercicios",
-    badge: "24 exercícios",
+    badge: "30 exercícios",
     prerequisites: ["html-css"],
   },
   {
