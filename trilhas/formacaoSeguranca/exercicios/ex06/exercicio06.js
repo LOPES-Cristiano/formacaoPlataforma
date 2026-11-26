@@ -1,15 +1,10 @@
-// Exercício 06 — Defesa contra XSS (HTML Escaping)
-function escapeHtml(texto) {
-  // TODO: Escape &, <, >, " e ' na ordem correta
-  return String(texto);
+// Exercício 06 — Mapeando Dados Sensíveis: Diferenciando PII (LGPD) de Segredos de Infraestrutura
+function classificarCampo(nomeCampo) {
+  // TODO: Classifique em PII ("MASCARAR"), SECRET ("OMITIR_E_ROTACIONAR") ou PUBLICO ("PERMITIDO")
+  return { categoria: "", politicaLog: "" };
 }
 
-const payloads = [
-  "<script>alert(1)</script>",
-  '<img src=x onerror="roubarCookie()">',
-  "Ola, Joao & Maria!",
-];
-
-for (const p of payloads) {
-  console.log(escapeHtml(p));
+for (const campo of ["cpf", "stripe_api_key", "regiao"]) {
+  const info = classificarCampo(campo);
+  console.log(`${campo} -> ${info.categoria} (${info.politicaLog})`);
 }

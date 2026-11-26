@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ex18 — Caça-Bug: Server vs Client Components &amp; Vazamento de Secrets</title>
+</head>
+<body>
+  <main class="rsc-lab">
+    <header class="hero">
+      <div>
+        <span class="bug-tag">Pegadinha #6 • Segurança Next.js RSC</span>
+        <h1>Fronteira Server Component → <code>"use client"</code></h1>
+        <p>Tudo que você passa via <code>props</code> de um Server Component para um Client Component vai parar no HTML público do navegador. Filtre o DTO!</p>
+      </div>
+      <div id="security-badge" class="sec-badge" role="status">Auditando bundle...</div>
+    </header>
+
+    <div class="rsc-grid">
+      <section class="panel server-panel" aria-labelledby="srv-title">
+        <div class="panel-top">
+          <h2 id="srv-title">🖥️ Ambiente Servidor (Node/Edge)</h2>
+          <span id="directive-pill" class="mono-chip">Diretiva da Page</span>
+        </div>
+        <p class="caption">Registro completo retornado pelo banco + variáveis privadas do servidor:</p>
+        <pre id="server-raw-view" class="code-box"></pre>
+
+        <h3 class="sub-head">🔍 Auditoria do Payload Enviado ao Browser</h3>
+        <ul id="audit-list" class="audit-list"></ul>
+      </section>
+
+      <section class="panel client-panel" aria-labelledby="cli-title">
+        <div class="panel-top">
+          <h2 id="cli-title">🌐 Navegador do Usuário (DevTools Network)</h2>
+          <span class="mono-chip client-chip">"use client" Island</span>
+        </div>
+        <p class="caption">Props serializadas no payload RSC (visíveis por qualquer visitante):</p>
+        <pre id="client-props-view" class="code-box"></pre>
+
+        <div id="island-mount" class="island-mount"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,26 +1,23 @@
-# Exercício 16 — Gerador de Multi-Stage Dockerfile
+# Exercício 16 — Simulador de Pipeline CI (Lint → Test → Build)
 
 ## 🎯 Objetivo
-Construir um gerador de `Dockerfile` multi-stage que separa a etapa de compilação (`builder`) da imagem final enxuta (`runtime`).
+Entender como um pipeline CI interrompe imediatamente o deploy quando qualquer etapa crítica falha.
 
 ## 📖 Conceito (Aprenda antes de codar)
-Um **Multi-Stage Dockerfile** reduz drasticamente o tamanho e a superfície de ataque da imagem de produção:
-- Stage 1 (`AS builder`): instala dependências completas e executa o build.
-- Stage 2 (imagem final): copia apenas os artefatos compilados (`COPY --from=builder`), roda como usuário não-root (`USER node`) e inicia a aplicação.
+Em **Integração Contínua (CI)** (GitHub Actions, GitLab CI), as etapas rodam em sequência: `lint` → `test` → `build` → `deploy`.
+Se `test` falhar, o pipeline **aborta** e **nunca** executa o `deploy`.
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio16.js` e complete os `// TODO:`:
-1. Complete `gerarMultiStageDockerfile({ nodeVersion, port, entry })` retornando um array de linhas contendo:
-   - Stage builder: `FROM node:<nodeVersion>-alpine AS builder`, `WORKDIR /app`, `COPY package*.json ./`, `RUN npm ci`, `COPY . .`, `RUN npm run build`
-   - Stage final: `FROM node:<nodeVersion>-alpine`, `WORKDIR /app`, `COPY --from=builder /app/dist ./dist`, `USER node`, `EXPOSE <port>`, `CMD ["node", "<entry>"]`
-2. Retorne o texto unido com `\n`.
+1. Complete `executarPipeline(etapas)` percorrendo cada etapa; se `etapa.ok` for `false`, pare imediatamente e retorne `FALHOU em <nome>`.
+2. Se todas passarem, retorne `DEPLOY APROVADO`.
 
 ## 💡 Dica
-Use template literals para interpolar `nodeVersion`, `port` e `entry` e valide que existem exatamente 2 instruções `FROM`.
+Imprima `[OK] <nome>` ou `[ERRO] <nome>` durante o loop e dê `return` no primeiro erro.
 
 ## ✅ Resultado esperado
 ```text
-Stages encontrados: 2
-Usa usuario nao-root: true
-Expoe porta 3000: true
+[OK] lint
+[ERRO] test
+Resultado: FALHOU em test
 ```

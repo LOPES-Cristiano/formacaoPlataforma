@@ -1,15 +1,46 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><meta charset="UTF-8" /><title>Hooks: Efeitos Colaterais e Sincronização</title></head>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ex04 — Caça-Bug: 0 &amp;&amp; &lt;Badge /&gt;</title>
+</head>
 <body>
-  <main id="app" class="card">
-    <span class="badge">React & Next.js Lab</span>
-    <h1>Hooks: Efeitos Colaterais e Sincronização</h1>
-    <p>Compreender ciclo de vida de efeitos, limpeza (cleanup) e dependências.</p>
-    <div class="controls">
-      <button id="btn-action">Interagir com Estado</button>
-      <span id="counter">Interações: 0</span>
-    </div>
+  <main class="bug-lab">
+    <header class="lab-top">
+      <div>
+        <span class="bug-pill">Pegadinha #1 • Caça-Bug React</span>
+        <h1>Por que <code>{count &amp;&amp; &lt;Badge /&gt;}</code> imprime <code>0</code> na tela?</h1>
+        <p>Observe a barra de navegação simulada abaixo: quando os contadores chegam a zero, o curto-circuito do JavaScript devolve <code>0</code> (e <code>NaN</code>) direto para o renderizador JSX!</p>
+      </div>
+      <div id="leak-detector" class="detector-badge" role="status">Inspecionando JSX...</div>
+    </header>
+
+    <section class="preset-bar" aria-label="Estados simulados da Caixa de Entrada">
+      <button type="button" class="btn-state active" data-scenario="empty">
+        Caixa Zerada (count = 0)
+      </button>
+      <button type="button" class="btn-state" data-scenario="busy">
+        Dia Movimentado (count = 7)
+      </button>
+      <button type="button" class="btn-state" data-scenario="vip">
+        Cliente VIP (1200 pts / 0 msgs)
+      </button>
+    </section>
+
+    <section class="app-preview" aria-label="Preview da Navbar renderizada">
+      <div class="preview-label">Preview Visual do Componente <code>&lt;SupportTopbar /&gt;</code></div>
+      <nav id="simulated-navbar" class="simulated-navbar">
+        <div class="brand">⚡ AtendeCloud</div>
+        <div id="navbar-slots" class="navbar-slots"></div>
+      </nav>
+    </section>
+
+    <section class="vdom-inspector" aria-labelledby="vdom-title">
+      <h2 id="vdom-title">Inspetor de Filhos Renderizados pelo JSX (<code>ReactChild[]</code>)</h2>
+      <p class="vdom-help">No React, <code>null</code>, <code>undefined</code> e <code>boolean</code> são ignorados, mas <code>0</code> e <code>NaN</code> viram nós de texto visíveis!</p>
+      <ul id="vdom-log" class="vdom-log"></ul>
+    </section>
   </main>
 </body>
 </html>

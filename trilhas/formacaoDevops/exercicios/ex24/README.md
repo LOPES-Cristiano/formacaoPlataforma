@@ -1,27 +1,26 @@
-# Exercício 24 — Rate Limiter de Infraestrutura (Token Bucket)
+# Exercício 24 — GitHub Actions Matrix Build
 
 ## 🎯 Objetivo
-Implementar um algoritmo **Token Bucket** para limitar taxa de requisições em um API Gateway ou Edge Proxy.
+Expandir uma matriz de build de CI/CD (`os × nodeVersion`) aplicando regras de exclusão (`exclude`) exatamente como o GitHub Actions faz.
 
 ## 📖 Conceito (Aprenda antes de codar)
-O **Token Bucket** permite pequenos picos (*burst*) controlados sem derrubar o backend:
-- O balde tem capacidade máxima `capacidade`.
-- Cada requisição consome 1 token. Se houver tokens (`tokens >= 1`), a requisição é permitida (`200`); senão, é bloqueada (`429 Too Many Requests`).
-- Com o passar do tempo, `recarregar(qtd)` repõe tokens sem ultrapassar `capacidade`.
+Em **GitHub Actions**, `strategy.matrix` testa sua aplicação em múltiplas combinações de sistema operacional e versão de runtime em paralelo. O campo `exclude` remove combinações incompatíveis ou desnecessárias para economizar minutos de CI.
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio24.js` e complete os `// TODO:`:
-1. Complete a classe `TokenBucket(capacidade)` iniciando `this.tokens = capacidade`.
-2. `consumir()`: se `this.tokens > 0`, decremente 1 e retorne `200`; senão retorne `429`.
-3. `recarregar(qtd)`: some `qtd` a `this.tokens` limitado a `Math.min(this.capacidade, this.tokens + qtd)`.
+1. Complete `expandirMatriz(osList, nodeVersions, exclude)`.
+2. Gere o produto cartesiano de `osList` e `nodeVersions` como objetos `{ os, node }`.
+3. Remova qualquer combinação que bata com um item em `exclude` (mesmo `os` e mesmo `node`).
 
 ## 💡 Dica
-Nunca deixe `this.tokens` ficar negativo nem maior que `this.capacidade`.
+Faça dois loops `for` aninhados e use `exclude.some((ex) => ex.os === os && ex.node === node)` para filtrar.
 
 ## ✅ Resultado esperado
 ```text
-Req 1: 200
-Req 2: 200
-Req 3: 429
-Apos recarga: 200
+Total de jobs: 5
+ubuntu-latest @ Node 20
+ubuntu-latest @ Node 22
+windows-latest @ Node 20
+windows-latest @ Node 22
+macos-latest @ Node 22
 ```

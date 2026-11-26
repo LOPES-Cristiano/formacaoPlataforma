@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ex20 — Optimistic UI &amp; Rollback Automático</title>
+</head>
+<body>
+  <main class="opt-lab">
+    <header class="hero">
+      <div>
+        <span class="tag">Módulo 4 • React 19 &amp; Server Actions</span>
+        <h1>Optimistic UI (<code>0ms</code> Feedback + Rollback com <code>structuredClone</code>)</h1>
+        <p>Vote nas funcionalidades do roadmap abaixo com latência simulada de 650ms e teste o que acontece quando o servidor rejeita a mutação.</p>
+      </div>
+      <div id="opt-status" class="status-pill" role="status">Pronto</div>
+    </header>
+
+    <section class="sim-bar" aria-label="Simulador do servidor">
+      <label class="fail-switch" for="force-server-error">
+        <input type="checkbox" id="force-server-error" />
+        <span>💥 Forçar Erro HTTP 500 no Servidor (Testar Rollback após 650ms)</span>
+      </label>
+      <span id="sync-indicator" class="sync-indicator">Servidor ocioso</span>
+    </section>
+
+    <div id="rollback-toast" class="rollback-toast" role="alert" hidden></div>
+
+    <ul id="ideas-list" class="ideas-list"></ul>
+  </main>
+</body>
+</html>

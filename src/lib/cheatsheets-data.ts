@@ -24,6 +24,8 @@ export interface CheatSheetSnippet {
   summary: string;
   code: string;
   runnableCode?: string;
+  runnableCss?: string;
+  runnableJs?: string;
 }
 
 export const CHEATSHEETS: CheatSheetSnippet[] = [
@@ -188,10 +190,37 @@ console.log(resumir(aluno));`,
   gap: 16px;
   flex-wrap: wrap;
 }`,
-    runnableCode: `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;background:#eef2ff;border-radius:12px;font-family:sans-serif">
-  <strong>Logo</strong>
-  <nav style="display:flex;gap:10px"><span>Trilhas</span><span>Ranking</span></nav>
-</div>`,
+    runnableCode: `<header class="container">
+  <strong>Formação Dev</strong>
+  <nav class="menu">
+    <a href="#">Trilhas</a>
+    <a href="#">Playground</a>
+    <a href="#">Cola Dev</a>
+  </nav>
+</header>`,
+    runnableCss: `.container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  border-radius: 12px;
+  font-family: system-ui, sans-serif;
+}
+
+.menu {
+  display: flex;
+  gap: 14px;
+}
+
+.menu a {
+  color: #3730a3;
+  font-weight: 600;
+  text-decoration: none;
+}`,
   },
   {
     id: "css-grid-responsivo",
@@ -205,11 +234,28 @@ console.log(resumir(aluno));`,
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 16px;
 }`,
-    runnableCode: `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;font-family:sans-serif">
-  <div style="padding:16px;background:#e0e7ff;border-radius:10px">Card 1</div>
-  <div style="padding:16px;background:#e0e7ff;border-radius:10px">Card 2</div>
-  <div style="padding:16px;background:#e0e7ff;border-radius:10px">Card 3</div>
-</div>`,
+    runnableCode: `<section class="galeria">
+  <article class="item">Card 1</article>
+  <article class="item">Card 2</article>
+  <article class="item">Card 3</article>
+  <article class="item">Card 4</article>
+</section>`,
+    runnableCss: `.galeria {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px;
+  padding: 16px;
+  font-family: system-ui, sans-serif;
+}
+
+.item {
+  padding: 20px;
+  background: #e0e7ff;
+  border: 1px solid #a5b4fc;
+  border-radius: 12px;
+  font-weight: 600;
+  text-align: center;
+}`,
   },
   {
     id: "web-dom-eventos",
@@ -225,15 +271,36 @@ botao.addEventListener("click", () => {
   titulo.textContent = "Texto atualizado via DOM!";
   titulo.classList.toggle("destaque");
 });`,
-    runnableCode: `<div style="font-family:sans-serif;padding:16px">
+    runnableCode: `<main class="box">
   <h2 id="titulo">Clique no botão abaixo</h2>
-  <button id="acao" style="padding:8px 14px;cursor:pointer">Atualizar DOM</button>
-</div>
-<script>
-  document.querySelector("#acao").addEventListener("click", () => {
-    document.querySelector("#titulo").textContent = "DOM atualizado com sucesso!";
-  });
-</script>`,
+  <button id="acao" type="button">Atualizar DOM</button>
+</main>`,
+    runnableCss: `.box {
+  font-family: system-ui, sans-serif;
+  padding: 24px;
+}
+
+.destaque {
+  color: #2563eb;
+}
+
+button {
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 0;
+  background: #2563eb;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}`,
+    runnableJs: `const titulo = document.querySelector("#titulo");
+const botao = document.querySelector("#acao");
+
+botao?.addEventListener("click", () => {
+  if (!titulo) return;
+  titulo.textContent = "DOM atualizado com sucesso!";
+  titulo.classList.toggle("destaque");
+});`,
   },
   {
     id: "web-localstorage-json",
@@ -267,6 +334,21 @@ console.log("Recuperadas:", recuperadas);`,
     };
 }
 System.out.println(nomeDia(3));`,
+    runnableCode: `public class Main {
+    static String nomeDia(int dia) {
+        return switch (dia) {
+            case 1 -> "Domingo";
+            case 2 -> "Segunda-feira";
+            case 3 -> "Terça-feira";
+            default -> "Dia inválido";
+        };
+    }
+
+    public static void main(String[] args) {
+        System.out.println(nomeDia(3));
+        System.out.println(nomeDia(9));
+    }
+}`,
   },
   {
     id: "js-switch-while-funcoes",
@@ -301,6 +383,44 @@ while (i <= 4) {
 
 @media (max-width: 640px) {
   .grade { grid-template-columns: 1fr; }
+}`,
+    runnableCode: `<section class="grade">
+  <article class="card">
+    <h3>Card 1</h3>
+    <p>Estilizado com variáveis do :root.</p>
+  </article>
+  <article class="card">
+    <h3>Card 2</h3>
+    <p>Redimensione a janela para testar a media query.</p>
+  </article>
+</section>`,
+    runnableCss: `:root {
+  --cor-brand: #2563eb;
+  --raio: 12px;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  padding: 20px;
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.card {
+  border-radius: var(--raio);
+  border: 2px solid var(--cor-brand);
+  padding: 16px;
+  background: #eff6ff;
+}
+
+@media (max-width: 640px) {
+  .grade {
+    grid-template-columns: 1fr;
+  }
 }`,
   },
   {
@@ -439,7 +559,7 @@ console.log("Proteja a borda, cacheie o quente e isole falhas!");`,
   {
     id: "mysql-select-filtros-limit",
     track: "mysql",
-    playgroundLang: "javascript",
+    playgroundLang: "sql",
     category: "Consultas & Filtros",
     title: "SELECT, WHERE, LIKE, IN e Paginação (LIMIT)",
     summary: "Filtrar registros com múltiplos critérios, ordenar e limitar resultados no MySQL.",
@@ -455,7 +575,7 @@ LIMIT 10 OFFSET 0;`,
   {
     id: "mysql-joins-group-having",
     track: "mysql",
-    playgroundLang: "javascript",
+    playgroundLang: "sql",
     category: "JOINs & Agregações",
     title: "INNER/LEFT JOIN com GROUP BY e HAVING",
     summary: "Cruzar clientes e pedidos para calcular faturamento e filtrar grupos agregados.",
@@ -467,11 +587,19 @@ LEFT JOIN pedidos p ON p.cliente_id = c.id
 GROUP BY c.id, c.nome
 HAVING total_gasto >= 500
 ORDER BY total_gasto DESC;`,
+    runnableCode: `SELECT c.nome,
+       COUNT(p.id) AS qtd_pedidos,
+       COALESCE(SUM(p.total), 0) AS total_gasto
+FROM clientes c
+LEFT JOIN pedidos p ON p.cliente_id = c.id
+GROUP BY c.id, c.nome
+HAVING total_gasto >= 500
+ORDER BY total_gasto DESC;`,
   },
   {
     id: "mysql-ddl-chaves-indices",
     track: "mysql",
-    playgroundLang: "javascript",
+    playgroundLang: "sql",
     category: "Modelagem & Índices",
     title: "CREATE TABLE com FK, CHECK e Índice Composto",
     summary: "Definir tabelas normalizadas com integridade referencial e índice para consultas rápidas.",
@@ -488,7 +616,7 @@ ORDER BY total_gasto DESC;`,
   {
     id: "mysql-transacao-explain",
     track: "mysql",
-    playgroundLang: "javascript",
+    playgroundLang: "sql",
     category: "Transações & Tuning",
     title: "Transação ACID e Análise de Plano com EXPLAIN",
     summary: "Executar atualizações atômicas com COMMIT/ROLLBACK e inspecionar uso de índices.",
@@ -503,7 +631,7 @@ EXPLAIN SELECT id, valor_total FROM pedidos WHERE cliente_id = 42 AND status = '
   {
     id: "pg-cte-window-functions",
     track: "postgresql",
-    playgroundLang: "javascript",
+    playgroundLang: "sql",
     category: "CTEs & Analytics",
     title: "CTE (WITH) + Window Functions (RANK, LAG, SUM OVER)",
     summary: "Calcular ranking por categoria e variação mensal sem colapsar as linhas.",
@@ -522,7 +650,7 @@ FROM vendas_mensais;`,
   {
     id: "pg-jsonb-operadores-gin",
     track: "postgresql",
-    playgroundLang: "javascript",
+    playgroundLang: "sql",
     category: "JSONB & Índices",
     title: "Consultas JSONB (->, ->>, @>) com Índice GIN",
     summary: "Extrair campos de documentos JSONB e filtrar estruturas aninhadas em alta velocidade.",
@@ -537,7 +665,7 @@ WHERE payload @> '{"plano": "enterprise", "ativo": true}';`,
   {
     id: "pg-upsert-returning",
     track: "postgresql",
-    playgroundLang: "javascript",
+    playgroundLang: "sql",
     category: "DML Avançado",
     title: "Upsert Idempotente (ON CONFLICT) com RETURNING",
     summary: "Inserir ou atualizar em um único comando atômico e retornar o registro gravado.",
@@ -550,7 +678,7 @@ RETURNING produto_id, quantidade;`,
   {
     id: "pg-fts-explain-analyze",
     track: "postgresql",
-    playgroundLang: "javascript",
+    playgroundLang: "sql",
     category: "Busca & Performance",
     title: "Full-Text Search (tsvector) e EXPLAIN ANALYZE",
     summary: "Pesquisar textos em português com ranking de relevância e medir custo real da query.",
@@ -566,7 +694,7 @@ EXPLAIN (ANALYZE, BUFFERS) SELECT * FROM pedidos WHERE cliente_id = 10;`,
   {
     id: "oracle-dual-nvl-fetch",
     track: "oracle",
-    playgroundLang: "javascript",
+    playgroundLang: "sql",
     category: "Fundamentos Oracle",
     title: "DUAL, NVL/COALESCE, SYSDATE e FETCH FIRST",
     summary: "Expressões idiomáticas do Oracle SQL para nulos, datas e paginação ANSI.",
@@ -582,7 +710,7 @@ FETCH FIRST 5 ROWS ONLY;`,
   {
     id: "oracle-analiticas-listagg",
     track: "oracle",
-    playgroundLang: "javascript",
+    playgroundLang: "sql",
     category: "Funções Analíticas",
     title: "DENSE_RANK, SUM OVER e LISTAGG no Oracle",
     summary: "Ranking por departamento, saldo acumulado e concatenação ordenada de strings.",
@@ -601,7 +729,7 @@ GROUP BY departamento_id;`,
   {
     id: "oracle-sequence-merge",
     track: "oracle",
-    playgroundLang: "javascript",
+    playgroundLang: "sql",
     category: "DDL & Carga Incremental",
     title: "SEQUENCE (NEXTVAL) e MERGE INTO (Upsert)",
     summary: "Gerar chaves primárias com sequence e sincronizar tabelas com MERGE.",
@@ -617,7 +745,7 @@ WHEN NOT MATCHED THEN
   {
     id: "oracle-plsql-bloco-excecao",
     track: "oracle",
-    playgroundLang: "javascript",
+    playgroundLang: "sql",
     category: "PL/SQL",
     title: "Bloco PL/SQL com %TYPE, Cursor e EXCEPTION",
     summary: "Estrutura padrão de rotina corporativa em PL/SQL com tratamento de NO_DATA_FOUND.",
@@ -798,6 +926,35 @@ export function ListaTarefas() {
     0 4px 12px -2px rgba(0, 0, 0, 0.35),
     0 20px 40px -12px rgba(56, 189, 248, 0.25);
 }`,
+    runnableCode: `<main class="stage">
+  <div class="box">
+    <h2>Forma Orgânica + Sombra em Camadas</h2>
+    <p>Edite os valores na aba <strong>style.css</strong> e veja a mudança em tempo real.</p>
+  </div>
+</main>`,
+    runnableCss: `body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #0f172a;
+  color: #f8fafc;
+  font-family: system-ui, sans-serif;
+}
+
+.box {
+  max-width: 320px;
+  margin: 0 auto 24px;
+  padding: 24px;
+  padding-inline: 28px;
+  background: linear-gradient(135deg, #1e293b, #0f172a);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 4px 12px -2px rgba(0, 0, 0, 0.45),
+    0 20px 40px -12px rgba(56, 189, 248, 0.3);
+}`,
   },
   {
     id: "cssadv-nesting-has-animacoes",
@@ -827,5 +984,119 @@ export function ListaTarefas() {
     transition-duration: 0.01ms !important;
   }
 }`,
+    runnableCode: `<main class="grid">
+  <label class="card item" style="--i: 0">
+    <input type="checkbox" />
+    <span>Passe o mouse ou marque para ativar <code>:has()</code></span>
+  </label>
+  <label class="card item" style="--i: 1">
+    <input type="checkbox" checked />
+    <span>Card já marcado com borda destacada!</span>
+  </label>
+</main>`,
+    runnableCss: `body {
+  margin: 0;
+  padding: 24px;
+  font-family: system-ui, sans-serif;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.grid {
+  display: grid;
+  gap: 14px;
+  max-width: 420px;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  cursor: pointer;
+  container-type: inline-size;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s;
+
+  &:hover { transform: translateY(-4px); }
+  &:has(input:checked) {
+    border-color: #2563eb;
+    background: #eff6ff;
+  }
+}
+
+@keyframes entrar {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.item {
+  animation: entrar 0.45s ease both;
+  animation-delay: calc(var(--i) * 100ms);
+}`,
+  },
+  {
+    id: "java-primitivos-wrappers-pegadinhas",
+    track: "java",
+    playgroundLang: "java",
+    category: "Fundamentos & Memória",
+    title: "Os 8 Primitivos vs Wrappers, Integer Cache e BigDecimal",
+    summary: "Tabela mental de tamanhos na Stack, autoboxing na Heap e como escapar das pegadinhas clássicas do Java.",
+    code: `// 8 Primitivos (Stack, nunca null):
+// byte (8b), short (16b), int (32b), long (64b, L)
+// float (32b, f), double (64b), char ('A'), boolean (true/false)
+
+long id = 9_500_000_000L;
+double divisaoReal = 5.0 / 2; // 2.5 (5 / 2 daria 2!)
+
+// Wrappers (Heap, aceitam null -> compare SEMPRE com .equals()):
+Integer x = 128, y = 128;
+boolean igual = x.equals(y); // true (x == y daria false fora de -128..127!)
+
+// Unboxing seguro contra NullPointerException:
+Integer desconto = null;
+int descSeguro = (desconto != null) ? desconto : 0;
+
+// Dinheiro exato (nunca new BigDecimal(0.1)):
+BigDecimal total = new BigDecimal("0.10").add(new BigDecimal("0.20")); // 0.30`,
+    runnableCode: `import java.math.BigDecimal;
+
+public class Main {
+    public static void main(String[] args) {
+        long id = 9_500_000_000L;
+        double divisaoReal = 5.0 / 2;
+
+        Integer x = 128, y = 128;
+        System.out.println("id: " + id);
+        System.out.println("5.0 / 2 = " + divisaoReal);
+        System.out.println("128 == 128 -> " + (x == y) + " | .equals() -> " + x.equals(y));
+
+        Integer desconto = null;
+        int descSeguro = (desconto != null) ? desconto : 0;
+        BigDecimal total = new BigDecimal("0.10").add(new BigDecimal("0.20"));
+        System.out.println("descSeguro: " + descSeguro + " | total BigDecimal: " + total);
+    }
+}`,
+  },
+  {
+    id: "js-primitivos-coercao-pegadinhas",
+    track: "js",
+    playgroundLang: "javascript",
+    category: "Fundamentos & Pegadinhas",
+    title: "Os 7 Primitivos, Coerção, Truthy/Falsy, ?? e Imutabilidade",
+    summary: "Guia rápido anti-armadilhas em JavaScript moderno e Node.js.",
+    code: `// 7 Primitivos: number, bigint (10n), string, boolean, undefined, null, symbol
+const soma = Number("10") + 5;      // 15 ("10" + 5 vira "105"!)
+const flag = Boolean(0);            // false (NUNCA new Boolean(false)!)
+const ehNan = Number.isNaN(NaN);    // true  (NaN === NaN é false!)
+
+// Nullish Coalescing (??) preserva 0 e "" (diferente do ||):
+const frete = 0;
+const cobrado = frete ?? 19.9;      // 0
+
+// Ordenação numérica imutável (sort puro ordena como texto!):
+const ordenados = [10, 2, 30].toSorted((a, b) => a - b); // [2, 10, 30]`,
   },
 ];

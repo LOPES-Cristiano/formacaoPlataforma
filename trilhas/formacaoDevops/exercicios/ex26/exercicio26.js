@@ -1,15 +1,19 @@
-// Exercício 26 — Canary Rollout por Percentual de Tráfego
-function rotearCanary(bucket, percentualCanary) {
-  // TODO: Retorne "canary" se bucket < percentualCanary, senão "stable"
-  return "stable";
+// Exercício 26 — Structured JSON Logging
+const PESOS = { debug: 10, info: 20, warn: 30, error: 40 };
+
+function criarLogger(service, minLevel = "info") {
+  return function log(level, msg, meta = {}) {
+    // TODO: Retorne null se PESOS[level] < PESOS[minLevel]
+    // TODO: Retorne JSON.stringify({ level, service, msg, ...meta })
+    return null;
+  };
 }
 
-function avaliarPromocao(taxaErroCanary, limiteErro) {
-  // TODO: Retorne "ABORTAR_ROLLOUT" se taxaErroCanary > limiteErro, senão "PROMOVER"
-  return "PROMOVER";
-}
+const log = criarLogger("checkout", "info");
+const lDebug = log("debug", "Detalhes internos");
+const lInfo = log("info", "Pedido criado", { requestId: "req-01" });
+const lError = log("error", "Falha no gateway", { requestId: "req-02", code: 502 });
 
-console.log("Bucket 5 (20%):", rotearCanary(5, 20));
-console.log("Bucket 25 (20%):", rotearCanary(25, 20));
-console.log("Decisao (erro 0.5% <= 1%):", avaliarPromocao(0.5, 1.0));
-console.log("Decisao (erro 2.4% > 1%):", avaliarPromocao(2.4, 1.0));
+console.log("DEBUG ignorado:", lDebug === null);
+console.log(lInfo);
+console.log(lError);

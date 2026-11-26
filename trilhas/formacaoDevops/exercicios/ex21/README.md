@@ -1,26 +1,21 @@
-# Exercício 21 — Métricas Prometheus (Counter e Gauge)
+# Exercício 21 — Projeto Integrador: Auditor de Prontidão para Produção (PRR)
 
 ## 🎯 Objetivo
-Implementar um coletor mínimo de métricas compatível com o formato de exposição de texto do Prometheus (`Counter` e `Gauge`).
+Reunir verificações de `.env`, `healthcheck`, `multiStage` e `logsJson` em um auditor completo de Production Readiness.
 
 ## 📖 Conceito (Aprenda antes de codar)
-No **Prometheus**, os dois tipos mais usados são:
-- **Counter**: valor cumulativo que só aumenta (ex: `http_requests_total`).
-- **Gauge**: valor instantâneo que pode subir ou descer (ex: `active_connections`).
-A exposição segue o padrão `nome_metrica valor` por linha.
+Antes de colocar um serviço no ar, times de SRE/DevOps rodam um **Production Readiness Review (PRR)** verificando observabilidade, healthchecks, variáveis e build otimizado.
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio21.js` e complete os `// TODO:`:
-1. Complete a classe `MetricsRegistry`:
-   - `incCounter(nome, valor = 1)`: incrementa o contador (ignore valores negativos).
-   - `setGauge(nome, valor)`: define o valor atual do gauge.
-   - `exportar()`: retorna as métricas ordenadas alfabeticamente no formato `<nome> <valor>`, uma por linha.
+1. Complete `avaliarProntidao(servico)` calculando a pontuação (25 pontos para cada item verdadeiro: `temEnvValidado`, `temHealthcheck`, `temMultiStage`, `temLogsJson`).
+2. Classifique como `APROVADO` se `score === 100`, senão `BLOQUEADO`.
 
 ## 💡 Dica
-Armazene as métricas em um objeto ou `Map` e use `Object.keys(...).sort()`.
+Some 25 para cada flag verdadeira e verifique `score === 100`.
 
 ## ✅ Resultado esperado
 ```text
-active_connections 12
-http_requests_total 3
+api-pagamentos: 100/100 -> APROVADO
+worker-legado: 50/100 -> BLOQUEADO
 ```

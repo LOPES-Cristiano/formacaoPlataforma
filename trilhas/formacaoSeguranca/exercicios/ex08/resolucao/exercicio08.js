@@ -1,15 +1,11 @@
-function validarHostSeguro(host) {
-  return typeof host === "string" && /^[a-zA-Z0-9.-]+$/.test(host);
+function mascararCpf(cpf) {
+  return "***.***.***-" + cpf.slice(-2);
 }
 
-const entradas = [
-  "google.com",
-  "8.8.8.8",
-  "google.com; cat /etc/passwd",
-  "$(whoami).evil.com",
-  "1.1.1.1 | rm -rf /",
-];
-
-for (const e of entradas) {
-  console.log(`${e} -> ${validarHostSeguro(e) ? "PERMITIDO" : "BLOQUEADO"}`);
+function mascararEmail(email) {
+  const [user, dominio] = email.split("@");
+  return user[0] + "***@" + dominio;
 }
+
+console.log("CPF:", mascararCpf("123.456.789-00"));
+console.log("Email:", mascararEmail("maria@empresa.com"));

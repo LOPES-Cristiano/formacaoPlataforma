@@ -1,22 +1,25 @@
-# Exercício 11 — Healthcheck: /health (Liveness) vs /ready (Readiness)
+# Exercício 11 — Anatomia de um Dockerfile (Validador Básico)
 
 ## 🎯 Objetivo
-Implementar a lógica de Readiness Probe que só retorna HTTP 200 quando todas as dependências críticas estão saudáveis.
+Entender as 4 instruções essenciais de um `Dockerfile`: `FROM`, `WORKDIR`, `COPY` e `CMD`.
 
 ## 📖 Conceito (Aprenda antes de codar)
-Em Kubernetes e Cloud Run:
-- **Liveness (`/health`)**: o processo está de pé?
-- **Readiness (`/ready`)**: o serviço consegue atender requisições (banco e cache conectados)? Se não, devolve **503 Service Unavailable** para o Load Balancer não enviar tráfego.
+Todo `Dockerfile` descreve a receita para empacotar sua aplicação em um container:
+1. `FROM` — imagem base (ex: `node:22-alpine`)
+2. `WORKDIR` — pasta de trabalho dentro do container
+3. `COPY` — copia arquivos do projeto para a imagem
+4. `CMD` — comando que inicia a aplicação
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio11.js` e complete os `// TODO:`:
-1. Complete `checarReadiness(deps)` retornando `{ status: 200, estado: 'READY' }` se todas as dependências forem `true`, ou `{ status: 503, estado: 'NOT_READY' }` caso contrário.
+1. Complete `auditarDockerfile(conteudo)` verificando se cada instrução obrigatória (`FROM`, `WORKDIR`, `COPY`, `CMD`) aparece no início de alguma linha.
+2. Retorne um array com as instruções que estão **faltando**.
 
 ## 💡 Dica
-Use `Object.values(deps).every(Boolean)`.
+Divida o texto por `\n`, faça `.trim()` em cada linha e verifique com `.some((l) => l.startsWith(inst + ' '))`.
 
 ## ✅ Resultado esperado
 ```text
-Cenario 1: 200 READY
-Cenario 2: 503 NOT_READY
+Dockerfile A: VALIDO
+Dockerfile B: FALTANDO -> WORKDIR, CMD
 ```

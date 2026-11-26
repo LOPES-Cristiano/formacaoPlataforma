@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/seo";
 import { DiagnosticClient } from "@/components/DiagnosticClient";
+import s from "@/components/iso/IsoHome.module.css";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Avaliação Diagnóstica — Descubra onde começar",
@@ -11,8 +12,10 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function DiagnosticoPage() {
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8 pb-20 md:pb-10">
-      <DiagnosticClient />
-    </main>
+    <div className={s.root}>
+      <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-4 py-6 pb-24 sm:px-6 md:pb-12 lg:px-8 lg:py-8">
+        <DiagnosticClient />
+      </main>
+    </div>
   );
 }

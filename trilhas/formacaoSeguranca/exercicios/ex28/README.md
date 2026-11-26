@@ -1,29 +1,26 @@
-# Exercício 28 — Content-Security-Policy (CSP) Headers
+# Exercício 28 — Proteção CSRF com Token em Tempo Constante
 
 ## 🎯 Objetivo
-Construir e auditar um header HTTP **Content-Security-Policy (CSP)** rigoroso para mitigar ataques de **XSS** (Cross-Site Scripting).
+Implementar geração e validação segura de tokens **CSRF** (Cross-Site Request Forgery) usando comparação em tempo constante (`crypto.timingSafeEqual`).
 
 ## 📖 Conceito (Aprenda antes de codar)
-O header **CSP** instrui o navegador sobre quais origens podem carregar scripts, estilos e frames.
-Boas práticas de CSP seguro:
-- Definir `default-src 'self'`.
-- Bloquear `object-src 'none'` e `frame-ancestors 'none'` (previne Clickjacking).
-- Nunca usar `'unsafe-inline'` ou `'unsafe-eval'` em `script-src`.
+Em um ataque **CSRF**, um site malicioso induz o navegador autenticado da vítima a enviar requisições de escrita (`POST`, `PUT`, `DELETE`) para sua API.
+A defesa **Synchronizer Token Pattern** exige um token aleatório criptográfico (`crypto.randomBytes`) associado à sessão e comparado com `crypto.timingSafeEqual` para evitar *timing attacks*.
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio28.js` e complete os `// TODO:`:
-1. Complete `gerarCspHeader(diretivas)` transformando um objeto `{ "default-src": ["'self'"], ... }` em string separada por `"; "`.
-2. Complete `auditarCsp(header)` retornando um array de alertas:
-   - `"EVITE_UNSAFE_INLINE"` se contiver `'unsafe-inline'`
-   - `"EVITE_UNSAFE_EVAL"` se contiver `'unsafe-eval'`
-   - `"FALTA_DEFAULT_SRC"` se não contiver `default-src`
+1. Complete `gerarCsrfToken()` usando `crypto.randomBytes(16).toString("hex")`.
+2. Complete `validarCsrfToken(tokenSessao, tokenRecebido)`:
+   - Retorne `false` se algum deles não for string ou se tiverem tamanhos diferentes.
+   - Use `crypto.timingSafeEqual(Buffer.from(tokenSessao), Buffer.from(tokenRecebido))`.
 
 ## 💡 Dica
-Use `Object.entries(diretivas).map(([k, v]) => `${k} ${v.join(" ")}`).join("; ")`.
+`crypto.timingSafeEqual` lança exceção se os Buffers tiverem comprimentos diferentes — por isso verifique `bufA.length !== bufB.length` antes!
 
 ## ✅ Resultado esperado
 ```text
-CSP Gerado: default-src 'self'; script-src 'self' https://cdn.empresa.com; object-src 'none'
-Auditoria CSP Seguro: APROVADO
-Auditoria CSP Fraco: EVITE_UNSAFE_INLINE, EVITE_UNSAFE_EVAL
+Token valido (32 hex): true
+Validacao correta: true
+Token forjado: false
+Token ausente: false
 ```

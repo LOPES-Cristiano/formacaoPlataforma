@@ -3,15 +3,12 @@ package formacao.exercicios.ex02;
 public class Exercicio02 {
 
     public static void main(String[] args) {
-        // TODO: 1. Declare String produto = "Caderno";
+        // TODO: 1. Declare 'andar' como byte recebendo 3
 
-        // TODO: 2. Declare int quantidade = 3;
+        // TODO: 2. Declare 'codigoSetor' como short recebendo 1450
 
-        // TODO: 3. Declare double preco = 14.5;
+        // TODO: 3. Declare 'leiturasHoje' como int recebendo 128400
 
-        // TODO: 4. Imprima "Produto: " + produto + " (" + quantidade + " un.)" com System.out.println
-
-        // TODO: 5. Imprima o preço com 2 casas decimais usando System.out.printf("Preço: R$ %.2f%n", preco);
-
+        // TODO: 4. Imprima as tres linhas conforme o resultado esperado
     }
 }

@@ -1,18 +1,27 @@
-// Exercício 27 — Manifest Kubernetes Deployment
-function criarDeployment({ nome, imagem, replicas, porta }) {
-  // TODO: Retorne o objeto manifest completo de um Kubernetes Deployment apps/v1
-  return {};
+// Exercício 27 — Métricas Prometheus (Counter e Gauge)
+class MetricsRegistry {
+  constructor() {
+    this.metricas = {};
+  }
+
+  incCounter(nome, valor = 1) {
+    // TODO: Se valor > 0, some ao contador atual (iniciando em 0)
+  }
+
+  setGauge(nome, valor) {
+    // TODO: Defina o valor exato do gauge
+  }
+
+  exportar() {
+    // TODO: Retorne linhas "<nome> <valor>" ordenadas por nome
+    return "";
+  }
 }
 
-const dep = criarDeployment({
-  nome: "api-catalogo",
-  imagem: "registry.io/catalogo:1.4.0",
-  replicas: 3,
-  porta: 8080,
-});
-
-const c = dep.spec?.template?.spec?.containers?.[0];
-console.log(`Kind: ${dep.kind} (${dep.apiVersion})`);
-console.log(`App: ${dep.metadata?.name} | Replicas: ${dep.spec?.replicas}`);
-console.log(`Imagem: ${c?.image} | Porta: ${c?.ports?.[0]?.containerPort}`);
-console.log(`Limits: cpu=${c?.resources?.limits?.cpu} memory=${c?.resources?.limits?.memory}`);
+const reg = new MetricsRegistry();
+reg.incCounter("http_requests_total");
+reg.incCounter("http_requests_total", 2);
+reg.incCounter("http_requests_total", -5);
+reg.setGauge("active_connections", 18);
+reg.setGauge("active_connections", 12);
+console.log(reg.exportar());

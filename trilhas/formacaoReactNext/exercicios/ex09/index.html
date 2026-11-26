@@ -1,14 +1,77 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><meta charset="UTF-8" /><title>Server Components vs. Client Components</title></head>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ex09 — Lifting State Up &amp; Estado Derivado</title>
+</head>
 <body>
-  <main id="app" class="card">
-    <span class="badge">React & Next.js Lab</span>
-    <h1>Server Components vs. Client Components</h1>
-    <p>Decidir o que renderiza no servidor (dados/SEO) e o que exige interatividade no cliente.</p>
-    <div class="controls">
-      <button id="btn-action">Interagir com Estado</button>
-      <span id="counter">Interações: 0</span>
+  <main class="estimator-app">
+    <header class="app-header">
+      <div>
+        <span class="tag">Módulo 2 • Arquitetura de Estado</span>
+        <h1>Lifting State Up &amp; Estado Derivado</h1>
+        <p>Dois componentes irmãos compartilham o estado mínimo elevado no pai (<code>nodes</code>, <code>region</code>, <code>haEnabled</code>), enquanto fatura, desconto e SLA são 100% derivados.</p>
+      </div>
+      <div id="derived-status" class="status-chip" role="status">Verificando cálculos...</div>
+    </header>
+
+    <div class="siblings-grid">
+      <section class="card-controls" aria-labelledby="ctrl-heading">
+        <span class="comp-tag">&lt;ClusterControls /&gt; (Irmão A)</span>
+        <h2 id="ctrl-heading">Configuração do Cluster Kubernetes</h2>
+
+        <div class="field-group">
+          <label for="range-nodes">
+            Quantidade de Nós Worker: <strong id="nodes-readout">4 nós</strong>
+          </label>
+          <input type="range" id="range-nodes" min="1" max="16" value="4" />
+          <small class="hint">8 ou mais nós desbloqueiam 15% de desconto por volume.</small>
+        </div>
+
+        <div class="field-group">
+          <label for="select-region">Região de Deploy</label>
+          <select id="select-region" class="select-box">
+            <option value="sa-east-1">São Paulo (sa-east-1) — R$ 140/nó</option>
+            <option value="us-east-1">Virgínia (us-east-1) — R$ 100/nó</option>
+            <option value="eu-central-1">Frankfurt (eu-central-1) — R$ 120/nó</option>
+          </select>
+        </div>
+
+        <label class="checkbox-card" for="toggle-ha">
+          <input type="checkbox" id="toggle-ha" checked />
+          <div>
+            <strong>Alta Disponibilidade Multi-AZ (+50%)</strong>
+            <span>Replica o control-plane em 3 zonas e eleva o SLA para 99.99%.</span>
+          </div>
+        </label>
+      </section>
+
+      <section class="card-summary" aria-labelledby="sum-heading">
+        <span class="comp-tag">&lt;InvoiceSummary /&gt; (Irmão B)</span>
+        <h2 id="sum-heading">Resumo Reativo da Fatura (Estado Derivado)</h2>
+
+        <div class="sla-banner" id="sla-banner">SLA Garantido: 99.99%</div>
+
+        <dl class="invoice-lines">
+          <div class="line">
+            <dt>Custo Base dos Nós</dt>
+            <dd id="val-base">R$ 0</dd>
+          </div>
+          <div class="line">
+            <dt>Adicional Multi-AZ (+50%)</dt>
+            <dd id="val-ha">R$ 0</dd>
+          </div>
+          <div class="line discount-line">
+            <dt>Desconto de Volume (15% ≥ 8 nós)</dt>
+            <dd id="val-discount">- R$ 0</dd>
+          </div>
+          <div class="line total-line">
+            <dt>Total Mensal Estimado</dt>
+            <dd id="val-total">R$ 0/mês</dd>
+          </div>
+        </dl>
+      </section>
     </div>
   </main>
 </body>

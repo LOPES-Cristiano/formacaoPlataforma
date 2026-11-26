@@ -1,25 +1,31 @@
-# Exercício 05 — Anatomia de um Dockerfile (Validador Básico)
+# Exercício 05 — Pegadinha de Ambientes (Caça-Bug): Isolando development, staging e production
 
 ## 🎯 Objetivo
-Entender as 4 instruções essenciais de um `Dockerfile`: `FROM`, `WORKDIR`, `COPY` e `CMD`.
+Corrigir um bug clássico de configuração onde `staging` ou um `NODE_ENV` esquecido (`undefined`) aciona cobranças reais de `production` ou libera reset destrutivo do banco de dados.
 
 ## 📖 Conceito (Aprenda antes de codar)
-Todo `Dockerfile` descreve a receita para empacotar sua aplicação em um container:
-1. `FROM` — imagem base (ex: `node:22-alpine`)
-2. `WORKDIR` — pasta de trabalho dentro do container
-3. `COPY` — copia arquivos do projeto para a imagem
-4. `CMD` — comando que inicia a aplicação
+Em times profissionais, separamos pelo menos três ambientes:
+- **`development`**: máquina local do dev — usa gateway `"sandbox"` e permite popular/resetar banco local (`permitirResetBanco: true`).
+- **`staging`**: homologação/QA — usa gateway `"sandbox"`, mas **bloqueia** reset automático de banco (`permitirResetBanco: false`).
+- **`production`**: clientes reais — usa gateway `"live"` e **bloqueia** reset de banco (`permitirResetBanco: false`).
+
+**Duas armadilhas reais de Caça-Bug**:
+1. Escrever `gateway = nodeEnv !== "development" ? "live" : "sandbox"` faz o QA em **`staging` cobrar cartões de verdade**!
+2. Escrever `permitirResetBanco = nodeEnv !== "production"` faz um servidor com `NODE_ENV` esquecido (`undefined`) permitir apagar tabelas!
+A regra de ouro é **comparação positiva estrita (`===`)** e padrão seguro (*safe default*).
 
 ## 📝 O que fazer
-Abra o arquivo `exercicio05.js` e complete os `// TODO:`:
-1. Complete `auditarDockerfile(conteudo)` verificando se cada instrução obrigatória (`FROM`, `WORKDIR`, `COPY`, `CMD`) aparece no início de alguma linha.
-2. Retorne um array com as instruções que estão **faltando**.
+Abra o arquivo `exercicio05.js` e corrija os bugs em `obterPerfilAmbiente(nodeEnv)`:
+1. `gateway` deve ser `"live"` **somente** quando `nodeEnv === "production"` (em todos os outros casos, `"sandbox"`).
+2. `permitirResetBanco` deve ser `true` **somente** quando `nodeEnv === "development"` (em todos os outros casos, `false`).
 
 ## 💡 Dica
-Divida o texto por `\n`, faça `.trim()` em cada linha e verifique com `.some((l) => l.startsWith(inst + ' '))`.
+Duas comparações explícitas resolvem ambas as armadilhas: `nodeEnv === "production"` e `nodeEnv === "development"`.
 
 ## ✅ Resultado esperado
 ```text
-Dockerfile A: VALIDO
-Dockerfile B: FALTANDO -> WORKDIR, CMD
+development -> gateway=sandbox | resetBanco=true
+staging -> gateway=sandbox | resetBanco=false
+production -> gateway=live | resetBanco=false
+undefined -> gateway=sandbox | resetBanco=false
 ```

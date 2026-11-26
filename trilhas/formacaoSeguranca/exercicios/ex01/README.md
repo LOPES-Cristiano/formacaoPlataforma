@@ -1,21 +1,28 @@
-# Exercício 01 — Secret Scanning: Caçando Chaves Vazadas no Repositório
+# Exercício 01 — Tríade CIA na Prática: Classificando Incidentes em Confidencialidade, Integridade e Disponibilidade
 
 ## 🎯 Objetivo
-Usar `grep -rnE` no terminal para encontrar chaves de API (`sk_live_...` e `AKIA...`) vazadas acidentalmente no código.
+Classificar incidentes reais do dia a dia de engenharia nos três pilares fundamentais da Segurança da Informação (**Tríade CIA / CID**: **C**onfidencialidade, **I**ntegridade e **D**isponibilidade).
 
 ## 📖 Conceito (Aprenda antes de codar)
-Um dos incidentes mais comuns do mundo real é commitar chaves de API ou AWS no Git.
-Ferramentas de **Secret Scanning** (como Gitleaks e GitHub Secret Scanning) buscam padrões conhecidos com Regex (`sk_live_`, `AKIA`, `ghp_`) antes do push.
+Antes de escrever defesas de código, toda análise de segurança começa respondendo qual pilar da **Tríade CIA** está em risco:
+- **`CONFIDENCIALIDADE`**: garantir que apenas pessoas/sistemas autorizados leiam a informação (ex: vazamento de CPFs num bucket público).
+- **`INTEGRIDADE`**: garantir que dados não sejam alterados ou adulterados indevidamente (ex: atacante mudando o valor de um pedido ou adulterando um pacote npm).
+- **`DISPONIBILIDADE`**: garantir que o serviço esteja de pé quando o usuário legítimo precisar (ex: ataque DDoS derrubando a API de pagamentos).
 
 ## 📝 O que fazer
-Abra o arquivo `exercicio01.sh` e complete os `# TODO:`:
-1. Execute `grep -rnE "(sk_live_|AKIA)" src` para localizar todos os arquivos e linhas que contêm segredos expostos dentro da pasta `src`.
+Abra o arquivo `exercicio01.js` e complete os `// TODO:`:
+1. Complete `classificarPilarAfetado(tipoEvento)` retornando:
+   - `"CONFIDENCIALIDADE"` quando `tipoEvento === "VAZAMENTO_DADOS"`
+   - `"INTEGRIDADE"` quando `tipoEvento === "ADULTERACAO_SALDO"`
+   - `"DISPONIBILIDADE"` quando `tipoEvento === "ATAQUE_DDOS"`
+   - `"DESCONHECIDO"` para qualquer outro valor
 
 ## 💡 Dica
-As flags `-r` (recursivo), `-n` (número da linha) e `-E` (regex estendida) funcionam juntas em `grep -rnE`.
+Você pode usar um objeto de mapeamento (`mapa[tipoEvento] || "DESCONHECIDO"`) ou `switch`.
 
 ## ✅ Resultado esperado
 ```text
-src/aws.js:2:const key = "AKIA1234567890EXAMPLE";
-src/pagamentos.js:1:const stripe = "sk_live_9988776655";
+Bucket S3 aberto com CPFs -> CONFIDENCIALIDADE
+Valor do pedido alterado no request -> INTEGRIDADE
+API fora do ar por flood de trafego -> DISPONIBILIDADE
 ```

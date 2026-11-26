@@ -1,15 +1,36 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><meta charset="UTF-8" /><title>Formulários Controlados e Validação Acessível</title></head>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ex05 — Caça-Bug: key={index} em Listas Dinâmicas</title>
+</head>
 <body>
-  <main id="app" class="card">
-    <span class="badge">React & Next.js Lab</span>
-    <h1>Formulários Controlados e Validação Acessível</h1>
-    <p>Validar campos em tempo real exibindo mensagens claras com atributos ARIA.</p>
-    <div class="controls">
-      <button id="btn-action">Interagir com Estado</button>
-      <span id="counter">Interações: 0</span>
-    </div>
+  <main class="reconciler-lab">
+    <header class="header-card">
+      <div>
+        <span class="badge-bug">Pegadinha #2 • Reconciliação de Listas</span>
+        <h1>Fila de Pull Requests: <code>key={index}</code> vs <code>key={pr.id}</code></h1>
+        <p>Digite uma anotação no primeiro PR abaixo e clique em <strong>Inserir PR Urgente no Topo</strong>. Veja o que acontece quando a chave depende da posição!</p>
+      </div>
+      <div id="key-diagnostic" class="diag-pill" role="status">Verificando keys...</div>
+    </header>
+
+    <section class="toolbar" aria-label="Ações de reordenação da fila">
+      <button type="button" id="btn-prepend" class="btn btn-accent">+ Inserir PR Urgente no Topo</button>
+      <button type="button" id="btn-sort-priority" class="btn">Ordenar por Prioridade</button>
+      <button type="button" id="btn-reverse" class="btn">Inverter Ordem</button>
+      <button type="button" id="btn-reset" class="btn btn-ghost">Resetar Fila</button>
+    </section>
+
+    <p id="reorder-status" role="status" class="visually-hidden"></p>
+
+    <section class="queue-card" aria-labelledby="queue-heading">
+      <div class="queue-head">
+        <h2 id="queue-heading">Itens Reconciliados (cada linha preserva estado local do <code>&lt;input&gt;</code> pela <code>key</code>)</h2>
+      </div>
+      <ul id="pr-list" class="pr-list"></ul>
+    </section>
   </main>
 </body>
 </html>

@@ -10,7 +10,7 @@ import {
   MessageSquareText,
   Sparkles,
 } from "lucide-react";
-import { Badge } from "lopes-ui";
+import s from "@/components/iso/IsoHome.module.css";
 
 export interface InteractiveAnnotatedCodeProps {
   code: string;
@@ -169,11 +169,11 @@ export function InteractiveAnnotatedCode({
         .map(Number)
         .filter((n) => n >= 1 && n <= lines.length)
         .sort((a, b) => a - b),
-    [lines.length, resolvedAnnotations]
+    [lines.length, resolvedAnnotations],
   );
 
   const [selectedLine, setSelectedLine] = useState<number | null>(
-    () => annotatedLineNumbers[0] ?? null
+    () => annotatedLineNumbers[0] ?? null,
   );
   const [copied, setCopied] = useState(false);
 
@@ -212,146 +212,217 @@ export function InteractiveAnnotatedCode({
   }
 
   return (
-    <div className="rounded-xl border border-border bg-card overflow-hidden shadow-[var(--shadow-card)]">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-muted/60 px-3.5 py-2.5">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-brand-soft text-brand border border-brand-border/60">
-            <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
-          </span>
-          <span className="truncate text-xs font-semibold text-foreground">
-            {title ?? "Código Comentado Linha a Linha"}
-          </span>
-          {language && (
-            <Badge variant="neutral" className="px-2 py-0.5 text-[10px] uppercase">
-              {language}
-            </Badge>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2">
-          {annotatedLineNumbers.length > 0 && (
-            <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-brand-soft/60 px-2 py-0.5 text-[10px] font-semibold text-brand">
-              <Sparkles className="h-3 w-3" aria-hidden="true" />
-              {annotatedLineNumbers.length}{" "}
-              {annotatedLineNumbers.length === 1 ? "linha explicada" : "linhas explicadas"}
+    <div
+      className={s.root}
+      style={{ minHeight: "auto", flex: "none", background: "transparent" }}
+    >
+      <div className={`${s.card} overflow-hidden`}>
+        {/* Header */}
+        <div
+          className={`flex flex-wrap items-center justify-between gap-2 border-b ${s.line} px-3.5 py-2.5`}
+          style={{
+            background: "color-mix(in oklab, var(--iso-stage) 55%, var(--iso-paper))",
+          }}
+        >
+          <div className="flex min-w-0 items-center gap-2">
+            <span
+              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px]"
+              style={{
+                background: "color-mix(in oklab, var(--brand) 12%, var(--iso-paper))",
+                border: "1px solid color-mix(in oklab, var(--brand) 32%, var(--iso-line))",
+                color: "var(--iso-brand-left)",
+              }}
+            >
+              <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
-          )}
-          <button
-            type="button"
-            onClick={handleCopy}
-            className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-surface-hover transition cursor-pointer"
-          >
-            {copied ? (
-              <>
-                <Check className="h-3 w-3 text-success" aria-hidden="true" />
-                <span className="text-success">Copiado</span>
-              </>
-            ) : (
-              <>
-                <Copy className="h-3 w-3" aria-hidden="true" />
-                <span>Copiar</span>
-              </>
-            )}
-          </button>
-        </div>
-      </div>
-
-      {/* Code Body */}
-      <div className="overflow-x-auto bg-background/60 py-2 font-mono text-xs leading-relaxed">
-        <div role="list" aria-label="Linhas de código">
-          {lines.map((line, idx) => {
-            const lineNum = idx + 1;
-            const hasNote = Boolean(resolvedAnnotations[lineNum]);
-            const isActive = activeLine === lineNum;
-            const stepNum = hasNote ? annotatedLineNumbers.indexOf(lineNum) + 1 : null;
-
-            if (hasNote) {
-              return (
-                <button
-                  key={lineNum}
-                  type="button"
-                  onClick={() => setSelectedLine(lineNum)}
-                  aria-pressed={isActive}
-                  className={`group flex w-full items-start gap-3 px-3.5 py-1 text-left transition cursor-pointer border-l-2 ${
-                    isActive
-                      ? "border-brand bg-brand-soft/40 text-foreground"
-                      : "border-transparent hover:border-brand/50 hover:bg-surface-hover/60 text-foreground/90"
-                  }`}
-                >
-                  <span className="w-7 shrink-0 select-none text-right tabular-nums text-[11px] text-muted-foreground/75">
-                    {lineNum}
-                  </span>
-                  <code className="flex-1 whitespace-pre">{line || " "}</code>
-                  <span
-                    className={`mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-sans font-semibold transition ${
-                      isActive
-                        ? "bg-brand text-white"
-                        : "bg-brand-soft text-brand border border-brand-border/60 group-hover:bg-brand group-hover:text-white"
-                    }`}
-                  >
-                    <span>#{stepNum}</span>
-                  </span>
-                </button>
-              );
-            }
-
-            return (
-              <div
-                key={lineNum}
-                className="flex w-full items-start gap-3 border-l-2 border-transparent px-3.5 py-0.5 text-foreground/80"
+            <span className="truncate text-xs font-bold tracking-tight">
+              {title ?? "Código Comentado Linha a Linha"}
+            </span>
+            {language && (
+              <span
+                className={s.pill}
+                style={{ padding: "0.14rem 0.5rem", fontSize: "10px" }}
               >
-                <span className="w-7 shrink-0 select-none text-right tabular-nums text-[11px] text-muted-foreground/55">
-                  {lineNum}
-                </span>
-                <code className="flex-1 whitespace-pre">{line || " "}</code>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Interactive Explanation Callout + Stepper */}
-      {activeLine !== null && resolvedAnnotations[activeLine] && (
-        <div className="border-t border-brand-border/60 bg-brand-soft/25 px-4 py-3.5 space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-md bg-brand px-2 py-0.5 text-[11px] font-bold text-white tabular-nums">
-                <MessageSquareText className="h-3 w-3" aria-hidden="true" />
-                Linha {activeLine}
+                {language}
               </span>
-              <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
-                Explicação {activeStepIndex + 1} de {annotatedLineNumbers.length}
-              </span>
-            </div>
-
-            {annotatedLineNumbers.length > 1 && (
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={handlePrev}
-                  className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-2.5 py-1 text-[11px] font-semibold text-foreground hover:bg-surface-hover transition cursor-pointer"
-                >
-                  <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                  Anterior
-                </button>
-                <button
-                  type="button"
-                  onClick={handleNext}
-                  className="inline-flex items-center gap-1 rounded-lg border border-brand-border bg-brand-soft px-2.5 py-1 text-[11px] font-semibold text-brand hover:bg-brand hover:text-white transition cursor-pointer"
-                >
-                  Próxima linha
-                  <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              </div>
             )}
           </div>
 
-          <p className="text-xs sm:text-sm leading-relaxed text-foreground">
-            {resolvedAnnotations[activeLine]}
-          </p>
+          <div className="flex items-center gap-2">
+            {annotatedLineNumbers.length > 0 && (
+              <span className={`${s.pillBrand} hidden sm:inline-flex`}>
+                <Sparkles className="h-3 w-3" aria-hidden="true" />
+                {annotatedLineNumbers.length}{" "}
+                {annotatedLineNumbers.length === 1 ? "linha explicada" : "linhas explicadas"}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={handleCopy}
+              className={`${s.btn} cursor-pointer`}
+              style={{
+                padding: "0.28rem 0.6rem",
+                fontSize: "11.5px",
+                borderRadius: "8px",
+                gap: "0.35rem",
+              }}
+            >
+              {copied ? (
+                <>
+                  <Check
+                    className="h-3 w-3"
+                    style={{ color: "var(--iso-ok-left)" }}
+                    aria-hidden="true"
+                  />
+                  <span style={{ color: "var(--iso-ok-left)" }}>Copiado</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3 w-3" aria-hidden="true" />
+                  <span>Copiar</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
-      )}
+
+        {/* Code Body */}
+        <div
+          className={`${s.stage} ${s.mono} overflow-x-auto py-2 text-xs leading-relaxed`}
+          style={{ border: 0, borderRadius: 0 }}
+        >
+          <div role="list" aria-label="Linhas de código">
+            {lines.map((line, idx) => {
+              const lineNum = idx + 1;
+              const hasNote = Boolean(resolvedAnnotations[lineNum]);
+              const isActive = activeLine === lineNum;
+              const stepNum = hasNote ? annotatedLineNumbers.indexOf(lineNum) + 1 : null;
+
+              if (hasNote) {
+                return (
+                  <button
+                    key={lineNum}
+                    type="button"
+                    onClick={() => setSelectedLine(lineNum)}
+                    aria-pressed={isActive}
+                    className="group flex w-full items-start gap-3 border-l-2 px-3.5 py-1 text-left transition cursor-pointer"
+                    style={
+                      isActive
+                        ? {
+                            borderLeftColor: "var(--iso-brand-left)",
+                            background:
+                              "color-mix(in oklab, var(--brand) 12%, var(--iso-paper))",
+                            color: "var(--iso-text)",
+                          }
+                        : {
+                            borderLeftColor: "transparent",
+                          }
+                    }
+                  >
+                    <span
+                      className={`${s.muted} w-7 shrink-0 select-none text-right text-[11px] tabular-nums`}
+                    >
+                      {lineNum}
+                    </span>
+                    <code className="flex-1 whitespace-pre">{line || " "}</code>
+                    <span
+                      className={s.pillBrand}
+                      style={
+                        isActive
+                          ? {
+                              padding: "0.1rem 0.48rem",
+                              fontSize: "10px",
+                              background: "var(--brand)",
+                              borderColor: "var(--brand)",
+                              color: "var(--brand-foreground, #fff)",
+                            }
+                          : {
+                              padding: "0.1rem 0.48rem",
+                              fontSize: "10px",
+                            }
+                      }
+                    >
+                      #{stepNum}
+                    </span>
+                  </button>
+                );
+              }
+
+              return (
+                <div
+                  key={lineNum}
+                  className="flex w-full items-start gap-3 border-l-2 border-transparent px-3.5 py-0.5 opacity-85"
+                >
+                  <span
+                    className={`${s.muted} w-7 shrink-0 select-none text-right text-[11px] tabular-nums opacity-75`}
+                  >
+                    {lineNum}
+                  </span>
+                  <code className="flex-1 whitespace-pre">{line || " "}</code>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Interactive Explanation Callout + Stepper */}
+        {activeLine !== null && resolvedAnnotations[activeLine] && (
+          <div className={`border-t ${s.line} p-3.5 space-y-2.5`}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className={`${s.pillBrand} tabular-nums`}>
+                  <MessageSquareText className="h-3 w-3" aria-hidden="true" />
+                  Linha {activeLine}
+                </span>
+                <span
+                  className={`${s.mono} ${s.muted} text-[11px] font-semibold tabular-nums`}
+                >
+                  Explicação {activeStepIndex + 1} de {annotatedLineNumbers.length}
+                </span>
+              </div>
+
+              {annotatedLineNumbers.length > 1 && (
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handlePrev}
+                    className={`${s.btn} cursor-pointer`}
+                    style={{
+                      padding: "0.3rem 0.65rem",
+                      fontSize: "11.5px",
+                      borderRadius: "8px",
+                      gap: "0.25rem",
+                    }}
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Anterior</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNext}
+                    className={`${s.btnBrand} cursor-pointer`}
+                    style={{
+                      padding: "0.3rem 0.7rem",
+                      fontSize: "11.5px",
+                      borderRadius: "8px",
+                      gap: "0.25rem",
+                    }}
+                  >
+                    <span>Próxima linha</span>
+                    <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div key={activeLine} className={`${s.note} ${s.fadeIn} px-3.5 py-2.5`}>
+              <p className="text-xs sm:text-[13.5px] leading-relaxed">
+                {resolvedAnnotations[activeLine]}
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

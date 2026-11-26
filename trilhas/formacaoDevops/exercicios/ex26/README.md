@@ -1,26 +1,24 @@
-# Exercício 26 — Canary Rollout por Percentual de Tráfego
+# Exercício 26 — Logger JSON Configurável: Filtro por Severidade Mínima
 
 ## 🎯 Objetivo
-Implementar o roteamento determinístico de **Canary Release** direcionando uma porcentagem controlada de usuários para a nova versão.
+Criar um logger estruturado em JSON que padroniza nível, serviço, mensagem, `requestId` e filtra logs abaixo do nível mínimo configurado.
 
 ## 📖 Conceito (Aprenda antes de codar)
-No **Canary Rollout**, liberamos uma nova versão gradualmente (ex: 10% → 25% → 50% → 100%) para limitar o raio de impacto (*blast radius*).
-Usando o bucket determinístico do usuário (`0..99`), o mesmo usuário sempre cai na mesma versão enquanto o percentual não muda.
+Logs em texto livre são difíceis de consultar em ferramentas como Datadog, Grafana Loki ou ELK.
+**Structured Logging** emite cada evento como um JSON em uma única linha com campos fixos (`level`, `service`, `msg`, `requestId`), respeitando a hierarquia de severidade: `debug (10) < info (20) < warn (30) < error (40)`.
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio26.js` e complete os `// TODO:`:
-1. Complete `rotearCanary(bucket, percentualCanary)`:
-   - Se `bucket < percentualCanary`, retorne `"canary"`; senão retorne `"stable"`.
-2. Complete `avaliarPromocao(taxaErroCanary, limiteErro)`:
-   - Retorne `"ABORTAR_ROLLOUT"` se `taxaErroCanary > limiteErro`, senão `"PROMOVER"`.
+1. Complete `criarLogger(service, minLevel)` retornando uma função `log(level, msg, meta = {})`.
+2. Se a severidade de `level` for menor que `minLevel`, retorne `null` (ignorado).
+3. Caso contrário, retorne `JSON.stringify({ level, service, msg, ...meta })`.
 
 ## 💡 Dica
-Para `percentualCanary = 20`, buckets `0..19` vão para `"canary"` e `20..99` vão para `"stable"`.
+Use um mapa de pesos `const PESOS = { debug: 10, info: 20, warn: 30, error: 40 };`.
 
 ## ✅ Resultado esperado
 ```text
-Bucket 5 (20%): canary
-Bucket 25 (20%): stable
-Decisao (erro 0.5% <= 1%): PROMOVER
-Decisao (erro 2.4% > 1%): ABORTAR_ROLLOUT
+DEBUG ignorado: true
+{"level":"info","service":"checkout","msg":"Pedido criado","requestId":"req-01"}
+{"level":"error","service":"checkout","msg":"Falha no gateway","requestId":"req-02","code":502}
 ```

@@ -1,21 +1,22 @@
-# Exercício 07 — Multi-Stage Build: Imagens Menores em Produção
+# Exercício 07 — Twelve-Factor App: Checagem de Variáveis Obrigatórias (.env)
 
 ## 🎯 Objetivo
-Reconhecer e validar um `Dockerfile` multi-stage (mais de um `FROM` e uso de `COPY --from=`).
+Validar variáveis obrigatórias na inicialização da aplicação (fail-fast) antes de subir o servidor.
 
 ## 📖 Conceito (Aprenda antes de codar)
-Em **Multi-Stage Build**, o 1º estágio (`FROM ... AS builder`) compila o projeto (TypeScript/Java/Go), e o 2º estágio (`FROM ...-alpine`) copia apenas o binário/bundle final com `COPY --from=builder`.
-Resultado: imagens 5x menores e com menos ferramentas expostas para atacantes.
+Em DevOps, configurações que mudam entre dev/staging/prod (`PORT`, `DATABASE_URL`, `JWT_SECRET`) ficam em **variáveis de ambiente**.
+Uma boa prática é **falhar imediatamente no boot (fail-fast)** se alguma variável obrigatória estiver faltando, em vez de quebrar horas depois em produção.
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio07.js` e complete os `// TODO:`:
-1. Complete `ehMultiStage(dockerfile)` retornando `true` se houver pelo menos 2 linhas começando com `FROM ` e pelo menos 1 linha contendo `COPY --from=`.
+1. Complete a função `validarEnv(env, obrigatorias)` para retornar um array com os nomes das variáveis ausentes ou vazias.
+2. Execute os dois cenários já preparados no arquivo e imprima o status de cada um.
 
 ## 💡 Dica
-Conte quantas linhas começam com `FROM ` usando `.filter(...).length >= 2`.
+Use `obrigatorias.filter((chave) => !env[chave] || String(env[chave]).trim() === '')`.
 
 ## ✅ Resultado esperado
 ```text
-Build simples: SINGLE-STAGE
-Build producao: MULTI-STAGE
+Cenário 1: OK
+Cenário 2: FALTANDO -> DATABASE_URL, JWT_SECRET
 ```

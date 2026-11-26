@@ -43,169 +43,180 @@ const CONCEPT_CATALOG: ConceptDefinition[] = [
   // ========================
   {
     id: "java-variaveis-tipos",
-    term: "Variáveis & Tipos (int, double, String, boolean)",
+    term: "Os 8 Tipos Primitivos (byte..double, char, boolean)",
     category: "Sintaxe",
     tracks: ["java"],
-    keywords: [/\b(int|double|boolean|string|variáve|primitiv)/i],
-    exerciseNumbers: [1, 3, 5, 7, 8],
-    shortMeaning: "Caixas com tipo fixo que guardam dados na memória.",
+    keywords: [/\b(byte|short|int|long|float|double|char|boolean|variáve|primitiv)/i],
+    exerciseNumbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+    shortMeaning: "As 8 caixas de tamanho fixo na memória Stack da linguagem Java.",
     meaning:
-      "Em Java, toda variável tem um **tipo obrigatório** declarado antes do nome: `String` (texto entre aspas duplas), `int` (números inteiros), `double` (números com casa decimal usando ponto) e `boolean` (`true` ou `false`).",
+      "O Java possui 8 tipos primitivos: inteiros (`byte` 8b, `short` 16b, `int` 32b, `long` 64b com `L`), decimais (`float` 32b com `f`, `double` 64b), caractere único (`char` `'A'`) e lógico (`boolean` `true`/`false`).",
     purpose:
-      "Garantir segurança de tipos antes mesmo de rodar o programa, evitando somar texto com número por acidente.",
+      "Garantir eficiência máxima na memória Stack e segurança estática em tempo de compilação.",
     howTo:
-      "Escreva `Tipo nomeDaVariavel = valor;` terminando sempre com ponto e vírgula (`;`).",
-    syntax: `String nome = "Ana";
-int idade = 22;
-double altura = 1.68; // use ponto, nunca vírgula
+      "Declare `tipo nome = valor;`. Use `L` para `long` acima de 2,1 bilhões, `f` para `float` e aspas simples para `char`.",
+    syntax: `byte ddd = 11;
+long idGlobal = 9_500_000_000L;
+double preco = 49.90;
+char conceito = 'A';
 boolean ativo = true;`,
-    tip: "`String` começa com **S maiúsculo** (é uma classe). Já `int`, `double` e `boolean` são primitivos e começam com letra minúscula.",
+    tip: "`String` começa com **S maiúsculo** porque é uma Classe na Heap. Os 8 primitivos são sempre minúsculos e nunca aceitam `null`.",
+  },
+  {
+    id: "java-wrappers-cache",
+    term: "Wrappers, Autoboxing & Integer Cache (-128..127)",
+    category: "Conceito",
+    tracks: ["java"],
+    keywords: [/wrapper|integer|autoboxing|unboxing|cache|nullpointer|bigdecimal/i],
+    exerciseNumbers: [14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 65],
+    shortMeaning: "Objetos que encapsulam primitivos na Heap, aceitam null e exigem .equals().",
+    meaning:
+      "`Byte`, `Short`, `Integer`, `Long`, `Float`, `Double`, `Character` e `Boolean` transformam valores em objetos na Heap. O Java reutiliza instâncias de `Integer` entre `-128` e `127` (*Integer Cache*), fazendo `100 == 100` dar `true`, mas `128 == 128` dar `false`!",
+    purpose:
+      "Representar ausência de valor (`null` em bancos/DTOs), usar métodos utilitários e participar de coleções genéricas (`List<Integer>`).",
+    howTo:
+      "Compare Wrappers SEMPRE com `.equals()` (e `BigDecimal` com `.compareTo(...) == 0`), e valide `!= null` antes de fazer unboxing para primitivo.",
+    syntax: `Integer a = 128, b = 128;
+boolean igual = a.equals(b); // true (a == b daria false!)
+
+Integer desconto = null;
+int valor = (desconto != null) ? desconto : 0; // evita NPE!`,
+    tip: "Fazer `int x = wrapperNulo;` dispara `NullPointerException` porque o compilador insere `.intValue()` por baixo dos panos!",
   },
   {
     id: "java-println",
-    term: "System.out.println()",
+    term: "System.out.println() & printf()",
     category: "Método",
-    tracks: ["java"],
+    tracks: ["java", "spring-boot"],
     keywords: [/println|printf|console|imprim|exib/i],
     exerciseNumbers: [1, 2, 3, 4],
-    shortMeaning: "Imprime texto ou valores no console e pula uma linha.",
+    shortMeaning: "Imprime valores no console com ou sem máscara de formatação.",
     meaning:
-      "`System.out.println(...)` envia o conteúdo entre parênteses para a saída padrão (terminal) e adiciona uma quebra de linha ao final.",
+      "`System.out.println(...)` imprime e pula linha; `printf(Locale.US, \"%.2f%n\", valor)` formata casas decimais com precisão visual.",
     purpose:
-      "Exibir resultados para o usuário, conferir o valor de variáveis e validar a saída do seu programa.",
+      "Exibir resultados legíveis, formatar relatórios e validar a saída do seu programa.",
     howTo:
-      "Passe uma `String`, variável ou concatenação com `+` dentro dos parênteses. Para formatar casas decimais, use `System.out.printf(\"%.2f%n\", valor)`.",
-    syntax: `String nome = "Lucas";
-int pontos = 10;
-System.out.println("Jogador: " + nome);
-System.out.println("Total: " + (pontos + 5));`,
-    tip: "Ao somar números dentro de um `println` com texto, coloque a conta entre parênteses: `\"Soma: \" + (a + b)` — sem parênteses, o Java concatena os dígitos como texto!",
+      "Use parênteses ao somar números junto de texto (`\"Total: \" + (a + b)`) ou máscaras `%s`, `%d`, `%.2f%n` no `printf`.",
+    syntax: `System.out.println("Soma: " + (10 + 5));
+System.out.printf(Locale.US, "Preço: %.2f%n", 19.5);`,
+    tip: "Sem parênteses, `\"Soma: \" + 10 + 5` concatena como texto e imprime `\"Soma: 105\"`!",
   },
   {
     id: "java-casting",
-    term: "Casting & Conversão ((int), parseInt)",
+    term: "Casting, Divisão Inteira & Overflow",
     category: "Sintaxe",
     tracks: ["java"],
-    keywords: [/cast|convers|parseint|parsedouble|converter/i],
-    exerciseNumbers: [5],
-    shortMeaning: "Transforma um valor de um tipo para outro explicitamente.",
+    keywords: [/cast|convers|parseint|parsedouble|overflow|divisão inteira/i],
+    exerciseNumbers: [8, 10, 11, 13],
+    shortMeaning: "Converte tipos explicitamente e previne truncamentos ou estouro de bits.",
     meaning:
-      "Casting é a conversão explícita de tipos, como transformar `double` em `int` usando `(int) valor`, ou converter `String` para número com `Integer.parseInt(texto)`.",
+      "`(int) 19.99` trunca para `19` sem arredondar; `5 / 2` divide inteiros resultando em `2`; e `Integer.MAX_VALUE + 1` estoura para negativo se não promover antes para `long`.",
     purpose:
-      "Fazer cálculos decimais a partir de inteiros (`(double) a / b`) ou ler números que chegaram como texto.",
+      "Controlar conversões numéricas sem perder casas decimais ou corromper valores grandes.",
     howTo:
-      "Coloque o tipo desejado entre parênteses antes da variável numérica, ou use `Integer.parseInt` / `Double.parseDouble` para textos.",
-    syntax: `double preco = 19.99;
-int inteiro = (int) preco; // 19 (descarta decimais)
-int qtd = Integer.parseInt("42");`,
-    tip: "`(int) 9.9` **não arredonda** para 10 — ele trunca a parte decimal e vira `9`.",
+      "Use `(double) a / b` para divisão real, `(long) a + b` ou `Math.addExact` contra overflow, e `Integer.parseInt` para `String`.",
+    syntax: `double divisaoReal = (double) 5 / 2; // 2.5
+int truncado = (int) 19.99;          // 19
+long semEstouro = (long) Integer.MAX_VALUE + 1L;`,
+    tip: "`(double) (5 / 2)` converte tarde demais e continua dando `2.0` — converta o operando antes de dividir!",
   },
   {
     id: "java-string-methods",
-    term: "Métodos de String (.length, .toUpperCase, .equals)",
+    term: "Strings Imutáveis & String Pool (.equals)",
     category: "Método",
     tracks: ["java"],
-    keywords: [/string|texto|touppercase|tolowercase|equals|cpf|replace/i],
-    exerciseNumbers: [6, 29, 46, 48],
-    shortMeaning: "Operações prontas para ler, transformar e comparar textos.",
+    keywords: [/string|texto|touppercase|tolowercase|equals|cpf|replace|pool/i],
+    exerciseNumbers: [12, 21, 79, 87],
+    shortMeaning: "Objetos de texto imutáveis comparados sempre com .equals().",
     meaning:
-      "Strings em Java são objetos imutáveis com métodos úteis: `.length()` (tamanho), `.toUpperCase()` (maiúsculas), `.toLowerCase()` (minúsculas), `.replace()` (substituir) e `.equals()` (comparar conteúdo).",
+      "Strings em Java não mudam no lugar: `.trim()`, `.toUpperCase()` e `.replace()` criam uma nova `String`. Literais iguais compartilham o *String Pool*, mas objetos criados em runtime têm endereços distintos.",
     purpose:
-      "Normalizar textos de entrada, limpar máscaras (como CPF) e comparar palavras corretamente.",
+      "Normalizar entradas, limpar máscaras e comparar palavras sem falsos negativos nem `NullPointerException`.",
     howTo:
-      "Chame o método após um ponto na variável `String`. Lembre-se de guardar o retorno se quiser usar o texto transformado.",
-    syntax: `String nome = "Java";
-int tam = nome.length(); // 4
-String maiusc = nome.toUpperCase(); // "JAVA"
-boolean igual = nome.equalsIgnoreCase("java"); // true`,
-    tip: "Nunca compare `String` com `==` em Java! Use sempre `.equals(...)` ou `.equalsIgnoreCase(...)`.",
+      "Compare usando `\"ADMIN\".equals(perfil)` (constante primeiro protege contra `perfil == null`).",
+    syntax: `String limpo = "  Java 25  ".trim().toUpperCase();
+boolean ehAdmin = "ADMIN".equals(limpo);`,
+    tip: "Em loops grandes montando texto, troque `+` por `StringBuilder` para não alocar milhares de Strings na Heap.",
   },
   {
     id: "java-array",
-    term: "Array Fixo (int[], .length)",
+    term: "Arrays & Matrizes (int[], int[][], Arrays.toString)",
     category: "Estrutura",
     tracks: ["java"],
-    keywords: [/\barray\b|int\[\]|vetor/i],
-    exerciseNumbers: [25, 26, 27],
-    shortMeaning: "Lista de tamanho fixo que guarda vários itens do mesmo tipo.",
+    keywords: [/\barray\b|int\[\]|vetor|matriz/i],
+    exerciseNumbers: [61, 62, 63, 64],
+    shortMeaning: "Estruturas contíguas de tamanho fixo indexadas de 0 até length - 1.",
     meaning:
-      "Um array armazena múltiplos valores do mesmo tipo em posições numeradas (índices), começando sempre no índice `0`.",
+      "Arrays armazenam elementos do mesmo tipo em tamanho fixo. Imprimir `arr` direto exibe a referência `[I@...`; use `Arrays.toString(arr)`.",
     purpose:
-      "Agrupar coleções de tamanho conhecido (como notas, preços ou números) para percorrer com um laço.",
+      "Armazenar sequências e grades 2D de tamanho conhecido com mínimo custo de memória.",
     howTo:
-      "Declare com `int[] nums = {10, 20, 30};`, acesse com `nums[0]` e descubra o tamanho com `nums.length` (sem parênteses).",
+      "Percorra com `for (int i = 0; i < arr.length; i++)` ou `for (int n : arr)`.",
     syntax: `int[] notas = {7, 8, 10};
-System.out.println(notas[0]); // 7
-for (int n : notas) {
-    System.out.println(n);
-}`,
-    tip: "O último índice válido é sempre `array.length - 1`. Usar `i <= array.length` causa `ArrayIndexOutOfBoundsException`.",
+System.out.println(Arrays.toString(notas));`,
+    tip: "Usar `i <= notas.length` tenta ler um índice inexistente e lança `ArrayIndexOutOfBoundsException`.",
   },
   {
     id: "java-arraylist",
-    term: "ArrayList (.add, .size, .remove)",
+    term: "Coleções: ArrayList, HashSet & HashMap",
     category: "Estrutura",
-    tracks: ["java"],
-    keywords: [/arraylist|lista|list<|contains|\.add\(/i],
-    exerciseNumbers: [28, 29, 30, 38, 39, 44, 45, 46, 47, 50],
-    shortMeaning: "Lista dinâmica que cresce e encolhe conforme você adiciona ou remove itens.",
+    tracks: ["java", "spring-boot"],
+    keywords: [/arraylist|lista|list<|hashset|hashmap|map<|set<|deque/i],
+    exerciseNumbers: [65, 66, 67, 68, 69, 70, 71, 72, 73, 74],
+    shortMeaning: "Listas dinâmicas, conjuntos únicos e dicionários chave-valor usando Generics.",
     meaning:
-      "`ArrayList<T>` (de `java.util`) é uma coleção dinâmica onde você pode inserir (`.add`), consultar tamanho (`.size()`), verificar existência (`.contains`) e remover (`.remove`).",
+      "`ArrayList<T>` guarda sequência ordenada, `HashSet<T>` impede duplicatas e `HashMap<K, V>` indexa valores por chave em `O(1)`. Como Generics só aceitam objetos, usamos Wrappers (`List<Integer>`).",
     purpose:
-      "Usada quando você não sabe de antemão quantos itens terá (cadastros, carrinhos, listas de objetos).",
+      "Gerenciar cadastros dinâmicos, eliminar duplicidades e agrupar ou buscar entidades instantaneamente.",
     howTo:
-      "Importe `java.util.ArrayList`, instancie `new ArrayList<Tipo>()` e manipule com os métodos `.add()`, `.size()`, `.get(i)` e `.remove()`.",
-    syntax: `import java.util.ArrayList;
-
-ArrayList<String> nomes = new ArrayList<>();
-nomes.add("Ana");
-nomes.add("Bruno");
-System.out.println("Total: " + nomes.size());
-nomes.remove("Bruno");`,
-    tip: "Em `ArrayList`, o tamanho é `.size()` (com parênteses), diferente de array fixo que usa `.length`.",
+      "Para listas mutáveis use `new ArrayList<>()`; para remover filtrando use `lista.removeIf(...)`; para contagens em `Map` use `getOrDefault`.",
+    syntax: `List<Integer> nums = new ArrayList<>(List.of(1, 2, 3));
+nums.removeIf(n -> n % 2 == 0);
+Map<String, Integer> freq = new HashMap<>();
+freq.put("Java", freq.getOrDefault("Java", 0) + 1);`,
+    tip: "`List.of(...)` é imutável (`.add()` lança `UnsupportedOperationException`), e remover direto num `for-each` lança `ConcurrentModificationException`!",
   },
   {
     id: "java-metodos",
-    term: "Métodos (static, parâmetros, return)",
+    term: "Métodos, Parâmetros, Retorno & Sobrecarga",
     category: "Estrutura",
     tracks: ["java"],
-    keywords: [/métod|metodo|void|return|parâmetro|parametro/i],
-    exerciseNumbers: [31, 32, 33, 34, 35, 36],
-    shortMeaning: "Blocos de código nomeados e reutilizáveis que recebem entradas e devolvem saídas.",
+    keywords: [/métod|metodo|void|return|parâmetro|parametro|sobrecarga|overloading/i],
+    exerciseNumbers: [35, 36],
+    shortMeaning: "Blocos nomeados e reutilizáveis que organizam responsabilidades.",
     meaning:
-      "Um método encapsula uma tarefa. Ele declara o tipo de retorno (`void` se não devolve nada, ou `int`/`double`/`boolean` se usa `return`), o nome e os parâmetros entre parênteses.",
+      "Um método define tipo de retorno (`void` ou tipo do dado), nome e parâmetros tipados. A sobrecarga permite o mesmo nome com listas de parâmetros diferentes.",
     purpose:
-      "Evitar código duplicado, dar nomes claros às regras de negócio e facilitar testes e manutenção.",
+      "Eliminar duplicação de código e decompor problemas complexos em unidades testáveis.",
     howTo:
-      "Declare o método dentro da classe (fora do `main`). Para chamá-lo de dentro do `main`, use `static`.",
+      "Declare métodos utilitários como `static` para chamá-los direto do `main`, ou sem `static` quando pertencerem a uma instância.",
     syntax: `static int somar(int a, int b) {
     return a + b;
 }
-
-// Dentro do main:
-int resultado = somar(4, 6);
-System.out.println(resultado);`,
-    tip: "Em Java, cada parâmetro precisa do seu próprio tipo: `(int a, int b)` — escrever `(int a, b)` não compila.",
+static double somar(double a, double b) {
+    return a + b;
+}`,
+    tip: "Em Java, cada parâmetro exige seu próprio tipo: `(int a, int b)` compila; `(int a, b)` não compila.",
   },
   {
     id: "java-poo-objetos",
-    term: "Classes, Objetos & new",
+    term: "Classes & Os 4 Pilares de POO (Abstração, Encapsulamento, Herança, Polimorfismo)",
     category: "Conceito",
-    tracks: ["java"],
-    keywords: [/classe|objeto|\bnew\b|pessoa|carro|getter|setter|composi/i],
-    exerciseNumbers: [37, 38, 39, 40, 41, 42, 43, 44, 49, 50],
-    shortMeaning: "Moldes (classes) que criam instâncias (objetos) com atributos e comportamentos.",
+    tracks: ["java", "spring-boot"],
+    keywords: [/classe|objeto|\bnew\b|abstra|encapsul|heranç|heranc|polimorf|interface|extends|override|construtor/i],
+    exerciseNumbers: [37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50],
+    shortMeaning: "Modelagem orientada a objetos completa protegendo estado e desacoplando contratos.",
     meaning:
-      "Uma **classe** define os dados (atributos) e ações (métodos) de uma entidade (como `Pessoa` ou `Carro`). Com `new`, você cria um **objeto** real na memória.",
+      "**Abstração** foca no essencial; **Encapsulamento** esconde atributos (`private`) e valida invariantes; **Herança** (`extends`/`super`) especializa tipos; **Polimorfismo** (`@Override`/`interface`) executa comportamentos distintos sob o mesmo contrato.",
     purpose:
-      "Modelar entidades do mundo real mantendo dados e regras de validação protegidos e organizados juntos.",
+      "Construir domínios ricos, extensíveis e fáceis de manter sem espalhar `if/else` por todo o sistema.",
     howTo:
-      "Instancie com `Pessoa p = new Pessoa(...);` e interaja usando ponto: `p.getNome()`, `p.setIdade(26)` ou `carro.ligar()`.",
-    syntax: `Carro c = new Carro("Toyota", "Corolla");
-c.ligar();
-c.acelerar(40);
-System.out.println(c.getModelo() + ": " + c.getVelocidade());`,
-    tip: "Nunca compare objetos com `>` ou `==` diretamente — compare seus atributos (ex: `c1.getVelocidade() > c2.getVelocidade()`).",
+      "Crie construtores validados usando `this`, proteja campos com `private`, sobrescreva `equals/hashCode/toString` quando necessário e programe para interfaces.",
+    syntax: `interface Frete { double calcular(double pesoKg); }
+class FreteExpresso implements Frete {
+    @Override public double calcular(double pesoKg) { return 25.0 + pesoKg * 4.0; }
+}`,
+    tip: "Duas variáveis de objeto atribuídas (`Produto p2 = p1;`) apontam para o **mesmo endereço na Heap** — alterar `p2` altera `p1`!",
   },
 
   // ========================
@@ -213,104 +224,139 @@ System.out.println(c.getModelo() + ": " + c.getVelocidade());`,
   // ========================
   {
     id: "js-variaveis",
-    term: "const e let",
+    term: "const, let & Os 7 Primitivos",
     category: "Sintaxe",
     tracks: ["js", "web", "devops", "seguranca"],
-    keywords: [/\b(const|let|variáve|variave)/i],
-    exerciseNumbers: [1, 3, 5, 7, 8],
-    shortMeaning: "Formas modernas de declarar variáveis em JavaScript.",
+    keywords: [/\b(const|let|bigint|symbol|undefined|primitiv|variáve)/i],
+    exerciseNumbers: [1, 2, 3, 4, 5, 6, 7, 8, 12],
+    shortMeaning: "Declaração segura de bloco e os 7 tipos primitivos imutáveis do JS.",
     meaning:
-      "`const` declara uma variável cujo valor não será reatribuído (padrão recomendado). `let` declara uma variável que pode mudar ao longo do código (como contadores e acumuladores).",
+      "Use `const` por padrão e `let` quando precisar reatribuir. Os 7 primitivos são `number`, `bigint` (`10n`), `string`, `boolean`, `undefined`, `null` e `symbol`.",
     purpose:
-      "Deixar explícito quais dados são fixos e quais sofrem mutação, prevenindo bugs silenciosos.",
+      "Evitar vazamento de escopo do antigo `var` e manipular valores primitivos sem conversões acidentais.",
     howTo:
-      "Comece sempre com `const nome = valor;`. Só troque para `let` se precisar fazer `variavel = novoValor` depois.",
-    syntax: `const nome = "Maria";
-const altura = 1.68;
-let pontos = 0;
-pontos += 10;`,
-    tip: "Com objetos e arrays em `const`, você pode alterar propriedades/itens internos (`lista.push(1)`), só não pode reatribuir a variável inteira (`lista = []`).",
+      "Declare `const taxa = 0.1;` e converta textos explicitamente com `Number(str)` antes de somar.",
+    syntax: `const id = 9007199254740993n;
+const cupom = null;
+let tentativas = 0;`,
+    tip: "Em `const obj = {}`, a referência da variável é constante, mas suas propriedades internas ainda podem mudar (a menos que use `Object.freeze`).",
+  },
+  {
+    id: "js-coercao-pegadinhas",
+    term: "Coerção, Wrappers JS, === & Truthy/Falsy",
+    category: "Conceito",
+    tracks: ["js", "react-nextjs"],
+    keywords: [/coerç|coerc|typeof|wrapper|truthy|falsy|nan|===|nullish|\?\?/i],
+    exerciseNumbers: [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 27, 28, 29],
+    shortMeaning: "Como o motor JS converte tipos nos bastidores e como evitar armadilhas.",
+    meaning:
+      "`\"10\" + 5` concatena (`\"105\"`), `typeof null` retorna `\"object\"`, `new Boolean(false)` cria um objeto *truthy*, `NaN !== NaN` e `0 || 10` descarta o zero!",
+    purpose:
+      "Escrever validações previsíveis usando `===`, `Number.isNaN()`, `??` (Nullish Coalescing) e `?.` (Optional Chaining).",
+    howTo:
+      "Use `Number(x)` / `Boolean(x)` sem `new`, compare com `===` e use `valor ?? padrao` para preservar `0` e `\"\"`.",
+    syntax: `const total = Number("10") + 5; // 15
+const frete = pedido.frete ?? 19.9; // mantém 0 se frete grátis!
+const invalido = Number.isNaN(total);`,
+    tip: "Arrays vazios `[]` e objetos vazios `{}` são **truthy** em JavaScript — cheque `lista.length === 0`!",
   },
   {
     id: "js-console-log",
-    term: "console.log()",
+    term: "console.log() & Template Literals",
     category: "Método",
     tracks: ["js", "devops", "seguranca"],
-    keywords: [/console\.log|imprim|exib|saída|saida/i],
-    exerciseNumbers: [1, 2, 3, 4],
-    shortMeaning: "Exibe valores e mensagens no terminal/console.",
+    keywords: [/console\.log|imprim|exib|saída|saida|template/i],
+    exerciseNumbers: [1, 5],
+    shortMeaning: "Exibe valores e interpola expressões com crases.",
     meaning:
-      "`console.log(...)` imprime textos, números, objetos ou expressões na saída do Node.js ou do navegador.",
+      "`console.log(...)` escreve no `stdout` do Node.js; template literals (`` `Olá, ${nome}` ``) interpolam expressões limpas.",
     purpose:
-      "Mostrar resultados, inspecionar variáveis durante o desenvolvimento e validar a saída dos exercícios.",
+      "Inspecionar estados, formatar relatórios e validar saídas.",
     howTo:
-      "Passe um ou mais argumentos separados por vírgula ou use template string com crase `` `Olá, ${nome}` ``.",
-    syntax: `const idade = 25;
-console.log("Idade:", idade);
-console.log(\`Daqui 5 anos: \${idade + 5}\`);`,
-    tip: "Use crase (`` ` ``) para interpolar variáveis com `${...}` — aspas simples ou duplas não interpolam!",
+      "Envolva o texto em crases `` `...` `` e use `${...}` para injetar variáveis ou cálculos.",
+    syntax: `const preco = 29.9;
+console.log(\`Total: R$ \${preco.toFixed(2)}\`);`,
+    tip: "Aspas simples `'...'` ou duplas `\"...\"` não interpolam `${...}` — apenas crases!",
   },
   {
     id: "js-objetos",
-    term: "Objetos ({ chave: valor })",
+    term: "Classes, #Privados & Os 4 Pilares de POO em JS",
     category: "Estrutura",
-    tracks: ["js", "web", "devops", "seguranca"],
-    keywords: [/objeto|propriedade|pessoa|carro|chave|json/i],
-    exerciseNumbers: [2, 37, 38, 39, 40, 41, 42, 43, 44, 46, 47, 49, 50],
-    shortMeaning: "Estrutura que agrupa dados relacionados em pares chave: valor.",
+    tracks: ["js"],
+    keywords: [/objeto|propriedade|class|constructor|#saldo|extends|polimorf|encapsul|this/i],
+    exerciseNumbers: [37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48],
+    shortMeaning: "Objetos literais e classes ES2022+ com encapsulamento privado real (#).",
     meaning:
-      "Um objeto literal `{ nome: \"Ana\", idade: 20 }` reúne várias informações sobre uma mesma entidade. Você lê ou altera propriedades usando ponto (`pessoa.nome`).",
+      "Além de objetos literais `{ chave: valor }`, o JavaScript moderno possui `class`, `constructor`, campos privados nativos (`#saldo`), `get`/`set`, `static`, `extends`/`super` e polimorfismo.",
     purpose:
-      "Representar registros estruturados como usuários, produtos, configurações e respostas de APIs JSON.",
+      "Modelar entidades ricas com estado protegido e contratos polimórficos em aplicações Node.js.",
     howTo:
-      "Abra chaves `{}`, separe cada par `chave: valor` com vírgula e acesse com `objeto.chave`.",
-    syntax: `const carro = {
-  marca: "Honda",
-  modelo: "Civic",
-  ligado: false,
-};
-carro.ligado = true;
-console.log(carro.modelo, carro.ligado);`,
-    tip: "Lembre-se da vírgula entre uma propriedade e outra. Para ler um campo dinamicamente via variável, use colchetes: `obj[chave]`.",
+      "Declare `#campo` no topo da `class` para privacidade real e use `extends` + `super()` para herança.",
+    syntax: `class Conta {
+  #saldo = 0;
+  depositar(valor) {
+    if (valor > 0) this.#saldo += valor;
+  }
+  get saldo() { return this.#saldo; }
+}`,
+    tip: "Arrow functions não possuem `this` próprio — para métodos dentro de objetos literais, use `metodo() { ... }`!",
   },
   {
     id: "js-arrays-metodos",
-    term: "Arrays & Métodos (push, filter, map, find, reduce)",
+    term: "Arrays Imutáveis, Set & Map",
     category: "Estrutura",
-    tracks: ["js", "web", "devops", "seguranca"],
-    keywords: [/\barray\b|lista|push|filter|map|find|reduce|includes|splice/i],
-    exerciseNumbers: [25, 26, 27, 28, 29, 30, 38, 39, 44, 45, 46, 47, 50],
-    shortMeaning: "Listas ordenadas com métodos prontos para adicionar, filtrar, buscar e somar.",
+    tracks: ["js", "web", "react-nextjs", "devops", "seguranca"],
+    keywords: [/\barray\b|lista|push|filter|map|find|reduce|slice|splice|sort|set|groupBy/i],
+    exerciseNumbers: [59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72],
+    shortMeaning: "Transformação declarativa de listas, conjuntos únicos e dicionários rápidos.",
     meaning:
-      "Arrays (`[10, 20, 30]`) guardam coleções ordenadas. Métodos como `.push()` (adiciona), `.filter()` (filtra), `.find()` (busca 1 item), `.includes()` (verifica existência) e `.reduce()` (acumula) tornam o código limpo.",
+      "Prefira `.map()`, `.filter()`, `.reduce()`, `.slice()` e `[...arr].sort((a, b) => a - b)` para não mutar dados por acidente, além de `Set` e `Map`.",
     purpose:
-      "Processar listas de dados sem precisar escrever loops manuais complexos para toda operação.",
+      "Processar coleções com clareza e sem efeitos colaterais em estado compartilhado.",
     howTo:
-      "Acesse itens por índice (`lista[0]`), veja o tamanho com `lista.length` e encadeie métodos passando arrow functions.",
-    syntax: `const nums = [10, 25, 8, 40];
-const maiores = nums.filter((n) => n >= 20); // [25, 40]
-const soma = nums.reduce((acc, n) => acc + n, 0); // 83`,
-    tip: "`.length` em JavaScript é propriedade (sem parênteses!). E `.filter()` sempre devolve um **novo array**.",
+      "Encadeie `.filter(...).map(...)` e lembre de passar `(a, b) => a - b` ao ordenar números.",
+    syntax: `const ordenados = [...nums].sort((a, b) => a - b);
+const unicos = [...new Set(itens)];`,
+    tip: "`[10, 2, 1].sort()` sem comparador converte tudo para texto e retorna `[1, 10, 2]`!",
   },
   {
     id: "js-funcoes",
-    term: "Funções (function / arrow => / return)",
+    term: "Funções, Arrow Functions & Closures",
     category: "Estrutura",
-    tracks: ["js", "web", "devops", "seguranca"],
-    keywords: [/função|funcao|function|return|parâmetro|parametro|arrow/i],
-    exerciseNumbers: [31, 32, 33, 34, 35, 36],
-    shortMeaning: "Blocos reutilizáveis de lógica com entrada (parâmetros) e saída (return).",
+    tracks: ["js", "web", "react-nextjs", "devops", "seguranca"],
+    keywords: [/função|funcao|function|return|parâmetro|parametro|arrow|closure/i],
+    exerciseNumbers: [33, 34, 35, 36],
+    shortMeaning: "Unidades reutilizáveis de lógica e funções que lembram seu escopo léxico.",
     meaning:
-      "Funções recebem parâmetros entre parênteses, executam instruções e devolvem um resultado com `return`. Podem ser escritas com `function nome(a, b) {}` ou arrow function `(a, b) => a + b`.",
+      "Funções recebem parâmetros (incluindo valores padrão e `...rest`), retornam resultados com `return` e podem formar *Closures* que preservam variáveis privadas.",
     purpose:
-      "Organizar o código em pequenas peças testáveis que podem ser chamadas várias vezes com dados diferentes.",
+      "Modularizar regras, criar callbacks limpos e encapsular estado sem variáveis globais.",
     howTo:
-      "Declare a função, use `return` para devolver o resultado e **chame-a** com `nome(arg1, arg2)`.",
-    syntax: `function calcularArea(base, altura) {
-  return base * altura;
-}
-console.log(calcularArea(5, 3)); // 15`,
-    tip: "Declarar uma função sem chamá-la não executa nada! E sem `return`, a função devolve `undefined`.",
+      "Use `function nome() {}` ou `const fn = (a, b) => a + b;`.",
+    syntax: `function criarContador() {
+  let n = 0;
+  return () => ++n;
+}`,
+    tip: "Arrow function com chaves `(x) => { x * 2 }` sem `return` devolve `undefined`!",
+  },
+  {
+    id: "react-ui-declarativa",
+    term: "React & Next.js: UI Declarativa, Hooks & Server/Client",
+    category: "DOM / Web",
+    tracks: ["react-nextjs"],
+    keywords: [/declarativ|props|state|usestate|useeffect|context|server|client|key|optimistic|url/i],
+    exerciseNumbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 17, 18, 19, 20],
+    shortMeaning: "Interface como função pura do estado imutável e fronteira cliente/servidor.",
+    meaning:
+      "No React, `UI = f(state)`: atualizamos estados sem mutação (`[...prev, item]`, `prev => prev + 1`), limpamos efeitos no `useEffect` e no Next.js separamos Server Components (seguros e zero bundle) de Client Components (`\"use client\"`).",
+    purpose:
+      "Construir interfaces previsíveis, rápidas e livres de bugs de sincronização de DOM.",
+    howTo:
+      "Use keys estáveis (`item.id`), ternário em vez de `0 && <Item/>` e sincronize filtros importantes na URL.",
+    syntax: `setItens((prev) => [...prev, novoItem]);
+// Renderização condicional segura:
+const selo = total > 0 ? \`(\${total})\` : "";`,
+    tip: "Mutar o mesmo array (`itens.push(x); setItens(itens)`) mantém a mesma referência e o React não re-renderiza!",
   },
 
   // ========================
@@ -322,7 +368,7 @@ console.log(calcularArea(5, 3)); // 15`,
     category: "Sintaxe",
     tracks: ["java", "js"],
     keywords: [/aritmét|soma|subtra|multiplica|divis|módulo|modulo|resto|média|media|fórmula|formula|desconto|porcentagem|celsius|fahrenheit/i],
-    exerciseNumbers: [3, 4, 7, 8, 10, 14, 19, 24],
+    exerciseNumbers: [7, 8, 9, 10],
     shortMeaning: "Símbolos para fazer contas matemáticas e descobrir o resto da divisão.",
     meaning:
       "`+` (soma), `-` (subtração), `*` (multiplicação), `/` (divisão) e `%` (**módulo**: resto da divisão inteira). Parênteses `()` definem o que é calculado primeiro.",
@@ -339,11 +385,11 @@ ehPar = (10 % 2) == 0; // true`,
   },
   {
     id: "logic-if-else",
-    term: "Condicionais (if / else if / else)",
+    term: "Condicionais (if / else if / else) & Curto-Circuito",
     category: "Estrutura",
     tracks: ["java", "js", "web"],
-    keywords: [/\bif\b|else|condicion|maioridade|par ou ímpar|positivo|negativo|aprovado|faixa|valida|compar/i],
-    exerciseNumbers: [9, 10, 11, 12, 13, 14, 41, 42],
+    keywords: [/\bif\b|else|condicion|maioridade|par ou ímpar|positivo|negativo|aprovado|faixa|valida|compar|curto-circuito/i],
+    exerciseNumbers: [23, 24, 25, 26, 27, 28, 29, 30, 31],
     shortMeaning: "Permite ao programa tomar decisões diferentes conforme uma condição.",
     meaning:
       "O `if (condição)` executa um bloco de código apenas se a condição for verdadeira (`true`). O `else if` testa novas condições em sequência e o `else` cobre o caso restante.",
@@ -366,12 +412,12 @@ ehPar = (10 % 2) == 0; // true`,
     category: "Estrutura",
     tracks: ["java", "js"],
     keywords: [/switch|case|dia da semana|calculadora|menu/i],
-    exerciseNumbers: [15, 16],
+    exerciseNumbers: [31, 32, 33],
     shortMeaning: "Escolhe um caminho entre vários valores fixos de forma limpa.",
     meaning:
       "O `switch (valor)` compara uma variável contra vários valores exatos (`case`). Quando nenhum bate, executa o bloco `default`.",
     purpose:
-      "Substituir vários `else if` repetitivos ao tratar menus, dias da semana ou símbolos de operação (`+`, `-`, `*`, `/`).",
+      "Substitui vários `else if` repetitivos ao tratar menus, planos ou símbolos de operação (`+`, `-`, `*`, `/`).",
     howTo:
       "Abra `switch (variavel) { ... }`, liste cada `case` e finalize cada caso com `break;` (ou use `case X ->` no Java moderno).",
     syntax: `switch (dia) {
@@ -388,16 +434,16 @@ ehPar = (10 % 2) == 0; // true`,
   },
   {
     id: "logic-for-while",
-    term: "Laços de Repetição (for / while)",
+    term: "Laços de Repetição (for / while / break / continue)",
     category: "Estrutura",
     tracks: ["java", "js"],
     keywords: [/\bfor\b|\bwhile\b|laço|laco|repeti|contagem|tabuada|fatorial|acumulad|múltiplos|multiplos|rodada/i],
-    exerciseNumbers: [17, 18, 19, 20, 21, 22, 23, 24, 49],
+    exerciseNumbers: [49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60],
     shortMeaning: "Repete um bloco de código automaticamente várias vezes.",
     meaning:
       "O `for (inicio; condicao; passo)` é ideal quando você sabe quantas vezes repetir. O `while (condicao)` repete enquanto a condição for verdadeira.",
     purpose:
-      "Automatizar contagens, gerar tabuadas, somar listas e processar coleções sem copiar código.",
+      "Automatizar contagens, gerar séries financeiras, somar listas e simular turnos de objetos.",
     howTo:
       "Defina o valor inicial (`i = 1`), a condição de parada (`i <= 10`) e como o contador avança (`i++` ou `i--`). Para somar valores, crie `soma = 0` **fora** do laço.",
     syntax: `// For crescente
@@ -834,23 +880,22 @@ echo "Deploy em $AMBIENTE"`,
   // ========================
   {
     id: "devops-env-12factor",
-    term: "Variáveis de Ambiente (.env) & Fail-Fast",
+    term: "Processos, Portas (0.0.0.0) & Variáveis de Ambiente (.env)",
     category: "DevOps",
     tracks: ["devops"],
-    keywords: [/\.env|variáveis de ambiente|twelve-factor|fail-fast|config/i],
-    exerciseNumbers: [1, 2],
-    shortMeaning: "Separa configuração do código e valida tudo antes de subir a aplicação.",
+    keywords: [/\.env|variáveis de ambiente|twelve-factor|fail-fast|config|exit code|stdout|stderr|0\.0\.0\.0/i],
+    exerciseNumbers: [1, 2, 3, 4, 5, 7, 8],
+    shortMeaning: "Contratos de processo no Linux, binding de rede e configuração Twelve-Factor.",
     meaning:
-      "Pelo princípio *Twelve-Factor App*, segredos e URLs que mudam entre dev/staging/prod ficam em variáveis de ambiente (`process.env`), nunca fixos no código. *Fail-fast* significa falhar imediatamente no boot se faltar algo obrigatório.",
+      "Processos sinalizam sucesso com `exit code 0` e falha com `!= 0`, separam logs em `stdout`/`stderr`, escutam em `0.0.0.0` dentro de containers e validam variáveis obrigatórias (*fail-fast*) no boot.",
     purpose:
-      "Evitar que a aplicação suba quebrada em produção e só dê erro horas depois quando um cliente acessar uma rota.",
+      "Garantir que pipelines CI/CD detectem falhas imediatamente e containers respondam tráfego externo sem segredos hardcoded.",
     howTo:
-      "Liste as chaves obrigatórias e filtre as que estão ausentes ou vazias (`!env[k] || String(env[k]).trim() === ''`).",
-    syntax: `const faltando = obrigatorias.filter(
-  (chave) => !env[chave] || String(env[chave]).trim() === ""
-);
+      "Use `0.0.0.0` em containers, valide chaves críticas de `process.env` na subida e nunca aponte `dev` para banco de `production`.",
+    syntax: `const host = env.HOST || "0.0.0.0";
+const faltando = obrigatorias.filter((k) => !env[k]?.trim());
 if (faltando.length > 0) console.log("FALTANDO ->", faltando.join(", "));`,
-    tip: "Nunca commite arquivos `.env` reais no Git — commite apenas `.env.example` com valores fictícios.",
+    tip: "Subir um servidor em `127.0.0.1` dentro do container Docker impede que o host ou o load balancer consigam acessá-lo!",
   },
   {
     id: "devops-logs-observabilidade",
@@ -858,14 +903,14 @@ if (faltando.length > 0) console.log("FALTANDO ->", faltando.join(", "));`,
     category: "DevOps",
     tracks: ["devops"],
     keywords: [/log|json|health|métrica|metrica|observab|status|latency|latência|erro/i],
-    exerciseNumbers: [3, 4, 5, 11, 12],
+    exerciseNumbers: [9, 10, 17, 18, 26, 27, 28, 35],
     shortMeaning: "Registra eventos legíveis por máquina e expõe a saúde do serviço.",
     meaning:
-      "Logs estruturados (JSON com `timestamp`, `level`, `service`, `message`) permitem buscar e gerar alertas automaticamente. Um **Healthcheck** (`/health`) informa ao load balancer se a instância está pronta para receber tráfego.",
+      "Logs estruturados (JSON com `timestamp`, `level`, `service`, `message`) permitem buscar e gerar alertas automaticamente. Um **Healthcheck** (`/health` vs `/ready`) informa ao orquestrador se a instância está viva e pronta.",
     purpose:
       "Detectar incidentes rapidamente, medir taxas de erro/latência (SLOs) e reiniciar containers travados automaticamente.",
     howTo:
-      "Valide dependências críticas (banco, cache) e retorne status `healthy`/`degraded`/`unhealthy` de forma objetiva.",
+      "Valide dependências críticas (banco, cache) no `/ready` e retorne status `healthy`/`unhealthy` de forma objetiva.",
     syntax: `const log = {
   level: "ERROR",
   service: "api-pagamentos",
@@ -881,7 +926,7 @@ console.log(JSON.stringify(log));`,
     category: "DevOps",
     tracks: ["devops"],
     keywords: [/docker|container|compose|ci\/cd|pipeline|deploy|rollback|canary|blue-green|porta|yaml/i],
-    exerciseNumbers: [6, 7, 8, 9, 10, 13, 14, 15],
+    exerciseNumbers: [6, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22],
     shortMeaning: "Empacota a aplicação de forma reproduzível e automatiza testes e entregas.",
     meaning:
       "**Dockerfile** define a receita da imagem (prefira imagens slim/alpine, multi-stage e usuário não-root). **CI/CD** automatiza lint → build → testes → deploy seguro (com rollback se falhar).",
@@ -904,18 +949,18 @@ CMD ["node", "server.js"]`,
   // ========================
   {
     id: "sec-secret-scanning",
-    term: "Secret Scanning & Proteção de Credenciais",
+    term: "Tríade CIA, PII (LGPD) & Secret Scanning",
     category: "Segurança",
     tracks: ["seguranca"],
-    keywords: [/secret|chave|vazad|sk_live|akia|token|credencia|env|mascar|lgpd|pii|cpf/i],
-    exerciseNumbers: [1, 2, 3, 4],
-    shortMeaning: "Detecta segredos vazados no código e mascara dados sensíveis (LGPD).",
+    keywords: [/cia|confidencialidade|secret|chave|vazad|sk_live|akia|token|credencia|env|mascar|lgpd|pii|cpf/i],
+    exerciseNumbers: [1, 5, 6, 7, 8, 9, 10],
+    shortMeaning: "Classifica riscos de segurança, oculta dados pessoais e caça credenciais vazadas.",
     meaning:
-      "**Secret Scanning** procura padrões de chaves de API (`sk_live_`, `AKIA`, `ghp_`) antes do push. **Mascaramento de PII** oculta dados pessoais (CPF, e-mail, cartão) em logs e respostas.",
+      "A **Tríade CIA** guia toda defesa (Confidencialidade, Integridade, Disponibilidade). **Secret Scanning** barra chaves (`sk_live_`, `AKIA`) e **Mascaramento de PII** protege CPFs/e-mails conforme a LGPD.",
     purpose:
-      "Evitar invasões por credenciais expostas no Git e cumprir normas de privacidade (LGPD).",
+      "Evitar invasões por credenciais expostas, enumeração de contas e vazamentos de dados sensíveis.",
     howTo:
-      "Use `grep -rnE` com regex para varrer repositórios, ou `.replace(...)` em JS para mascarar dígitos sensíveis mantendo apenas o mínimo visível.",
+      "Use mensagens genéricas no login (`\"Credenciais inválidas\"`), oculte stack traces do cliente e mascare PII nos logs.",
     syntax: `grep -rnE "(sk_live_|AKIA|ghp_)" src/
 // Mascarar CPF mantendo últimos 2 dígitos:
 const masked = cpf.replace(/^\\d{3}\\.\\d{3}\\.\\d{3}/, "***.***.***");`,
@@ -923,18 +968,18 @@ const masked = cpf.replace(/^\\d{3}\\.\\d{3}\\.\\d{3}/, "***.***.***");`,
   },
   {
     id: "sec-owasp-sanitizacao",
-    term: "OWASP: Defesa contra XSS, SQLi & Path Traversal",
+    term: "Allowlist vs Blocklist & Defesa OWASP (XSS, SQLi, SSRF)",
     category: "Segurança",
     tracks: ["seguranca"],
-    keywords: [/owasp|xss|sql|injection|sanitiz|escape|payload|traversal|ssrf|csrf|cors|header/i],
-    exerciseNumbers: [5, 6, 7, 8, 9, 10, 11, 12],
-    shortMeaning: "Nunca confie em dados vindos do usuário: valide, escape e restrinja.",
+    keywords: [/allowlist|blocklist|owasp|xss|sql|injection|sanitiz|escape|payload|traversal|ssrf|csrf|cors|header/i],
+    exerciseNumbers: [2, 11, 12, 13, 14, 15, 22, 23, 27, 28, 29, 33, 34],
+    shortMeaning: "Valide pelo que é permitido (Allowlist), escape saídas e parametrize queries.",
     meaning:
-      "**XSS** injeta scripts maliciosos no HTML; **SQL Injection** manipula queries concatenadas; **Path Traversal** (`../`) tenta ler arquivos fora da pasta permitida.",
+      "Blocklists ingênuas (`str.replace(\"<script>\", \"\")`) são burladas com `<scr<script>ipt>`. Defesas reais usam **Allowlist**, escape HTML contextual e *Prepared Statements*.",
     purpose:
-      "Impedir roubo de sessão, vazamento de banco de dados e leitura não autorizada de arquivos do servidor.",
+      "Impedir injeção de comandos, roubo de sessão e acesso à rede interna do servidor.",
     howTo:
-      "Escape caracteres HTML (`<`, `>`, `&`, `\"`, `'`), use queries parametrizadas (`?` / `$1`) e valide caminhos resolvidos contra o diretório base.",
+      "Valide formato estrito com regex allowlist, use `$1`/`?` no SQL e bloqueie IPs privados contra SSRF.",
     syntax: `function escapeHtml(str) {
   return str
     .replaceAll("&", "&amp;")
@@ -942,26 +987,26 @@ const masked = cpf.replace(/^\\d{3}\\.\\d{3}\\.\\d{3}/, "***.***.***");`,
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 }`,
-    tip: "Preferir **allowlist** (o que é explicitamente permitido) é muito mais seguro do que tentar bloquear tudo em uma blocklist.",
+    tip: "Preferir **allowlist** (o que é explicitamente permitido) é muito mais seguro do que tentar adivinhar ataques em uma blocklist.",
   },
   {
     id: "sec-cripto-jwt-auth",
-    term: "Hash, HMAC, JWT & Controle de Acesso (RBAC)",
+    term: "Encoding vs Hash vs Cripto, JWT & Auth (401 vs 403)",
     category: "Segurança",
-    tracks: ["seguranca"],
-    keywords: [/hash|sha|hmac|jwt|senha|password|bcrypt|cripto|auth|rbac|permiss|rate limit|brute|forense|hardening/i],
-    exerciseNumbers: [13, 14, 15, 16, 17, 18, 19, 20],
-    shortMeaning: "Protege senhas, valida integridade de tokens e restringe quem pode fazer o quê.",
+    tracks: ["seguranca", "spring-boot"],
+    keywords: [/encoding|hash|sha|hmac|jwt|senha|password|scrypt|cripto|auth|rbac|401|403|idor|permiss|rate limit/i],
+    exerciseNumbers: [3, 4, 16, 17, 18, 19, 20, 21, 31, 32],
+    shortMeaning: "Diferencia Base64 de Hash/Criptografia e protege autenticação e autorização.",
     meaning:
-      "Senhas nunca são salvas em texto puro — usam **hash lento com salt**. **JWT** carrega claims assinadas (`header.payload.signature`). **RBAC** valida o papel (`admin`, `user`) em cada ação no backend.",
+      "**Encoding** (Base64) é público; **Hash** (`scrypt`/SHA-256) é unidirecional; **Criptografia** (AES) usa chave reversível. `401` indica falta de autenticação e `403` falta de permissão (RBAC/anti-IDOR).",
     purpose:
-      "Garantir autenticidade, integridade e princípio do menor privilégio em APIs e sistemas web.",
+      "Armazenar senhas com segurança, assinar webhooks/tokens e impedir acesso horizontal indevido (IDOR).",
     howTo:
-      "Verifique assinatura e expiração (`exp`) de tokens antes de confiar no payload, e aplique rate limiting em endpoints de login.",
+      "Rejeite `alg: none` em JWT, compare hashes com `timingSafeEqual` e cheque sempre se o recurso pertence ao usuário autenticado.",
     syntax: `// Verificar expiração de payload JWT (exp em segundos)
 const agora = Math.floor(Date.now() / 1000);
 const expirado = payload.exp < agora;`,
-    tip: "O payload de um JWT é apenas Base64 — qualquer pessoa pode lê-lo! Nunca coloque senhas ou segredos dentro de um JWT.",
+    tip: "O payload de um JWT é apenas Base64URL — qualquer pessoa pode decodificá-lo! Nunca guarde senhas ou segredos nele.",
   },
 ];
 

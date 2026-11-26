@@ -1,24 +1,14 @@
-// Exercício 08 — Ordem de Inicialização (depends_on)
-const compose = {
-  frontend: ["api"],
-  api: ["postgres", "redis"],
-  postgres: [],
-  redis: [],
+// Exercício 08 — Ambientes e Feature Flags
+const flags = {
+  novo_checkout: { ambientesPermitidos: ["dev", "staging"] },
+  modo_manutencao: { ambientesPermitidos: [] },
 };
 
-function ordemDeSubida(servicos) {
-  const visitados = new Set();
-  const ordem = [];
-
-  function visitar(nome) {
-    // TODO: Se já foi visitado, retorne. Senão, marque como visitado,
-    // visite todas as dependências de servicos[nome] e depois dê push em `ordem`.
-  }
-
-  for (const nome of Object.keys(servicos)) {
-    visitar(nome);
-  }
-  return ordem;
+function podeAtivarFeature(feature, ambiente) {
+  // TODO: Retorne true se a feature existir e permitir o ambiente informado
+  return false;
 }
 
-console.log("Ordem de boot:", ordemDeSubida(compose).join(" -> "));
+for (const amb of ["dev", "staging", "prod"]) {
+  console.log(`${amb}: ${podeAtivarFeature("novo_checkout", amb) ? "ATIVA" : "DESATIVADA"}`);
+}

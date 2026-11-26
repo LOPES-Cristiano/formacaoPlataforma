@@ -1,9 +1,16 @@
-// Exercício 53 — Coleções Modernas: Map e Set
+// Exercício 53 — Controle com break e continue
 
-const tags = ['js', 'css', 'js', 'html', 'css', 'node', 'js'];
+const logs = [
+  "INFO: Servidor iniciado",
+  "   ",
+  "WARN: Latencia elevada",
+  "",
+  "INFO: Backup agendado",
+  "FATAL: Falha de conexao com o banco",
+  "INFO: Este log nao deve aparecer",
+];
 
-// TODO: Crie um Set para obter as tags únicas.
-// TODO: Crie um Map para contar a frequência de cada tag.
-// TODO: Ordene as entradas do Map por frequência decrescente e imprima o resultado.
+let processados = 0;
+let ignorados = 0;
 
-console.log('Total de tags brutas:', tags.length);
+// TODO: Percorra os logs usando continue para linhas em branco e break ao encontrar "FATAL:"

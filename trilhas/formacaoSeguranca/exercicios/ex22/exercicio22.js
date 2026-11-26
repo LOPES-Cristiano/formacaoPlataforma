@@ -1,18 +1,17 @@
-// Exercício 22 — Proteção CSRF com Token em Tempo Constante
-const crypto = require("node:crypto");
+// Exercício 22 — CORS com Allowlist Estrita
+const ALLOWLIST = ["https://app.formacao.dev", "https://admin.formacao.dev"];
 
-function gerarCsrfToken() {
-  // TODO: Gere 16 bytes aleatórios em formato hexadecimal
-  return "";
+function originPermitida(origin) {
+  // TODO: Retorne true apenas se `origin` corresponder exatamente a um item da ALLOWLIST
+  return true;
 }
 
-function validarCsrfToken(tokenSessao, tokenRecebido) {
-  // TODO: Valide que ambos são strings de mesmo tamanho e compare com crypto.timingSafeEqual
-  return false;
-}
+const testes = [
+  "https://app.formacao.dev",
+  "https://app.formacao.dev.evil.com",
+  "http://localhost:3000",
+];
 
-const token = gerarCsrfToken();
-console.log("Token valido (32 hex):", /^[a-f0-9]{32}$/.test(token));
-console.log("Validacao correta:", validarCsrfToken(token, token));
-console.log("Token forjado:", validarCsrfToken(token, "0".repeat(32)));
-console.log("Token ausente:", validarCsrfToken(token, undefined));
+for (const o of testes) {
+  console.log(`${o} -> ${originPermitida(o) ? "PERMITIDA" : "BLOQUEADA"}`);
+}

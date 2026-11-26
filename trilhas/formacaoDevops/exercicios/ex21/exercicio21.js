@@ -1,27 +1,16 @@
-// Exercício 21 — Métricas Prometheus (Counter e Gauge)
-class MetricsRegistry {
-  constructor() {
-    this.metricas = {};
-  }
-
-  incCounter(nome, valor = 1) {
-    // TODO: Se valor > 0, some ao contador atual (iniciando em 0)
-  }
-
-  setGauge(nome, valor) {
-    // TODO: Defina o valor exato do gauge
-  }
-
-  exportar() {
-    // TODO: Retorne linhas "<nome> <valor>" ordenadas por nome
-    return "";
-  }
+// Exercício 21 — Projeto Final DevOps: Production Readiness Check
+function avaliarProntidao(s) {
+  // TODO: Cada item (temEnvValidado, temHealthcheck, temMultiStage, temLogsJson) vale 25 pontos.
+  // Retorne { score, status: score === 100 ? "APROVADO" : "BLOQUEADO" }
+  return { score: 0, status: "BLOQUEADO" };
 }
 
-const reg = new MetricsRegistry();
-reg.incCounter("http_requests_total");
-reg.incCounter("http_requests_total", 2);
-reg.incCounter("http_requests_total", -5);
-reg.setGauge("active_connections", 18);
-reg.setGauge("active_connections", 12);
-console.log(reg.exportar());
+const servicos = [
+  { nome: "api-pagamentos", temEnvValidado: true, temHealthcheck: true, temMultiStage: true, temLogsJson: true },
+  { nome: "worker-legado", temEnvValidado: true, temHealthcheck: false, temMultiStage: false, temLogsJson: true },
+];
+
+for (const s of servicos) {
+  const r = avaliarProntidao(s);
+  console.log(`${s.nome}: ${r.score}/100 -> ${r.status}`);
+}

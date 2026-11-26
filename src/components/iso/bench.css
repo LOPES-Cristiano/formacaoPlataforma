@@ -1,0 +1,369 @@
+/* ── Isometric Workbench & Showcase (lopes-ui/isometric) ─────────────────── */
+@keyframes lopes-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.isx {
+  position: relative;
+  width: 100%;
+  --isx-w: 0.75px;
+
+  --line-hi: #1f2937;
+  --line-mid: rgba(31, 41, 55, 0.55);
+  --line-faint: rgba(31, 41, 55, 0.18);
+  --halo: rgba(15, 23, 42, 0.22);
+  --hatch: rgba(255, 255, 255, 0.36);
+  --wire: color-mix(in oklab, var(--brand) 80%, black);
+  --glow: color-mix(in oklab, var(--success) 75%, white);
+}
+
+.dark .isx {
+  --line-hi: rgba(242, 240, 235, 0.78);
+  --line-mid: rgba(242, 240, 235, 0.4);
+  --line-faint: rgba(242, 240, 235, 0.14);
+  --halo: rgba(0, 0, 0, 0.75);
+  --hatch: rgba(255, 255, 255, 0.2);
+  --wire: color-mix(in oklab, var(--brand) 70%, white);
+  --glow: color-mix(in oklab, var(--success) 82%, white);
+}
+
+.isx-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.isx-svg path,
+.isx-svg circle {
+  vector-effect: non-scaling-stroke;
+}
+
+/* Materiais isométricos em 4 tons orientados à luz */
+.isx [data-c="base"] {
+  --top: #ffffff;
+  --s0: #cdd3dc;
+  --s1: #d8dde5;
+  --s2: #e2e6ec;
+  --s3: #eceff3;
+  --paper: #f1f3f6;
+  --edge: var(--line-hi);
+  --crease: var(--line-faint);
+}
+.isx [data-c="mid"] {
+  --top: #eef1f5;
+  --s0: #b6bdc9;
+  --s1: #c3c9d3;
+  --s2: #cfd4dd;
+  --s3: #dadee6;
+  --paper: #d9dee6;
+  --edge: var(--line-hi);
+  --crease: var(--line-faint);
+}
+.isx [data-c="ink"] {
+  --top: #393b41;
+  --s0: #151619;
+  --s1: #1a1b1f;
+  --s2: #202126;
+  --s3: #27282d;
+  --paper: #222328;
+  --edge: #0d0e10;
+  --crease: rgba(255, 255, 255, 0.14);
+}
+.isx [data-c="screen"] {
+  --top: #0f1114;
+  --s0: #08090b;
+  --s1: #0a0b0d;
+  --s2: #0c0d10;
+  --s3: #0e0f12;
+  --paper: #0c0d10;
+  --edge: #050607;
+  --crease: rgba(255, 255, 255, 0.08);
+}
+.isx [data-c="brand"] {
+  --top: color-mix(in oklab, var(--brand) 40%, white);
+  --s0: color-mix(in oklab, var(--brand) 72%, black);
+  --s1: color-mix(in oklab, var(--brand) 84%, black);
+  --s2: var(--brand);
+  --s3: color-mix(in oklab, var(--brand) 82%, white);
+  --paper: var(--brand);
+  --edge: color-mix(in oklab, var(--brand) 45%, black);
+  --crease: color-mix(in oklab, var(--brand) 40%, white);
+}
+.isx [data-c="ok"] {
+  --top: color-mix(in oklab, var(--success) 38%, white);
+  --s0: color-mix(in oklab, var(--success) 72%, black);
+  --s1: color-mix(in oklab, var(--success) 84%, black);
+  --s2: var(--success);
+  --s3: color-mix(in oklab, var(--success) 80%, white);
+  --paper: var(--success);
+  --edge: color-mix(in oklab, var(--success) 48%, black);
+  --crease: rgba(255, 255, 255, 0.4);
+}
+.isx [data-c="warn"] {
+  --top: color-mix(in oklab, var(--warning) 42%, white);
+  --s0: color-mix(in oklab, var(--warning) 72%, black);
+  --s1: color-mix(in oklab, var(--warning) 84%, black);
+  --s2: var(--warning);
+  --s3: color-mix(in oklab, var(--warning) 80%, white);
+  --paper: var(--warning);
+  --edge: color-mix(in oklab, var(--warning) 48%, black);
+  --crease: rgba(255, 255, 255, 0.35);
+}
+.isx [data-c="danger"] {
+  --top: color-mix(in oklab, var(--danger) 42%, white);
+  --s0: color-mix(in oklab, var(--danger) 72%, black);
+  --s1: color-mix(in oklab, var(--danger) 84%, black);
+  --s2: var(--danger);
+  --s3: color-mix(in oklab, var(--danger) 80%, white);
+  --paper: var(--danger);
+  --edge: color-mix(in oklab, var(--danger) 48%, black);
+  --crease: rgba(255, 255, 255, 0.35);
+}
+
+.dark .isx [data-c="base"] {
+  --top: #222327;
+  --s0: #101113;
+  --s1: #141518;
+  --s2: #18191c;
+  --s3: #1c1d21;
+  --paper: #17181b;
+}
+.dark .isx [data-c="mid"] {
+  --top: #2d2f35;
+  --s0: #16171a;
+  --s1: #1a1b1f;
+  --s2: #1f2024;
+  --s3: #24262a;
+  --paper: #1f2024;
+}
+.dark .isx [data-c="ink"] {
+  --top: #3a3c43;
+  --s0: #1b1c20;
+  --s1: #202125;
+  --s2: #26272c;
+  --s3: #2c2e33;
+  --paper: #26272c;
+  --edge: rgba(242, 240, 235, 0.7);
+  --crease: rgba(242, 240, 235, 0.16);
+}
+.dark .isx [data-c="screen"] {
+  --top: #060708;
+  --edge: rgba(242, 240, 235, 0.5);
+}
+.dark .isx [data-c="brand"] {
+  --top: color-mix(in oklab, var(--brand) 62%, white);
+  --edge: color-mix(in oklab, var(--brand) 35%, white);
+  --crease: color-mix(in oklab, var(--brand) 30%, white);
+}
+.dark .isx [data-c="ok"] {
+  --edge: color-mix(in oklab, var(--success) 45%, white);
+}
+.dark .isx [data-c="warn"] {
+  --edge: color-mix(in oklab, var(--warning) 45%, white);
+}
+.dark .isx [data-c="danger"] {
+  --edge: color-mix(in oklab, var(--danger) 45%, white);
+}
+
+.isx-fill { fill: var(--paper); }
+.isx-s0 { fill: var(--s0); }
+.isx-s1 { fill: var(--s1); }
+.isx-s2 { fill: var(--s2); }
+.isx-s3 { fill: var(--s3); }
+.isx-top { fill: var(--top); }
+
+.isx-ln {
+  fill: none;
+  stroke-width: var(--isx-w);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.isx-edge { stroke: var(--edge); }
+.isx-crease,
+.isx-bevel { stroke: var(--crease); }
+.isx-faint { stroke: var(--line-faint); }
+.isx-mid { stroke: var(--line-mid); }
+.isx-hatch {
+  stroke: var(--hatch);
+  stroke-width: 1.6;
+}
+
+.isx-part-interactive {
+  cursor: pointer;
+  transition: filter 150ms ease;
+}
+.isx-part-interactive:hover,
+.isx-part-interactive[data-active] {
+  filter: brightness(1.08);
+}
+.isx-part-interactive:focus-visible {
+  outline: none;
+  filter: drop-shadow(0 0 4px var(--brand));
+}
+
+.isx-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.isx-dot {
+  fill: var(--line-mid);
+}
+
+.isx-face-label {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  fill: var(--edge);
+  opacity: 0.78;
+  pointer-events: none;
+  user-select: none;
+}
+.isx [data-c="ink"] .isx-face-label,
+.isx [data-c="screen"] .isx-face-label,
+.isx [data-c="brand"] .isx-face-label,
+.isx [data-c="ok"] .isx-face-label,
+.isx [data-c="danger"] .isx-face-label {
+  fill: #ffffff;
+  opacity: 0.88;
+}
+
+.isx-halo {
+  fill: var(--halo);
+  filter: blur(10px);
+  transform: translateY(6px);
+}
+.isx-screw-ring {
+  fill: none;
+  stroke: var(--line-faint);
+  stroke-width: var(--isx-w);
+}
+.isx-screw { fill: var(--line-mid); }
+
+/* Cabo animado com fluxo de pacotes */
+.isx-wire-base {
+  stroke: var(--line-mid);
+  stroke-width: 2.4;
+}
+.isx-wire-flow {
+  stroke: var(--wire);
+  stroke-width: 2.4;
+  stroke-dasharray: 3 9;
+  animation: isx-flow 1.4s linear infinite;
+}
+.isx-wire-flow[data-tone="ok"] {
+  stroke: var(--success);
+}
+.isx-wire-flow[data-tone="warn"] {
+  stroke: var(--warning);
+}
+.isx-wire-flow[data-tone="danger"] {
+  stroke: var(--danger);
+}
+.isx-wire-flow[data-reverse] {
+  animation-direction: reverse;
+}
+.isx-wire-end {
+  fill: var(--surface, #ffffff);
+  stroke: var(--line-hi);
+  stroke-width: var(--isx-w);
+}
+@keyframes isx-flow {
+  to { stroke-dashoffset: -24; }
+}
+
+/* Lâmpadas e cursor */
+.isx-glow {
+  fill: var(--glow);
+  filter: drop-shadow(0 0 5px var(--glow));
+}
+.isx [data-blink] {
+  animation: isx-blink 1.05s steps(1, end) infinite;
+}
+@keyframes isx-blink {
+  50% { visibility: hidden; }
+}
+
+/* Balões (callouts HTML sobre o SVG) */
+.isx-pills {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.isx-pill {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - var(--stem, 26px) + var(--rise, 0px)));
+  will-change: transform, opacity;
+}
+.isx-pill > span {
+  display: block;
+  white-space: nowrap;
+  border-radius: 999px;
+  padding: 0.28rem 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #e4e4e7);
+  color: var(--foreground, #09090b);
+  box-shadow: var(--shadow-floating);
+}
+.isx-pill[data-tone="brand"] > span {
+  color: var(--brand);
+  border-color: color-mix(in oklab, var(--brand) 40%, transparent);
+}
+.isx-pill[data-tone="ok"] > span {
+  color: var(--success);
+  border-color: color-mix(in oklab, var(--success) 45%, transparent);
+}
+.isx-pill[data-tone="warn"] > span {
+  color: var(--warning);
+  border-color: color-mix(in oklab, var(--warning) 45%, transparent);
+}
+.isx-pill[data-tone="danger"] > span {
+  color: var(--danger);
+  border-color: color-mix(in oklab, var(--danger) 45%, transparent);
+}
+.isx-pill::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1px;
+  height: var(--stem, 26px);
+  background: linear-gradient(var(--line-mid), var(--line-mid)) no-repeat;
+  transform: translateX(-0.5px);
+}
+.isx-pill::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(100% + var(--stem, 26px) - 3px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--line-hi);
+  transform: translateX(-50%);
+}
+.isx-pill[data-tone="brand"]::before { background: var(--brand); }
+.isx-pill[data-tone="ok"]::before { background: var(--success); }
+.isx-pill[data-tone="warn"]::before { background: var(--warning); }
+.isx-pill[data-tone="danger"]::before { background: var(--danger); }
+
+@media (prefers-reduced-motion: reduce) {
+  .isx-wire-flow,
+  .isx [data-blink] {
+    animation: none;
+  }
+}

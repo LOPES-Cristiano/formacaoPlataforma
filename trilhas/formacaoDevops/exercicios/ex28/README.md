@@ -1,24 +1,25 @@
-# Exercício 28 — Kubernetes Service & Ingress
+# Exercício 28 — Probes no Kubernetes: Diferenciando Liveness, Readiness e Shutdown
 
 ## 🎯 Objetivo
-Validar a conectividade entre um **Ingress** (tráfego externo HTTP/HTTPS) e os **Services** internos do cluster Kubernetes.
+Diferenciar **Liveness Probe** (o processo está vivo?) de **Readiness Probe** (o serviço está pronto para receber tráfego?).
 
 ## 📖 Conceito (Aprenda antes de codar)
-No Kubernetes, um **Ingress** mapeia host + path (ex: `api.loja.com/pagamentos`) para um **Service** interno (`pagamentos-svc`) e porta.
-Um erro clássico em produção é o Ingress apontar para um nome de Service ou porta que não existe — quebrando com `503 Service Temporarily Unavailable`.
+Em Kubernetes e Load Balancers:
+- `/healthz` (**Liveness**): retorna `200` se o processo não está travado/deadlocked. Se falhar, o orquestrador **reinicia** o container.
+- `/readyz` (**Readiness**): retorna `200` somente se o processo está vivo **e** dependências críticas (ex: banco de dados e cache) estão conectadas e o serviço não está em shutdown. Se falhar, o orquestrador **remove o pod do balanceador** sem reiniciá-lo.
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio28.js` e complete os `// TODO:`:
-1. Complete `validarIngress(ingressRules, services)`.
-2. Para cada regra `{ path, serviceName, servicePort }`, procure um serviço em `services` com o mesmo `name` e `port`.
-3. Retorne um array de strings: `"<path> -> OK"` se encontrar correspondência, ou `"<path> -> ERRO_BACKEND_NAO_ENCONTRADO"` caso contrário.
+1. Complete `avaliarProbes(estado)` onde `estado` tem `{ processoVivo, dbConectado, cacheConectado, emShutdown }`.
+2. `liveness`: `200` se `processoVivo`, senão `503`.
+3. `readiness`: `200` se `processoVivo && dbConectado && cacheConectado && !emShutdown`, senão `503`.
 
 ## 💡 Dica
-Use `services.some((s) => s.name === regra.serviceName && s.port === regra.servicePort)`.
+Repare que durante um deploy (`emShutdown: true`), o pod continua vivo (`liveness: 200`), mas deixa de receber novas requisições (`readiness: 503`).
 
 ## ✅ Resultado esperado
 ```text
-/users -> OK
-/payments -> OK
-/legacy -> ERRO_BACKEND_NAO_ENCONTRADO
+Normal: liveness=200 readiness=200
+DB fora: liveness=200 readiness=503
+Em shutdown: liveness=200 readiness=503
 ```

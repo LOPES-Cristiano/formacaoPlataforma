@@ -1,20 +1,16 @@
-// Exercício 28 — Kubernetes Service & Ingress
-function validarIngress(ingressRules, services) {
-  // TODO: Para cada regra, verifique se existe um Service com name e port correspondentes
-  return [];
+// Exercício 28 — Healthcheck: Liveness vs Readiness
+function avaliarProbes(estado) {
+  // TODO: Retorne { liveness: 200|503, readiness: 200|503 }
+  return { liveness: 503, readiness: 503 };
 }
 
-const services = [
-  { name: "users-svc", port: 80 },
-  { name: "payments-svc", port: 8080 },
+const cenarios = [
+  ["Normal", { processoVivo: true, dbConectado: true, cacheConectado: true, emShutdown: false }],
+  ["DB fora", { processoVivo: true, dbConectado: false, cacheConectado: true, emShutdown: false }],
+  ["Em shutdown", { processoVivo: true, dbConectado: true, cacheConectado: true, emShutdown: true }],
 ];
 
-const ingressRules = [
-  { path: "/users", serviceName: "users-svc", servicePort: 80 },
-  { path: "/payments", serviceName: "payments-svc", servicePort: 8080 },
-  { path: "/legacy", serviceName: "legacy-svc", servicePort: 9000 },
-];
-
-for (const linha of validarIngress(ingressRules, services)) {
-  console.log(linha);
+for (const [nome, estado] of cenarios) {
+  const r = avaliarProbes(estado);
+  console.log(`${nome}: liveness=${r.liveness} readiness=${r.readiness}`);
 }

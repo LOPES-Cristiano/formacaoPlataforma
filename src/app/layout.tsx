@@ -5,6 +5,7 @@ import { Header } from "@/components/Header";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ScrollProgressBar } from "@/components/tech/ScrollProgressBar";
+import { ChromeGate } from "@/components/ChromeGate";
 import { JsonLd } from "@/components/JsonLd";
 import {
   buildOrganizationJsonLd,
@@ -88,11 +89,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-dvh flex flex-col bg-background text-foreground antialiased">
         <Providers>
-          <ScrollProgressBar />
-          <Header />
+          <ChromeGate><ScrollProgressBar /></ChromeGate>
+          <ChromeGate><Header /></ChromeGate>
           <div className="flex-1 flex flex-col">{children}</div>
-          <SiteFooter />
-          <MobileBottomNav />
+          <ChromeGate><SiteFooter /></ChromeGate>
+          <ChromeGate><MobileBottomNav /></ChromeGate>
         </Providers>
       </body>
     </html>

@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Coffee, Pause, Play, RotateCcw, Timer } from "lucide-react";
-import { Button } from "lopes-ui";
+import { Coffee, Pause, Play, RotateCcw, Timer, Zap } from "lucide-react";
 import { playNotificationChime } from "lopes-ui/hooks";
 import { usePlatform } from "@/context/PlatformContext";
+import s from "@/components/iso/IsoHome.module.css";
 
 type TimerMode = "focus" | "break";
 
@@ -15,8 +15,8 @@ const DURATIONS: Record<TimerMode, number> = {
 
 function formatMMSS(totalSec: number): string {
   const m = Math.floor(totalSec / 60);
-  const s = totalSec % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  const sec = totalSec % 60;
+  return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
 }
 
 export function FocusTimerPopover() {
@@ -77,96 +77,164 @@ export function FocusTimerPopover() {
     setSecondsLeft(DURATIONS[next]);
   }
 
+  const totalDuration = DURATIONS[mode];
+  const progressPct = Math.max(
+    0,
+    Math.min(100, ((totalDuration - secondsLeft) / totalDuration) * 100),
+  );
+
   return (
-    <div ref={wrapperRef} className="relative">
+    <div
+      ref={wrapperRef}
+      className={s.root}
+      style={{
+        minHeight: "auto",
+        flex: "none",
+        background: "transparent",
+        flexDirection: "row",
+        alignItems: "center",
+      }}
+    >
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label="Modo Foco Pomodoro"
         aria-expanded={open}
         title="Timer Pomodoro de Estudo (+15 XP)"
-        className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-xl px-2.5 text-xs font-medium transition cursor-pointer ${
+        className={`${s.iconBtn} cursor-pointer gap-1.5`}
+        style={
           running
-            ? "bg-brand-soft text-brand-soft-foreground border border-brand-border font-semibold"
-            : "text-header-theme-foreground hover:bg-header-theme-hover hover:text-header-theme-hover-foreground"
-        }`}
+            ? {
+                width: "auto",
+                padding: "0 0.6rem",
+                borderColor:
+                  mode === "break"
+                    ? "color-mix(in oklab, var(--iso-ok-left) 45%, var(--iso-line))"
+                    : "color-mix(in oklab, var(--brand) 45%, var(--iso-line))",
+                background:
+                  mode === "break"
+                    ? "color-mix(in oklab, var(--iso-ok-left) 12%, var(--iso-paper))"
+                    : "color-mix(in oklab, var(--brand) 12%, var(--iso-paper))",
+                color: mode === "break" ? "var(--iso-ok-left)" : "var(--iso-brand-left)",
+              }
+            : open
+              ? {
+                  borderColor: "color-mix(in oklab, var(--brand) 45%, var(--iso-line))",
+                  background: "color-mix(in oklab, var(--brand) 9%, var(--iso-paper))",
+                  color: "var(--iso-text)",
+                }
+              : undefined
+        }
       >
         <Timer className="h-4 w-4 shrink-0" aria-hidden="true" />
-        {running && <span className="font-mono tabular-nums">{formatMMSS(secondsLeft)}</span>}
+        {running && (
+          <span className={`${s.mono} text-[11.5px] font-bold tabular-nums`}>
+            {formatMMSS(secondsLeft)}
+          </span>
+        )}
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-72 rounded-2xl border border-border bg-surface p-4 shadow-[var(--shadow-floating)] space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Modo Foco Pomodoro
+        <div
+          role="dialog"
+          aria-label="Cronômetro Modo Foco Pomodoro"
+          className={`${s.card} ${s.fadeIn} absolute -right-10 sm:right-0 top-[calc(100%+0.5rem)] z-50 w-[min(18.5rem,calc(100vw-1.5rem))] p-4 space-y-3`}
+          style={{
+            boxShadow:
+              "0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 20px 42px -14px rgba(0, 0, 0, 0.32)",
+          }}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span
+              className={`${s.mono} ${s.muted} text-[10.5px] font-bold uppercase tracking-[0.1em]`}
+            >
+              Modo Foco
             </span>
-            <span className="text-[11px] font-semibold text-brand">+15 XP / ciclo</span>
+            <span className={s.pillBrand}>
+              <Zap className="h-3 w-3" aria-hidden="true" />
+              +15 XP / ciclo
+            </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-1 rounded-lg bg-surface-muted p-1">
+          <div
+            className="grid grid-cols-2 gap-1.5 rounded-[10px] p-1"
+            style={{
+              background: "var(--iso-stage)",
+              border: "1px solid var(--iso-line)",
+            }}
+          >
             <button
               type="button"
               onClick={() => switchMode("focus")}
-              className={`rounded-md py-1 text-xs font-medium transition cursor-pointer ${
-                mode === "focus"
-                  ? "bg-surface text-foreground shadow-2xs font-semibold"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
+              aria-pressed={mode === "focus"}
+              className={`${s.opt} ${mode === "focus" ? s.optOn : s.muted} inline-flex items-center justify-center gap-1.5 text-center cursor-pointer`}
+              style={{ padding: "0.35rem 0.5rem", fontSize: "11.5px" }}
             >
-              Foco (25m)
+              <Timer className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span>Foco (25m)</span>
             </button>
             <button
               type="button"
               onClick={() => switchMode("break")}
-              className={`inline-flex items-center justify-center gap-1 rounded-md py-1 text-xs font-medium transition cursor-pointer ${
-                mode === "break"
-                  ? "bg-surface text-foreground shadow-2xs font-semibold"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
+              aria-pressed={mode === "break"}
+              className={`${s.opt} ${mode === "break" ? s.optOk : s.muted} inline-flex items-center justify-center gap-1.5 text-center cursor-pointer`}
+              style={{ padding: "0.35rem 0.5rem", fontSize: "11.5px" }}
             >
-              <Coffee className="h-3 w-3" />
-              Pausa (5m)
+              <Coffee className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span>Pausa (5m)</span>
             </button>
           </div>
 
-          <div className="py-2 text-center">
-            <p className="font-mono text-3xl font-extrabold tracking-tight tabular-nums text-foreground">
+          <div className={`${s.stage} px-3.5 py-3 text-center space-y-2`}>
+            <p className={`${s.mono} text-3xl font-extrabold tracking-tight tabular-nums`}>
               {formatMMSS(secondsLeft)}
             </p>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">
+            <div className={s.bar} aria-hidden="true">
+              <div
+                className={s.barFill}
+                style={{
+                  width: `${progressPct}%`,
+                  background: mode === "break" ? "var(--iso-ok-left)" : undefined,
+                  transition: "width 0.35s ease",
+                }}
+              />
+            </div>
+            <p className={`${s.muted} text-[11.5px] leading-snug`}>
               {running
                 ? mode === "focus"
-                  ? "Mantenha o foco no exercício atual!"
+                  ? "Mantenha o foco na bancada atual!"
                   : "Respire e descanse a vista."
                 : "Pronto para iniciar uma sessão focada?"}
             </p>
           </div>
 
           <div className="flex items-center gap-2">
-            <Button
-              variant="brand"
-              size="sm"
-              fullWidth
-              leftIcon={
-                running ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />
-              }
+            <button
+              type="button"
               onClick={() => setRunning((r) => !r)}
+              className={`${s.btnBrand} flex-1 cursor-pointer text-xs`}
+              style={{ padding: "0.5rem 0.85rem", borderRadius: "10px" }}
             >
-              {running ? "Pausar" : "Iniciar"}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              square
+              {running ? (
+                <Pause className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              ) : (
+                <Play className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              )}
+              <span>{running ? "Pausar" : "Iniciar"}</span>
+            </button>
+            <button
+              type="button"
               aria-label="Reiniciar cronômetro"
+              title="Reiniciar cronômetro"
               onClick={() => {
                 setRunning(false);
                 setSecondsLeft(DURATIONS[mode]);
               }}
+              className={`${s.iconBtn} shrink-0 cursor-pointer`}
+              style={{ height: "34px", width: "34px" }}
             >
-              <RotateCcw className="h-3.5 w-3.5" />
-            </Button>
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
           </div>
         </div>
       )}

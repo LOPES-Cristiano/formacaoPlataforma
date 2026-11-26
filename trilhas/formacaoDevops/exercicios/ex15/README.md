@@ -1,21 +1,24 @@
-# Exercício 15 — Projeto Final DevOps: Auditor de Prontidão para Produção
+# Exercício 15 — Semantic Versioning (MAJOR.MINOR.PATCH)
 
 ## 🎯 Objetivo
-Reunir verificações de `.env`, `healthcheck`, `multiStage` e `logsJson` em um auditor completo de Production Readiness.
+Automatizar o cálculo da próxima versão de release seguindo o padrão SemVer usado em pipelines CI/CD.
 
 ## 📖 Conceito (Aprenda antes de codar)
-Antes de colocar um serviço no ar, times de SRE/DevOps rodam um **Production Readiness Review (PRR)** verificando observabilidade, healthchecks, variáveis e build otimizado.
+No **SemVer (`MAJOR.MINOR.PATCH`)**:
+- `patch` (ex: `1.2.3` → `1.2.4`): correção de bug compatível.
+- `minor` (ex: `1.2.3` → `1.3.0`): nova funcionalidade compatível (zera patch).
+- `major` (ex: `1.2.3` → `2.0.0`): mudança que quebra compatibilidade (zera minor e patch).
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio15.js` e complete os `// TODO:`:
-1. Complete `avaliarProntidao(servico)` calculando a pontuação (25 pontos para cada item verdadeiro: `temEnvValidado`, `temHealthcheck`, `temMultiStage`, `temLogsJson`).
-2. Classifique como `APROVADO` se `score === 100`, senão `BLOQUEADO`.
+1. Complete `bumpVersao(atual, tipo)` tratando os tipos `patch`, `minor` e `major`.
 
 ## 💡 Dica
-Some 25 para cada flag verdadeira e verifique `score === 100`.
+Separe com `atual.split('.').map(Number)` em `[major, minor, patch]`.
 
 ## ✅ Resultado esperado
 ```text
-api-pagamentos: 100/100 -> APROVADO
-worker-legado: 50/100 -> BLOQUEADO
+patch: 1.4.3
+minor: 1.5.0
+major: 2.0.0
 ```

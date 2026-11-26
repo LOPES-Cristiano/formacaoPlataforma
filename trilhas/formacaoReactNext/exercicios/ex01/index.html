@@ -1,14 +1,76 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><meta charset="UTF-8" /><title>TypeScript: Tipagem de Props e Interfaces</title></head>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ex01 — Imperativo vs Declarativo (UI = f(state))</title>
+</head>
 <body>
-  <main id="app" class="card">
-    <span class="badge">React & Next.js Lab</span>
-    <h1>TypeScript: Tipagem de Props e Interfaces</h1>
-    <p>Modelar contratos tipados para componentes evitando erros de propriedades ausentes em tempo de build.</p>
-    <div class="controls">
-      <button id="btn-action">Interagir com Estado</button>
-      <span id="counter">Interações: 0</span>
+  <main class="lab-shell">
+    <header class="lab-header">
+      <div>
+        <span class="pill-tag">Módulo 1 • Fundamentos React</span>
+        <h1>Imperativo vs Declarativo: <code>UI = f(state)</code></h1>
+        <p class="subtitle">Interaja com os controles abaixo e observe como mutações manuais no DOM esquecem partes da tela, enquanto o motor declarativo sincroniza tudo a partir de uma única fonte de verdade.</p>
+      </div>
+      <div id="todo-status" class="status-chip" role="status">Verificando motor...</div>
+    </header>
+
+    <section class="control-bar" aria-label="Ações de simulação de assinatura">
+      <button type="button" id="btn-add-seat" class="btn btn-primary">+1 Assento</button>
+      <button type="button" id="btn-remove-seat" class="btn">-1 Assento</button>
+      <button type="button" id="btn-zero-seats" class="btn btn-danger">Zerar Assentos (0)</button>
+      <button type="button" id="btn-toggle-plan" class="btn">Alternar Starter / Pro</button>
+      <button type="button" id="btn-toggle-annual" class="btn">Alternar Anual (-20%)</button>
+    </section>
+
+    <div class="comparison-grid">
+      <article class="panel panel-imperative" aria-labelledby="imp-title">
+        <div class="panel-top">
+          <h2 id="imp-title">❌ Abordagem Imperativa (DOM Manual)</h2>
+          <span id="imp-header-seats" class="seat-pill">3 licenças</span>
+        </div>
+        <p class="panel-caption">Cada handler tenta atualizar elementos isolados manualmente. Repare no bug quando você zera ou troca de plano!</p>
+
+        <div class="price-box">
+          <div class="plan-line">
+            <span>Plano atual: <strong id="imp-plan-name">PRO</strong></span>
+            <span id="imp-discount-badge" class="discount-tag">20% OFF Anual</span>
+          </div>
+          <div class="total-value" id="imp-total">R$ 118/mês</div>
+          <p class="breakdown" id="imp-breakdown">3 × R$ 49 com desconto anual</p>
+        </div>
+
+        <button type="button" id="imp-checkout" class="checkout-btn">Finalizar Assinatura Imperativa</button>
+        <p id="imp-drift-warning" class="drift-alert">⚠️ Teste clicar em "Zerar Assentos (0)" para ver o botão continuar habilitado e o badge do topo dessincronizar.</p>
+      </article>
+
+      <article class="panel panel-declarative" aria-labelledby="dec-title">
+        <div class="panel-top">
+          <h2 id="dec-title">✅ Abordagem Declarativa (<code>UI = f(state)</code>)</h2>
+          <span id="dec-header-seats" class="seat-pill">3 licenças</span>
+        </div>
+        <p class="panel-caption">Nenhum botão toca no DOM diretamente: todos chamam <code>setState()</code> e a UI inteira é recalculada.</p>
+
+        <div class="price-box">
+          <div class="plan-line">
+            <span>Plano atual: <strong id="dec-plan-name">PRO</strong></span>
+            <span id="dec-discount-badge" class="discount-tag" hidden>20% OFF Anual</span>
+          </div>
+          <div class="total-value" id="dec-total">R$ 0/mês</div>
+          <p class="breakdown" id="dec-breakdown">Complete o computePlanView() em script.js</p>
+        </div>
+
+        <button type="button" id="dec-checkout" class="checkout-btn">Confirmar Assinatura Declarativa</button>
+
+        <div class="inspector-box">
+          <div class="inspector-header">
+            <span>State Inspector (Fonte Única da Verdade)</span>
+            <span id="dec-render-count">Renders: 1</span>
+          </div>
+          <pre id="dec-state-json"></pre>
+        </div>
+      </article>
     </div>
   </main>
 </body>

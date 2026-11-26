@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, ChevronDown, ChevronUp, Copy, Users } from "lucide-react";
-import { Avatar, Badge, toast } from "lopes-ui";
+import { Avatar, toast } from "lopes-ui";
+import s from "@/components/iso/IsoHome.module.css";
 
 interface SolucaoItem {
   id: number;
@@ -63,26 +64,24 @@ export function CommunitySolutions({
   }
 
   return (
-    <div className="rounded-xl border border-border bg-card shadow-[var(--shadow-card)] overflow-hidden">
+    <div className={`${s.root} ${s.card} !min-h-0 !flex-none overflow-hidden`}>
       <button
         type="button"
         aria-expanded={aberta}
         onClick={() => setAberta(!aberta)}
-        className="flex w-full items-center justify-between px-4 py-3.5 text-left text-sm font-semibold text-foreground hover:bg-surface-hover transition cursor-pointer"
+        className="flex w-full cursor-pointer items-center justify-between px-4 py-3.5 text-left text-sm font-bold transition hover:opacity-90"
       >
         <span className="inline-flex items-center gap-2">
-          <Users className="h-4 w-4 text-brand" aria-hidden="true" />
+          <Users className="h-4 w-4 shrink-0" style={{ color: "var(--iso-brand-left)" }} aria-hidden="true" />
           <span>Resoluções da Comunidade</span>
           {solucoes.length > 0 && (
-            <Badge variant="neutral" className="px-2 py-0.5 text-[10px]">
-              {solucoes.length}
-            </Badge>
+            <span className={s.pillBrand}>{solucoes.length}</span>
           )}
         </span>
         {aberta ? (
-          <ChevronUp className="h-4 w-4 text-muted-foreground" />
+          <ChevronUp className={`h-4 w-4 ${s.muted}`} aria-hidden="true" />
         ) : (
-          <ChevronDown className="h-4 w-4 text-muted-foreground" />
+          <ChevronDown className={`h-4 w-4 ${s.muted}`} aria-hidden="true" />
         )}
       </button>
 
@@ -95,57 +94,57 @@ export function CommunitySolutions({
             transition={{ duration: 0.22, ease: "easeInOut" }}
             className="overflow-hidden"
           >
-            <div className="border-t border-border p-4 space-y-3">
+            <div className={`space-y-3 border-t ${s.line} p-4`}>
               {carregando ? (
                 <div className="space-y-2">
-                  <div className="h-20 animate-pulse rounded-lg bg-surface-muted" />
-                  <div className="h-20 animate-pulse rounded-lg bg-surface-muted" />
+                  <div className={`${s.stage} h-20 animate-pulse`} />
+                  <div className={`${s.stage} h-20 animate-pulse`} />
                 </div>
               ) : solucoes.length === 0 ? (
-                <p className="text-xs text-muted-foreground py-2">
-                  Nenhuma resolução compartilhada ainda neste exercício. Conclua e salve seu
-                  código para ser o primeiro!
-                </p>
+                <div className={`${s.note} px-3.5 py-3`}>
+                  <p className={`${s.muted} text-xs leading-relaxed`}>
+                    Nenhuma resolução compartilhada ainda neste exercício. Conclua e salve seu
+                    código para ser o primeiro!
+                  </p>
+                </div>
               ) : (
-                solucoes.map((s) => {
+                solucoes.map((sol) => {
                   const nome =
-                    s.perfil?.nome_completo ?? s.perfil?.github_usuario ?? "Aluno Formação Dev";
+                    sol.perfil?.nome_completo ?? sol.perfil?.github_usuario ?? "Aluno Formação Dev";
+                  const copied = copiedId === sol.id;
                   return (
-                    <div
-                      key={s.id}
-                      className="rounded-lg border border-border bg-surface p-3 space-y-2.5"
-                    >
+                    <div key={sol.id} className={`${s.item} space-y-2.5`}>
                       <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 min-w-0">
+                        <div className="flex min-w-0 items-center gap-2">
                           <Avatar
-                            src={s.perfil?.avatar_url ?? undefined}
+                            src={sol.perfil?.avatar_url ?? undefined}
                             name={nome}
                             size="xs"
                           />
-                          <span className="truncate text-xs font-semibold text-foreground">
+                          <span className="truncate text-xs font-bold">
                             {nome}
                           </span>
                         </div>
                         <button
                           type="button"
-                          onClick={() => handleCopy(s.id, s.codigo_enviado)}
-                          className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-muted px-2 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground transition cursor-pointer"
+                          onClick={() => handleCopy(sol.id, sol.codigo_enviado)}
+                          className={`${s.opt} ${copied ? s.optOk : ""} inline-flex cursor-pointer items-center gap-1.5 !px-2.5 !py-1 !text-[11px]`}
                         >
-                          {copiedId === s.id ? (
+                          {copied ? (
                             <>
-                              <Check className="h-3 w-3 text-success" />
+                              <Check className="h-3 w-3" style={{ color: "var(--iso-ok-left)" }} aria-hidden="true" />
                               <span>Copiado</span>
                             </>
                           ) : (
                             <>
-                              <Copy className="h-3 w-3" />
+                              <Copy className="h-3 w-3" aria-hidden="true" />
                               <span>Copiar</span>
                             </>
                           )}
                         </button>
                       </div>
-                      <pre className="max-h-56 overflow-auto rounded-lg border border-border bg-surface-muted/70 dark:bg-background p-3 font-mono text-xs text-foreground">
-                        <code>{s.codigo_enviado}</code>
+                      <pre className={`${s.mono} ${s.code} !max-h-56`}>
+                        <code>{sol.codigo_enviado}</code>
                       </pre>
                     </div>
                   );

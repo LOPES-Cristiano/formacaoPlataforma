@@ -1,22 +1,21 @@
-# Exercício 10 — Base64 NÃO é Criptografia: Decodificando vs Hash SHA-256
+# Exercício 10 — Higiene de Repositório: Auditando .gitignore contra Vazamento de .env
 
 ## 🎯 Objetivo
-Entender na prática por que Base64 é reversível sem chave e como gerar um hash irreversível SHA-256 com `node:crypto`.
+Verificar automaticamente em Bash se arquivos sensíveis (`.env` e `*.pem`) estão protegidos no `.gitignore`.
 
 ## 📖 Conceito (Aprenda antes de codar)
-- **Base64** é apenas **codificação** (qualquer pessoa decodifica instantaneamente).
-- **Hash (SHA-256)** é uma função **unidirecional** de tamanho fixo (64 caracteres hex): ótimo para integridade, impossível de "desconverter" diretamente.
+Antes do primeiro commit, checar se `.env` e chaves `*.pem` estão listados no `.gitignore` previne vazamentos irreversíveis no histórico do Git.
 
 ## 📝 O que fazer
-Abra o arquivo `exercicio10.js` e complete os `// TODO:`:
-1. Decodifique `tokenBase64` usando `Buffer.from(tokenBase64, 'base64').toString('utf-8')`.
-2. Gere o hash SHA-256 em hexadecimal do texto decodificado usando `crypto.createHash('sha256').update(texto).digest('hex')`.
+Abra o arquivo `exercicio10.sh` e complete os `# TODO:`:
+1. Verifique com `grep` se `.env` está no `.gitignore` e imprima `OK: .env protegido` (ou `ALERTA: .env exposto`).
+2. Verifique com `grep` se `*.pem` está no `.gitignore` e imprima `OK: *.pem protegido` (ou `ALERTA: *.pem exposto`).
 
 ## 💡 Dica
-Imprima o texto decodificado e o tamanho + primeiros 16 caracteres do hash SHA-256.
+Use `if grep ".env" .gitignore > tmp.out; then ... else ... fi` (e `grep "\*.pem"` ou `grep ".pem"`).
 
 ## ✅ Resultado esperado
 ```text
-Base64 decodificado: senhaSuperSecreta123
-SHA-256 (64 chars): 4285649237315409...
+OK: .env protegido
+ALERTA: *.pem exposto
 ```

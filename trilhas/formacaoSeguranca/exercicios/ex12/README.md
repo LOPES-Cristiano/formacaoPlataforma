@@ -1,22 +1,23 @@
-# Exercício 12 — Integridade de Webhooks com Assinatura HMAC-SHA256
+# Exercício 12 — Defesa contra XSS (Escapando Payloads HTML)
 
 ## 🎯 Objetivo
-Verificar se um webhook de pagamento foi realmente enviado pelo provedor e não adulterado no caminho.
+Neutralizar payloads de Cross-Site Scripting (`<script>`, `<img onerror=...>`) escapando caracteres HTML perigosos.
 
 ## 📖 Conceito (Aprenda antes de codar)
-Gateways como Stripe, Mercado Pago e GitHub enviam um header `X-Signature` com o **HMAC-SHA256** do corpo da requisição usando um segredo compartilhado.
-Se alguém alterar 1 único centavo no payload, o HMAC não bate e o webhook é rejeitado!
+**XSS (Cross-Site Scripting)** acontece quando texto enviado por um usuário é inserido como HTML sem escape, permitindo executar JavaScript malicioso no navegador da vítima.
+Escapar `&`, `<`, `>`, `"` e `'` transforma código executável em texto inofensivo.
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio12.js` e complete os `// TODO:`:
-1. Complete `assinarWebhook(payload, segredo)` com `crypto.createHmac('sha256', segredo).update(payload).digest('hex')`.
-2. Complete `webhookValido(payload, assinaturaRecebida, segredo)` usando `crypto.timingSafeEqual`.
+1. Complete `escapeHtml(texto)` substituindo `&` → `&amp;`, `<` → `&lt;`, `>` → `&gt;`, `"` → `&quot;` e `'` → `&#39;`.
+2. Observe os payloads de ataque sendo neutralizados com segurança.
 
 ## 💡 Dica
-Converta as strings hex para `Buffer.from(str, 'hex')` (checando se têm o mesmo tamanho) antes do `timingSafeEqual`.
+Substitua `&` **primeiro** para não escapar os `&` das outras entidades!
 
 ## ✅ Resultado esperado
 ```text
-Webhook original: AUTENTICO
-Webhook adulterado: REJEITADO
+&lt;script&gt;alert(1)&lt;/script&gt;
+&lt;img src=x onerror=&quot;roubarCookie()&quot;&gt;
+Ola, Joao &amp; Maria!
 ```

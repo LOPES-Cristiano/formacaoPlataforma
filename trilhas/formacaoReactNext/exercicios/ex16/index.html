@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ex16 — Context API &amp; Provider sem Prop Drilling</title>
+</head>
+<body>
+  <main id="theme-surface" class="ctx-lab" data-theme="midnight">
+    <header class="hero">
+      <div>
+        <span class="tag">Módulo 4 • Context API</span>
+        <h1><code>&lt;WorkspaceProvider&gt;</code> &amp; <code>useWorkspace()</code></h1>
+        <p>Teletransporte tema e sessão direto para componentes profundos sem passar props pelos containers intermediários.</p>
+      </div>
+      <div id="ctx-status" class="status-pill" role="status">Verificando Provider...</div>
+    </header>
+
+    <section class="tree-diagram" aria-label="Árvore de componentes">
+      <div class="node provider-node">
+        <strong>&lt;WorkspaceProvider&gt;</strong>
+        <span>Fornece { theme, role }</span>
+      </div>
+      <div class="arrow">↓ (0 props repassadas!)</div>
+      <div class="node shell-node">
+        <strong>&lt;AppShellLayout&gt; → &lt;ContentGrid&gt;</strong>
+        <span id="shell-renders">Renders intermediários: 1</span>
+      </div>
+      <div class="arrow">↓ consumo direto via <code>useWorkspaceContext()</code></div>
+    </section>
+
+    <div class="leaf-grid">
+      <article class="leaf-card" aria-labelledby="leaf1-title">
+        <span class="leaf-tag">Folha #1 • ThemeSwitcherLeaf</span>
+        <h2 id="leaf1-title">Aparência do Workspace</h2>
+        <p id="leaf-theme-label" class="leaf-readout"></p>
+        <div class="btn-row">
+          <button type="button" class="btn-theme" data-theme-choice="midnight">Midnight</button>
+          <button type="button" class="btn-theme" data-theme-choice="ocean">Ocean</button>
+          <button type="button" class="btn-theme" data-theme-choice="emerald">Emerald</button>
+        </div>
+      </article>
+
+      <article class="leaf-card" aria-labelledby="leaf2-title">
+        <span class="leaf-tag">Folha #2 • RolePermissionsLeaf</span>
+        <h2 id="leaf2-title">Controle de Acesso (RBAC)</h2>
+        <p id="leaf-role-label" class="leaf-readout"></p>
+        <div class="btn-row">
+          <button type="button" id="btn-toggle-role" class="btn-action">Alternar Admin / Viewer</button>
+          <button type="button" id="btn-danger-deploy" class="btn-danger">Deploy em Produção</button>
+        </div>
+        <button type="button" id="btn-test-orphan" class="btn-orphan">
+          🧪 Testar Hook Fora do Provider
+        </button>
+        <p id="orphan-feedback" class="orphan-msg" hidden></p>
+      </article>
+    </div>
+  </main>
+</body>
+</html>

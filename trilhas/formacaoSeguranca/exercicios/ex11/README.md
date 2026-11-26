@@ -1,24 +1,24 @@
-# Exercício 11 — Senhas Seguras com Salt (scrypt) e timingSafeEqual
+# Exercício 11 — Defesa contra SQL Injection: Validação de Entrada + Query Parametrizada
 
 ## 🎯 Objetivo
-Armazenar senhas com derivação lenta (`scryptSync` + salt) e compará-las sem vazar tempo de execução (`timingSafeEqual`).
+Corrigir uma consulta vulnerável a SQL Injection usando queries parametrizadas e validar contra payloads reais.
 
 ## 📖 Conceito (Aprenda antes de codar)
-Nunca guarde senhas em texto puro nem com SHA-256 simples sem salt!
-- **Salt** impede ataques de Rainbow Table (duas pessoas com a mesma senha têm hashes diferentes).
-- **`scrypt`** é intencionalmente lento para dificultar força bruta.
-- **`crypto.timingSafeEqual`** compara buffers em tempo constante, prevenindo *timing attacks*.
+**SQL Injection** ocorre quando concatenamos entrada do usuário diretamente na query:
+`SELECT * FROM users WHERE email = '${input}'`
+Se o atacante enviar `' OR '1'='1' --`, a condição vira sempre verdadeira!
+A solução definitiva é **separar o comando SQL dos parâmetros** (`SELECT ... WHERE email = $1` com `params: [input]`) e validar o formato da entrada.
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio11.js` e complete os `// TODO:`:
-1. Complete `derivarHash(senha, salt)` usando `crypto.scryptSync(senha, salt, 32)`.
-2. Complete `verificarSenha(senha, salt, hashSalvo)` usando `crypto.timingSafeEqual(atual, hashSalvo)`.
+1. Complete `buscarUsuarioSeguro(email)` validando o formato de e-mail (`/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/`) e retornando um objeto `{ sql: 'SELECT id, email FROM users WHERE email = $1', params: [email] }` quando válido, ou `null` quando bloqueado.
 
 ## 💡 Dica
-`timingSafeEqual` exige dois `Buffer` do mesmo tamanho.
+Rejeite qualquer entrada que não passe na regex de e-mail antes mesmo de montar a query parametrizada.
 
 ## ✅ Resultado esperado
 ```text
-Senha correta: VALIDA
-Senha errada: INVALIDA
+ana@site.com -> PERMITIDO ($1)
+' OR '1'='1' -- -> BLOQUEADO
+admin'; DROP TABLE users;-- -> BLOQUEADO
 ```

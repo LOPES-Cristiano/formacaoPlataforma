@@ -1,16 +1,19 @@
-// Exercício 22 — Healthcheck: Liveness vs Readiness
-function avaliarProbes(estado) {
-  // TODO: Retorne { liveness: 200|503, readiness: 200|503 }
-  return { liveness: 503, readiness: 503 };
+// Exercício 22 — Gerador de Multi-Stage Dockerfile
+function gerarMultiStageDockerfile({ nodeVersion, port, entry }) {
+  // TODO: Retorne o conteúdo completo de um Dockerfile multi-stage com:
+  // Stage 1 (AS builder): FROM node:${nodeVersion}-alpine AS builder, WORKDIR /app, COPY package*.json ./, RUN npm ci, COPY . ., RUN npm run build
+  // Stage 2 (runtime): FROM node:${nodeVersion}-alpine, WORKDIR /app, COPY --from=builder /app/dist ./dist, USER node, EXPOSE ${port}, CMD ["node", "${entry}"]
+  return "";
 }
 
-const cenarios = [
-  ["Normal", { processoVivo: true, dbConectado: true, cacheConectado: true, emShutdown: false }],
-  ["DB fora", { processoVivo: true, dbConectado: false, cacheConectado: true, emShutdown: false }],
-  ["Em shutdown", { processoVivo: true, dbConectado: true, cacheConectado: true, emShutdown: true }],
-];
+const dockerfile = gerarMultiStageDockerfile({
+  nodeVersion: "22",
+  port: 3000,
+  entry: "dist/server.js",
+});
 
-for (const [nome, estado] of cenarios) {
-  const r = avaliarProbes(estado);
-  console.log(`${nome}: liveness=${r.liveness} readiness=${r.readiness}`);
-}
+const linhas = dockerfile.split("\n");
+const stages = linhas.filter((l) => l.startsWith("FROM ")).length;
+console.log("Stages encontrados:", stages);
+console.log("Usa usuario nao-root:", linhas.includes("USER node"));
+console.log("Expoe porta 3000:", linhas.includes("EXPOSE 3000"));

@@ -1,24 +1,18 @@
-// Exercício 28 — Content-Security-Policy (CSP) Headers
-function gerarCspHeader(diretivas) {
-  // TODO: Converta o objeto de diretivas em uma string CSP separada por "; "
+// Exercício 28 — Proteção CSRF com Token em Tempo Constante
+const crypto = require("node:crypto");
+
+function gerarCsrfToken() {
+  // TODO: Gere 16 bytes aleatórios em formato hexadecimal
   return "";
 }
 
-function auditarCsp(header) {
-  const alertas = [];
-  // TODO: Verifique 'unsafe-inline', 'unsafe-eval' e ausência de default-src
-  return alertas;
+function validarCsrfToken(tokenSessao, tokenRecebido) {
+  // TODO: Valide que ambos são strings de mesmo tamanho e compare com crypto.timingSafeEqual
+  return false;
 }
 
-const cspSeguro = gerarCspHeader({
-  "default-src": ["'self'"],
-  "script-src": ["'self'", "https://cdn.empresa.com"],
-  "object-src": ["'none'"],
-});
-
-const a1 = auditarCsp(cspSeguro);
-const a2 = auditarCsp("default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'");
-
-console.log("CSP Gerado:", cspSeguro);
-console.log("Auditoria CSP Seguro:", a1.length ? a1.join(", ") : "APROVADO");
-console.log("Auditoria CSP Fraco:", a2.length ? a2.join(", ") : "APROVADO");
+const token = gerarCsrfToken();
+console.log("Token valido (32 hex):", /^[a-f0-9]{32}$/.test(token));
+console.log("Validacao correta:", validarCsrfToken(token, token));
+console.log("Token forjado:", validarCsrfToken(token, "0".repeat(32)));
+console.log("Token ausente:", validarCsrfToken(token, undefined));

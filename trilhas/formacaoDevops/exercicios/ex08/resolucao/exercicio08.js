@@ -1,27 +1,12 @@
-const compose = {
-  frontend: ["api"],
-  api: ["postgres", "redis"],
-  postgres: [],
-  redis: [],
+const flags = {
+  novo_checkout: { ambientesPermitidos: ["dev", "staging"] },
+  modo_manutencao: { ambientesPermitidos: [] },
 };
 
-function ordemDeSubida(servicos) {
-  const visitados = new Set();
-  const ordem = [];
-
-  function visitar(nome) {
-    if (visitados.has(nome)) return;
-    visitados.add(nome);
-    for (const dep of servicos[nome] || []) {
-      visitar(dep);
-    }
-    ordem.push(nome);
-  }
-
-  for (const nome of Object.keys(servicos)) {
-    visitar(nome);
-  }
-  return ordem;
+function podeAtivarFeature(feature, ambiente) {
+  return Boolean(flags[feature]?.ambientesPermitidos.includes(ambiente));
 }
 
-console.log("Ordem de boot:", ordemDeSubida(compose).join(" -> "));
+for (const amb of ["dev", "staging", "prod"]) {
+  console.log(`${amb}: ${podeAtivarFeature("novo_checkout", amb) ? "ATIVA" : "DESATIVADA"}`);
+}

@@ -20,7 +20,7 @@ import {
   Trophy,
   XCircle,
 } from "lucide-react";
-import { Badge, Button, Progress, toast } from "lopes-ui";
+import { toast } from "lopes-ui";
 import { TRACKS, type TrackSlug } from "@/lib/track-meta";
 import type { ChallengeItem } from "@/lib/challenges-bank";
 import {
@@ -35,6 +35,20 @@ import {
 } from "@/lib/certificates";
 import { TRACK_TOTALS } from "@/lib/gamification";
 import { usePlatform } from "@/context/PlatformContext";
+import { getTrackBrandTheme } from "@/components/tech/TrackBrandIcon";
+import {
+  BenchFigure,
+  BZ,
+  combinePresets,
+  createCertificatePreset,
+  createCoinStackPreset,
+  LIVE_FIT,
+  makeScene,
+  type CalloutDef,
+  type Group,
+  type Scene,
+} from "@/components/iso";
+import s from "@/components/iso/IsoHome.module.css";
 
 type ExamPhase = "intro" | "exam" | "result";
 
@@ -71,7 +85,8 @@ function InlineCodeText({ text }: { text: string }) {
           return (
             <code
               key={i}
-              className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-[0.9em] text-foreground border border-border/60"
+              className={`${s.mono} rounded border ${s.line} px-1.5 py-0.5 text-[0.9em]`}
+              style={{ background: "var(--iso-stage)" }}
             >
               {part.slice(1, -1)}
             </code>
@@ -83,17 +98,112 @@ function InlineCodeText({ text }: { text: string }) {
   );
 }
 
+const examCoins = createCoinStackPreset({
+  id: "exxp",
+  x: 48,
+  y: 64,
+  z: BZ,
+  tone: "brand",
+  label: "XP",
+  ariaLabel: "Pilha de proficiência e XP",
+  count: 5,
+});
+
+const examCert = createCertificatePreset({
+  id: "excert",
+  x: 150,
+  y: 64,
+  z: BZ,
+  tone: "brand",
+  ariaLabel: "Certificado de Autoridade",
+});
+
+const EXAM_BENCH_PARTS = combinePresets(examCoins, examCert);
+
+function createExamCertScene(
+  hours: number,
+  notaPct: number | null,
+  passed: boolean,
+): Scene {
+  const unsealedPose: Group = {
+    ...examCoins.pose({ count: 3, delay: 40 }),
+    ...examCert.pose({ sealed: false, delay: 80 }),
+  };
+
+  const sealedPose: Group = {
+    ...examCoins.pose({ count: 5, delay: 40 }),
+    ...examCert.pose({ sealed: true, delay: 80 }),
+  };
+
+  const callouts: CalloutDef[] = [
+    {
+      id: "ec-wait-xp",
+      part: "exxp-coin2",
+      text: `${hours}h · Mínimo ${EXAM_MIN_PASS_PCT}%`,
+      tone: "brand",
+      steps: [0],
+      stem: 22,
+    },
+    {
+      id: "ec-wait-plate",
+      part: "excert-plate",
+      text:
+        notaPct !== null && !passed
+          ? `Nota ${notaPct}% · Tente de novo`
+          : "Aguardando selo de aprovação",
+      tone: notaPct !== null && !passed ? "warn" : "ink",
+      steps: [0],
+      stem: 18,
+    },
+    {
+      id: "ec-pass-xp",
+      part: "exxp-coin4",
+      text: `Nota ${notaPct ?? 100}% · Aprovado`,
+      tone: "brand",
+      steps: [1],
+      stem: 22,
+    },
+    {
+      id: "ec-pass-seal",
+      part: "excert-seal",
+      text: "Selo cravado ✓",
+      tone: "ok",
+      steps: [1],
+      stem: 24,
+    },
+  ];
+
+  return makeScene({
+    parts: EXAM_BENCH_PARTS,
+    poses: [unsealedPose, sealedPose],
+    wires: [
+      {
+        id: "w-exam-approved",
+        points: [
+          [94, 87, BZ + 0.6],
+          [124, 87, BZ + 0.6],
+          [150, 82, BZ + 0.6],
+        ],
+        steps: [1],
+        tone: "ok",
+      },
+    ],
+    callouts,
+    fit: LIVE_FIT,
+    headroom: 60,
+  });
+}
+
 export default function TrackProficiencyExamPage() {
   const params = useParams<{ slug: string }>();
   const slugParam = typeof params?.slug === "string" ? params.slug : "";
 
   const track = useMemo(
     () => TRACKS.find((t) => t.slug === slugParam) ?? null,
-    [slugParam]
+    [slugParam],
   );
 
-  const { perfil, isAuthenticated, getTrackCompletedCount, addNotification } =
-    usePlatform();
+  const { perfil, isAuthenticated, getTrackCompletedCount, addNotification } = usePlatform();
 
   const [phase, setPhase] = useState<ExamPhase>("intro");
   const [studentName, setStudentName] = useState("");
@@ -103,15 +213,15 @@ export default function TrackProficiencyExamPage() {
   const [submitting, setSubmitting] = useState(false);
   const [issuedCert, setIssuedCert] = useState<CertificateRecord | null>(null);
   const [persistedRemote, setPersistedRemote] = useState(false);
-  const [existingLocalCert, setExistingLocalCert] =
-    useState<CertificateRecord | null>(null);
+  const [existingLocalCert, setExistingLocalCert] = useState<CertificateRecord | null>(null);
+  const [resultBenchStep, setResultBenchStep] = useState(0);
 
   const hasAutoSubmittedRef = useRef(false);
   const hasHydratedNameRef = useRef(false);
 
   const questions = useMemo<ChallengeItem[]>(
     () => (track ? buildProficiencyExam(track.slug, 10) : []),
-    [track]
+    [track],
   );
 
   useEffect(() => {
@@ -130,30 +240,38 @@ export default function TrackProficiencyExamPage() {
 
   const totalExercises = track ? (TRACK_TOTALS[track.slug] ?? 20) : 1;
   const completedCount = track ? getTrackCompletedCount(track.slug) : 0;
-  const completionPct = Math.min(
-    100,
-    Math.round((completedCount / totalExercises) * 100)
-  );
+  const completionPct = Math.min(100, Math.round((completedCount / totalExercises) * 100));
 
   const answeredCount = useMemo(
-    () =>
-      questions.reduce(
-        (acc, q) => (answers[q.id] !== undefined ? acc + 1 : acc),
-        0
-      ),
-    [answers, questions]
+    () => questions.reduce((acc, q) => (answers[q.id] !== undefined ? acc + 1 : acc), 0),
+    [answers, questions],
   );
 
   const grading = useMemo(() => {
     const total = questions.length;
     const acertos = questions.reduce(
       (acc, q) => (answers[q.id] === q.correctIndex ? acc + 1 : acc),
-      0
+      0,
     );
     const notaPct = total > 0 ? Math.round((acertos / total) * 100) : 0;
     const passed = notaPct >= EXAM_MIN_PASS_PCT;
     return { total, acertos, notaPct, passed };
   }, [answers, questions]);
+
+  // Ao entrar na tela de resultado aprovado, transiciona step 0 -> 1 para o selo descer com mola BOUNCY
+  useEffect(() => {
+    if (phase !== "result") {
+      setResultBenchStep(0);
+      return;
+    }
+    if (!grading.passed) {
+      setResultBenchStep(0);
+      return;
+    }
+    setResultBenchStep(0);
+    const timer = window.setTimeout(() => setResultBenchStep(1), 90);
+    return () => window.clearTimeout(timer);
+  }, [phase, grading.passed]);
 
   const finishExam = useCallback(async () => {
     if (!track || submitting) return;
@@ -165,7 +283,7 @@ export default function TrackProficiencyExamPage() {
     const total = questions.length;
     const acertos = questions.reduce(
       (acc, q) => (answers[q.id] === q.correctIndex ? acc + 1 : acc),
-      0
+      0,
     );
     const notaPct = total > 0 ? Math.round((acertos / total) * 100) : 0;
 
@@ -176,9 +294,7 @@ export default function TrackProficiencyExamPage() {
     }
 
     const finalName =
-      studentName.trim() ||
-      perfil?.nome_completo?.trim() ||
-      "Estudante Formação Dev";
+      studentName.trim() || perfil?.nome_completo?.trim() || "Estudante Formação Dev";
 
     const buildFallback = (): CertificateRecord => ({
       codigo: generateCertificateCode(track.slug),
@@ -280,6 +396,7 @@ export default function TrackProficiencyExamPage() {
     setSecondsLeft(EXAM_DURATION_SECONDS);
     setIssuedCert(null);
     setPersistedRemote(false);
+    setResultBenchStep(0);
     hasAutoSubmittedRef.current = false;
     setPhase("exam");
     if (typeof window !== "undefined") {
@@ -287,571 +404,641 @@ export default function TrackProficiencyExamPage() {
     }
   };
 
+  const hours = track ? TRACK_HOURS[track.slug] : 12;
+  const certScene = useMemo(
+    () =>
+      createExamCertScene(
+        hours,
+        phase === "result" ? grading.notaPct : null,
+        grading.passed,
+      ),
+    [hours, phase, grading.notaPct, grading.passed],
+  );
+
   if (!track) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-16 pb-24">
-        <div className="rounded-2xl border border-border bg-card p-8 text-center space-y-4">
-          <AlertTriangle className="mx-auto h-10 w-10 text-muted-foreground" />
-          <h1 className="text-xl font-bold text-foreground">Trilha não encontrada</h1>
-          <p className="text-sm text-muted-foreground">
-            Não localizamos a prova de proficiência para a trilha informada.
-          </p>
-          <div className="pt-2">
-            <Link href="/">
-              <Button variant="brand" size="md">
+      <div className={s.root}>
+        <main className="mx-auto flex w-full max-w-xl flex-1 items-center px-4 py-16">
+          <div className={`${s.card} w-full space-y-4 p-8 text-center`}>
+            <AlertTriangle className={`mx-auto h-10 w-10 ${s.muted}`} aria-hidden="true" />
+            <h1 className="text-xl font-extrabold">Trilha não encontrada</h1>
+            <p className={`${s.muted} text-sm`}>
+              Não localizamos a prova de proficiência para a trilha informada.
+            </p>
+            <div className="pt-2">
+              <Link href="/" className={s.btnBrand}>
                 Voltar para o início
-              </Button>
-            </Link>
+              </Link>
+            </div>
           </div>
-        </div>
-      </main>
+        </main>
+      </div>
     );
   }
 
   const currentQuestion = questions[currentIndex];
-  const hours = TRACK_HOURS[track.slug];
   const isTimeCritical = secondsLeft <= 60;
   const isTimeWarning = secondsLeft > 60 && secondsLeft <= 180;
   const examProgressPct =
-    questions.length > 0
-      ? Math.round(((currentIndex + 1) / questions.length) * 100)
-      : 0;
+    questions.length > 0 ? Math.round(((currentIndex + 1) / questions.length) * 100) : 0;
+  const brand = getTrackBrandTheme(track.slug);
+  const trackLit = Math.round((completionPct / 100) * 12);
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-6 pb-24 sm:px-6 md:pb-12">
-      {/* Navegação superior limpa */}
-      <div className="mb-5 flex items-center justify-between gap-3">
-        <Link
-          href={`/trilha/${track.slug}`}
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>Voltar para {track.title}</span>
-        </Link>
+    <div className={s.root}>
+      <main className="mx-auto flex w-full max-w-[1040px] flex-1 flex-col gap-6 px-4 py-6 pb-20 sm:px-6 sm:py-8 md:pb-12">
+        {/* Navegação superior */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link href={`/trilha/${track.slug}`} className={`${s.btn} !px-3 !py-1.5 !text-xs`}>
+            <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Voltar para {track.title}</span>
+          </Link>
 
-        <Badge variant="neutral" className="px-2.5 py-0.5 text-[11px] tabular-nums">
-          {hours}h certificadas
-        </Badge>
-      </div>
+          <span className={s.pillBrand}>{hours}h certificadas</span>
+        </div>
 
-      {/* FASE 1: INTRODUÇÃO LIMPA */}
-      {phase === "intro" && (
-        <motion.section
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2 }}
-          className="rounded-2xl border border-border bg-card p-5 sm:p-8 shadow-[var(--shadow-card)] space-y-6"
-        >
-          <div className="space-y-2">
-            <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand">
-              <Award className="h-4 w-4" aria-hidden="true" />
-              Prova de Proficiência
-            </p>
-            <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-              Certificado — {track.title}
-            </h1>
-            <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground">
-              {track.description} Valide seus conhecimentos nesta avaliação
-              objetiva para emitir seu Certificado de Autoridade verificável.
-            </p>
-          </div>
-
-          {/* 3 regras objetivas em grade compacta */}
-          <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-            <div className="rounded-xl border border-border bg-surface-muted/50 p-3 sm:p-4">
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-                <FileCheck2 className="h-3.5 w-3.5 text-brand shrink-0" aria-hidden="true" />
-                <span>Questões</span>
-              </div>
-              <p className="mt-1 text-base sm:text-lg font-bold text-foreground tabular-nums">
-                {questions.length}
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-border bg-surface-muted/50 p-3 sm:p-4">
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-                <Clock className="h-3.5 w-3.5 text-brand shrink-0" aria-hidden="true" />
-                <span>Tempo</span>
-              </div>
-              <p className="mt-1 text-base sm:text-lg font-bold text-foreground tabular-nums">
-                15 min
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-border bg-surface-muted/50 p-3 sm:p-4">
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-                <ShieldCheck className="h-3.5 w-3.5 text-brand shrink-0" aria-hidden="true" />
-                <span>Mínimo</span>
-              </div>
-              <p className="mt-1 text-base sm:text-lg font-bold text-foreground tabular-nums">
-                {EXAM_MIN_PASS_PCT}%
-              </p>
-            </div>
-          </div>
-
-          {/* Progresso na trilha (compacto) */}
-          <div className="rounded-xl border border-border bg-surface-muted/35 p-4 space-y-2">
-            <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-semibold text-foreground">
-                Seu progresso na trilha
-              </span>
-              <span className="font-semibold tabular-nums text-muted-foreground">
-                {completedCount}/{totalExercises} ({completionPct}%)
-              </span>
-            </div>
-            <Progress
-              value={completionPct}
-              size="sm"
-              tone={completionPct >= 80 ? "success" : "primary"}
-            />
-            <p className="text-[11px] text-muted-foreground">
-              {completionPct >= 80
-                ? "Ótimo preparo! Você atingiu o nível recomendado."
-                : "Recomendamos concluir 80%+ dos exercícios, mas a prova já está liberada caso queira testar agora."}
-            </p>
-          </div>
-
-          {/* Certificado já emitido */}
-          {existingLocalCert && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-border bg-brand-soft/40 px-4 py-3">
-              <div className="flex items-center gap-2 text-xs sm:text-sm text-foreground">
-                <Trophy className="h-4 w-4 text-brand shrink-0" aria-hidden="true" />
-                <span>
-                  Certificado já emitido:{" "}
-                  <strong className="font-mono text-xs">{existingLocalCert.codigo}</strong>{" "}
-                  ({existingLocalCert.nota_pct}%)
+        {/* FASE 1: INTRODUÇÃO + BANCADA ISOMÉTRICA AGUARDANDO SELO */}
+        {phase === "intro" && (
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.95fr)] lg:items-start">
+            <section className={`${s.card} space-y-6 p-5 sm:p-7`}>
+              <div className="space-y-2.5">
+                <span className={s.pillBrand}>
+                  <Award className="h-3.5 w-3.5" aria-hidden="true" />
+                  Prova de Proficiência
                 </span>
-              </div>
-              <Link
-                href={`/certificado/${existingLocalCert.codigo}`}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
-              >
-                <span>Abrir</span>
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-            </div>
-          )}
-
-          {/* Nome do aluno */}
-          <div className="space-y-1.5">
-            <label
-              htmlFor="certificate-student-name"
-              className="block text-xs sm:text-sm font-semibold text-foreground"
-            >
-              Nome completo para o certificado
-            </label>
-            <input
-              id="certificate-student-name"
-              type="text"
-              maxLength={120}
-              value={studentName}
-              onChange={(e) => setStudentName(e.target.value)}
-              placeholder="Ex.: Maria Oliveira da Silva"
-              className="w-full rounded-xl border border-input-border bg-input px-3.5 py-2.5 text-sm text-input-foreground placeholder:text-input-placeholder focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25"
-            />
-            <p className="text-[11px] text-muted-foreground">
-              {isAuthenticated
-                ? "Ao ser aprovado, o certificado fica salvo na sua conta e verificável por link."
-                : "No modo visitante, o certificado fica salvo neste navegador."}
-            </p>
-          </div>
-
-          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-2 border-t border-border">
-            <Link href={`/trilha/${track.slug}`} className="w-full sm:w-auto">
-              <Button variant="outline" size="md" className="w-full sm:w-auto">
-                Revisar exercícios
-              </Button>
-            </Link>
-            <Button
-              variant="brand"
-              size="md"
-              className="w-full sm:w-auto"
-              leftIcon={<Play className="h-4 w-4" />}
-              onClick={startExam}
-            >
-              Iniciar Prova
-            </Button>
-          </div>
-        </motion.section>
-      )}
-
-      {/* FASE 2: PROVA INTERATIVA LIMPA E RESPONSIVA */}
-      {phase === "exam" && currentQuestion && (
-        <section className="space-y-4">
-          {/* Cabeçalho compacto da prova */}
-          <div className="rounded-xl border border-border bg-card p-3.5 sm:p-4 space-y-3">
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground tabular-nums">
-                  Questão {currentIndex + 1} de {questions.length}
-                </p>
-                <p className="text-xs text-muted-foreground tabular-nums">
-                  {answeredCount} respondida{answeredCount === 1 ? "" : "s"}
+                <h1 className="text-2xl font-black tracking-tight sm:text-3xl">
+                  Certificado — {track.title}
+                </h1>
+                <p className={`${s.muted} text-xs leading-relaxed sm:text-sm`}>
+                  {track.description} Valide seus conhecimentos nesta avaliação objetiva para
+                  emitir seu Certificado de Autoridade verificável.
                 </p>
               </div>
 
-              <div
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-xs sm:text-sm font-bold tabular-nums ${
-                  isTimeCritical
-                    ? "border-red-500/40 bg-red-500/10 text-red-600 dark:text-red-400"
-                    : isTimeWarning
-                      ? "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                      : "border-border bg-surface-muted text-foreground"
-                }`}
-                aria-live="polite"
-              >
-                <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                {formatTimer(secondsLeft)}
-              </div>
-            </div>
-
-            {/* Barra de progresso ultrafina */}
-            <div className="h-[3px] w-full overflow-hidden rounded-full bg-border/80">
-              <div
-                className="h-full rounded-full bg-brand transition-all duration-200"
-                style={{ width: `${examProgressPct}%` }}
-              />
-            </div>
-
-            {/* Stepper horizontal rolável sem quebrar layout no mobile */}
-            <div
-              className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5"
-              role="tablist"
-              aria-label="Navegação das questões"
-            >
-              {questions.map((q, idx) => {
-                const isCurrent = idx === currentIndex;
-                const isAnswered = answers[q.id] !== undefined;
-                return (
-                  <button
-                    key={q.id}
-                    type="button"
-                    onClick={() => setCurrentIndex(idx)}
-                    aria-label={`Ir para questão ${idx + 1}`}
-                    aria-current={isCurrent ? "step" : undefined}
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border text-xs font-semibold tabular-nums transition cursor-pointer ${
-                      isCurrent
-                        ? "border-brand bg-brand text-brand-foreground"
-                        : isAnswered
-                          ? "border-brand-border bg-brand-soft text-brand"
-                          : "border-border bg-surface-muted/70 text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    {idx + 1}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Cartão da questão */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentQuestion.id}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.16 }}
-              className="rounded-2xl border border-border bg-card p-5 sm:p-7 shadow-[var(--shadow-card)] space-y-5"
-            >
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <Badge variant="primary" className="px-2 py-0.5 text-[11px]">
-                    {CATEGORY_LABELS[currentQuestion.category]}
-                  </Badge>
-                  <Badge variant="neutral" className="px-2 py-0.5 text-[11px]">
-                    {DIFFICULTY_LABELS[currentQuestion.difficulty]}
-                  </Badge>
+              {/* 3 regras objetivas */}
+              <dl className="grid grid-cols-3 gap-2.5">
+                <div className={`${s.stage} p-3 sm:p-3.5`}>
+                  <dt className={`${s.mono} ${s.muted} flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.1em]`}>
+                    <FileCheck2
+                      className="h-3.5 w-3.5 shrink-0"
+                      style={{ color: "var(--iso-brand-left)" }}
+                      aria-hidden="true"
+                    />
+                    Questões
+                  </dt>
+                  <dd className={`${s.mono} mt-1 text-lg font-extrabold tabular-nums`}>
+                    {questions.length}
+                  </dd>
                 </div>
 
-                <h2 className="text-base sm:text-lg font-bold text-foreground leading-snug">
-                  {currentIndex + 1}. {currentQuestion.title}
-                </h2>
-                <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground">
-                  <InlineCodeText text={currentQuestion.prompt} />
+                <div className={`${s.stage} p-3 sm:p-3.5`}>
+                  <dt className={`${s.mono} ${s.muted} flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.1em]`}>
+                    <Clock
+                      className="h-3.5 w-3.5 shrink-0"
+                      style={{ color: "var(--iso-brand-left)" }}
+                      aria-hidden="true"
+                    />
+                    Tempo
+                  </dt>
+                  <dd className={`${s.mono} mt-1 text-lg font-extrabold tabular-nums`}>
+                    15 min
+                  </dd>
+                </div>
+
+                <div className={`${s.stage} p-3 sm:p-3.5`}>
+                  <dt className={`${s.mono} ${s.muted} flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.1em]`}>
+                    <ShieldCheck
+                      className="h-3.5 w-3.5 shrink-0"
+                      style={{ color: "var(--iso-brand-left)" }}
+                      aria-hidden="true"
+                    />
+                    Mínimo
+                  </dt>
+                  <dd className={`${s.mono} mt-1 text-lg font-extrabold tabular-nums`}>
+                    {EXAM_MIN_PASS_PCT}%
+                  </dd>
+                </div>
+              </dl>
+
+              {/* Progresso na trilha com .meter */}
+              <div
+                className={`${s.stage} space-y-2.5 p-4`}
+                style={{ ["--acc" as string]: brand.accent }}
+              >
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-bold">Seu progresso na trilha</span>
+                  <span className={`${s.mono} ${s.muted} font-bold tabular-nums`}>
+                    {completedCount}/{totalExercises} ({completionPct}%)
+                  </span>
+                </div>
+                <div className={s.meter} aria-hidden="true">
+                  {Array.from({ length: 12 }).map((_, k) => (
+                    <span key={k} data-on={k < trackLit ? "" : undefined} />
+                  ))}
+                </div>
+                <p className={`${s.muted} text-[11px] leading-relaxed`}>
+                  {completionPct >= 80
+                    ? "Ótimo preparo! Você atingiu o nível recomendado de 80%+ dos exercícios."
+                    : "Recomendamos concluir 80%+ dos exercícios da trilha, mas a prova já está disponível caso queira testar agora."}
                 </p>
               </div>
 
-              {currentQuestion.code && (
-                <div className="overflow-hidden rounded-xl border border-border bg-[#16181d]">
-                  <div className="flex items-center gap-1.5 border-b border-white/10 px-3 py-1.5 text-[11px] font-medium text-zinc-400">
-                    <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Código</span>
+              {/* Certificado já emitido */}
+              {existingLocalCert && (
+                <div className={`${s.note} flex flex-wrap items-center justify-between gap-2 px-4 py-3`}>
+                  <div className="flex items-center gap-2 text-xs sm:text-sm">
+                    <Trophy
+                      className="h-4 w-4 shrink-0"
+                      style={{ color: "var(--iso-brand-left)" }}
+                      aria-hidden="true"
+                    />
+                    <span>
+                      Certificado já emitido:{" "}
+                      <strong className={`${s.mono} text-xs`}>{existingLocalCert.codigo}</strong>{" "}
+                      ({existingLocalCert.nota_pct}%)
+                    </span>
                   </div>
-                  <pre className="thin-scrollbar overflow-x-auto p-3.5 font-mono text-xs leading-relaxed text-zinc-100">
-                    <code>{currentQuestion.code}</code>
-                  </pre>
+                  <Link
+                    href={`/certificado/${existingLocalCert.codigo}`}
+                    className="inline-flex items-center gap-1 text-xs font-bold hover:underline"
+                    style={{ color: "var(--iso-brand-left)" }}
+                  >
+                    <span>Abrir</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
                 </div>
               )}
 
-              {/* Alternativas limpas */}
-              <div className="space-y-2" role="radiogroup">
-                {currentQuestion.options.map((option, optIdx) => {
-                  const isSelected = answers[currentQuestion.id] === optIdx;
+              {/* Nome do aluno */}
+              <div className="space-y-1.5">
+                <label htmlFor="certificate-student-name" className="block text-xs font-bold sm:text-sm">
+                  Nome completo para o certificado
+                </label>
+                <input
+                  id="certificate-student-name"
+                  type="text"
+                  maxLength={120}
+                  value={studentName}
+                  onChange={(e) => setStudentName(e.target.value)}
+                  placeholder="Ex.: Maria Oliveira da Silva"
+                  style={{ background: "var(--iso-stage)" }}
+                  className={`w-full rounded-xl border ${s.line} px-3.5 py-2.5 text-sm focus:outline-none`}
+                />
+                <p className={`${s.muted} text-[11px]`}>
+                  {isAuthenticated
+                    ? "Ao ser aprovado, o certificado fica salvo na sua conta e verificável por link."
+                    : "No modo visitante, o certificado fica salvo neste navegador."}
+                </p>
+              </div>
+
+              <div className={`flex flex-col-reverse gap-2.5 border-t ${s.line} pt-4 sm:flex-row sm:items-center sm:justify-end`}>
+                <Link href={`/trilha/${track.slug}`} className={`${s.btn} w-full sm:w-auto`}>
+                  Revisar exercícios
+                </Link>
+                <button
+                  type="button"
+                  onClick={startExam}
+                  className={`${s.btnBrand} w-full cursor-pointer sm:w-auto`}
+                >
+                  <Play className="h-4 w-4" aria-hidden="true" />
+                  Iniciar Prova
+                </button>
+              </div>
+            </section>
+
+            {/* Bancada Isométrica de Certificação (aguardando selo) */}
+            <aside className={`${s.stage} flex flex-col overflow-hidden`}>
+              <div className={`flex items-center justify-between gap-2 border-b ${s.line} px-4 py-3`}>
+                <span className={s.pill}>Bancada de Certificação</span>
+                <span className={`${s.mono} ${s.muted} text-[11px]`}>Aguardando aprovação</span>
+              </div>
+              <div className="relative flex items-center justify-center px-2 py-6">
+                <BenchFigure
+                  scene={certScene}
+                  step={0}
+                  tilt
+                  className="max-w-[440px]"
+                  label="Certificado isométrico aguardando selo de aprovação"
+                />
+              </div>
+              <div className={`border-t ${s.line} px-4 py-3 text-xs ${s.muted}`}>
+                Alcance <strong style={{ color: "var(--iso-text)" }}>{EXAM_MIN_PASS_PCT}%+</strong>{" "}
+                na avaliação para cravar o selo oficial e gerar seu código público.
+              </div>
+            </aside>
+          </div>
+        )}
+
+        {/* FASE 2: PROVA INTERATIVA */}
+        {phase === "exam" && currentQuestion && (
+          <section className="mx-auto w-full max-w-3xl space-y-4">
+            {/* Cabeçalho compacto da prova */}
+            <div className={`${s.card} space-y-3 p-4`}>
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className={`${s.mono} ${s.muted} text-xs font-bold uppercase tracking-[0.1em] tabular-nums`}>
+                    Questão {currentIndex + 1} de {questions.length}
+                  </p>
+                  <p className={`${s.muted} text-xs tabular-nums`}>
+                    {answeredCount} respondida{answeredCount === 1 ? "" : "s"}
+                  </p>
+                </div>
+
+                <div
+                  className={`${s.pill} !text-xs sm:!text-sm tabular-nums`}
+                  style={
+                    isTimeCritical
+                      ? { color: "#e5534b", borderColor: "#e5534b" }
+                      : isTimeWarning
+                        ? { color: "var(--iso-warn-left)", borderColor: "var(--iso-warn-left)" }
+                        : undefined
+                  }
+                  aria-live="polite"
+                >
+                  <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                  {formatTimer(secondsLeft)}
+                </div>
+              </div>
+
+              <div className={s.bar}>
+                <div
+                  className={`${s.barFill} transition-all duration-200`}
+                  style={{ width: `${examProgressPct}%` }}
+                />
+              </div>
+
+              {/* Stepper horizontal rolável */}
+              <div
+                className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5"
+                role="tablist"
+                aria-label="Navegação das questões"
+              >
+                {questions.map((q, idx) => {
+                  const isCurrent = idx === currentIndex;
+                  const isAnswered = answers[q.id] !== undefined;
                   return (
                     <button
-                      key={`${currentQuestion.id}-opt-${optIdx}`}
+                      key={q.id}
                       type="button"
-                      role="radio"
-                      aria-checked={isSelected}
-                      onClick={() =>
-                        setAnswers((prev) => ({
-                          ...prev,
-                          [currentQuestion.id]: optIdx,
-                        }))
+                      onClick={() => setCurrentIndex(idx)}
+                      aria-label={`Ir para questão ${idx + 1}`}
+                      aria-current={isCurrent ? "step" : undefined}
+                      className={`${s.mono} flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border text-xs font-bold tabular-nums transition ${s.line}`}
+                      style={
+                        isCurrent
+                          ? {
+                              background: "var(--brand)",
+                              borderColor: "var(--brand)",
+                              color: "var(--brand-foreground, #fff)",
+                            }
+                          : isAnswered
+                            ? {
+                                background: "color-mix(in oklab, var(--brand) 14%, var(--iso-paper))",
+                                borderColor: "color-mix(in oklab, var(--brand) 45%, var(--iso-line))",
+                                color: "var(--iso-brand-left)",
+                              }
+                            : { background: "var(--iso-stage)", color: "var(--iso-text-muted)" }
                       }
-                      className={`flex w-full items-start gap-3 rounded-xl border px-3.5 py-3 text-left transition cursor-pointer ${
-                        isSelected
-                          ? "border-brand bg-brand-soft/60 text-foreground"
-                          : "border-border bg-surface hover:border-brand-border hover:bg-surface-hover text-foreground"
-                      }`}
                     >
-                      <span
-                        className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border text-xs font-bold ${
-                          isSelected
-                            ? "border-brand bg-brand text-brand-foreground"
-                            : "border-border bg-surface-muted text-muted-foreground"
-                        }`}
-                      >
-                        {OPTION_LETTERS[optIdx] ?? optIdx + 1}
-                      </span>
-                      <span className="text-xs sm:text-sm leading-relaxed">
-                        <InlineCodeText text={option} />
-                      </span>
+                      {idx + 1}
                     </button>
                   );
                 })}
               </div>
-
-              {/* Navegação inferior */}
-              <div className="flex items-center justify-between gap-2 border-t border-border pt-4">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={currentIndex === 0}
-                  leftIcon={<ArrowLeft className="h-3.5 w-3.5" />}
-                  onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-                >
-                  Anterior
-                </Button>
-
-                <div className="flex items-center gap-2">
-                  {currentIndex < questions.length - 1 &&
-                    answeredCount === questions.length && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        disabled={submitting}
-                        onClick={() => void finishExam()}
-                      >
-                        Finalizar
-                      </Button>
-                    )}
-
-                  {currentIndex < questions.length - 1 ? (
-                    <Button
-                      variant="brand"
-                      size="sm"
-                      rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
-                      onClick={() =>
-                        setCurrentIndex((i) =>
-                          Math.min(questions.length - 1, i + 1)
-                        )
-                      }
-                    >
-                      Próxima
-                    </Button>
-                  ) : (
-                    <Button
-                      variant="brand"
-                      size="sm"
-                      disabled={submitting}
-                      leftIcon={<CheckCircle2 className="h-3.5 w-3.5" />}
-                      onClick={() => void finishExam()}
-                    >
-                      {submitting ? "Corrigindo..." : "Finalizar Prova"}
-                    </Button>
-                  )}
-                </div>
-              </div>
-            </motion.div>
-          </AnimatePresence>
-        </section>
-      )}
-
-      {/* FASE 3: RESULTADO E GABARITO */}
-      {phase === "result" && (
-        <motion.section
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2 }}
-          className="space-y-6"
-        >
-          <div className="rounded-2xl border border-border bg-card p-5 sm:p-8 shadow-[var(--shadow-card)] space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div className="space-y-1.5">
-                <Badge
-                  variant={grading.passed ? "success" : "warning"}
-                  className="px-2.5 py-0.5 text-xs"
-                >
-                  {grading.passed
-                    ? "Aprovado na Proficiência"
-                    : `Nota mínima: ${EXAM_MIN_PASS_PCT}%`}
-                </Badge>
-                <h1 className="text-xl sm:text-2xl font-extrabold text-foreground">
-                  {grading.passed
-                    ? `Parabéns! Certificado de ${track.title} conquistado`
-                    : `Você acertou ${grading.acertos} de ${grading.total} questões`}
-                </h1>
-                <p className="text-xs sm:text-sm text-muted-foreground">
-                  {grading.passed
-                    ? "Seu Certificado de Autoridade já está pronto para visualizar, salvar em PDF e adicionar ao LinkedIn."
-                    : "Revise o gabarito comentado abaixo e tente novamente quando quiser."}
-                </p>
-              </div>
-
-              <div className="flex shrink-0 items-center justify-between sm:flex-col sm:justify-center rounded-xl border border-border bg-surface-muted/60 px-5 py-3.5 text-center">
-                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Nota Final
-                </span>
-                <div className="flex items-baseline gap-2 sm:flex-col sm:items-center sm:gap-0">
-                  <span
-                    className={`text-3xl sm:text-4xl font-extrabold tabular-nums ${
-                      grading.passed
-                        ? "text-emerald-600 dark:text-emerald-400"
-                        : "text-foreground"
-                    }`}
-                  >
-                    {grading.notaPct}%
-                  </span>
-                  <span className="text-xs text-muted-foreground tabular-nums">
-                    {grading.acertos}/{grading.total} acertos
-                  </span>
-                </div>
-              </div>
             </div>
 
-            {grading.passed && issuedCert && (
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-brand-border bg-brand-soft/45 p-4">
-                <div className="space-y-0.5">
-                  <p className="flex items-center gap-1.5 text-sm font-bold text-foreground">
-                    <Award className="h-4 w-4 text-brand shrink-0" aria-hidden="true" />
-                    <span>Emitido para {issuedCert.nome_aluno}</span>
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    Código:{" "}
-                    <span className="font-mono font-semibold text-foreground">
-                      {issuedCert.codigo}
-                    </span>{" "}
-                    · {persistedRemote ? "Salvo na nuvem" : "Salvo neste navegador"}
-                  </p>
-                </div>
-
-                <Link href={`/certificado/${issuedCert.codigo}`}>
-                  <Button
-                    variant="brand"
-                    size="sm"
-                    leftIcon={<Award className="h-4 w-4" />}
-                  >
-                    Ver Certificado
-                  </Button>
-                </Link>
-              </div>
-            )}
-
-            {grading.passed && submitting && !issuedCert && (
-              <div className="rounded-xl border border-border bg-surface-muted p-3.5 text-xs text-muted-foreground">
-                Emitindo seu Certificado de Autoridade...
-              </div>
-            )}
-
-            <div className="flex flex-wrap items-center gap-2.5 pt-1 border-t border-border">
-              <Button
-                variant="outline"
-                size="sm"
-                leftIcon={<RotateCcw className="h-3.5 w-3.5" />}
-                onClick={startExam}
+            {/* Cartão da questão */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentQuestion.id}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16 }}
+                className={`${s.card} space-y-5 p-5 sm:p-7`}
               >
-                Refazer prova
-              </Button>
-              <Link href={`/trilha/${track.slug}`}>
-                <Button variant="ghost" size="sm">
-                  Voltar para a trilha
-                </Button>
-              </Link>
-            </div>
-          </div>
-
-          {/* Gabarito comentado */}
-          <div className="space-y-3">
-            <h2 className="text-base font-bold text-foreground">
-              Gabarito comentado
-            </h2>
-
-            {questions.map((q, idx) => {
-              const userChoice = answers[q.id];
-              const isCorrect = userChoice === q.correctIndex;
-              return (
-                <article
-                  key={q.id}
-                  className="rounded-xl border border-border bg-card p-4 sm:p-5 space-y-2.5"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-medium text-muted-foreground">
-                        Questão {idx + 1} · {CATEGORY_LABELS[q.category]}
-                      </p>
-                      <h3 className="text-sm font-bold text-foreground">
-                        {q.title}
-                      </h3>
-                    </div>
-                    {isCorrect ? (
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-                        <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                        Correta
-                      </span>
-                    ) : (
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-red-700 dark:text-red-400">
-                        <XCircle className="h-3 w-3" aria-hidden="true" />
-                        {userChoice === undefined ? "Sem resposta" : "Incorreta"}
-                      </span>
-                    )}
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className={s.pillBrand}>{CATEGORY_LABELS[currentQuestion.category]}</span>
+                    <span className={s.pill}>{DIFFICULTY_LABELS[currentQuestion.difficulty]}</span>
                   </div>
 
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    <InlineCodeText text={q.prompt} />
+                  <h2 className="text-base font-extrabold leading-snug sm:text-lg">
+                    {currentIndex + 1}. {currentQuestion.title}
+                  </h2>
+                  <p className={`${s.muted} text-xs leading-relaxed sm:text-sm`}>
+                    <InlineCodeText text={currentQuestion.prompt} />
                   </p>
+                </div>
 
-                  {q.code && (
-                    <pre className="thin-scrollbar overflow-x-auto rounded-lg border border-border bg-[#16181d] p-3 font-mono text-xs text-zinc-100">
-                      <code>{q.code}</code>
+                {currentQuestion.code && (
+                  <div className="space-y-1.5">
+                    <span className={`${s.mono} ${s.muted} inline-flex items-center gap-1.5 text-[11px]`}>
+                      <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      Código
+                    </span>
+                    <pre
+                      className={`${s.code} ${s.mono} thin-scrollbar`}
+                      style={{ maxHeight: 260 }}
+                    >
+                      <code>{currentQuestion.code}</code>
                     </pre>
-                  )}
+                  </div>
+                )}
 
-                  <div className="space-y-1 text-xs">
-                    {userChoice !== undefined && !isCorrect && (
-                      <p className="text-red-600 dark:text-red-400">
-                        <strong>Sua resposta:</strong>{" "}
-                        {OPTION_LETTERS[userChoice]}.{" "}
-                        <InlineCodeText text={q.options[userChoice]} />
-                      </p>
+                {/* Alternativas */}
+                <div className="space-y-2" role="radiogroup">
+                  {currentQuestion.options.map((option, optIdx) => {
+                    const isSelected = answers[currentQuestion.id] === optIdx;
+                    return (
+                      <button
+                        key={`${currentQuestion.id}-opt-${optIdx}`}
+                        type="button"
+                        role="radio"
+                        aria-checked={isSelected}
+                        onClick={() =>
+                          setAnswers((prev) => ({
+                            ...prev,
+                            [currentQuestion.id]: optIdx,
+                          }))
+                        }
+                        className={`${s.opt} ${s.optBlock} ${isSelected ? s.optOn : ""} !flex items-start gap-3 !p-3 cursor-pointer`}
+                      >
+                        <span
+                          className={`${s.mono} mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border text-xs font-bold ${s.line}`}
+                          style={
+                            isSelected
+                              ? {
+                                  background: "var(--brand)",
+                                  borderColor: "var(--brand)",
+                                  color: "var(--brand-foreground, #fff)",
+                                }
+                              : { background: "var(--iso-stage)", color: "var(--iso-text-muted)" }
+                          }
+                        >
+                          {OPTION_LETTERS[optIdx] ?? optIdx + 1}
+                        </span>
+                        <span className="text-xs leading-relaxed sm:text-sm">
+                          <InlineCodeText text={option} />
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Navegação inferior */}
+                <div className={`flex items-center justify-between gap-2 border-t ${s.line} pt-4`}>
+                  <button
+                    type="button"
+                    disabled={currentIndex === 0}
+                    onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
+                    className={`${s.btn} cursor-pointer !text-xs sm:!text-sm`}
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                    Anterior
+                  </button>
+
+                  <div className="flex items-center gap-2">
+                    {currentIndex < questions.length - 1 &&
+                      answeredCount === questions.length && (
+                        <button
+                          type="button"
+                          disabled={submitting}
+                          onClick={() => void finishExam()}
+                          className={`${s.btn} cursor-pointer !text-xs sm:!text-sm`}
+                        >
+                          Finalizar
+                        </button>
+                      )}
+
+                    {currentIndex < questions.length - 1 ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCurrentIndex((i) => Math.min(questions.length - 1, i + 1))
+                        }
+                        className={`${s.btnBrand} cursor-pointer !text-xs sm:!text-sm`}
+                      >
+                        Próxima
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={submitting}
+                        onClick={() => void finishExam()}
+                        className={`${s.btnBrand} cursor-pointer !text-xs sm:!text-sm`}
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        {submitting ? "Corrigindo..." : "Finalizar Prova"}
+                      </button>
                     )}
-                    <p className="text-emerald-700 dark:text-emerald-400">
-                      <strong>Correta:</strong> {OPTION_LETTERS[q.correctIndex]}.{" "}
-                      <InlineCodeText text={q.options[q.correctIndex]} />
+                  </div>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </section>
+        )}
+
+        {/* FASE 3: RESULTADO COM BANCADA ISOMÉTRICA (SELO BOUNCY) E GABARITO */}
+        {phase === "result" && (
+          <div className="space-y-6">
+            <div className="grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.95fr)]">
+              <div className={`${s.card} flex flex-col justify-between gap-5 p-5 sm:p-7`}>
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="space-y-2">
+                    <span
+                      className={grading.passed ? s.pillBrand : s.pill}
+                      style={{
+                        color: grading.passed ? "var(--iso-ok-left)" : "var(--iso-warn-left)",
+                      }}
+                    >
+                      {grading.passed
+                        ? "Aprovado na Proficiência"
+                        : `Nota mínima: ${EXAM_MIN_PASS_PCT}%`}
+                    </span>
+                    <h1 className="text-xl font-black tracking-tight sm:text-2xl">
+                      {grading.passed
+                        ? `Parabéns! Certificado de ${track.title} conquistado`
+                        : `Você acertou ${grading.acertos} de ${grading.total} questões`}
+                    </h1>
+                    <p className={`${s.muted} text-xs leading-relaxed sm:text-sm`}>
+                      {grading.passed
+                        ? "Seu Certificado de Autoridade já está pronto para visualizar, salvar em PDF e adicionar ao LinkedIn."
+                        : "Revise o gabarito comentado abaixo e tente novamente quando quiser."}
                     </p>
                   </div>
 
-                  <p className="rounded-lg bg-surface-muted/60 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
-                    <strong className="text-foreground">Explicação: </strong>
-                    <InlineCodeText text={q.explanation} />
-                  </p>
-                </article>
-              );
-            })}
+                  <div className={`${s.stage} shrink-0 px-5 py-3.5 text-center`}>
+                    <span
+                      className={`${s.mono} ${s.muted} block text-[10px] font-bold uppercase tracking-[0.12em]`}
+                    >
+                      Nota Final
+                    </span>
+                    <span
+                      className={`${s.mono} mt-0.5 block text-3xl font-black tabular-nums sm:text-4xl`}
+                      style={{
+                        color: grading.passed ? "var(--iso-ok-left)" : "var(--iso-text)",
+                      }}
+                    >
+                      {grading.notaPct}%
+                    </span>
+                    <span className={`${s.mono} ${s.muted} text-[11px] tabular-nums`}>
+                      {grading.acertos}/{grading.total} acertos
+                    </span>
+                  </div>
+                </div>
+
+                {grading.passed && issuedCert && (
+                  <div className={`${s.note} flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center`}>
+                    <div className="space-y-0.5">
+                      <p className="flex items-center gap-1.5 text-sm font-extrabold">
+                        <Award
+                          className="h-4 w-4 shrink-0"
+                          style={{ color: "var(--iso-brand-left)" }}
+                          aria-hidden="true"
+                        />
+                        <span>Emitido para {issuedCert.nome_aluno}</span>
+                      </p>
+                      <p className={`${s.muted} text-xs`}>
+                        Código:{" "}
+                        <span className={`${s.mono} font-bold`} style={{ color: "var(--iso-text)" }}>
+                          {issuedCert.codigo}
+                        </span>{" "}
+                        · {persistedRemote ? "Salvo na nuvem" : "Salvo neste navegador"}
+                      </p>
+                    </div>
+
+                    <Link href={`/certificado/${issuedCert.codigo}`} className={s.btnBrand}>
+                      <Award className="h-4 w-4" aria-hidden="true" />
+                      Ver Certificado
+                    </Link>
+                  </div>
+                )}
+
+                {grading.passed && submitting && !issuedCert && (
+                  <div className={`${s.stage} p-3.5 text-xs ${s.muted}`}>
+                    Emitindo seu Certificado de Autoridade...
+                  </div>
+                )}
+
+                <div className={`flex flex-wrap items-center gap-2.5 border-t ${s.line} pt-4`}>
+                  <button
+                    type="button"
+                    onClick={startExam}
+                    className={`${s.btn} cursor-pointer !text-xs sm:!text-sm`}
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Refazer prova
+                  </button>
+                  <Link href={`/trilha/${track.slug}`} className={`${s.btn} !text-xs sm:!text-sm`}>
+                    Voltar para a trilha
+                  </Link>
+                </div>
+              </div>
+
+              {/* Bancada Isométrica: selo verde desce com mola BOUNCY na aprovação */}
+              <div className={`${s.stage} flex flex-col overflow-hidden`}>
+                <div className={`flex items-center justify-between gap-2 border-b ${s.line} px-4 py-3`}>
+                  <span className={s.pill}>Bancada de Certificação</span>
+                  <span
+                    className={`${s.mono} text-[11px] font-bold`}
+                    style={{
+                      color: grading.passed ? "var(--iso-ok-left)" : "var(--iso-warn-left)",
+                    }}
+                  >
+                    {grading.passed ? "Selo oficial cravado" : "Selo pendente"}
+                  </span>
+                </div>
+                <div className="relative flex flex-1 items-center justify-center px-2 py-5">
+                  <BenchFigure
+                    scene={certScene}
+                    step={resultBenchStep}
+                    tilt
+                    className="max-w-[440px]"
+                    label={
+                      grading.passed
+                        ? "Certificado aprovado com selo oficial cravado"
+                        : "Certificado aguardando nota mínima de aprovação"
+                    }
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Gabarito comentado */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <span className={s.pill}>Revisão</span>
+                <h2 className="text-lg font-extrabold tracking-tight">Gabarito comentado</h2>
+              </div>
+
+              {questions.map((q, idx) => {
+                const userChoice = answers[q.id];
+                const isCorrect = userChoice === q.correctIndex;
+                return (
+                  <article key={q.id} className={`${s.card} space-y-3 p-4 sm:p-5`}>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className={`${s.mono} ${s.muted} text-[11px] font-bold`}>
+                          Questão {idx + 1} · {CATEGORY_LABELS[q.category]}
+                        </p>
+                        <h3 className="text-sm font-extrabold">{q.title}</h3>
+                      </div>
+                      {isCorrect ? (
+                        <span
+                          className={s.pill}
+                          style={{ color: "var(--iso-ok-left)" }}
+                        >
+                          <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                          Correta
+                        </span>
+                      ) : (
+                        <span className={s.pill} style={{ color: "#e5534b" }}>
+                          <XCircle className="h-3 w-3" aria-hidden="true" />
+                          {userChoice === undefined ? "Sem resposta" : "Incorreta"}
+                        </span>
+                      )}
+                    </div>
+
+                    <p className={`${s.muted} text-xs leading-relaxed`}>
+                      <InlineCodeText text={q.prompt} />
+                    </p>
+
+                    {q.code && (
+                      <pre className={`${s.code} ${s.mono} thin-scrollbar`}>
+                        <code>{q.code}</code>
+                      </pre>
+                    )}
+
+                    <div className="space-y-1.5">
+                      {userChoice !== undefined && !isCorrect && (
+                        <div className={s.bad}>
+                          <span>
+                            <strong>Sua resposta:</strong> {OPTION_LETTERS[userChoice]}.{" "}
+                            <InlineCodeText text={q.options[userChoice]} />
+                          </span>
+                        </div>
+                      )}
+                      <div className={s.good}>
+                        <span>
+                          <strong>Correta:</strong> {OPTION_LETTERS[q.correctIndex]}.{" "}
+                          <InlineCodeText text={q.options[q.correctIndex]} />
+                        </span>
+                      </div>
+                    </div>
+
+                    <p className={`${s.stage} px-3.5 py-2.5 text-xs leading-relaxed ${s.muted}`}>
+                      <strong style={{ color: "var(--iso-text)" }}>Explicação: </strong>
+                      <InlineCodeText text={q.explanation} />
+                    </p>
+                  </article>
+                );
+              })}
+            </div>
           </div>
-        </motion.section>
-      )}
-    </main>
+        )}
+      </main>
+    </div>
   );
 }

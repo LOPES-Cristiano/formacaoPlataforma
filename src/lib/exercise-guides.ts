@@ -13,895 +13,404 @@ export interface ExerciseGuide {
   commonMistake: string;
 }
 
-type Lang = "java" | "js";
-
-function buildLogicGuide(lang: Lang, num: number): ExerciseGuide | null {
-  const isJava = lang === "java";
-  const print = isJava ? "System.out.println(...)" : "console.log(...)";
-
-  switch (num) {
-    case 1:
-      return {
-        conceptTitle: isJava ? "Declaração de Variáveis e Tipos Primitivos" : "Variáveis com const e let",
-        howItWorks: isJava
-          ? "Em Java, toda variável precisa informar o tipo antes do nome: `String` para texto (com aspas duplas), `int` para números inteiros, `double` para decimais (com ponto) e `boolean` para `true`/`false`."
-          : "Em JavaScript, use `const` para valores que não vão mudar e `let` para valores que podem ser atualizados. Textos vão entre aspas, números sem aspas e booleanos são `true` ou `false`.",
-        syntaxExample: isJava
-          ? `String cidade = "Curitiba";\nint populacao = 1900000;\ndouble temperatura = 18.5;\nboolean capital = true;\nSystem.out.println("Cidade: " + cidade);`
-          : `const cidade = "Curitiba";\nconst temperatura = 18.5;\nconst capital = true;\nconsole.log("Cidade: " + cidade);`,
-        hints: [
-          isJava
-            ? "Comece declarando as 4 variáveis dentro do `main`: `String nome`, `int idade`, `double altura` e `boolean gostaDeProgramar`."
-            : "Declare 4 variáveis com `const`: `nome`, `idade`, `altura` e `gostaDeProgramar`.",
-          `Use \`${print}\` uma vez para cada linha, juntando o rótulo em texto com o valor da variável usando \`+\` (ex: \`"Nome: " + nome\`).`,
-          isJava
-            ? "Lembre-se de usar ponto (`.`) na altura (`1.75`, nunca vírgula) e terminar cada instrução com `;`."
-            : "No JavaScript, use ponto em decimais (`1.75`) e confira se os rótulos (`Nome:`, `Idade:`, `Altura:`, `Gosta de programar?`) batem com o exemplo.",
-        ],
-        commonMistake: isJava
-          ? "Usar vírgula em número decimal (`1,75`) ou esquecer que `String` começa com S maiúsculo."
-          : "Colocar `true` entre aspas (`\"true\"`) transforma o booleano em texto (string).",
-      };
-
-    case 2:
-      if (isJava) {
-        return {
-          conceptTitle: "Concatenação (+) e Formatação com printf",
-          howItWorks:
-            "Use `+` no `System.out.println` para juntar texto com variáveis. Quando quiser controlar exatamente quantas casas decimais aparecem (como preços em reais), use `System.out.printf(\"R$ %.2f%n\", valor)`.",
-          syntaxExample: `String item = "Caneta";\nint qtd = 5;\ndouble preco = 3.5;\nSystem.out.println("Item: " + item + " (" + qtd + " un.)");\nSystem.out.printf("Preço: R$ %.2f%n", preco);`,
-          hints: [
-            "Declare as 3 variáveis no início do `main`: `String produto`, `int quantidade` e `double preco`.",
-            "Monte a primeira linha usando `System.out.println(\"Produto: \" + produto + \" (\" + quantidade + \" un.)\");`.",
-            "Na segunda linha, use `System.out.printf(\"Preço: R$ %.2f%n\", preco);` — o `%n` pula uma linha no final.",
-          ],
-          commonMistake:
-            "Usar `println` no lugar de `printf` quando quer formatar `%.2f`, ou esquecer o `%n` no final do `printf`.",
-        };
-      }
-      return {
-        conceptTitle: "Objetos Literais e Propriedades",
+function buildJavaGuide(num: number): ExerciseGuide | null {
+  if (num >= 1 && num <= 14) {
+    const specific: Partial<Record<number, ExerciseGuide>> = {
+      1: {
+        conceptTitle: "Anatomia do Java (`class`, `main`, `println`, `print`, `printf`)",
         howItWorks:
-          "Um objeto literal agrupa pares `chave: valor` dentro de chaves `{}`. Para ler um dado do objeto, use `objeto.propriedade`.",
-        syntaxExample: `const produto = { nome: "Caderno", preco: 19.9 };\nconsole.log(produto.nome, produto.preco);`,
+          "Todo programa Java executável começa em `public static void main(String[] args)`. Use `println` para imprimir com quebra de linha, `print` para permanecer na mesma linha e `printf(Locale.US, ...)` para formatar valores (`%s`, `%d`, `%.2f`, `%n`).",
+        syntaxExample: `System.out.print("Status: ");\nSystem.out.println("ATIVO");\nSystem.out.printf(Locale.US, "Taxa: %.2f%%%n", 12.5);`,
         hints: [
-          "Crie dois objetos com `{ ... }`: um `pessoa` (ex: `nome`, `idade`) e um `carro` (ex: `marca`, `modelo`, `ano`).",
-          "Acesse cada propriedade com ponto (ex: `pessoa.nome`, `carro.modelo`) e imprima os dados no console.",
-          "Confira se os nomes dos campos/métodos batem exatamente com o que foi pedido no enunciado.",
+          "Mantenha todo o seu código executável dentro das chaves do método `main`.",
+          "Teste a diferença entre `print` (sem pular linha) e `println` (pulando linha).",
+          "No `printf`, lembre-se de terminar a máscara com `%n` para quebrar a linha de forma portável.",
         ],
-        commonMistake: "Esquecer a vírgula entre uma propriedade e outra dentro de `{ ... }`.",
-      };
-
-    case 3:
-      return {
-        conceptTitle: "Operadores Aritméticos (+, -, *, /)",
+        commonMistake: "Esquecer o `;` no fim da instrução ou escrever `string` com `s` minúsculo.",
+      },
+      8: {
+        conceptTitle: "Pegadinha: Divisão Inteira (`5 / 2`) e Concatenação Acidental",
         howItWorks:
-          "Você pode somar (`+`), subtrair (`-`), multiplicar (`*`) e dividir (`/`) variáveis numéricas e guardar o resultado em novas variáveis antes de imprimir.",
-        syntaxExample: isJava
-          ? `int x = 10, y = 4;\nint soma = x + y;\ndouble divisao = (double) x / y;\nSystem.out.println("Soma: " + soma);`
-          : `const x = 10, y = 4;\nconsole.log("Soma:", x + y);\nconsole.log("Divisão:", x / y);`,
+          "Quando os dois lados de `/` são `int`, o Java descarta as casas decimais (`5 / 2` vira `2`). E ao somar `\"Total: \" + 10 + 5` sem parênteses, a avaliação da esquerda para a direita concatena tudo como texto (`\"Total: 105\"`).",
+        syntaxExample: `double real = (double) 5 / 2; // 2.5\nSystem.out.println("Total: " + (10 + 5)); // Total: 15`,
         hints: [
-          "Declare as duas variáveis numéricas indicadas no enunciado.",
-          "Calcule cada operação (soma, subtração, multiplicação e divisão) guardando em variáveis ou direto no console.",
-          isJava
-            ? "Se a divisão precisar de casas decimais e os números forem `int`, converta um deles com `(double) a / b`."
-            : "Para limitar casas decimais se necessário, você pode usar `.toFixed(2)`.",
+          "Converta pelo menos um operando para `double` (`5.0 / 2` ou `(double) a / b`) antes de dividir.",
+          "Envolva somas/subtrações entre parênteses quando estiverem junto de uma `String` no `println`.",
+          "Compare a saída corrigida linha a linha com o resultado esperado.",
         ],
-        commonMistake: isJava
-          ? "Fazer `System.out.println(\"Soma: \" + a + b)` sem parênteses — isso concatena os números como texto em vez de somar! Use `(a + b)`."
-          : "Fazer `\"Soma: \" + a + b` sem parênteses concatena os dígitos em texto (`105`) em vez de somar (`15`).",
-      };
-
-    case 4:
-      return {
-        conceptTitle: "Operador Módulo (%)",
+        commonMistake: "Fazer `(double) (a / b)` — isso converte tarde demais, depois que `a / b` já truncou para inteiro!",
+      },
+      11: {
+        conceptTitle: "Pegadinha: Integer Overflow (`MAX_VALUE + 1`) e `Math.addExact`",
         howItWorks:
-          "O operador `%` retorna o **resto** da divisão inteira. Por exemplo, `10 % 3` dá `1` (pois 3×3=9, sobra 1), e `10 % 2` dá `0` (divisão exata).",
-        syntaxExample: isJava
-          ? `int resto = 17 % 5; // 2\nSystem.out.println("Resto: " + resto);`
-          : `const resto = 17 % 5; // 2\nconsole.log("Resto:", resto);`,
+          "Um `int` ocupa 32 bits (`-2.147.483.648` até `2.147.483.647`). Se somar `1` no limite máximo, o bit de sinal vira e o número fica negativo sem avisar! Promova para `long` ou use `Math.addExact` para detectar estouro.",
+        syntaxExample: `long seguro = (long) Integer.MAX_VALUE + 1L; // 2147483648`,
         hints: [
-          "Guarde o dividendo e o divisor em variáveis (ou use os números do enunciado).",
-          "Aplique o operador `%` entre eles: `a % b`.",
-          `Imprima o resultado com \`${print}\` no formato esperado.`,
+          "Converta um dos operandos para `(long)` ANTES de realizar a soma.",
+          "Use o sufixo `L` em literais grandes (ex.: `3_000_000_000L`).",
+          "Se quiser falhar com segurança em vez de estourar silenciosamente, use `Math.addExact(a, b)`.",
         ],
-        commonMistake: "Confundir `%` com porcentagem — em programação, `%` sempre calcula o resto da divisão.",
-      };
-
-    case 5:
-      return {
-        conceptTitle: isJava ? "Casting (Conversão de Tipos)" : "Conversão Explícita (Number, parseInt, String)",
-        howItWorks: isJava
-          ? "Para converter um `double` em `int`, você faz um cast explícito colocando `(int)` antes do valor: `int inteiro = (int) decimal;`. Isso descarta a parte decimal."
-          : "Para transformar texto em número use `Number(texto)`, `parseInt(texto)` ou `parseFloat(texto)`. Para transformar número em texto use `String(num)`.",
-        syntaxExample: isJava
-          ? `double preco = 19.99;\nint semCentavos = (int) preco; // 19\nint qtd = Integer.parseInt("42");`
-          : `const texto = "42";\nconst numero = Number(texto);\nconsole.log(numero + 8); // 50`,
-        hints: [
-          isJava
-            ? "Comece com a variável de origem (`double` ou `String`) definida no enunciado."
-            : "Identifique qual valor está em texto ou decimal e escolha `Number()`, `parseInt()` ou `String()`.",
-          isJava
-            ? "Use `(int) valor` para converter `double` para `int`, ou `Integer.parseInt(texto)` / `Double.parseDouble(texto)` para `String`."
-            : "Guarde o valor convertido em uma nova variável para comparar o antes e o depois.",
-          "Imprima o valor convertido e confira se o tipo/formato bate com a saída esperada.",
-        ],
-        commonMistake: isJava
-          ? "Achar que `(int) 9.9` arredonda para `10` — o cast apenas corta as casas decimais e resulta em `9`."
-          : "Somar uma string numérica com número (`\"10\" + 5` vira `\"105\"`) sem converter com `Number()` antes.",
-      };
-
-    case 6:
-      return {
-        conceptTitle: "Métodos de String (Texto)",
-        howItWorks: isJava
-          ? "Strings têm métodos prontos para manipular texto: `.toUpperCase()` (maiúsculas), `.toLowerCase()` (minúsculas), `.length()` (tamanho) e `+` para concatenar."
-          : "Strings possuem métodos embutidos: `.toUpperCase()`, `.toLowerCase()`, `.trim()`, `.length` (propriedade, sem parênteses) e template strings com crase `` `Olá, ${nome}` ``.",
-        syntaxExample: isJava
-          ? `String curso = "Java";\nSystem.out.println(curso.toUpperCase());\nSystem.out.println("Tamanho: " + curso.length());`
-          : `const curso = "JavaScript";\nconsole.log(curso.toUpperCase());\nconsole.log(\`Tamanho: \${curso.length}\`);`,
-        hints: [
-          "Crie a(s) variável(is) de texto conforme pedido no enunciado.",
-          isJava
-            ? "Chame os métodos na própria variável: `texto.toUpperCase()`, `texto.length()`, etc."
-            : "Use template string com crase (`` `...${variavel}...` ``) ou `+` e métodos como `.toUpperCase()` e `.length`.",
-          "Lembre-se que métodos de String não alteram a original — eles devolvem uma nova String.",
-        ],
-        commonMistake: isJava
-          ? "Esquecer os parênteses em `.length()` no Java (para `String` é método, diferente de arrays)."
-          : "Colocar parênteses em `.length()` no JS — em JavaScript `length` é propriedade, não função.",
-      };
-
-    case 7:
-      return {
-        conceptTitle: "Cálculo de Média e Precedência de Operadores",
+        commonMistake: "Escrever `long x = Integer.MAX_VALUE + 1;` sem `(long)` ou `1L` — a soma estoura em `int` antes de guardar em `long`!",
+      },
+      14: {
+        conceptTitle: "Pegadinha: Imprecisão de `double` (`0.1 + 0.2`) vs `BigDecimal`",
         howItWorks:
-          "Na matemática e na programação, multiplicação e divisão acontecem antes da soma. Por isso, para calcular uma média, **coloque a soma entre parênteses** antes de dividir: `(n1 + n2 + n3) / 3`.",
-        syntaxExample: isJava
-          ? `double n1 = 7.5, n2 = 8.0, n3 = 9.5;\ndouble media = (n1 + n2 + n3) / 3.0;\nSystem.out.printf("Média: %.2f%n", media);`
-          : `const n1 = 7.5, n2 = 8.0, n3 = 9.5;\nconst media = (n1 + n2 + n3) / 3;\nconsole.log("Média:", media.toFixed(2));`,
+          "Números `double` usam base binária (IEEE 754), onde frações como `0.1` são dízimas periódicas (`0.1 + 0.2` vira `0.30000000000000004`). Para dinheiro, instancie sempre `new BigDecimal(\"0.10\")` passando `String`!",
+        syntaxExample: `BigDecimal a = new BigDecimal("0.10");\nBigDecimal b = new BigDecimal("0.20");\nSystem.out.println(a.add(b)); // 0.30`,
         hints: [
-          "Declare as notas em variáveis numéricas (use `double` no Java).",
-          "Some todas as notas **dentro de parênteses** e divida pela quantidade de notas.",
-          "Imprima a média formatada conforme o resultado esperado.",
+          "Importe `java.math.BigDecimal`.",
+          "Passe o valor monetário entre aspas (`new BigDecimal(\"0.10\")`), nunca como `double` literal.",
+          "Use `.add()`, `.subtract()` e `.multiply()` pois `BigDecimal` é um objeto imutável.",
         ],
-        commonMistake: "Escrever `n1 + n2 + n3 / 3` sem parênteses — isso divide apenas `n3` por 3 e dá uma média errada!",
-      };
-
-    case 8:
-      return {
-        conceptTitle: "Tradução de Fórmula Matemática para Código",
-        howItWorks:
-          "Para converter Celsius para Fahrenheit, use `F = (C * 9 / 5) + 32` (ou `C * 1.8 + 32`). O segredo é respeitar a ordem das operações com parênteses e usar números decimais.",
-        syntaxExample: isJava
-          ? `double celsius = 25.0;\ndouble fahrenheit = (celsius * 9.0 / 5.0) + 32;\nSystem.out.println(fahrenheit);`
-          : `const celsius = 25;\nconst fahrenheit = (celsius * 9) / 5 + 32;\nconsole.log(fahrenheit);`,
-        hints: [
-          "Declare a temperatura inicial em Celsius.",
-          isJava
-            ? "Aplique `(celsius * 9.0 / 5.0) + 32` (use `9.0 / 5.0` e não `9 / 5`!)."
-            : "Aplique `(celsius * 9) / 5 + 32` e salve em `fahrenheit`.",
-          "Imprima o resultado com o texto/unidade pedido no exemplo.",
-        ],
-        commonMistake: isJava
-          ? "Escrever `9 / 5` com inteiros no Java dá `1` em vez de `1.8`! Use sempre `9.0 / 5.0` ou `1.8`."
-          : "Inverter a ordem da fórmula (somar 32 antes de multiplicar por 1.8).",
-      };
-
-    case 9:
-      return {
-        conceptTitle: "Estrutura Condicional if / else",
-        howItWorks:
-          "O `if (condição)` executa um bloco se a condição for verdadeira; caso contrário, o bloco `else` é executado. Para maioridade, comparamos `idade >= 18`.",
-        syntaxExample: isJava
-          ? `int pontos = 80;\nif (pontos >= 60) {\n    System.out.println("Passou");\n} else {\n    System.out.println("Tente novamente");\n}`
-          : `const pontos = 80;\nif (pontos >= 60) {\n  console.log("Passou");\n} else {\n  console.log("Tente novamente");\n}`,
-        hints: [
-          "Declare a variável `idade` com o valor de teste.",
-          "Escreva `if (idade >= 18)` para o caso de maior de idade e `else` para o caso contrário.",
-          `Dentro de cada bloco \`{}\`, use \`${print}\` com a mensagem exata do enunciado.`,
-        ],
-        commonMistake: "Usar `idade > 18` em vez de `idade >= 18` — quem tem exatamente 18 anos já é maior de idade!",
-      };
-
-    case 10:
-      return {
-        conceptTitle: "Condicional com Operador Módulo (Par ou Ímpar)",
-        howItWorks:
-          "Um número é par quando o resto da divisão por 2 é zero (`numero % 2 == 0`). Combine essa expressão dentro de um `if / else`.",
-        syntaxExample: isJava
-          ? `int n = 8;\nif (n % 2 == 0) {\n    System.out.println("Par");\n} else {\n    System.out.println("Ímpar");\n}`
-          : `const n = 8;\nif (n % 2 === 0) {\n  console.log("Par");\n} else {\n  console.log("Ímpar");\n}`,
-        hints: [
-          "Declare o número que será testado.",
-          isJava
-            ? "Teste `if (numero % 2 == 0)`."
-            : "Teste `if (numero % 2 === 0)`.",
-          "No `if`, imprima que é Par; no `else`, imprima que é Ímpar.",
-        ],
-        commonMistake: "Usar `=` (atribuição) em vez de `==` / `===` (comparação) dentro do `if`.",
-      };
-
-    case 11:
-      return {
-        conceptTitle: "Múltiplas Condições com if / else if / else",
-        howItWorks:
-          "Quando existem 3 ou mais possibilidades (positivo, negativo ou zero), encadeamos `if`, `else if` e `else`. Apenas o primeiro bloco verdadeiro será executado.",
-        syntaxExample: isJava
-          ? `if (saldo > 0) {\n    System.out.println("Positivo");\n} else if (saldo < 0) {\n    System.out.println("Negativo");\n} else {\n    System.out.println("Zero");\n}`
-          : `if (saldo > 0) {\n  console.log("Positivo");\n} else if (saldo < 0) {\n  console.log("Negativo");\n} else {\n  console.log("Zero");\n}`,
-        hints: [
-          "Comece testando se o número é maior que zero (`numero > 0`).",
-          "Adicione `else if (numero < 0)` para números negativos.",
-          "Use `else` para o único caso restante: quando o número é zero.",
-        ],
-        commonMistake: "Escrever dois `if` separados em vez de `else if`, fazendo o `else` do segundo `if` disparar mesmo para números positivos.",
-      };
-
-    case 12:
-      return {
-        conceptTitle: "Comparação entre Dois Valores",
-        howItWorks:
-          "Compare as duas variáveis com `>` (ou `<`). Também é boa prática prever o caso de empate (`else if` ou `else`).",
-        syntaxExample: isJava
-          ? `if (a > b) {\n    System.out.println("Maior: " + a);\n} else if (b > a) {\n    System.out.println("Maior: " + b);\n} else {\n    System.out.println("Iguais");\n}`
-          : `if (a > b) {\n  console.log("Maior:", a);\n} else if (b > a) {\n  console.log("Maior:", b);\n} else {\n  console.log("Iguais");\n}`,
-        hints: [
-          "Declare as duas variáveis numéricas (`a` e `b`).",
-          "Use `if (a > b)` para verificar se o primeiro é maior.",
-          "Use `else if (b > a)` (ou `else`) para exibir o maior valor no formato pedido.",
-        ],
-        commonMistake: "Esquecer o caso em que os dois números são iguais.",
-      };
-
-    case 13:
-      return {
-        conceptTitle: "Faixas de Decisão (Aprovado / Recuperação / Reprovado)",
-        howItWorks:
-          "Para classificar uma nota em faixas, teste sempre do maior limite para o menor (ex: `>= 7`, depois `>= 5`, e por fim `else`). Assim cada faixa fica limpa e sem sobreposição.",
-        syntaxExample: isJava
-          ? `if (nota >= 7) {\n    System.out.println("Aprovado");\n} else if (nota >= 5) {\n    System.out.println("Recuperação");\n} else {\n    System.out.println("Reprovado");\n}`
-          : `if (nota >= 7) {\n  console.log("Aprovado");\n} else if (nota >= 5) {\n  console.log("Recuperação");\n} else {\n  console.log("Reprovado");\n}`,
-        hints: [
-          "Declare a nota (ou calcule a média primeiro, conforme o enunciado).",
-          "Teste primeiro a maior faixa (`nota >= 7` para Aprovado) e depois a intermediária (`nota >= 5` para Recuperação).",
-          "Finalize com `else` para Reprovado.",
-        ],
-        commonMistake: "Testar `nota >= 5` antes de `nota >= 7` — uma nota `8` entraria em Recuperação!",
-      };
-
-    case 14:
-      return {
-        conceptTitle: "Cálculo Condicional de Porcentagem (Desconto)",
-        howItWorks:
-          "Para aplicar 10% de desconto em um valor, multiplique por `0.90` (ou faça `valor - valor * 0.10`). Coloque esse cálculo dentro de um `if` que verifica se a compra atingiu o mínimo.",
-        syntaxExample: isJava
-          ? `double total = 150.0;\nif (total >= 100.0) {\n    total = total * 0.9;\n}\nSystem.out.println("Final: " + total);`
-          : `let total = 150;\nif (total >= 100) {\n  total = total * 0.9;\n}\nconsole.log("Final:", total);`,
-        hints: [
-          "Declare o valor da compra e verifique o limite mínimo exigido no enunciado.",
-          "Se atingir o limite, calcule `valorFinal = valor * (1 - percentual / 100)` (ex: 10% → `* 0.90`).",
-          "Caso contrário, mantenha o valor original e imprima o total final.",
-        ],
-        commonMistake: "Multiplicar por `0.10` e exibir isso como valor final (isso é só o desconto, não o preço com desconto!).",
-      };
-
-    case 15:
-      return {
-        conceptTitle: "Estrutura switch / case",
-        howItWorks: isJava
-          ? "O `switch` compara uma variável contra vários valores fixos (`case 1:`, `case 2:`, ...). No Java moderno você pode usar `case 1 -> ...;` (sem precisar de `break`) ou o clássico `case 1: ... break;`."
-          : "O `switch (valor)` testa igualdade exata (`===`) em cada `case`. Sempre coloque `break;` ao final de cada `case` e um `default:` para valores inválidos.",
-        syntaxExample: isJava
-          ? `int opcao = 2;\nswitch (opcao) {\n    case 1 -> System.out.println("Iniciar");\n    case 2 -> System.out.println("Configurações");\n    default -> System.out.println("Inválido");\n}`
-          : `const opcao = 2;\nswitch (opcao) {\n  case 1:\n    console.log("Iniciar");\n    break;\n  case 2:\n    console.log("Configurações");\n    break;\n  default:\n    console.log("Inválido");\n}`,
-        hints: [
-          "Declare `dia = 3` (ou o número do enunciado) e abra `switch (dia) { ... }`.",
-          "Mapeie os casos de `1` (Domingo) até `7` (Sábado) e adicione `default` para dia inválido.",
-          isJava
-            ? "Se usar `case 1:` tradicional, não esqueça o `break;`. Com `case 1 ->` o Java já interrompe automaticamente."
-            : "Coloque `break;` no final de cada `case` para não imprimir os dias seguintes juntos.",
-        ],
-        commonMistake: "Esquecer o `break;` no `switch` tradicional — o programa imprime Terça, Quarta, Quinta... tudo de uma vez (fall-through)!",
-      };
-
-    case 16:
-      return {
-        conceptTitle: "Despacho de Operações com switch",
-        howItWorks:
-          "Você pode usar um `switch` sobre o símbolo da operação (`'+'`, `'-'`, `'*'`, `'/'`) para escolher qual conta executar entre dois números.",
-        syntaxExample: isJava
-          ? `char op = '+';\nswitch (op) {\n    case '+' -> System.out.println(a + b);\n    case '-' -> System.out.println(a - b);\n    default -> System.out.println("Operação inválida");\n}`
-          : `const op = "+";\nswitch (op) {\n  case "+": console.log(a + b); break;\n  case "-": console.log(a - b); break;\n  default: console.log("Operação inválida");\n}`,
-        hints: [
-          "Declare os dois números (`a`, `b`) e a variável `operacao`.",
-          "Crie um `case` para cada operador (`+`, `-`, `*`, `/`) e um `default`.",
-          "Na divisão (`/`), confira se `b != 0` para evitar divisão por zero.",
-        ],
-        commonMistake: isJava
-          ? "Usar aspas duplas `\"+\"` em uma variável `char` (em Java `char` usa aspas simples `'+'`, enquanto `String` usa duplas `\"+\"`)."
-          : "Esquecer o `break;` após cada operação.",
-      };
-
-    case 17:
-      return {
-        conceptTitle: "Laço de Repetição for (Contagem Crescente)",
-        howItWorks:
-          "O `for` tem 3 partes separadas por `;`: **início** (`i = 1`), **condição para continuar** (`i <= 10`) e **passo** (`i++`, que soma 1 a cada volta).",
-        syntaxExample: isJava
-          ? `for (int i = 1; i <= 5; i++) {\n    System.out.println(i);\n}`
-          : `for (let i = 1; i <= 5; i++) {\n  console.log(i);\n}`,
-        hints: [
-          isJava ? "Comece com `for (int i = 1; i <= 10; i++)`." : "Comece com `for (let i = 1; i <= 10; i++)`.",
-          `Dentro das chaves, imprima \`i\` com \`${print}\`.`,
-          "Confira se a condição usa `<= 10` para incluir o número 10.",
-        ],
-        commonMistake: "Usar `i < 10` em vez de `i <= 10`, fazendo a contagem parar no 9.",
-      };
-
-    case 18:
-      return {
-        conceptTitle: "Laço for Decrescente (Contagem Regressiva)",
-        howItWorks:
-          "Para contar de trás para frente, comece no número maior (`i = 10`), continue enquanto `i >= 1` e diminua 1 por volta usando `i--`.",
-        syntaxExample: isJava
-          ? `for (int i = 5; i >= 1; i--) {\n    System.out.println(i);\n}`
-          : `for (let i = 5; i >= 1; i--) {\n  console.log(i);\n}`,
-        hints: [
-          "Inicie `i` no valor máximo da contagem (ex: `10`).",
-          "Use a condição `i >= 1` (ou `i >= 0`, conforme a saída esperada) e o passo `i--`.",
-          "Imprima `i` em cada iteração.",
-        ],
-        commonMistake: "Escrever `i++` em vez de `i--` em uma contagem regressiva — isso cria um loop infinito!",
-      };
-
-    case 19:
-      return {
-        conceptTitle: "Filtrando dentro de um Laço for",
-        howItWorks:
-          "Você pode percorrer de 1 a 20 e checar `if (i % 2 == 0)` dentro do laço — ou começar em `2` e pular de 2 em 2 com `i += 2`!",
-        syntaxExample: isJava
-          ? `for (int i = 2; i <= 10; i += 2) {\n    System.out.println(i);\n}`
-          : `for (let i = 2; i <= 10; i += 2) {\n  console.log(i);\n}`,
-        hints: [
-          "Monte um `for` que vá até `20` (`i <= 20`).",
-          "Ou pule de 2 em 2 (`i = 2; i <= 20; i += 2`) ou filtre com `if (i % 2 == 0)`.",
-          "Imprima apenas os números pares.",
-        ],
-        commonMistake: "Usar `i + 2` em vez de `i += 2` no passo do `for` (sem o `=`, `i` nunca muda e entra em loop infinito!).",
-      };
-
-    case 20:
-      return {
-        conceptTitle: "Laço for Gerando Tabuada",
-        howItWorks:
-          "Fixe uma variável `numero` (ex: `7`) e use um `for` de `1` até `10`. A cada volta, calcule `numero * i` e imprima no formato `7 x 1 = 7`.",
-        syntaxExample: isJava
-          ? `int num = 5;\nfor (int i = 1; i <= 10; i++) {\n    System.out.println(num + " x " + i + " = " + (num * i));\n}`
-          : `const num = 5;\nfor (let i = 1; i <= 10; i++) {\n  console.log(\`\${num} x \${i} = \${num * i}\`);\n}`,
-        hints: [
-          "Declare a variável do número da tabuada pedida no enunciado.",
-          "Faça um `for` com `i` indo de `1` até `10`.",
-          "Imprima concatenando `num`, `\" x \"`, `i`, `\" = \"` e `(num * i)`.",
-        ],
-        commonMistake: "Começar `i` em `0` quando a saída esperada começa em `x 1`.",
-      };
-
-    case 21:
-      return {
-        conceptTitle: "Variável Acumuladora com Laço for",
-        howItWorks:
-          "Crie uma variável `soma = 0` **fora** do laço. A cada volta do `for`, some o valor atual usando `soma += i`. Ao final do laço, `soma` terá o total.",
-        syntaxExample: isJava
-          ? `int soma = 0;\nfor (int i = 1; i <= 10; i++) {\n    soma += i;\n}\nSystem.out.println("Total: " + soma);`
-          : `let soma = 0;\nfor (let i = 1; i <= 10; i++) {\n  soma += i;\n}\nconsole.log("Total:", soma);`,
-        hints: [
-          isJava ? "Declare `int soma = 0;` antes do `for`." : "Declare `let soma = 0;` antes do `for` (precisa ser `let`, não `const`!).",
-          "Dentro do `for (i = 1; i <= 100; i++)`, acumule com `soma += i;`.",
-          "Imprima `soma` **depois** de fechar a chave `}` do `for`.",
-        ],
-        commonMistake: "Declarar `soma = 0` dentro do `for` (zera a cada volta) ou imprimir `soma` dentro do `for` (imprime 100 linhas em vez de 1).",
-      };
-
-    case 22:
-      return {
-        conceptTitle: "Laço while",
-        howItWorks:
-          "No `while (condição)`, você inicializa o contador **antes** do laço e **atualiza** o contador (`i++`) **dentro** do bloco. Ele repete enquanto a condição for verdadeira.",
-        syntaxExample: isJava
-          ? `int i = 1;\nwhile (i <= 5) {\n    System.out.println(i);\n    i++;\n}`
-          : `let i = 1;\nwhile (i <= 5) {\n  console.log(i);\n  i++;\n}`,
-        hints: [
-          isJava ? "Inicialize `int i = 1;` antes do `while`." : "Inicialize `let i = 1;` antes do `while`.",
-          "Escreva `while (i <= 5)` (ou o limite pedido no enunciado).",
-          "Imprima `i` e **não esqueça** de colocar `i++` na última linha do `while`.",
-        ],
-        commonMistake: "Esquecer o `i++` dentro do `while` — a condição fica sempre verdadeira e trava em loop infinito!",
-      };
-
-    case 23:
-      return {
-        conceptTitle: "Acumulador Multiplicativo (Fatorial)",
-        howItWorks:
-          "O fatorial de `n` (`n!`) é `1 * 2 * 3 * ... * n`. Como vamos **multiplicar**, o acumulador precisa começar em **`1`** (e não em `0`, pois qualquer número vezes 0 dá 0!).",
-        syntaxExample: isJava
-          ? `int fatorial = 1;\nfor (int i = 1; i <= 4; i++) {\n    fatorial *= i;\n}\nSystem.out.println(fatorial); // 24`
-          : `let fatorial = 1;\nfor (let i = 1; i <= 4; i++) {\n  fatorial *= i;\n}\nconsole.log(fatorial); // 24`,
-        hints: [
-          "Inicialize `fatorial = 1` fora do laço.",
-          "Percorra `i` de `1` até `n` multiplicando `fatorial *= i;`.",
-          "Imprima o resultado após o término do laço.",
-        ],
-        commonMistake: "Inicializar `fatorial = 0` — o resultado final sempre será `0`!",
-      };
-
-    case 24:
-      return {
-        conceptTitle: "Múltiplos com Laço e Módulo (%)",
-        howItWorks:
-          "Um número é múltiplo de 3 quando `i % 3 == 0`. Percorra o intervalo pedido com `for` e imprima apenas os que passarem no teste.",
-        syntaxExample: isJava
-          ? `for (int i = 1; i <= 15; i++) {\n    if (i % 3 == 0) System.out.println(i);\n}`
-          : `for (let i = 1; i <= 15; i++) {\n  if (i % 3 === 0) console.log(i);\n}`,
-        hints: [
-          "Crie um `for` percorrendo o intervalo inteiro pedido no enunciado.",
-          "Dentro do laço, coloque `if (i % 3 == 0)` (ou `=== 0` no JS).",
-          "Imprima `i` quando a condição for verdadeira.",
-        ],
-        commonMistake: "Usar `i / 3 == 0` em vez de `i % 3 == 0`.",
-      };
-
-    case 25:
-      return {
-        conceptTitle: isJava ? "Arrays Fixos em Java" : "Criando e Percorrendo Arrays",
-        howItWorks: isJava
-          ? "Um array guarda vários valores do mesmo tipo em sequência: `int[] numeros = {10, 20, 30};`. Os índices começam em `0` e o tamanho é `numeros.length`."
-          : "Um array guarda vários itens entre colchetes: `const numeros = [10, 20, 30];`. O primeiro item está no índice `0` e o tamanho em `numeros.length`.",
-        syntaxExample: isJava
-          ? `int[] nums = {10, 20, 30};\nfor (int n : nums) {\n    System.out.println(n);\n}`
-          : `const nums = [10, 20, 30];\nfor (const n of nums) {\n  console.log(n);\n}`,
-        hints: [
-          isJava
-            ? "Declare o array com os valores do enunciado: `int[] numeros = { ... };`."
-            : "Declare o array: `const numeros = [ ... ];`.",
-          isJava
-            ? "Percorra com `for (int i = 0; i < numeros.length; i++)` ou enhanced for `for (int n : numeros)`."
-            : "Percorra com `for (const n of numeros)` ou `numeros.forEach((n) => console.log(n))`.",
-          "Imprima cada elemento na ordem pedida.",
-        ],
-        commonMistake: "Usar `i <= array.length` no `for` — como os índices vão de `0` até `length - 1`, isso estoura o limite do array!",
-      };
-
-    case 26:
-      return {
-        conceptTitle: "Somando Elementos de um Array",
-        howItWorks:
-          "Combine um acumulador `soma = 0` fora do laço com um `for` que percorre o array somando cada elemento (`soma += n`).",
-        syntaxExample: isJava
-          ? `int[] valores = {5, 10, 15};\nint soma = 0;\nfor (int v : valores) soma += v;\nSystem.out.println(soma);`
-          : `const valores = [5, 10, 15];\nlet soma = 0;\nfor (const v of valores) soma += v;\nconsole.log(soma);`,
-        hints: [
-          "Declare o array de números e inicialize `soma = 0`.",
-          "Percorra cada elemento do array acumulando `soma += elemento`.",
-          "Imprima `soma` após finalizar o laço.",
-        ],
-        commonMistake: "Somar o índice `i` (`soma += i`) em vez do elemento (`soma += numeros[i]`).",
-      };
-
-    case 27:
-      return {
-        conceptTitle: "Encontrando o Maior Valor em um Array",
-        howItWorks:
-          "Comece assumindo que o primeiro item é o maior (`maior = numeros[0]`). Depois percorra o array: sempre que achar `n > maior`, atualize `maior = n`.",
-        syntaxExample: isJava
-          ? `int[] nums = {4, 19, 7};\nint maior = nums[0];\nfor (int n : nums) {\n    if (n > maior) maior = n;\n}\nSystem.out.println(maior);`
-          : `const nums = [4, 19, 7];\nlet maior = nums[0];\nfor (const n of nums) {\n  if (n > maior) maior = n;\n}\nconsole.log(maior);`,
-        hints: [
-          "Inicialize `maior` com `numeros[0]` (melhor do que `0`, pois funciona até com números negativos!).",
-          "Percorra todos os itens comparando `if (item > maior)`.",
-          "Quando encontrar um maior, faça `maior = item` e imprima no final.",
-        ],
-        commonMistake: "Inicializar `maior = 0` quando o array pode conter números negativos (o resultado seria `0`, que nem está no array!).",
-      };
-
-    case 28:
-      return {
-        conceptTitle: isJava ? "Lista Dinâmica com ArrayList" : "Adicionando Itens com push() e length",
-        howItWorks: isJava
-          ? "`ArrayList<String>` permite adicionar itens dinamicamente com `.add(...)` e consultar o tamanho com `.size()` (lembre de importar `java.util.ArrayList`)."
-          : "Comece com um array vazio `const nomes = [];`, adicione itens ao final com `nomes.push(\"Ana\")` e consulte a quantidade com `nomes.length`.",
-        syntaxExample: isJava
-          ? `import java.util.ArrayList;\nvar frutas = new ArrayList<String>();\nfrutas.add("Maçã");\nSystem.out.println("Total: " + frutas.size());`
-          : `const frutas = [];\nfrutas.push("Maçã", "Banana");\nconsole.log("Total:", frutas.length);\nfor (const f of frutas) console.log(f);`,
-        hints: [
-          isJava
-            ? "Crie `ArrayList<String> nomes = new ArrayList<>();` e use `.add(...)` para inserir os 3 nomes."
-            : "Crie `const nomes = [];` e adicione os nomes usando `nomes.push(...)`.",
-          isJava
-            ? "Imprima `\"Total: \" + nomes.size()` antes de listar os nomes."
-            : "Imprima `\"Total: \" + nomes.length` antes de listar os nomes.",
-          "Percorra a lista com um `for` imprimindo um nome por linha.",
-        ],
-        commonMistake: isJava
-          ? "Esquecer o `import java.util.ArrayList;` no topo do arquivo ou usar `.length` em vez de `.size()`."
-          : "Imprimir o array direto (`console.log(nomes)`) quando a saída esperada pede um nome por linha.",
-      };
-
-    case 29:
-      return {
-        conceptTitle: "Buscando um Item na Lista",
-        howItWorks: isJava
-          ? "Você pode verificar se um item existe usando `lista.contains(alvo)` ou percorrendo com `for` e comparando strings com `.equals(alvo)` (nunca `==`!)."
-          : "Use `lista.includes(alvo)` para saber se existe (true/false) ou `lista.indexOf(alvo)` para obter a posição (`-1` se não encontrar).",
-        syntaxExample: isJava
-          ? `if (nomes.contains("Bruno")) {\n    System.out.println("Encontrado!");\n}`
-          : `if (nomes.includes("Bruno")) {\n  console.log("Encontrado!");\n}`,
-        hints: [
-          "Crie a lista de nomes e a variável com o nome procurado.",
-          isJava
-            ? "Use `nomes.contains(procurado)` ou um `for` com `nome.equalsIgnoreCase(procurado)`."
-            : "Use `nomes.includes(procurado)` dentro de um `if / else`.",
-          "Exiba a mensagem de encontrado ou não encontrado conforme o resultado.",
-        ],
-        commonMistake: isJava
-          ? "Comparar `String` com `==` no Java — sempre use `.equals()` ou `.equalsIgnoreCase()`!"
-          : "Esquecer que a busca diferencia maiúsculas de minúsculas (`\"ana\" !== \"Ana\"`).",
-      };
-
-    case 30:
-      return {
-        conceptTitle: isJava ? "Removendo Itens de uma Lista" : "Removendo Itens de um Array",
-        howItWorks: isJava
-          ? "Em um `ArrayList`, `lista.remove(\"Item\")` remove pelo valor e `lista.remove(0)` remove pelo índice."
-          : "No JavaScript, `splice(indice, 1)` remove no lugar (mutando o array), ou `filter(item => item !== alvo)` cria um novo array sem o item.",
-        syntaxExample: isJava
-          ? `nomes.remove("Bruno");\nSystem.out.println(nomes);`
-          : `const filtrados = nomes.filter((n) => n !== "Bruno");\nconsole.log(filtrados);`,
-        hints: [
-          "Crie a lista inicial com os itens pedidos.",
-          isJava
-            ? "Chame `lista.remove(...)` passando o item ou índice a remover."
-            : "Use `const idx = lista.indexOf(alvo); if (idx !== -1) lista.splice(idx, 1);` ou `.filter(...)`.",
-          "Imprima a lista atualizada após a remoção.",
-        ],
-        commonMistake: isJava
-          ? "Tentar remover um item enquanto percorre a lista com `for (String s : lista)` causa `ConcurrentModificationException`."
-          : "Passar o texto direto para `splice(\"Bruno\")` em vez do índice numérico.",
-      };
-
-    case 31:
-      return {
-        conceptTitle: isJava ? "Criando seu Primeiro Método (void)" : "Criando sua Primeira Função",
-        howItWorks: isJava
-          ? "Um método que apenas executa uma ação sem devolver valor usa `void`. Para chamá-lo de dentro do `main`, declare como `static void nomeDoMetodo()`."
-          : "Declare uma função com `function saudar() { ... }` e depois **chame-a** usando parênteses: `saudar();`. Declarar sem chamar não executa nada!",
-        syntaxExample: isJava
-          ? `static void mostrarBoasVindas() {\n    System.out.println("Bem-vindo!");\n}\n// no main:\nmostrarBoasVindas();`
-          : `function mostrarBoasVindas() {\n  console.log("Bem-vindo!");\n}\nmostrarBoasVindas();`,
-        hints: [
-          isJava
-            ? "Crie o método `static void ...()` fora do `main`, mas dentro da classe."
-            : "Escreva `function ...() { ... }` com o `console.log` dentro.",
-          "Chame o método/função pelo nome seguido de `()`.",
-          "Verifique se o texto impresso corresponde ao esperado.",
-        ],
-        commonMistake: "Declarar a função/método mas esquecer de chamá-la (o console fica vazio!).",
-      };
-
-    case 32:
-      return {
-        conceptTitle: isJava ? "Método com Parâmetros" : "Função com Parâmetros",
-        howItWorks: isJava
-          ? "Parâmetros são variáveis de entrada declaradas nos parênteses do método: `static void saudar(String nome)`. Ao chamar, você passa o valor: `saudar(\"Ana\")`."
-          : "Parâmetros funcionam como entradas da função: `function saudar(nome) { ... }`. Cada chamada pode passar um valor diferente.",
-        syntaxExample: isJava
-          ? `static void cumprimentar(String nome) {\n    System.out.println("Olá, " + nome + "!");\n}`
-          : `function cumprimentar(nome) {\n  console.log(\`Olá, \${nome}!\`);\n}\ncumprimentar("Ana");`,
-        hints: [
-          "Defina o(s) parâmetro(s) dentro dos parênteses da declaração.",
-          "Use o nome do parâmetro dentro do corpo para montar a saída.",
-          "Faça a chamada passando o(s) argumento(s) pedido(s) no enunciado.",
-        ],
-        commonMistake: "Fixar um valor fixo (hardcoded) dentro da função ignorando o parâmetro recebido.",
-      };
-
-    case 33:
-      return {
-        conceptTitle: isJava ? "Método com Retorno (return)" : "Função com Retorno (return)",
-        howItWorks: isJava
-          ? "Troque `void` pelo tipo do resultado (ex: `int`, `double`) e devolva o valor com `return`. Quem chama guarda o resultado ou imprime diretamente."
-          : "Use `return valor;` para devolver o resultado para quem chamou a função. Sem `return`, a função devolve `undefined`.",
-        syntaxExample: isJava
-          ? `static int somar(int a, int b) {\n    return a + b;\n}\n// no main:\nSystem.out.println(somar(4, 6));`
-          : `function somar(a, b) {\n  return a + b;\n}\nconsole.log(somar(4, 6));`,
-        hints: [
-          isJava
-            ? "Defina o tipo de retorno (ex: `static int ...`) em vez de `void`."
-            : "Crie a função recebendo os parâmetros e finalize com `return ...;`.",
-          "No código principal, chame a função e guarde o retorno em uma variável (ou passe direto para impressão).",
-          `Imprima o valor retornado usando \`${print}\`.`,
-        ],
-        commonMistake: "Dar `console.log`/`println` dentro da função em vez de `return`, ou colocar código depois do `return` (ele nunca roda).",
-      };
-
-    case 34:
-      return {
-        conceptTitle: "Função Predicado (Retorno Booleano)",
-        howItWorks:
-          "Uma função que responde 'sim ou não' devolve diretamente a expressão lógica: `return numero % 2 == 0;` (no JS, `=== 0`).",
-        syntaxExample: isJava
-          ? `static boolean ehPositivo(int n) {\n    return n > 0;\n}`
-          : `function ehPositivo(n) {\n  return n > 0;\n}`,
-        hints: [
-          isJava
-            ? "Declare `static boolean ehPar(int numero)`."
-            : "Declare `function ehPar(numero)`.",
-          isJava ? "Retorne `numero % 2 == 0;`." : "Retorne `numero % 2 === 0;`.",
-          "Teste chamando `ehPar(...)` com números pares e ímpares e imprimindo o resultado.",
-        ],
-        commonMistake: "Retornar o texto `\"true\"` em vez do booleano `true`.",
-      };
-
-    case 35:
-      return {
-        conceptTitle: "Função de Cálculo com Múltiplos Parâmetros",
-        howItWorks:
-          "Receba base e altura como parâmetros (separados por vírgula), calcule a área (`base * altura`) e devolva o resultado com `return`.",
-        syntaxExample: isJava
-          ? `static double calcularArea(double base, double altura) {\n    return base * altura;\n}`
-          : `function calcularArea(base, altura) {\n  return base * altura;\n}`,
-        hints: [
-          "Declare a função recebendo dois parâmetros: `base` e `altura`.",
-          "Retorne `base * altura` (ou a fórmula exata pedida no enunciado).",
-          "Chame a função com os valores de teste e imprima o resultado.",
-        ],
-        commonMistake: "Inverter a ordem dos parâmetros ou esquecer de declarar o tipo do segundo parâmetro no Java (`double a, double b`, não `double a, b`).",
-      };
-
-    case 36:
-      return {
-        conceptTitle: "Função de Decisão (Maior de Três)",
-        howItWorks:
-          "Receba `a`, `b` e `c`. Uma forma bem limpa é assumir `maior = a`, depois testar `if (b > maior) maior = b;` e `if (c > maior) maior = c;`, e retornar `maior`.",
-        syntaxExample: isJava
-          ? `static int maiorDeTres(int a, int b, int c) {\n    int maior = a;\n    if (b > maior) maior = b;\n    if (c > maior) maior = c;\n    return maior;\n}`
-          : `function maiorDeTres(a, b, c) {\n  let maior = a;\n  if (b > maior) maior = b;\n  if (c > maior) maior = c;\n  return maior;\n}`,
-        hints: [
-          "Declare a função com 3 parâmetros (`a`, `b`, `c`).",
-          "Compare sequencialmente atualizando `maior` (ou use `Math.max`).",
-          "Retorne `maior` e imprima o resultado da chamada.",
-        ],
-        commonMistake: "Esquecer de cobrir empates quando se escreve condições longas com `a > b && a > c` (use `>=` ou o padrão `maior = a`).",
-      };
-
-    case 37:
-      return {
-        conceptTitle: isJava ? "Alterando Atributos / Setters de Objetos" : "Atualizando Propriedades de Objetos",
-        howItWorks: isJava
-          ? "Depois de criar um objeto `Pessoa`, você pode atualizar seus dados chamando setters (`p.setIdade(26)`) ou métodos específicos da classe."
-          : "Mesmo declarado com `const`, você pode alterar as propriedades internas de um objeto: `pessoa.idade = 26;`.",
-        syntaxExample: isJava
-          ? `p.setIdade(26);\nSystem.out.println(p.getNome() + " - " + p.getIdade());`
-          : `pessoa.idade = 26;\nconsole.log(pessoa.nome, pessoa.idade);`,
-        hints: [
-          "Crie o objeto `pessoa` com os dados iniciais.",
-          "Atualize o(s) atributo(s) solicitado(s) (ex: idade ou nome).",
-          "Imprima os dados antes e/ou depois da alteração conforme pedido.",
-        ],
-        commonMistake: "Achar que `const` no JS impede mudar `pessoa.idade` — `const` só impede reatribuir `pessoa = outroObjeto`.",
-      };
-
-    case 38:
-      return {
-        conceptTitle: "Coleção (Lista) de Objetos",
-        howItWorks: isJava
-          ? "Use `List<Pessoa> pessoas = new ArrayList<>();`, adicione instâncias com `.add(new Pessoa(...))` e percorra com `for (Pessoa p : pessoas)`."
-          : "Crie um array contendo objetos: `const pessoas = [{ nome: \"Ana\", idade: 20 }, ...];` e percorra com `for (const p of pessoas)`.",
-        syntaxExample: isJava
-          ? `var pessoas = new ArrayList<Pessoa>();\npessoas.add(new Pessoa("Ana", 20));\nfor (Pessoa p : pessoas) System.out.println(p.getNome());`
-          : `const pessoas = [{ nome: "Ana", idade: 20 }];\nfor (const p of pessoas) console.log(p.nome, p.idade);`,
-        hints: [
-          "Crie a lista/array e adicione os objetos `Pessoa` pedidos no enunciado.",
-          "Percorra a coleção com um `for` acessando o objeto atual.",
-          "Imprima os atributos de cada pessoa no formato esperado.",
-        ],
-        commonMistake: "Tentar acessar `pessoas.nome` na lista inteira em vez de `p.nome` dentro do laço.",
-      };
-
-    case 39:
-      return {
-        conceptTitle: "Filtrando Lista de Objetos",
-        howItWorks:
-          "Percorra a lista de pessoas e aplique `if (p.idade >= 18)` (no Java `p.getIdade() >= 18`) — ou use `.filter(...)` / `.stream().filter(...)`.",
-        syntaxExample: isJava
-          ? `for (Pessoa p : pessoas) {\n    if (p.getIdade() >= 18) System.out.println(p.getNome());\n}`
-          : `const maiores = pessoas.filter((p) => p.idade >= 18);\nmaiores.forEach((p) => console.log(p.nome));`,
-        hints: [
-          "Monte a lista com pessoas maiores e menores de idade.",
-          "Verifique `idade >= 18` para cada pessoa.",
-          "Imprima apenas os nomes/dados de quem passou no filtro.",
-        ],
-        commonMistake: "Usar `>` em vez de `>= 18` e deixar de fora quem tem exatamente 18 anos.",
-      };
-
-    case 40:
-      return {
-        conceptTitle: "Gerenciando Estado Interno de um Objeto",
-        howItWorks:
-          "Um objeto pode guardar seu estado atual (ex: `ligado = false`) e métodos/ações que mudam esse estado (`ligar()`, `desligar()`).",
-        syntaxExample: isJava
-          ? `carro.ligar();\nSystem.out.println("Ligado? " + carro.isLigado());`
-          : `carro.ligado = true;\nconsole.log("Ligado?", carro.ligado);`,
-        hints: [
-          "Instancie/crie o objeto `carro` inicialmente desligado.",
-          "Chame o método ou altere a propriedade para ligar/desligar conforme a sequência pedida.",
-          "Imprima o estado após cada transição para confirmar.",
-        ],
-        commonMistake: "Esquecer de atualizar o estado booleano ao chamar a ação de ligar/desligar.",
-      };
-
-    case 41:
-      return {
-        conceptTitle: "Validação de Regras de Negócio em Objetos",
-        howItWorks:
-          "Antes de alterar um atributo (como `velocidade`), valide com `if`: por exemplo, só acelerar se o carro estiver ligado e não permitir velocidade negativa ou acima do limite.",
-        syntaxExample: isJava
-          ? `if (novaVelocidade < 0) {\n    System.out.println("Velocidade inválida");\n}`
-          : `if (novaVelocidade < 0 || !carro.ligado) {\n  console.log("Ação não permitida");\n}`,
-        hints: [
-          "Identifique quais regras impedem a mudança de velocidade (ex: desligado, valor negativo ou limite máximo).",
-          "Coloque a checagem `if` **antes** de alterar a velocidade.",
-          "Teste tanto um caso válido quanto um inválido para ver a proteção funcionando.",
-        ],
-        commonMistake: "Alterar o valor primeiro e só depois validar — a validação sempre precisa vir antes!",
-      };
-
-    case 42:
-      return {
-        conceptTitle: "Comparando Dois Objetos pelos Atributos",
-        howItWorks:
-          "Crie dois objetos (`carro1` e `carro2`) e compare o atributo desejado (ex: ano ou velocidade) usando `if / else if / else`.",
-        syntaxExample: isJava
-          ? `if (c1.getVelocidade() > c2.getVelocidade()) {\n    System.out.println(c1.getModelo() + " é mais rápido");\n}`
-          : `if (c1.velocidade > c2.velocidade) {\n  console.log(\`\${c1.modelo} é mais rápido\`);\n}`,
-        hints: [
-          "Crie dois carros com atributos diferentes.",
-          "Compare o atributo numérico pedido (`>` / `<` / igualdade).",
-          "Exiba qual carro venceu a comparação (ou se empataram).",
-        ],
-        commonMistake: "Comparar os objetos diretamente (`carro1 > carro2`) em vez de comparar seus atributos (`carro1.velocidade > carro2.velocidade`).",
-      };
-
-    case 43:
-      return {
-        conceptTitle: "Composição de Objetos (Objeto dentro de Objeto)",
-        howItWorks:
-          "Um objeto pode ter outro objeto como atributo/propriedade — por exemplo, `pessoa.carro`. Para acessar o modelo do carro da pessoa, encadeie pontos: `pessoa.carro.modelo`.",
-        syntaxExample: isJava
-          ? `pessoa.setCarro(carro);\nSystem.out.println(pessoa.getNome() + " dirige " + pessoa.getCarro().getModelo());`
-          : `const pessoa = { nome: "Ana", carro: { modelo: "Civic" } };\nconsole.log(\`\${pessoa.nome} dirige \${pessoa.carro.modelo}\`);`,
-        hints: [
-          "Crie o objeto `carro` e o objeto `pessoa`.",
-          "Associe o carro à pessoa (propriedade `carro` ou método `setCarro`).",
-          "Imprima os dados combinados da pessoa e do carro dela.",
-        ],
-        commonMistake: "Tentar acessar `pessoa.carro.modelo` quando `pessoa.carro` ainda é `null`/`undefined`.",
-      };
-
-    case 44:
-      return {
-        conceptTitle: "Contagem Condicional em Lista de Objetos",
-        howItWorks:
-          "Crie um contador `ligados = 0` fora do laço. Percorra a lista de carros e, sempre que o carro estiver ligado, faça `ligados++`.",
-        syntaxExample: isJava
-          ? `int ligados = 0;\nfor (Carro c : carros) {\n    if (c.isLigado()) ligados++;\n}\nSystem.out.println("Ligados: " + ligados);`
-          : `const ligados = carros.filter((c) => c.ligado).length;\nconsole.log("Ligados:", ligados);`,
-        hints: [
-          "Crie a lista de carros e ligue apenas alguns deles.",
-          "Percorra a lista somando `1` no contador para cada carro ligado.",
-          "Imprima o total de carros ligados ao final.",
-        ],
-        commonMistake: "Imprimir o contador dentro do laço em vez de imprimir apenas o total final.",
-      };
-
-    case 45:
-    case 46:
-    case 47:
-    case 48:
-    case 49:
-    case 50: {
-      const challengeGuides: Record<number, ExerciseGuide> = {
-        45: {
-          conceptTitle: "Desafio: Consolidação e Média da Turma",
-          howItWorks:
-            "Combine lista + acumulador + divisão pelo tamanho da lista (`soma / total`). Se precisar mostrar quem ficou acima da média, faça um segundo laço comparando cada nota com a `media`.",
-          syntaxExample: isJava
-            ? `double soma = 0;\nfor (double n : notas) soma += n;\ndouble media = soma / notas.size();`
-            : `const media = notas.reduce((acc, n) => acc + n, 0) / notas.length;\nconsole.log("Média:", media.toFixed(2));`,
-          hints: [
-            "Guarde os alunos/notas em uma lista e calcule primeiro a soma total.",
-            "Divida a soma pela quantidade de itens para obter a média da turma.",
-            "Se o enunciado pedir, percorra novamente para listar quem ficou acima ou abaixo da média.",
-          ],
-          commonMistake: "Dividir por um número fixo (ex: `3`) em vez de usar o tamanho real da lista (`.size()` / `.length`).",
-        },
-        46: {
-          conceptTitle: "Desafio: Busca de Entidade por Nome",
-          howItWorks:
-            "Crie uma função/método que recebe a lista e o nome procurado, percorre os objetos comparando o nome e retorna a pessoa encontrada (ou `null` se não achar).",
-          syntaxExample: isJava
-            ? `Pessoa encontrada = null;\nfor (Pessoa p : pessoas) {\n    if (p.getNome().equalsIgnoreCase(busca)) encontrada = p;\n}`
-            : `const encontrada = pessoas.find((p) => p.nome.toLowerCase() === busca.toLowerCase());`,
-          hints: [
-            "Prepare uma variável `encontrada = null` (ou use `.find()` no JS).",
-            "Compare os nomes ignorando maiúsculas/minúsculas.",
-            "Trate os dois casos na saída: quando encontrou (mostra dados) e quando é `null`/`undefined` (mostra 'não encontrada').",
-          ],
-          commonMistake: "Esquecer de tratar o caso 'não encontrado', causando erro ao tentar ler propriedades de `null`/`undefined`.",
-        },
-        47: {
-          conceptTitle: "Desafio: Filtro de Múltiplos Resultados",
-          howItWorks:
-            "Diferente da busca por 1 item, aqui vários carros podem ter a mesma cor. Percorra todos e adicione cada carro correspondente em uma lista de resultados (ou imprima todos).",
-          syntaxExample: isJava
-            ? `var filtrados = new ArrayList<Carro>();\nfor (Carro c : carros) {\n    if (c.getCor().equalsIgnoreCase(cor)) filtrados.add(c);\n}`
-            : `const filtrados = carros.filter((c) => c.cor.toLowerCase() === cor.toLowerCase());`,
-          hints: [
-            "Crie a lista com carros de várias cores (incluindo cores repetidas).",
-            "Filtre todos os carros cuja cor corresponda à cor buscada.",
-            "Imprima os carros encontrados (e uma mensagem caso a lista fique vazia).",
-          ],
-          commonMistake: "Colocar `break` ou `return` no primeiro carro encontrado — isso ignora os outros carros da mesma cor!",
-        },
-        48: {
-          conceptTitle: "Desafio: Validação de String (CPF Simples)",
-          howItWorks:
-            "Primeiro limpe caracteres como `.` e `-` usando `.replace(...)` / `.replaceAll(...)`, depois verifique se sobraram exatamente **11 dígitos numéricos** (e se não são todos repetidos).",
-          syntaxExample: isJava
-            ? `String limpo = cpf.replaceAll("\\\\D", "");\nboolean valido = limpo.length() == 11;`
-            : `const limpo = cpf.replace(/\\D/g, "");\nconst valido = limpo.length === 11;`,
-          hints: [
-            "Remova pontos e traços da string do CPF para ficar só com os dígitos.",
-            "Verifique se o tamanho final é exatamente `11` e se todos os caracteres são números.",
-            "Retorne ou imprima se o CPF é válido ou inválido.",
-          ],
-          commonMistake: "Contar o tamanho com pontos e traços (`14` caracteres) sem limpar a máscara primeiro.",
-        },
-        49: {
-          conceptTitle: "Desafio: Simulação em Rodadas",
-          howItWorks:
-            "Use um laço `for` representando as voltas/rodadas da corrida. Em cada rodada, acelere os carros e ao final compare quem atingiu maior velocidade ou distância.",
-          syntaxExample: isJava
-            ? `for (int volta = 1; volta <= 3; volta++) {\n    c1.acelerar(20);\n    c2.acelerar(25);\n}`
-            : `for (let volta = 1; volta <= 3; volta++) {\n  c1.velocidade += 20;\n  c2.velocidade += 25;\n}`,
-          hints: [
-            "Crie dois carros e garanta que ambos estejam ligados antes da corrida.",
-            "Faça um laço para simular as rodadas, atualizando a velocidade/posição de cada carro.",
-            "Depois do laço, compare os dois carros e anuncie o vencedor (ou empate).",
-          ],
-          commonMistake: "Tentar acelerar os carros ainda desligados (caso a classe tenha validação de estado).",
-        },
-        50: {
-          conceptTitle: "Desafio Final: Mini Cadastro Completo",
-          howItWorks:
-            "Estruture seu programa em etapas claras: 1) criar a lista de cadastros, 2) cadastrar registros, 3) listar todos, 4) buscar ou filtrar, e 5) exibir um resumo final.",
-          syntaxExample: isJava
-            ? `var cadastro = new ArrayList<Pessoa>();\ncadastro.add(new Pessoa("Ana", 24));\nSystem.out.println("Total cadastrados: " + cadastro.size());`
-            : `const cadastro = [];\ncadastro.push({ nome: "Ana", idade: 24 });\nconsole.log("Total cadastrados:", cadastro.length);`,
-          hints: [
-            "Comece criando a lista vazia que vai armazenar os registros.",
-            "Adicione os itens pedidos e crie funções/métodos pequenos para listar e buscar.",
-            "Teste cada operação em sequência e imprima um resumo claro no console.",
-          ],
-          commonMistake: "Tentar escrever tudo de uma vez sem testar — faça primeiro o cadastro e a listagem, rode, e só depois adicione busca/filtro!",
-        },
-      };
-      return challengeGuides[num] ?? null;
-    }
-
-    default:
-      return null;
+        commonMistake: "Usar `new BigDecimal(0.1)` sem aspas — isso carrega toda a imprecisão binária do `double` para dentro do `BigDecimal`!",
+      },
+    };
+    if (specific[num]) return specific[num]!;
+    return {
+      conceptTitle: "Os 8 Tipos Primitivos, Literais, Casting e Strings",
+      howItWorks:
+        "Domine cada tipo primitivo (`byte`, `short`, `int`, `long` com `L`, `float` com `f`, `double`, `char` com `'A'` e `boolean`), conversões explícitas com `(tipo)` e métodos imutáveis de `String`.",
+      syntaxExample: `long protocolo = 9_000_000_001L;\nfloat peso = 2.5f;\nchar nivel = 'S';\nint parteInteira = (int) 19.99; // 19`,
+      hints: [
+        "Verifique o tipo exato pedido em cada passo do enunciado (atenção para `L` em `long`, `f` em `float` e aspas simples em `char`).",
+        "Lembre-se que métodos de `String` (`.trim()`, `.toUpperCase()`) retornam uma nova `String`.",
+        "Confira o formato exato da saída esperada.",
+      ],
+      commonMistake: "Confundir `'A'` (`char`, aspas simples) com `\"A\"` (`String`, aspas duplas) ou esquecer o sufixo `L` em literais `long` grandes.",
+    };
   }
+
+  if (num >= 15 && num <= 24) {
+    const specific: Partial<Record<number, ExerciseGuide>> = {
+      18: {
+        conceptTitle: "Pegadinha: Unboxing de `null` e `NullPointerException`",
+        howItWorks:
+          "Enquanto `int` vale `0` por padrão e jamais é `null`, um Wrapper `Integer` pode ser `null`. Ao fazer `int total = 100 - desconto;` com `desconto == null`, o compilador chama `desconto.intValue()` invisivelmente e quebra!",
+        syntaxExample: `Integer desconto = null;\nint seguro = (desconto != null) ? desconto : 0;\nint total = 100 - seguro;`,
+        hints: [
+          "Verifique `variavelWrapper != null` (ou `Objects.requireNonNullElse(v, 0)`) antes de converter para primitivo.",
+          "Nunca faça aritmética direta em um Wrapper que veio de fonte externa sem tratar ausência.",
+          "Imprima o resultado seguro no formato esperado.",
+        ],
+        commonMistake: "Achar que um `Integer` nulo vira `0` sozinho no unboxing — ele sempre lança `NullPointerException`!",
+      },
+      20: {
+        conceptTitle: "Pegadinha Clássica: *Integer Cache* (`-128` a `127`) com `==` vs `.equals()`",
+        howItWorks:
+          "No autoboxing `Integer x = valor;`, a JVM reutiliza objetos cacheados entre `-128` e `127` (`100 == 100` dá `true`), mas cria novos objetos na Heap fora dessa faixa (`128 == 128` dá `false`!).",
+        syntaxExample: `Integer n1 = 128;\nInteger n2 = 128;\nSystem.out.println(n1 == n2);      // false (endereços diferentes)\nSystem.out.println(n1.equals(n2)); // true  (mesmo valor)`,
+        hints: [
+          "Para objetos Wrapper (`Integer`, `Long`, `Double`), `==` compara referências de memória, não valor numérico.",
+          "Troque `==` por `.equals(...)` (ou `Objects.equals(a, b)` se puder haver `null`).",
+          "Confira ambas as linhas pedidas na saída esperada.",
+        ],
+        commonMistake: "Testar um sistema só com IDs pequenos (`1..50`), achar que `id1 == id2` funciona em `Integer` e quebrar em produção no ID `128`!",
+      },
+    };
+    if (specific[num]) return specific[num]!;
+    return {
+      conceptTitle: "Classes Wrapper, Stack vs Heap, Autoboxing e Comparação Segura",
+      howItWorks:
+        "Wrappers (`Integer`, `Long`, `Double`, `Boolean`, `Character`) encapsulam primitivos como objetos na Heap, oferecendo métodos utilitários (`parseInt`, `isDigit`, `compare`), mas exigem `.equals()` (ou `.compareTo() == 0` no `BigDecimal`) e cuidado com `null`.",
+      syntaxExample: `Integer a = Integer.valueOf(250);\nInteger b = Integer.valueOf(250);\nboolean iguais = a.equals(b); // true`,
+      hints: [
+        "Use `.equals()` para comparar conteúdo de `String` e Wrappers (em `BigDecimal`, prefira `a.compareTo(b) == 0` para ignorar escala `10.0` vs `10.00`).",
+        "Em loops intensivos de soma, prefira primitivo (`long`) em vez de Wrapper (`Long`) para evitar milhares de alocações na Heap.",
+        "Valide todos os casos listados no enunciado.",
+      ],
+      commonMistake: "Usar `.equals()` em `BigDecimal` esperando que `new BigDecimal(\"10.0\").equals(new BigDecimal(\"10.00\"))` seja `true` (dá `false` por causa da escala; use `compareTo`!).",
+    };
+  }
+
+  if (num >= 25 && num <= 34) {
+    return {
+      conceptTitle: "Condicionais, Curto-Circuito (`&&`) e Switch Moderno (`->`)",
+      howItWorks:
+        "Ordene cadeias `if / else if / else` do caso mais restritivo ao mais geral, coloque checagens de `!= null` à esquerda do `&&` (curto-circuito) e prefira `switch` com seta (`case X -> ...`) para evitar vazamento (*fall-through*).",
+      syntaxExample: `if (cupom != null && !cupom.isBlank()) {\n    // seguro contra NPE\n}\nString nivel = switch (codigo) {\n    case 1 -> "BRONZE";\n    case 2 -> "PRATA";\n    default -> "PADRAO";\n};`,
+      hints: [
+        "Preste atenção aos limites inclusivos (`>=` vs `>`).",
+        "No `&&`, se a primeira parte for `false`, a segunda nem roda — aproveite isso para proteger chamadas em variáveis que podem ser `null`.",
+        "No `switch` moderno retornando valor, finalize a instrução `String x = switch (...) { ... };` com ponto e vírgula.",
+      ],
+      commonMistake: "Esquecer o `break` em um `switch` tradicional com `:` fazendo os `case` seguintes executarem em cascata.",
+    };
+  }
+
+  if (num >= 35 && num <= 50) {
+    return {
+      conceptTitle: "Métodos, Classes do Zero & Os 4 Pilares de POO",
+      howItWorks:
+        "Modele classes coesas (Abstração), proteja atributos com `private` e validações de invariantes (Encapsulamento), reutilize hierarquias legítimas com `extends`/`super` (Herança) e programe para contratos `interface`/`@Override` (Polimorfismo).",
+      syntaxExample: `interface Pagamento { String processar(double valor); }\nclass Pix implements Pagamento {\n    @Override public String processar(double v) { return "PIX: " + v; }\n}`,
+      hints: [
+        "Ao declarar classes auxiliares no mesmo arquivo `ExercicioXX.java`, escreva `class Produto { ... }` (sem `public`, pois só `ExercicioXX` é `public` no arquivo).",
+        "Use `this.campo = campo;` no construtor e valide argumentos inválidos antes de atribuir.",
+        "Em polimorfismo, referencie pelo tipo da superclasse ou `interface` para chamar o método sobrescrito.",
+      ],
+      commonMistake: "Declarar duas classes `public` no mesmo arquivo `.java` (o compilador exige apenas uma `public class` com o nome do arquivo).",
+    };
+  }
+
+  if (num >= 51 && num <= 60) {
+    return {
+      conceptTitle: "Laços de Repetição (`for`, `while`, `break/continue` e `StringBuilder`)",
+      howItWorks:
+        "Controle início, condição de parada e passo com precisão (cuidado com *off-by-one* `<` vs `<=`). Inicialize acumuladores fora do laço e use `StringBuilder` quando concatenar textos em muitas iterações.",
+      syntaxExample: `int soma = 0;\nfor (int i = 1; i <= 10; i++) {\n    if (i % 2 != 0) continue;\n    soma += i;\n}`,
+      hints: [
+        "Declare contadores e acumuladores antes de abrir o laço.",
+        "Em laços `while`, garanta que a variável da condição seja atualizada em todos os caminhos para não travar em loop infinito.",
+        "Ao simular objetos em rodadas, chame os métodos do objeto dentro do laço e imprima o resumo ao final.",
+      ],
+      commonMistake: "Zerar a variável acumuladora dentro do laço em vez de antes dele.",
+    };
+  }
+
+  if (num >= 61 && num <= 74) {
+    return {
+      conceptTitle: "Estruturas de Dados (`Array`, `ArrayList`, `Set`, `Map` e `Deque`)",
+      howItWorks:
+        "Use `T[]` para tamanho fixo, `ArrayList<T>` para listas dinâmicas (sempre com Wrappers em primitivos: `List<Integer>`), `HashSet<T>` para itens únicos, `HashMap<K, V>` para busca rápida por chave e `ArrayDeque<T>` para filas/pilhas.",
+      syntaxExample: `Map<String, Integer> estoque = new HashMap<>();\nestoque.put("Teclado", estoque.getOrDefault("Teclado", 0) + 1);`,
+      hints: [
+        "Lembre-se: `List.of(...)` cria lista imutável (`.add` lança `UnsupportedOperationException`); envolva em `new ArrayList<>(List.of(...))` se precisar alterar.",
+        "Para remover itens filtrados de uma lista sem `ConcurrentModificationException`, prefira `lista.removeIf(item -> ...)`.",
+        "Em `Set` e chaves de `Map` com classes próprias, sobrescreva `equals` e `hashCode`.",
+      ],
+      commonMistake: "Tentar remover elementos com `lista.remove(...)` dentro de um `for (var item : lista)` tradicional.",
+    };
+  }
+
+  if (num >= 75 && num <= 80) {
+    return {
+      conceptTitle: "Exceções de Domínio, Enums Ricos e API `java.time`",
+      howItWorks:
+        "Capture falhas recuperáveis com `try / catch / finally`, crie exceções expressivas (`extends RuntimeException`), adicione campos/métodos aos seus `enum` e manipule datas de forma imutável com `LocalDate`, `Period` e `DateTimeFormatter`.",
+      syntaxExample: `LocalDate vencimento = LocalDate.of(2026, 5, 10);\nLocalDate pagoEm = vencimento.plusDays(3);`,
+      hints: [
+        "Objetos `LocalDate` são imutáveis: guarde o retorno de `.plusDays(...)` em uma variável.",
+        "Capture exceções mais específicas antes das mais genéricas.",
+        "Em `enum`, o construtor é sempre implícita ou explicitamente privado.",
+      ],
+      commonMistake: "Chamar `data.plusDays(5);` sem reatribuir `data = data.plusDays(5);`.",
+    };
+  }
+
+  return {
+    conceptTitle: "Java 25 Moderno: Records, Lambdas, Streams, Optional & Pattern Matching",
+    howItWorks:
+      "Modele dados imutáveis com `record`, encadeie transformações declarativas com `.stream().filter(...).map(...).toList()`, expresse retornos ausentes com `Optional<T>` e combine `sealed interface` com `switch` exaustivo.",
+    syntaxExample: `record Item(String nome, BigDecimal preco) {}\nvar caros = itens.stream().filter(i -> i.preco().compareTo(limite) >= 0).toList();`,
+    hints: [
+      "Em um `record`, os métodos de acesso têm o nome exato do campo (`item.nome()`, sem prefixo `get`).",
+      "Use `Collectors.groupingBy(...)` para agrupar coleções em um `Map` em uma única passada.",
+      "Prefira `optional.orElse(...)` ou `optional.orElseThrow(...)` em vez de chamar `.get()` às cegas.",
+    ],
+    commonMistake: "Chamar `optional.get()` sem checar presença — isso troca `NullPointerException` por `NoSuchElementException`!",
+  };
+}
+
+function buildJsGuide(num: number): ExerciseGuide | null {
+  if (num >= 1 && num <= 12) {
+    return {
+      conceptTitle: "Fundamentos & Os 7 Tipos Primitivos do JavaScript",
+      howItWorks:
+        "Use `const` por padrão e `let` quando precisar reatribuir. Domine `number`, `bigint` (`10n`), `string` (com template literals `` `${}` ``), `boolean`, `undefined` vs `null`, `symbol` e conversões explícitas (`Number()`, `String()`).",
+      syntaxExample: `const produto = "Monitor";\nconst qtd = Number("2");\nconsole.log(\`\${produto}: \${qtd} un.\`);`,
+      hints: [
+        "Não misture `BigInt` (`10n`) diretamente com `number` (`5`) na mesma conta sem converter explícita e conscientemente.",
+        "Use crases (`` ` ``) quando quiser interpolar `${expressao}`.",
+        "No `parseInt(texto, 10)`, informe sempre a base `10`.",
+      ],
+      commonMistake: "Colocar números ou `true`/`false` entre aspas transformando-os acidentalmente em `string`.",
+    };
+  }
+
+  if (num >= 13 && num <= 22) {
+    return {
+      conceptTitle: "Coerção, Wrappers JS, `===`, Truthy/Falsy e `NaN`",
+      howItWorks:
+        "Evite coerção implícita surpresa (`\"10\" + 5 === \"105\"`, `typeof null === \"object\"`, `new Boolean(false)` sendo objeto *truthy*!). Prefira sempre `===`, `Boolean(x)` / `Number(x)` sem `new`, e `Number.isNaN(x)`.",
+      syntaxExample: `const soma = Number("10") + 5; // 15\nconst invalido = Number.isNaN(Number("abc")); // true`,
+      hints: [
+        "Lembre-se dos 8 valores *falsy*: `false`, `0`, `-0`, `0n`, `\"\"`, `null`, `undefined` e `NaN` (arrays `[]` e objetos `{}` vazios são *truthy*!).",
+        "Nunca compare `x === NaN` (sempre dá `false`); use `Number.isNaN(x)`.",
+        "Objetos e arrays são copiados por referência; primitivos são copiados por valor.",
+      ],
+      commonMistake: "Usar `isNaN(\"abc\")` global (que faz coerção) em vez de `Number.isNaN(valor)`.",
+    };
+  }
+
+  if (num >= 23 && num <= 32) {
+    return {
+      conceptTitle: "Condicionais, Curto-Circuito, `??` (Nullish) e `?.` (Optional Chaining)",
+      howItWorks:
+        "Enquanto `valor || padrao` substitui qualquer valor *falsy* (estragando `0` ou `\"\"` válidos!), o operador `valor ?? padrao` só aciona o fallback se `valor` for `null` ou `undefined`. Combine com `obj?.prop` para leitura segura.",
+      syntaxExample: `const desconto = pedido.desconto ?? 0; // preserva 0!\nconst cidade = cliente?.endereco?.cidade ?? "Sem cidade";`,
+      hints: [
+        "Troque `||` por `??` sempre que `0`, `false` ou `\"\"` forem valores legítimos de negócio.",
+        "Use `?.` antes de acessar propriedades de objetos opcionais.",
+        "No `switch`, não esqueça o `break` em cada `case`.",
+      ],
+      commonMistake: "Escrever `const frete = valorFrete || 15;` — quando a promoção dá frete grátis (`0`), o `||` cobra `15`!",
+    };
+  }
+
+  if (num >= 33 && num <= 48) {
+    return {
+      conceptTitle: "Funções, Closures, Classes Modernas & Os 4 Pilares de POO",
+      howItWorks:
+        "Domine funções, *Arrow Functions*, *Closures*, objetos e classes ES2022+ com `constructor`, campos privados reais `#saldo` (Encapsulamento), Abstração, `extends`/`super` (Herança) e sobrescrita polimórfica.",
+      syntaxExample: `class Conta {\n  #saldo = 0;\n  depositar(v) { if (v > 0) this.#saldo += v; }\n  get saldo() { return this.#saldo; }\n}`,
+      hints: [
+        "Em métodos de objeto literal que usam `this`, prefira sintaxe de método `falar() { ... }` em vez de arrow function (que não tem `this` próprio).",
+        "Campos iniciados com `#` são privados de verdade na engine JS — acesse-os apenas dentro da `class`.",
+        "Na subclasse com `extends`, chame `super(...)` antes de usar `this` no `constructor`.",
+      ],
+      commonMistake: "Esquecer o `return` em uma função ou arrow function com chaves `{ ... }`, retornando `undefined`.",
+    };
+  }
+
+  if (num >= 49 && num <= 58) {
+    return {
+      conceptTitle: "Laços de Repetição (`for`, `while`, `for...of` e `Object.entries`)",
+      howItWorks:
+        "Para percorrer valores de arrays use `for (const item of lista)`. Para objetos literais, use `Object.keys(obj)`, `Object.values(obj)` ou `Object.entries(obj)` (evite `for...in` em arrays!).",
+      syntaxExample: `for (const [chave, valor] of Object.entries(precos)) {\n  console.log(\`\${chave}: \${valor}\`);\n}`,
+      hints: [
+        "Use `let` para contadores e acumuladores que mudam a cada iteração.",
+        "`for...in` percorre chaves em texto (`\"0\"`, `\"1\"`) e propriedades herdadas — em arrays use sempre `for...of`.",
+        "Use `continue` para pular registros inválidos e `break` para encerrar assim que encontrar o que busca.",
+      ],
+      commonMistake: "Usar `const i = 0` no cabeçalho de um `for (const i = 0; i < n; i++)` (lança `TypeError` no incremento `i++`).",
+    };
+  }
+
+  if (num >= 59 && num <= 72) {
+    return {
+      conceptTitle: "Estruturas de Dados: Arrays Imutáveis, `Set` e `Map`",
+      howItWorks:
+        "Diferencie métodos mutáveis (`push`, `splice`, `sort`) de imutáveis (`slice`, `map`, `filter`, `reduce`, `toSorted`). Use `Set` para remover duplicatas em `O(1)` e `Map` para dicionários rápidos.",
+      syntaxExample: `const ordenados = [...numeros].sort((a, b) => a - b);\nconst unicos = [...new Set(tags)];`,
+      hints: [
+        "Em números, `.sort()` sem função comparadora ordena como texto (`10` vem antes de `2`!); passe sempre `(a, b) => a - b`.",
+        "No `.reduce((acc, item) => ..., valorInicial)`, passe sempre o `valorInicial` (ex.: `0` ou `{}`).",
+        "`slice(inicio, fim)` copia sem alterar o original; `splice(inicio, qtd)` altera o array original!",
+      ],
+      commonMistake: "Chamar `[10, 2, 30].sort()` sem comparador numérico.",
+    };
+  }
+
+  if (num >= 73 && num <= 77) {
+    return {
+      conceptTitle: "Tratamento de Erros, JSON Seguro, Imutabilidade & `Intl`",
+      howItWorks:
+        "Proteja `JSON.parse` com `try / catch`, crie erros expressivos (`extends Error`), congele configurações críticas com `Object.freeze` e formate moedas/datas com a API nativa `Intl`.",
+      syntaxExample: `try {\n  const dados = JSON.parse(entrada);\n} catch (err) {\n  console.log("JSON inválido:", err.message);\n}`,
+      hints: [
+        "O bloco `finally` roda tanto em caso de sucesso quanto de erro.",
+        "Ao estender `Error`, chame `super(mensagem)` e defina `this.name = this.constructor.name`.",
+        "Lembre-se que `Object.freeze` é raso (*shallow*): congele objetos internos se precisar de imutabilidade profunda.",
+      ],
+      commonMistake: "Chamar `JSON.parse` em string vinda do usuário sem `try/catch`, derrubando o processo Node.js.",
+    };
+  }
+
+  return {
+    conceptTitle: "Event Loop, Promises, `async/await` & Arquitetura Assíncrona",
+    howItWorks:
+      "Entenda a prioridade do Event Loop (código síncrono → microtasks `Promise` → timers `setTimeout`), use `async/await` com `try/catch` e dispare operações independentes em paralelo com `Promise.all`.",
+    syntaxExample: `const [perfil, pedidos] = await Promise.all([\n  buscarPerfil(id),\n  buscarPedidos(id),\n]);`,
+    hints: [
+      "Não faça dois `await` em série quando a segunda chamada não depende do resultado da primeira — use `Promise.all`!",
+      "Use `Promise.allSettled` quando quiser os resultados individuais mesmo se uma das promessas falhar.",
+      "No Cache LRU com `Map`, o `Map` do JS preserva ordem de inserção: deletar e reinserir move a chave para o topo mais recente!",
+    ],
+    commonMistake: "Esquecer o `await` antes de uma função `async`, recebendo `Promise { <pending> }` em vez do valor resolvido.",
+  };
+}
+
+function buildSpecializedGuide(trackSlug: TrackSlug, num: number): ExerciseGuide | null {
+  if (trackSlug === "spring-boot") {
+    return {
+      conceptTitle:
+        num <= 5
+          ? "Inversão de Controle (IoC), Interfaces e Beans Stateless"
+          : num <= 10
+            ? "Contratos REST, DTOs em Records, Validação e @ControllerAdvice"
+            : num <= 15
+              ? "Regras com BigDecimal, Transações (@Transactional) e Concorrência (@Version)"
+              : num <= 20
+                ? "Segurança RBAC/JWT, Prevenção de IDOR e Paginação"
+                : "Testes Unitários com Fake Repository, Idempotência e Observabilidade",
+      howItWorks:
+        "No ecossistema Spring Boot profissional, isolamos regras de negócio no `Service` injetando contratos (`interface`) via construtor, expomos apenas DTOs imutáveis (`record`), garantimos exatidão com `BigDecimal` e protegemos estado concorrente.",
+      syntaxExample: `record CriarPedidoDTO(String clienteId, BigDecimal valor) {}\nclass PedidoService {\n    private final PedidoRepository repo;\n    PedidoService(PedidoRepository repo) { this.repo = repo; }\n}`,
+      hints: [
+        "Siga os comentários `// TODO:` na ordem numérica do arquivo `ExercicioXX.java`.",
+        "Nunca guarde dados específicos de um usuário em atributos mutáveis de um `Service` singleton.",
+        "Valide todos os cenários de sucesso e erro exigidos na saída esperada.",
+      ],
+      commonMistake: "Expor a entidade interna direto na resposta da API ou usar `double` para cálculos financeiros.",
+    };
+  }
+
+  if (trackSlug === "react-nextjs") {
+    return {
+      conceptTitle:
+        num <= 5
+          ? "UI Declarativa (`UI = f(state)`), Props, Composição e Keys Estáveis"
+          : num <= 10
+            ? "Estado Imutável (`useState`), Atualizador Funcional e Formulários"
+            : num <= 15
+              ? "Ciclo de Efeitos (`useEffect`), Cleanup e Estados Assíncronos"
+              : num <= 20
+                ? "Context API, Next.js App Router, Server vs Client e URL State"
+                : "Arquitetura de Componentes Ricos e Dashboard Administrativo",
+      howItWorks:
+        "Em React e Next.js nunca remendamos o DOM manualmente em vários lugares: atualizamos o estado de forma **imutável** (`[...prev, novo]`, `prev => prev + 1`) e deixamos a função de renderização projetar a nova interface.",
+      syntaxExample: `// Evite 0 && <Badge /> (renderiza "0"!); prefira ternário ou > 0:\nconst badgeHtml = notificacoes > 0 ? \`<span>\${notificacoes}</span>\` : "";`,
+      hints: [
+        "Abra a aba `script.js` e localize os blocos `// TODO:`.",
+        "Sempre crie novos arrays/objetos ao atualizar estado em vez de mutar com `.push()` ou `.sort()` in-place.",
+        "Teste interagir com os botões/campos no Preview ao lado após clicar em Executar.",
+      ],
+      commonMistake: "Usar o índice do array (`index`) como `key` em listas que permitem remover, filtrar ou reordenar itens.",
+    };
+  }
+
+  if (trackSlug === "devops" && num <= 6) {
+    return {
+      conceptTitle: "Fundamentos de Execução: Processos, Portas, Logs e Containers",
+      howItWorks:
+        "Todo pipeline CI/CD e orquestrador depende de 3 contratos básicos do sistema operacional: código de saída (`0` = sucesso, `!= 0` = erro), separação entre `stdout` e `stderr`, e escutar em `0.0.0.0` (todas as interfaces) dentro de containers.",
+      syntaxExample: `const host = env.HOST || "0.0.0.0"; // acessível fora do container!\nconst port = Number(env.PORT || 3000);`,
+      hints: [
+        "Leia atentamente o cenário descrito no `README.md` e complete os `// TODO:` em `exercicioXX.js`.",
+        "Lembre-se: `127.0.0.1` dentro de um container aceita conexões apenas do próprio container!",
+        "Confira se a saída impressa bate exatamente com o bloco de Resultado esperado.",
+      ],
+      commonMistake: "Retornar código `0` quando uma checagem crítica falha, fazendo o pipeline publicar um build quebrado.",
+    };
+  }
+
+  if (trackSlug === "seguranca" && num <= 6) {
+    return {
+      conceptTitle: "Mentalidade Defensiva: Tríade CIA, Allowlist, Hashing & Auth (401 vs 403)",
+      howItWorks:
+        "Segurança começa no design: valide entradas por **Allowlist** (nunca `.replace(\"<script>\", \"\")` ingênuo), diferencie Encoding (Base64) de Hash (SHA-256/scrypt) e Criptografia (AES), e nunca revele se o e-mail existe ou não em erros de login.",
+      syntaxExample: `const valido = /^[a-zA-Z0-9_]{3,20}$/.test(usuario); // Allowlist estrita!`,
+      hints: [
+        "Analise a vulnerabilidade ou conceito nos comentários `// TODO:` de `exercicioXX.js`.",
+        "`401 Unauthorized` = não autenticado (quem é você?); `403 Forbidden` = autenticado, mas sem permissão.",
+        "Mensagens de erro para o cliente devem ser genéricas; detalhes técnicos ficam apenas no log interno.",
+      ],
+      commonMistake: "Achar que Base64 protege dados sensíveis ou tentar limpar payloads maliciosos removendo palavras proibidas uma única vez.",
+    };
+  }
+
+  return null;
 }
 
 const HTML_CSS_GUIDES: Record<number, ExerciseGuide> = {
@@ -1394,9 +903,9 @@ export function getExerciseGuide(
   trackSlug: TrackSlug,
   exerciseNumber: number
 ): ExerciseGuide | null {
-  if (trackSlug === "java") return buildLogicGuide("java", exerciseNumber);
-  if (trackSlug === "js") return buildLogicGuide("js", exerciseNumber);
+  if (trackSlug === "java") return buildJavaGuide(exerciseNumber);
+  if (trackSlug === "js") return buildJsGuide(exerciseNumber);
   if (trackSlug === "html-css") return HTML_CSS_GUIDES[exerciseNumber] ?? null;
   if (trackSlug === "web") return WEB_GUIDES[exerciseNumber] ?? null;
-  return null;
+  return buildSpecializedGuide(trackSlug, exerciseNumber);
 }

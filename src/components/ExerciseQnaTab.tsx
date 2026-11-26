@@ -12,8 +12,9 @@ import {
   Plus,
   Send,
 } from "lucide-react";
-import { Avatar, Badge, Button, toast } from "lopes-ui";
+import { Avatar, toast } from "lopes-ui";
 import { usePlatform } from "@/context/PlatformContext";
+import s from "@/components/iso/IsoHome.module.css";
 
 interface DuvidaResposta {
   id: string;
@@ -387,33 +388,34 @@ export function ExerciseQnaTab({
   }
 
   return (
-    <div className="space-y-4">
+    <div className={`${s.root} !min-h-0 !flex-none !bg-transparent space-y-4`}>
       {/* Cabeçalho & ações */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="space-y-0.5">
-          <div className="flex items-center gap-2">
-            <HelpCircle className="h-4 w-4 text-brand shrink-0" aria-hidden="true" />
-            <h3 className="text-sm font-bold text-foreground">
+      <div className={`${s.card} flex flex-wrap items-center justify-between gap-3 p-4`}>
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <HelpCircle className="h-4 w-4 shrink-0" style={{ color: "var(--iso-brand-left)" }} aria-hidden="true" />
+            <h3 className="text-sm font-extrabold tracking-tight">
               Dúvidas sobre este exercício
             </h3>
-            <Badge variant="neutral" className="px-2 py-0.5 text-[10px]">
-              {mergedDuvidas.length}
-            </Badge>
+            <span className={s.pillBrand}>{mergedDuvidas.length}</span>
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className={`${s.muted} text-xs leading-relaxed`}>
             Pergunte, compartilhe trechos de código e ajude outros alunos em{" "}
-            <span className="font-medium text-foreground">{exercicioTitulo}</span>.
+            <strong className="font-semibold" style={{ color: "var(--iso-text)" }}>
+              {exercicioTitulo}
+            </strong>
+            .
           </p>
         </div>
 
-        <Button
-          variant={formOpen ? "outline" : "brand"}
-          size="sm"
-          leftIcon={<Plus className="h-3.5 w-3.5" />}
+        <button
+          type="button"
           onClick={() => setFormOpen((o) => !o)}
+          className={`${formOpen ? s.btn : s.btnBrand} cursor-pointer !px-3 !py-1.5 !text-xs`}
         >
-          {formOpen ? "Fechar formulário" : "Nova Dúvida"}
-        </Button>
+          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{formOpen ? "Fechar formulário" : "Nova Dúvida"}</span>
+        </button>
       </div>
 
       {/* Formulário de criação */}
@@ -427,12 +429,9 @@ export function ExerciseQnaTab({
             onSubmit={handleCreateQuestion}
             className="overflow-hidden"
           >
-            <div className="rounded-xl border border-brand-border bg-card p-4 space-y-3">
+            <div className={`${s.card} space-y-3 p-4`}>
               <div className="space-y-1">
-                <label
-                  htmlFor="qna-titulo"
-                  className="text-xs font-semibold text-foreground"
-                >
+                <label htmlFor="qna-titulo" className="block text-xs font-bold">
                   Título da dúvida
                 </label>
                 <input
@@ -442,15 +441,12 @@ export function ExerciseQnaTab({
                   onChange={(e) => setTitulo(e.target.value)}
                   maxLength={140}
                   placeholder="Ex.: Por que meu loop imprime um número a mais?"
-                  className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25"
+                  className={`w-full rounded-lg border ${s.line} bg-background px-3 py-2 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-none`}
                 />
               </div>
 
               <div className="space-y-1">
-                <label
-                  htmlFor="qna-pergunta"
-                  className="text-xs font-semibold text-foreground"
-                >
+                <label htmlFor="qna-pergunta" className="block text-xs font-bold">
                   Explique o que tentou e o que aconteceu
                 </label>
                 <textarea
@@ -460,7 +456,7 @@ export function ExerciseQnaTab({
                   onChange={(e) => setPergunta(e.target.value)}
                   maxLength={4000}
                   placeholder="Descreva sua dúvida, mensagem de erro ou comportamento inesperado..."
-                  className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25 resize-y"
+                  className={`w-full resize-y rounded-lg border ${s.line} bg-background px-3 py-2 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-none`}
                 />
               </div>
 
@@ -468,10 +464,12 @@ export function ExerciseQnaTab({
                 <button
                   type="button"
                   onClick={() => setShowCodeField((v) => !v)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline cursor-pointer"
+                  className={`${s.opt} ${showCodeField ? s.optOn : ""} inline-flex cursor-pointer items-center gap-1.5 !px-2.5 !py-1 !text-xs`}
                 >
                   <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  {showCodeField ? "Remover trecho de código" : "Anexar trecho de código (opcional)"}
+                  <span>
+                    {showCodeField ? "Remover trecho de código" : "Anexar trecho de código (opcional)"}
+                  </span>
                 </button>
 
                 {showCodeField && (
@@ -481,35 +479,33 @@ export function ExerciseQnaTab({
                     onChange={(e) => setCodigoTrecho(e.target.value)}
                     maxLength={8000}
                     placeholder="Cole aqui o trecho relevante do seu código..."
-                    className="w-full rounded-lg border border-border bg-surface-muted/70 dark:bg-background px-3 py-2 font-mono text-xs text-foreground placeholder:text-muted-foreground focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25 resize-y"
+                    className={`${s.mono} w-full resize-y rounded-lg border ${s.line} bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none`}
                   />
                 )}
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <span className="text-[11px] text-muted-foreground">
+                <span className={`${s.muted} text-[11px]`}>
                   {isAuthenticated
                     ? `Publicando como ${autorNome}`
                     : "Modo visitante: a dúvida será salva localmente neste navegador."}
                 </span>
                 <div className="flex items-center gap-2">
-                  <Button
+                  <button
                     type="button"
-                    variant="outline"
-                    size="sm"
                     onClick={resetForm}
+                    className={`${s.btn} cursor-pointer !px-3 !py-1.5 !text-xs`}
                   >
                     Cancelar
-                  </Button>
-                  <Button
+                  </button>
+                  <button
                     type="submit"
-                    variant="brand"
-                    size="sm"
                     disabled={submitting}
-                    leftIcon={<Send className="h-3.5 w-3.5" />}
+                    className={`${s.btnBrand} cursor-pointer !px-3.5 !py-1.5 !text-xs`}
                   >
-                    {submitting ? "Publicando..." : "Publicar Dúvida"}
-                  </Button>
+                    <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{submitting ? "Publicando..." : "Publicar Dúvida"}</span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -519,7 +515,7 @@ export function ExerciseQnaTab({
 
       {/* Filtros */}
       {mergedDuvidas.length > 0 && (
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
               { id: "todas", label: "Todas" },
@@ -533,11 +529,7 @@ export function ExerciseQnaTab({
                 key={tab.id}
                 type="button"
                 onClick={() => setFilter(tab.id)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
-                  active
-                    ? "bg-brand text-brand-foreground"
-                    : "bg-surface-muted text-muted-foreground hover:text-foreground"
-                }`}
+                className={`${s.opt} ${active ? s.optOn : ""} cursor-pointer !px-2.5 !py-1 !text-xs`}
               >
                 {tab.label}
               </button>
@@ -549,23 +541,23 @@ export function ExerciseQnaTab({
       {/* Lista de dúvidas */}
       {loading ? (
         <div className="space-y-2.5">
-          <div className="h-24 animate-pulse rounded-xl bg-surface-muted" />
-          <div className="h-24 animate-pulse rounded-xl bg-surface-muted" />
+          <div className={`${s.stage} h-24 animate-pulse`} />
+          <div className={`${s.stage} h-24 animate-pulse`} />
         </div>
       ) : filteredDuvidas.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border bg-surface-muted/40 p-6 text-center space-y-2">
+        <div className={`${s.stage} space-y-2 p-6 text-center`}>
           <MessageSquare
-            className="mx-auto h-6 w-6 text-muted-foreground"
+            className={`mx-auto h-6 w-6 ${s.muted}`}
             aria-hidden="true"
           />
-          <p className="text-sm font-semibold text-foreground">
+          <p className="text-sm font-bold">
             {mergedDuvidas.length === 0
               ? "Nenhuma dúvida publicada ainda"
               : "Nenhuma dúvida neste filtro"}
           </p>
-          <p className="text-xs text-muted-foreground max-w-md mx-auto">
+          <p className={`${s.muted} mx-auto max-w-md text-xs leading-relaxed`}>
             Ficou travado em alguma parte do enunciado ou em um erro no terminal? Clique em{" "}
-            <strong>Nova Dúvida</strong> para registrar sua pergunta.
+            <strong style={{ color: "var(--iso-text)" }}>Nova Dúvida</strong> para registrar sua pergunta.
           </p>
         </div>
       ) : (
@@ -576,46 +568,57 @@ export function ExerciseQnaTab({
             return (
               <article
                 key={duvida.id}
-                className={`rounded-xl border bg-card p-4 space-y-3 transition ${
-                  duvida.resolvida ? "border-emerald-500/35" : "border-border"
-                }`}
+                className={`${s.card} space-y-3 p-4 transition`}
+                style={
+                  duvida.resolvida
+                    ? { borderColor: "color-mix(in oklab, var(--iso-ok-left) 42%, var(--iso-line))" }
+                    : undefined
+                }
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex min-w-0 items-center gap-2.5">
                     <Avatar
                       src={duvida.autor_avatar ?? undefined}
                       name={duvida.autor_nome}
                       size="xs"
                     />
                     <div className="min-w-0">
-                      <h4 className="text-sm font-bold text-foreground leading-snug">
+                      <h4 className="text-sm font-bold leading-snug">
                         {duvida.titulo}
                       </h4>
-                      <p className="text-[11px] text-muted-foreground truncate">
+                      <p className={`${s.mono} ${s.muted} truncate text-[11px]`}>
                         {duvida.autor_nome} · {formatDatePtBr(duvida.data_cadastro)}
                         {duvida.localOnly ? " · Local" : ""}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex shrink-0 items-center gap-1.5">
                     {duvida.resolvida && (
-                      <Badge variant="success" className="px-2 py-0.5 text-[10px]">
-                        Resolvida
-                      </Badge>
+                      <span
+                        className={s.pill}
+                        style={{
+                          color: "var(--iso-ok-left)",
+                          borderColor: "color-mix(in oklab, var(--iso-ok-left) 40%, var(--iso-line))",
+                        }}
+                      >
+                        Resolvida ✓
+                      </span>
                     )}
                     <button
                       type="button"
                       onClick={() => handleToggleResolved(duvida)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface-muted px-2 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground transition cursor-pointer"
+                      className={`${s.opt} ${duvida.resolvida ? s.optOk : ""} inline-flex cursor-pointer items-center gap-1 !px-2.5 !py-1 !text-[11px]`}
                       title={
                         duvida.resolvida ? "Reabrir dúvida" : "Marcar dúvida como resolvida"
                       }
                     >
                       <CheckCircle2
-                        className={`h-3.5 w-3.5 ${
-                          duvida.resolvida ? "text-emerald-500" : "text-muted-foreground"
-                        }`}
+                        className="h-3.5 w-3.5"
+                        style={{
+                          color: duvida.resolvida ? "var(--iso-ok-left)" : "var(--iso-text-muted)",
+                        }}
+                        aria-hidden="true"
                       />
                       <span className="hidden sm:inline">
                         {duvida.resolvida ? "Reabrir" : "Resolver"}
@@ -624,23 +627,24 @@ export function ExerciseQnaTab({
                   </div>
                 </div>
 
-                <p className="text-xs sm:text-sm text-foreground/90 whitespace-pre-wrap leading-relaxed">
+                <p className="whitespace-pre-wrap text-xs leading-relaxed sm:text-sm">
                   {duvida.pergunta}
                 </p>
 
                 {duvida.codigo_trecho && (
-                  <pre className="max-h-48 overflow-auto rounded-lg border border-border bg-surface-muted/70 dark:bg-background p-3 font-mono text-xs text-foreground">
+                  <pre className={`${s.mono} ${s.code} !max-h-48`}>
                     <code>{duvida.codigo_trecho}</code>
                   </pre>
                 )}
 
-                <div className="flex items-center justify-between pt-2 border-t border-border/60">
+                <div className={`flex items-center justify-between border-t ${s.line} pt-2`}>
                   <button
                     type="button"
                     onClick={() =>
                       setExpandedIds((prev) => ({ ...prev, [duvida.id]: !isExpanded }))
                     }
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline cursor-pointer"
+                    className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-bold transition hover:opacity-85"
+                    style={{ color: "var(--iso-brand-left)" }}
                   >
                     <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>
@@ -648,9 +652,9 @@ export function ExerciseQnaTab({
                       {duvida.respostas.length === 1 ? "resposta" : "respostas"}
                     </span>
                     {isExpanded ? (
-                      <ChevronUp className="h-3.5 w-3.5" />
+                      <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
                     ) : (
-                      <ChevronDown className="h-3.5 w-3.5" />
+                      <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
                     )}
                   </button>
                 </div>
@@ -666,26 +670,26 @@ export function ExerciseQnaTab({
                     >
                       <div className="space-y-2.5 pt-2">
                         {duvida.respostas.length > 0 && (
-                          <div className="space-y-2 pl-3 border-l-2 border-brand/30">
+                          <div
+                            className="space-y-2 border-l-2 pl-3"
+                            style={{ borderColor: "color-mix(in oklab, var(--brand) 38%, var(--iso-line))" }}
+                          >
                             {duvida.respostas.map((resp) => (
-                              <div
-                                key={resp.id}
-                                className="rounded-lg border border-border bg-surface-muted/50 p-2.5 space-y-1"
-                              >
+                              <div key={resp.id} className={`${s.item} space-y-1 !p-2.5`}>
                                 <div className="flex items-center gap-2">
                                   <Avatar
                                     src={resp.autor_avatar ?? undefined}
                                     name={resp.autor_nome}
                                     size="xs"
                                   />
-                                  <span className="text-xs font-semibold text-foreground">
+                                  <span className="text-xs font-bold">
                                     {resp.autor_nome}
                                   </span>
-                                  <span className="text-[10px] text-muted-foreground">
+                                  <span className={`${s.mono} ${s.muted} text-[10px]`}>
                                     {formatDatePtBr(resp.data)}
                                   </span>
                                 </div>
-                                <p className="text-xs text-foreground/90 whitespace-pre-wrap leading-relaxed">
+                                <p className="whitespace-pre-wrap text-xs leading-relaxed">
                                   {resp.texto}
                                 </p>
                               </div>
@@ -710,18 +714,17 @@ export function ExerciseQnaTab({
                               }
                             }}
                             placeholder="Escreva uma resposta ou dica..."
-                            className="flex-1 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25"
+                            className={`min-w-0 flex-1 rounded-lg border ${s.line} bg-background px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none`}
                           />
-                          <Button
+                          <button
                             type="button"
-                            variant="brand"
-                            size="sm"
                             disabled={replyingId === duvida.id || !draft.trim()}
                             onClick={() => handleAddReply(duvida)}
-                            leftIcon={<Send className="h-3 w-3" />}
+                            className={`${s.btnBrand} cursor-pointer !px-3 !py-1.5 !text-xs`}
                           >
-                            Responder
-                          </Button>
+                            <Send className="h-3 w-3" aria-hidden="true" />
+                            <span>Responder</span>
+                          </button>
                         </div>
                       </div>
                     </motion.div>

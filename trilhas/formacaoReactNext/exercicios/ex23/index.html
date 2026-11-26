@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ex23 — Projeto 3: Quadro Kanban Persistente</title>
+</head>
+<body>
+  <main class="kanban-shell">
+    <header class="hero">
+      <div>
+        <span class="tag">Módulo 5 • Projeto Prático 3</span>
+        <h1>Sprint Kanban Board (<code>Object.groupBy</code> + Persistência)</h1>
+        <p>Adicione tarefas, mova com 1 clique acessível ou arraste entre colunas. Tudo derivado de uma lista única imutável.</p>
+      </div>
+      <button type="button" id="btn-reset-board" class="btn-ghost">Restaurar Sprint Padrão</button>
+    </header>
+
+    <form id="new-task-form" class="add-task-bar">
+      <input
+        type="text"
+        id="task-title"
+        required
+        placeholder="Nova entrega da sprint (ex.: Implementar Server Action de checkout)..."
+        aria-label="Título da tarefa"
+      />
+      <select id="task-priority" aria-label="Prioridade da tarefa">
+        <option value="alta">Prioridade Alta</option>
+        <option value="media">Prioridade Média</option>
+      </select>
+      <button type="submit" class="btn-create">+ Criar Cartão</button>
+    </form>
+
+    <section class="board-columns" aria-label="Colunas do Quadro Kanban">
+      <div class="kanban-col" data-col="todo">
+        <header class="col-head">
+          <h2>📋 Backlog</h2>
+          <span id="count-todo" class="col-count">0</span>
+        </header>
+        <ul id="list-todo" class="task-stack"></ul>
+      </div>
+
+      <div class="kanban-col" data-col="doing">
+        <header class="col-head">
+          <h2>⚡ Em Progresso</h2>
+          <span id="count-doing" class="col-count">0</span>
+        </header>
+        <ul id="list-doing" class="task-stack"></ul>
+      </div>
+
+      <div class="kanban-col" data-col="done">
+        <header class="col-head">
+          <h2>✅ Concluído</h2>
+          <span id="count-done" class="col-count">0</span>
+        </header>
+        <ul id="list-done" class="task-stack"></ul>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

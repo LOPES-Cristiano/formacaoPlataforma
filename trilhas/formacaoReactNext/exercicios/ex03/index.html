@@ -1,15 +1,25 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><meta charset="UTF-8" /><title>Estado Reativo (State) e Renderização Declarativa</title></head>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ex03 — Composição de Componentes (Card, Badge e children)</title>
+</head>
 <body>
-  <main id="app" class="card">
-    <span class="badge">React & Next.js Lab</span>
-    <h1>Estado Reativo (State) e Renderização Declarativa</h1>
-    <p>Atualizar a interface automaticamente a partir do estado sem manipular o DOM manualmente.</p>
-    <div class="controls">
-      <button id="btn-action">Interagir com Estado</button>
-      <span id="counter">Interações: 0</span>
-    </div>
+  <main class="ds-shell">
+    <header class="ds-hero">
+      <div>
+        <span class="eyebrow">Módulo 1 • Arquitetura de Componentes</span>
+        <h1>Design System: Composição com <code>children</code> e Slots</h1>
+        <p>Três cartões com conteúdos radicalmente diferentes montados a partir das mesmas primitivas <code>Card()</code> e <code>Badge()</code>.</p>
+      </div>
+      <div class="hero-actions">
+        <span id="composition-status" class="comp-status" role="status">Checando slots...</span>
+        <button type="button" id="btn-simulate-spike" class="btn-spike">Simular Pico de Tráfego</button>
+      </div>
+    </header>
+
+    <section id="cards-grid" class="cards-grid" aria-label="Painéis compostos com Card e Badge"></section>
   </main>
 </body>
 </html>

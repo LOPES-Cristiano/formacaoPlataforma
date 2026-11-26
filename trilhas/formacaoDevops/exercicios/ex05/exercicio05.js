@@ -1,24 +1,15 @@
-// Exercício 05 — Anatomia de um Dockerfile
-const obrigatorias = ["FROM", "WORKDIR", "COPY", "CMD"];
+// Exercício 05 — Pegadinha de Ambientes (Caça-Bug): Isolando development, staging e production
+function obterPerfilAmbiente(nodeEnv) {
+  // BUG ATUAL: staging cai em "live" e undefined permite resetar o banco!
+  // TODO: Corrija para que gateway seja "live" APENAS em "production",
+  // e permitirResetBanco seja true APENAS em "development".
+  const gateway = nodeEnv !== "development" ? "live" : "sandbox";
+  const permitirResetBanco = nodeEnv !== "production";
 
-function auditarDockerfile(conteudo) {
-  // TODO: Retorne a lista de instruções obrigatórias que NÃO aparecem no Dockerfile
-  return [];
+  return { gateway, permitirResetBanco };
 }
 
-const dockerA = `
-FROM node:22-alpine
-WORKDIR /app
-COPY . .
-CMD ["node", "server.js"]
-`;
-
-const dockerB = `
-FROM node:22-alpine
-COPY . .
-`;
-
-const faltA = auditarDockerfile(dockerA);
-const faltB = auditarDockerfile(dockerB);
-console.log("Dockerfile A:", faltA.length === 0 ? "VALIDO" : "FALTANDO -> " + faltA.join(", "));
-console.log("Dockerfile B:", faltB.length === 0 ? "VALIDO" : "FALTANDO -> " + faltB.join(", "));
+for (const env of ["development", "staging", "production", undefined]) {
+  const perfil = obterPerfilAmbiente(env);
+  console.log(`${String(env)} -> gateway=${perfil.gateway} | resetBanco=${perfil.permitirResetBanco}`);
+}

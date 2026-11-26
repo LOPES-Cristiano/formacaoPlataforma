@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ex17 — Next.js App Router: layout.tsx, loading.tsx &amp; not-found.tsx</title>
+</head>
+<body>
+  <main class="next-lab">
+    <header class="top-bar">
+      <div>
+        <span class="tag">Módulo 4 • Next.js App Router</span>
+        <h1>Roteamento Aninhado: <code>layout.tsx</code> Persistente + <code>loading.tsx</code></h1>
+        <p>Interaja com o estado vivo da Sidebar (<code>layout.tsx</code>) e troque de rota para ver a renderização parcial (apenas <code>{children}</code> navega!).</p>
+      </div>
+      <div id="router-status" class="status-pill" role="status">App Router Pronto</div>
+    </header>
+
+    <div class="browser-chrome">
+      <div class="url-bar">
+        <span class="lock">🔒 https://app.empresa.dev</span>
+        <code id="url-pathname">/dashboard</code>
+        <span id="convention-active" class="file-chip">app/dashboard/page.tsx</span>
+      </div>
+
+      <div class="dashboard-shell">
+        <aside class="persistent-layout" aria-label="Layout persistente">
+          <div class="layout-badge">
+            <span>app/dashboard/layout.tsx</span>
+            <strong id="layout-mounts">Mounts: 1</strong>
+          </div>
+
+          <nav class="side-nav" aria-label="Rotas do Dashboard">
+            <button type="button" class="nav-link active" data-href="/dashboard">📊 Visão Geral</button>
+            <button type="button" class="nav-link" data-href="/dashboard/analytics">📈 Analytics (RSC)</button>
+            <button type="button" class="nav-link" data-href="/dashboard/billing">💳 Faturamento</button>
+            <button type="button" class="nav-link broken-link" data-href="/dashboard/relatorio-antigo">🔗 Rota Inexistente (404)</button>
+          </nav>
+
+          <div class="persistent-widget">
+            <label for="sidebar-scratch">Estado Persistente no Layout:</label>
+            <input
+              type="text"
+              id="sidebar-scratch"
+              value="Esta nota NÃO apaga ao navegar!"
+            />
+            <button type="button" id="btn-audio-tick" class="btn-mini">
+              ▶ Podcast Dev: <span id="audio-sec">142</span>s
+            </button>
+          </div>
+        </aside>
+
+        <section id="route-outlet" class="route-outlet" aria-live="polite"></section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

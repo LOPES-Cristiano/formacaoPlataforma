@@ -1,26 +1,24 @@
-# Exercício 23 — Validação Segura de CORS (Allowlist Estrita)
+# Exercício 23 — Headers de Segurança HTTP e Cookies Protegidos
 
 ## 🎯 Objetivo
-Configurar políticas de **CORS** com allowlist exata de origens, evitando armadilhas clássicas como `*` com credenciais ou checagem vulnerável com `.includes()`.
+Auditar headers de resposta HTTP (`CSP`, `HSTS`, `X-Content-Type-Options`) e flags de cookie de sessão (`HttpOnly`, `Secure`, `SameSite`).
 
 ## 📖 Conceito (Aprenda antes de codar)
-Erros comuns de CORS expõem dados autenticados de usuários:
-- Nunca reflita cegamente o header `Origin` da requisição.
-- Nunca use `origin.includes("empresa.com")` — um atacante pode registrar `https://empresa.com.evil.com`!
-- Use comparação exata contra um `Set` de origens permitidas (`ALLOWLIST.has(origin)`).
+Headers defensivos instruem o navegador a proteger seus usuários:
+- `Strict-Transport-Security` (HSTS): força HTTPS.
+- `Content-Security-Policy` (CSP): restringe de onde scripts podem carregar.
+- `X-Content-Type-Options: nosniff`: bloqueia MIME sniffing.
+- Cookies de sessão devem ter `HttpOnly; Secure; SameSite=Strict`.
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio23.js` e complete os `// TODO:`:
-1. Complete `gerarHeadersCors(origin, allowlist)`:
-   - Se `allowlist.includes(origin)`, retorne `{ permitido: true, headers: { "Access-Control-Allow-Origin": origin, "Vary": "Origin" } }`.
-   - Caso contrário, retorne `{ permitido: false, headers: {} }`.
+1. Complete `auditarHeaders(headers)` retornando os nomes dos headers obrigatórios que estão ausentes.
 
 ## 💡 Dica
-Sempre inclua `"Vary": "Origin"` quando retornar origens dinâmicas permitidas para evitar envenenamento de cache CDN.
+Verifique `['Strict-Transport-Security', 'Content-Security-Policy', 'X-Content-Type-Options']`.
 
 ## ✅ Resultado esperado
 ```text
-https://app.empresa.com -> PERMITIDO
-https://app.empresa.com.evil.com -> BLOQUEADO
-null -> BLOQUEADO
+API Segura: OK
+API Vulneravel: FALTANDO -> Strict-Transport-Security, Content-Security-Policy
 ```

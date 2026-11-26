@@ -18,8 +18,8 @@ export const TRACK_HOURS: Record<TrackSlug, number> = {
   "http-apis": 12,
   "spring-boot": 40,
   "react-nextjs": 40,
-  java: 28,
-  js: 22,
+  java: 45,
+  js: 40,
   "html-css": 8,
   "css-avancado": 20,
   web: 15,
@@ -27,8 +27,8 @@ export const TRACK_HOURS: Record<TrackSlug, number> = {
   postgresql: 26,
   oracle: 26,
   "linux-terminal": 12,
-  devops: 10,
-  seguranca: 14,
+  devops: 14,
+  seguranca: 18,
   "system-design": 12,
 };
 

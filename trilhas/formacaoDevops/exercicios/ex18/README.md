@@ -1,26 +1,22 @@
-# Exercício 18 — GitHub Actions Matrix Build
+# Exercício 18 — Script de Pre-Deploy Check em Bash
 
 ## 🎯 Objetivo
-Expandir uma matriz de build de CI/CD (`os × nodeVersion`) aplicando regras de exclusão (`exclude`) exatamente como o GitHub Actions faz.
+Escrever um script Bash que valida pré-requisitos de deploy (`Dockerfile` e `dist/server.js`) antes de publicar.
 
 ## 📖 Conceito (Aprenda antes de codar)
-Em **GitHub Actions**, `strategy.matrix` testa sua aplicação em múltiplas combinações de sistema operacional e versão de runtime em paralelo. O campo `exclude` remove combinações incompatíveis ou desnecessárias para economizar minutos de CI.
+Scripts de *pre-flight check* evitam deploys quebrados verificando arquivos obrigatórios antes de subir a imagem para a nuvem.
 
 ## 📝 O que fazer
-Abra o arquivo `exercicio18.js` e complete os `// TODO:`:
-1. Complete `expandirMatriz(osList, nodeVersions, exclude)`.
-2. Gere o produto cartesiano de `osList` e `nodeVersions` como objetos `{ os, node }`.
-3. Remova qualquer combinação que bata com um item em `exclude` (mesmo `os` e mesmo `node`).
+Abra o arquivo `exercicio18.sh` e complete os `# TODO:`:
+1. Verifique com `if [ -f "Dockerfile" ]` e `if [ -f "dist/server.js" ]` se os dois arquivos existem.
+2. Imprima `OK: Dockerfile` e `OK: dist/server.js` quando encontrados, e ao final `PRE-DEPLOY APROVADO`.
 
 ## 💡 Dica
-Faça dois loops `for` aninhados e use `exclude.some((ex) => ex.os === os && ex.node === node)` para filtrar.
+Você pode inspecionar os arquivos presentes nas abas ao lado de `script.sh`.
 
 ## ✅ Resultado esperado
 ```text
-Total de jobs: 5
-ubuntu-latest @ Node 20
-ubuntu-latest @ Node 22
-windows-latest @ Node 20
-windows-latest @ Node 22
-macos-latest @ Node 22
+OK: Dockerfile
+OK: dist/server.js
+PRE-DEPLOY APROVADO
 ```

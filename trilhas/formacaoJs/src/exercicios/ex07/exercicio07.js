@@ -1,2 +1,4 @@
-﻿// TODO: Crie 3 variáveis (7.5, 8.0, 9.5), calcule a média e imprima.
-
+// Exercício 07 — undefined vs null
+// TODO: 1. Declare let telefoneSecundario sem inicializá-la
+// TODO: 2. Declare let cupomDesconto atribuindo null explicitamente
+// TODO: 3. Imprima os valores e o resultado de (telefoneSecundario === cupomDesconto)

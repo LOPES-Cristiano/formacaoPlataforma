@@ -1,22 +1,26 @@
-# Exercício 01 — Twelve-Factor App: Validando Variáveis de Ambiente (.env)
+# Exercício 01 — Anatomia de um Processo e Exit Codes (0 Sucesso vs 1 Falha no Pipeline)
 
 ## 🎯 Objetivo
-Validar variáveis obrigatórias na inicialização da aplicação (fail-fast) antes de subir o servidor.
+Compreender como pipelines de CI/CD e orquestradores decidem se uma etapa passou ou falhou usando o **Exit Code** do processo (`0` = sucesso, diferente de `0` = falha).
 
 ## 📖 Conceito (Aprenda antes de codar)
-Em DevOps, configurações que mudam entre dev/staging/prod (`PORT`, `DATABASE_URL`, `JWT_SECRET`) ficam em **variáveis de ambiente**.
-Uma boa prática é **falhar imediatamente no boot (fail-fast)** se alguma variável obrigatória estiver faltando, em vez de quebrar horas depois em produção.
+Todo programa executado no terminal devolve um número inteiro ao sistema operacional quando termina, chamado **Exit Code** (código de saída):
+- **`0`**: execução concluída com sucesso — o pipeline avança para a próxima etapa.
+- **`1` (ou qualquer valor `!== 0`)**: ocorreu erro — o CI/CD trava imediatamente o deploy para impedir que código quebrado chegue em produção.
+
+Uma armadilha clássica de iniciante é imprimir `console.log("Erro nos testes")` e deixar o script encerrar normalmente com código `0`: o GitHub Actions fica **verde** mesmo com o sistema quebrado!
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio01.js` e complete os `// TODO:`:
-1. Complete a função `validarEnv(env, obrigatorias)` para retornar um array com os nomes das variáveis ausentes ou vazias.
-2. Execute os dois cenários já preparados no arquivo e imprima o status de cada um.
+1. Complete `calcularExitCode(testesPassaram, errosLint)` retornando `0` somente se `testesPassaram === true` **e** `errosLint === 0`; caso contrário, retorne `1`.
+2. Complete `decidirStatusPipeline(exitCode)` retornando `"PIPELINE VERDE (AVANCAR)"` quando `exitCode === 0` ou `"PIPELINE VERMELHO (BLOQUEAR DEPLOY)"` para qualquer outro valor.
 
 ## 💡 Dica
-Use `obrigatorias.filter((chave) => !env[chave] || String(env[chave]).trim() === '')`.
+Use comparação estrita `exitCode === 0`. Em Node.js real, encerramos um script com falha usando `process.exit(1)` ou `process.exitCode = 1`.
 
 ## ✅ Resultado esperado
 ```text
-Cenário 1: OK
-Cenário 2: FALTANDO -> DATABASE_URL, JWT_SECRET
+Run 1 -> exitCode=0 | PIPELINE VERDE (AVANCAR)
+Run 2 -> exitCode=1 | PIPELINE VERMELHO (BLOQUEAR DEPLOY)
+Run 3 -> exitCode=1 | PIPELINE VERMELHO (BLOQUEAR DEPLOY)
 ```

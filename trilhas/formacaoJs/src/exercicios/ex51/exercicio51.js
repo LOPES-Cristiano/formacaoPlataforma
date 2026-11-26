@@ -1,11 +1,10 @@
-// Exercício 51 — Destructuring, Spread e Rest
+// Exercício 51 — Séries Calculadas (Tabuada e Projeção de Rendimento)
 
-const usuarioBase = { nome: 'Ana', email: 'ana@dev.br' };
+const baseTabuada = 7;
+let saldo = 1000;
+const taxaMensal = 0.02;
 
-// TODO: Extraia nome, email e plano (com valor padrão 'gratuito') usando destructuring.
+// TODO 1: Imprima "--- Tabuada do 7 ---" e as linhas de 7 x 1 até 7 x 5
 
-// TODO: Crie a função atualizarPerfil(usuario, atualizacoes) retornando um novo objeto com spread (...).
 
-// TODO: Crie a função somarNotas(aluno, ...notas) retornando { aluno, media }.
-
-console.log('Usuário base:', usuarioBase);
+// TODO 2: Imprima "--- Projecao de Rendimento ---" e evolua o saldo por 4 meses

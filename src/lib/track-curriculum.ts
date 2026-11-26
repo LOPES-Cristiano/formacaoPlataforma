@@ -19,134 +19,134 @@ export interface ExercisePracticalContext {
 export const TRACK_TOPICS: Record<TrackSlug, TrackTopic[]> = {
   java: [
     {
-      id: "primeiros-passos",
+      id: "primitivos-fundamentos",
       order: 1,
-      title: "Primeiros Passos",
-      subtitle: "Variáveis, tipos primitivos, operadores, strings e fórmulas do dia a dia",
+      title: "Fundamentos & Os 8 Tipos Primitivos",
+      subtitle: "Anatomia do Java, byte/short/int/long/float/double/char/boolean, casting, overflow e Strings",
       from: 1,
-      to: 8,
+      to: 14,
     },
     {
-      id: "decisoes-condicionais",
+      id: "wrappers-pegadinhas",
       order: 2,
-      title: "Fundamentos: Decisões e Condicionais",
-      subtitle: "Controle de fluxo com if/else e switch para regras de negócio",
-      from: 9,
-      to: 16,
-    },
-    {
-      id: "lacos-repeticao",
-      order: 3,
-      title: "Fundamentos: Laços de Repetição",
-      subtitle: "Automatizando contagens, acumuladores e cálculos com for e while",
-      from: 17,
+      title: "Wrappers, Stack vs Heap & Pegadinhas",
+      subtitle: "Classes Wrapper, autoboxing/unboxing, NullPointerException, Integer Cache (-128..127), String Pool e BigDecimal",
+      from: 15,
       to: 24,
     },
     {
-      id: "estruturas-dados",
-      order: 4,
-      title: "Estruturas de Dados (Arrays e Listas)",
-      subtitle: "Armazenamento, busca, soma e remoção em arrays fixos e ArrayList",
+      id: "decisoes-condicionais",
+      order: 3,
+      title: "Tomada de Decisão & Condicionais",
+      subtitle: "if/else, faixas, operadores lógicos, curto-circuito, ternário e switch expressions",
       from: 25,
-      to: 30,
+      to: 34,
     },
     {
-      id: "metodos-modularizacao",
-      order: 5,
-      title: "Métodos e Modularização",
-      subtitle: "Dividindo lógica em métodos reutilizáveis com parâmetros e retorno",
-      from: 31,
-      to: 36,
-    },
-    {
-      id: "orientacao-objetos",
-      order: 6,
-      title: "Orientação a Objetos (POO)",
-      subtitle: "Estado, validações, composição e coleções de objetos Pessoa e Carro",
-      from: 37,
-      to: 44,
-    },
-    {
-      id: "desafios-integradores",
-      order: 7,
-      title: "Desafios Integradores",
-      subtitle: "Problemas completos unindo coleções, validações e mini-sistemas",
-      from: 45,
+      id: "classes-pilares-poo",
+      order: 4,
+      title: "Métodos, Classes & Os 4 Pilares de POO",
+      subtitle: "Métodos, construtores, referências na Heap, Abstração, Encapsulamento, Herança, Polimorfismo e Interfaces",
+      from: 35,
       to: 50,
     },
     {
-      id: "java-moderno-streams",
-      order: 8,
-      title: "Java 25 Moderno & Streams",
-      subtitle: "Records, Pattern Matching, Optional, Streams, coletores e APIs modernas",
+      id: "lacos-repeticao",
+      order: 5,
+      title: "Laços de Repetição",
+      subtitle: "for, while, do/while, break/continue, pegadinha off-by-one, StringBuilder e simulações com objetos",
       from: 51,
       to: 60,
+    },
+    {
+      id: "estruturas-dados",
+      order: 6,
+      title: "Estruturas de Dados: Arrays, Listas, Set & Map",
+      subtitle: "Arrays, matrizes, ArrayList<Wrapper>, imutabilidade, HashSet, HashMap, ArrayDeque e ordenação",
+      from: 61,
+      to: 74,
+    },
+    {
+      id: "excecoes-enums-datas",
+      order: 7,
+      title: "Exceções, Enums & Datas",
+      subtitle: "try/catch/finally, exceções customizadas de domínio, enums ricos, LocalDate/Period e Text Blocks",
+      from: 75,
+      to: 80,
+    },
+    {
+      id: "java-moderno-projetos",
+      order: 8,
+      title: "Java 25 Moderno, Streams & Projetos",
+      subtitle: "Records, Lambdas, Streams, Optional, Sealed Pattern Matching e projetos integradores reais",
+      from: 81,
+      to: 90,
     },
   ],
   js: [
     {
-      id: "primeiros-passos",
+      id: "primitivos-fundamentos",
       order: 1,
-      title: "Primeiros Passos",
-      subtitle: "Variáveis (let/const), objetos iniciais, matemática, tipos e strings",
+      title: "Fundamentos & Os 7 Tipos Primitivos",
+      subtitle: "const/let, number, BigInt, string/template literals, boolean, undefined vs null, Symbol e operadores",
       from: 1,
-      to: 8,
+      to: 12,
+    },
+    {
+      id: "coercao-wrappers-pegadinhas",
+      order: 2,
+      title: "Coerção, Wrappers JS & Pegadinhas",
+      subtitle: "typeof null, auto-boxing vs new Boolean(false), '10'+5 vs '10'-5, == vs ===, truthy/falsy e NaN",
+      from: 13,
+      to: 22,
     },
     {
       id: "decisoes-condicionais",
-      order: 2,
-      title: "Fundamentos: Decisões e Condicionais",
-      subtitle: "Regras de negócio e desvios de fluxo com if/else e switch",
-      from: 9,
-      to: 16,
+      order: 3,
+      title: "Condicionais & Curto-Circuito",
+      subtitle: "if/else, curto-circuito && e ||, pegadinha do 0 com ?? (Nullish Coalescing), ?. e switch",
+      from: 23,
+      to: 32,
+    },
+    {
+      id: "funcoes-classes-poo",
+      order: 4,
+      title: "Funções, Classes & Os 4 Pilares de POO",
+      subtitle: "Funções, Arrow Functions, Closures, Objetos, this, class, Abstração, #privados, Herança e Polimorfismo",
+      from: 33,
+      to: 48,
     },
     {
       id: "lacos-repeticao",
-      order: 3,
-      title: "Fundamentos: Laços de Repetição",
-      subtitle: "Iteração, contadores e acumuladores com for e while",
-      from: 17,
-      to: 24,
+      order: 5,
+      title: "Laços de Repetição",
+      subtitle: "for, while, break/continue, for...of vs pegadinha do for...in, Object.entries e simulações",
+      from: 49,
+      to: 58,
     },
     {
       id: "estruturas-dados",
-      order: 4,
-      title: "Estruturas de Dados (Arrays)",
-      subtitle: "Manipulação, agregação, busca e remoção de itens em listas",
-      from: 25,
-      to: 30,
-    },
-    {
-      id: "funcoes-modularizacao",
-      order: 5,
-      title: "Funções e Modularização",
-      subtitle: "Encapsulando lógica em funções reutilizáveis com entrada e saída",
-      from: 31,
-      to: 36,
-    },
-    {
-      id: "objetos-colecoes",
       order: 6,
-      title: "Objetos e Coleções",
-      subtitle: "Modelagem de entidades, listas de objetos, filtros e relacionamentos",
-      from: 37,
-      to: 44,
+      title: "Estruturas de Dados: Arrays, Set & Map",
+      subtitle: "slice vs splice, imutabilidade, map/filter/reduce, pegadinha do sort(), Destructuring, Set e Map",
+      from: 59,
+      to: 72,
     },
     {
-      id: "desafios-integradores",
+      id: "erros-json-intl",
       order: 7,
-      title: "Desafios Integradores",
-      subtitle: "Projetos curtos combinando lógica, arrays, objetos e validações",
-      from: 45,
-      to: 50,
+      title: "Erros, JSON & Utilitários Nativos",
+      subtitle: "try/catch, erros customizados, JSON seguro, Object.freeze e formatação com Intl",
+      from: 73,
+      to: 77,
     },
     {
-      id: "js-moderno-async-arquitetura",
+      id: "js-moderno-async",
       order: 8,
-      title: "JavaScript Moderno, Async & Arquitetura",
-      subtitle: "Closures, Promises, async/await, Map/Set, imutabilidade e padrões modulares",
-      from: 51,
-      to: 60,
+      title: "Assincronicidade, Promises & Projetos",
+      subtitle: "Event Loop, Promises, async/await, Promise.all, pipelines funcionais, Cache LRU e projeto final",
+      from: 78,
+      to: 84,
     },
   ],
   "css-avancado": [
@@ -533,70 +533,86 @@ export const TRACK_TOPICS: Record<TrackSlug, TrackTopic[]> = {
   ],
   devops: [
     {
-      id: "ambiente-logs",
+      id: "base-processos-ambientes",
       order: 1,
-      title: "Primeiros Passos: Ambiente e Logs",
-      subtitle: "Variáveis de ambiente, configuração e análise de logs",
-      from: 1,
-      to: 5,
-    },
-    {
-      id: "containers-orquestracao",
-      order: 2,
-      title: "Containers e Infraestrutura",
-      subtitle: "Dockerfile, Compose, redes e healthchecks",
-      from: 6,
-      to: 10,
-    },
-    {
-      id: "cicd-deploy",
-      order: 3,
-      title: "CI/CD e Deploy",
-      subtitle: "Pipelines automatizados, testes e entrega contínua",
-      from: 11,
-      to: 15,
-    },
-    {
-      id: "kubernetes-observabilidade-sre",
-      order: 4,
-      title: "Kubernetes, Observabilidade & SRE",
-      subtitle: "Manifests K8s, probes, IaC, SLOs/SLIs, alertas, rollback e engenharia de confiabilidade",
-      from: 16,
-      to: 30,
-    },
-  ],
-  seguranca: [
-    {
-      id: "fundamentos-appsec",
-      order: 1,
-      title: "Primeiros Passos: Dados e LGPD",
-      subtitle: "Prevenção de vazamentos, higienização e privacidade de dados",
+      title: "Módulo 1 — Base: Processos, Portas & Containers",
+      subtitle: "Exit codes, stdout vs stderr, pegadinha 127.0.0.1 vs 0.0.0.0, fallback de env, dev/prod e VM vs Container",
       from: 1,
       to: 6,
     },
     {
-      id: "defesa-owasp",
+      id: "ambiente-logs",
       order: 2,
-      title: "Defesa contra Payloads (OWASP)",
-      subtitle: "Mitigação de XSS, injeção e validação segura de entradas",
+      title: "Módulo 2 — Twelve-Factor, Config & Observabilidade",
+      subtitle: "Validação fail-fast de .env, feature flags, logs JSON estruturados, jq e anatomia de Dockerfile",
       from: 7,
-      to: 13,
+      to: 11,
+    },
+    {
+      id: "containers-orquestracao",
+      order: 3,
+      title: "Módulo 3 — Docker Multi-Stage, Compose & CI",
+      subtitle: "Cache de camadas, multi-stage builds, Docker Compose, Semantic Versioning e pipeline de CI",
+      from: 12,
+      to: 16,
+    },
+    {
+      id: "cicd-deploy",
+      order: 4,
+      title: "Módulo 4 — Healthchecks, Proxy Reverso & Deploy",
+      subtitle: "Liveness vs Readiness, pre-deploy check, Nginx Reverse Proxy, Blue-Green Deploy e prontidão",
+      from: 17,
+      to: 21,
+    },
+    {
+      id: "kubernetes-observabilidade-sre",
+      order: 5,
+      title: "Módulo 5 — Kubernetes, Observabilidade & SRE",
+      subtitle: "Matrix CI, métricas Prometheus, SIGTERM graceful shutdown, Token Bucket, Canary, K8s e SLO/Error Budget",
+      from: 22,
+      to: 36,
+    },
+  ],
+  seguranca: [
+    {
+      id: "mentalidade-cia-entradas",
+      order: 1,
+      title: "Módulo 1 — Base: Tríade CIA, Allowlist & Auth",
+      subtitle: "Tríade CIA, pegadinha de blocklist vs allowlist, encoding vs hash vs cripto, 401 vs 403, enumeração e PII",
+      from: 1,
+      to: 6,
+    },
+    {
+      id: "fundamentos-appsec",
+      order: 2,
+      title: "Módulo 2 — Segredos, LGPD & Primeiras Defesas",
+      subtitle: "Secret scanning, mascaramento LGPD, DTO seguro, auditoria de .gitignore e defesas iniciais contra SQLi e XSS",
+      from: 7,
+      to: 12,
+    },
+    {
+      id: "defesa-owasp",
+      order: 3,
+      title: "Módulo 3 — OWASP, Criptografia & Tokens",
+      subtitle: "Path Traversal, Command Injection, SSRF, SHA-256, scrypt + timingSafeEqual, HMAC e validação JWT",
+      from: 13,
+      to: 19,
     },
     {
       id: "cripto-hardening",
-      order: 3,
-      title: "Criptografia, JWT e Hardening",
-      subtitle: "Hashing, tokens, análise forense e proteção de aplicações",
-      from: 14,
-      to: 20,
+      order: 4,
+      title: "Módulo 4 — IDOR, Headers, Forense & Hardening",
+      subtitle: "Defesa contra IDOR, Rate Limit, CORS seguro, headers HTTP, forense de access.log, chmod e auditoria Docker",
+      from: 20,
+      to: 26,
     },
     {
       id: "defesa-avancada-rbac-hardening",
-      order: 4,
-      title: "Defesa Avançada, RBAC & Hardening",
-      subtitle: "Autorização RBAC/ABAC, CSP estrita, proteção contra SSRF/CSRF e resposta a incidentes",
-      from: 21,
-      to: 30,
+      order: 5,
+      title: "Módulo 5 — Defesa Profunda, RBAC, CSP & Incidentes",
+      subtitle: "Parameterized queries, CSRF constante, RBAC estrito, CSP headers, Supply Chain SCA e resposta a incidentes",
+      from: 27,
+      to: 36,
     },
   ],
   introducao: [
@@ -644,12 +660,88 @@ export const TRACK_TOPICS: Record<TrackSlug, TrackTopic[]> = {
     { id: "http-sec", order: 3, title: "Módulo 3 — Segurança & Produção", subtitle: "JWT Bearer (401), Autorização (403), CORS e OpenAPI", from: 6, to: 8 },
   ],
   "spring-boot": [
-    { id: "sb-core", order: 1, title: "Módulo 1 — Arquitetura & REST", subtitle: "IoC/DI, DTOs/Records, Controllers, Validation e @ControllerAdvice", from: 1, to: 5 },
-    { id: "sb-prod", order: 2, title: "Módulo 2 — Negócio, Segurança & Testes", subtitle: "BigDecimal, transações/estoque, Spring Security/RBAC, paginação e testes", from: 6, to: 10 },
+    {
+      id: "fundamentos-ioc-di",
+      order: 1,
+      title: "Módulo 1 — Desacoplamento, Contratos & IoC",
+      subtitle: "Do acoplamento forte a interfaces, injeção por construtor, container IoC e pegadinha de estado em Singleton",
+      from: 1,
+      to: 5,
+    },
+    {
+      id: "rest-dtos-validacao",
+      order: 2,
+      title: "Módulo 2 — REST, DTOs com Records & Validação",
+      subtitle: "Request/Response DTOs, mappers, status HTTP semânticos, Bean Validation e @ControllerAdvice",
+      from: 6,
+      to: 10,
+    },
+    {
+      id: "negocio-bigdecimal-transacoes",
+      order: 3,
+      title: "Módulo 3 — Negócio, BigDecimal & Transações",
+      subtitle: "Precisão financeira, repositórios Optional, exceções de domínio, rollback @Transactional e concorrência @Version",
+      from: 11,
+      to: 15,
+    },
+    {
+      id: "seguranca-jwt-paginacao",
+      order: 4,
+      title: "Módulo 4 — Segurança RBAC/JWT & Paginação",
+      subtitle: "Hashing de senhas com salt, validação JWT, RBAC anti-IDOR, paginação Page<T> e filtros Specifications",
+      from: 16,
+      to: 20,
+    },
+    {
+      id: "testes-resiliencia-projeto",
+      order: 5,
+      title: "Módulo 5 — Testes, Resiliência & API Comercial",
+      subtitle: "Testes unitários com Fake Repository, Idempotency-Key, healthcheck/logs e API Comercial completa",
+      from: 21,
+      to: 24,
+    },
   ],
   "react-nextjs": [
-    { id: "rn-react", order: 1, title: "Módulo 1 — TypeScript & React", subtitle: "Props tipadas, composição, State, Hooks, formulários e listas", from: 1, to: 6 },
-    { id: "rn-next", order: 2, title: "Módulo 2 — Next.js App Router & Dashboard", subtitle: "Context, App Router, Server vs Client Components e projeto final", from: 7, to: 10 },
+    {
+      id: "ui-declarativa-componentes",
+      order: 1,
+      title: "Módulo 1 — UI Declarativa, Props & Pegadinhas",
+      subtitle: "UI = f(state), contratos de Props, composição, pegadinha do 0 && <Badge/> e keys estáveis em listas",
+      from: 1,
+      to: 5,
+    },
+    {
+      id: "estado-imutabilidade-forms",
+      order: 2,
+      title: "Módulo 2 — Estado Reativo, Imutabilidade & Forms",
+      subtitle: "useState, pegadinha do .push() mutável, stale closure prev => prev + 1, estado derivado e formulários",
+      from: 6,
+      to: 10,
+    },
+    {
+      id: "efeitos-fetch-hooks",
+      order: 3,
+      title: "Módulo 3 — Efeitos, Dados Assíncronos & Hooks",
+      subtitle: "useEffect, cleanup contra memory leaks, 4 estados de fetch, useRef/useMemo e Custom Hooks",
+      from: 11,
+      to: 15,
+    },
+    {
+      id: "context-nextjs-arquitetura",
+      order: 4,
+      title: "Módulo 4 — Context & Next.js App Router",
+      subtitle: "Context API, layouts e rotas aninhadas, fronteira Server vs Client Components, URL searchParams e Optimistic UI",
+      from: 16,
+      to: 20,
+    },
+    {
+      id: "projetos-frontend-moderno",
+      order: 5,
+      title: "Módulo 5 — Projetos Frontend & Dashboard",
+      subtitle: "Data Table ordenável/paginada, Checkout Multi-Step, Kanban interativo e Dashboard Administrativo",
+      from: 21,
+      to: 24,
+    },
   ],
   "system-design": [
     {
@@ -711,352 +803,333 @@ export function getTopicForExercise(trackSlug: TrackSlug, exerciseNumber: number
 }
 
 /**
- * Explicações práticas compartilhadas para a base lógica de 50 exercícios (Java e JS),
- * com sobrescritas específicas por linguagem quando o conceito técnico muda.
+ * Contextos práticos alinhados à nova progressão pedagógica profunda:
+ * Primitivos -> Wrappers & Pegadinhas -> Condicionais -> Classes & 4 Pilares POO -> Laços -> Estruturas de Dados -> Moderno.
  */
-const LOGIC_EXERCISES_CONTEXT: Record<number, ExercisePracticalContext> = {
+const JAVA_MODULE_CONTEXT: Array<{ from: number; to: number; ctx: ExercisePracticalContext }> = [
+  {
+    from: 1,
+    to: 14,
+    ctx: {
+      purpose:
+        "Domina os 8 tipos primitivos do Java, faixas de memória, literais (L/f), casting, overflow e Strings antes de avançar na linguagem.",
+      realWorld:
+        "Cálculos financeiros, sistemas embarcados/alta performance, leitura de protocolos e prevenção de bugs silenciosos de truncamento ou estouro.",
+    },
+  },
+  {
+    from: 15,
+    to: 24,
+    ctx: {
+      purpose:
+        "Diferencia tipos primitivos na Stack de objetos Wrapper na Heap, dominando autoboxing/unboxing, NullPointerException, Integer Cache (-128..127), String Pool e BigDecimal.",
+      realWorld:
+        "Evitar quedas em produção por campos nulos vindos do banco de dados (DTOs/JPA), comparações quebradas com == e erros de centavos em pagamentos.",
+    },
+  },
+  {
+    from: 25,
+    to: 34,
+    ctx: {
+      purpose:
+        "Constrói tomadas de decisão seguras com if/else, operadores lógicos, avaliação de curto-circuito anti-NPE e switch expressions modernas.",
+      realWorld:
+        "Motores de aprovação de pedidos, cálculo de alíquotas, regras de elegibilidade e máquinas de status comerciais.",
+    },
+  },
+  {
+    from: 35,
+    to: 50,
+    ctx: {
+      purpose:
+        "Modela sistemas reais criando métodos, construtores e classes do zero aplicando os 4 pilares de POO: Abstração, Encapsulamento, Herança e Polimorfismo.",
+      realWorld:
+        "Entidades de domínio ricas, meios de pagamento plugáveis via interface, proteção de saldo/estoque e arquitetura limpa em backends corporativos.",
+    },
+  },
+  {
+    from: 51,
+    to: 60,
+    ctx: {
+      purpose:
+        "Automatiza contagens, séries financeiras, acumuladores e simulações de objetos com for, while, break/continue e StringBuilder.",
+      realWorld:
+        "Geração de parcelas de financiamento, processamento em lote, conciliação diária e montagem eficiente de relatórios.",
+    },
+  },
+  {
+    from: 61,
+    to: 74,
+    ctx: {
+      purpose:
+        "Escolhe e manipula a estrutura de dados ideal: arrays fixos, matrizes, ArrayList<T>, HashSet sem duplicatas, HashMap chave-valor e filas/pilhas ArrayDeque.",
+      realWorld:
+        "Catálogos em memória, índices de busca O(1), agrupamento de vendas por categoria, carrinhos de compras e filas de atendimento.",
+    },
+  },
+  {
+    from: 75,
+    to: 80,
+    ctx: {
+      purpose:
+        "Torna o software resiliente com tratamento de exceções, exceções de negócio customizadas, enums ricos, datas java.time e Text Blocks.",
+      realWorld:
+        "Agendamentos com fuso/prazos, fluxos de status auditáveis e tratamento elegante de falhas sem derrubar o servidor.",
+    },
+  },
+  {
+    from: 81,
+    to: 90,
+    ctx: {
+      purpose:
+        "Aplica os recursos modernos do Java 25 (Records, Lambdas, Streams, Optional e Sealed Pattern Matching) em projetos integradores completos.",
+      realWorld:
+        "APIs modernas em Java 25 e Spring Boot, pipelines declarativos de análise financeira, validação real de CPF e sistemas ERP.",
+    },
+  },
+];
+
+const JAVA_SPECIFIC_CONTEXT: Partial<Record<number, ExercisePracticalContext>> = {
   1: {
-    purpose:
-      "Ensina a guardar informações na memória e exibi-las no console — a base absoluta para qualquer programa receber, armazenar e mostrar dados.",
-    realWorld:
-      "Perfis de usuário, cadastros, logs de monitoramento e qualquer dado exibido em tela.",
-  },
-  2: {
-    purpose:
-      "Mostra como agrupar características relacionadas em uma única estrutura (objeto), evitando dezenas de variáveis soltas e difíceis de manter.",
-    realWorld:
-      "Representar clientes, produtos, pedidos ou veículos em sistemas comerciais e APIs.",
-  },
-  3: {
-    purpose:
-      "Resolve cálculos numéricos diretos no código, permitindo transformar valores brutos em resultados úteis para o usuário.",
-    realWorld:
-      "Cálculo de subtotal de carrinho, parcelas, saldo bancário e métricas em dashboards.",
-  },
-  4: {
-    purpose:
-      "O operador de módulo (%) descobre o resto de uma divisão — essencial para ciclos, alternância de padrões e checagem de divisibilidade.",
-    realWorld:
-      "Paginação, linhas zebradas em tabelas, rodízio de tarefas e validação de dígitos verificadores.",
-  },
-  5: {
-    purpose:
-      "Resolve o problema de dados que chegam em um formato (como texto ou decimal) mas precisam ser usados em outro (como número inteiro) sem quebrar o cálculo.",
-    realWorld:
-      "Ler valores digitados em formulários ou arquivos CSV e convertê-los para cálculos financeiros.",
-  },
-  6: {
-    purpose:
-      "Permite montar mensagens dinâmicas, padronizar textos e extrair informações de strings vindas de usuários ou integrações.",
-    realWorld:
-      "Normalizar e-mails em minúsculas, gerar saudações personalizadas e formatar recibos.",
-  },
-  7: {
-    purpose:
-      "Combina variáveis e precedência de operadores para resumir vários números em um único indicador confiável.",
-    realWorld:
-      "Nota média de avaliações de produtos, ticket médio de vendas e indicadores de desempenho.",
+    purpose: "Compreende a estrutura base (`class` e `main`) e as 3 formas de saída (`println`, `print`, `printf`) para inspecionar o programa.",
+    realWorld: "Logs de diagnóstico, recibos formatados no console e ponto de entrada de microsserviços Java.",
   },
   8: {
-    purpose:
-      "Pratica a tradução de fórmulas matemáticas reais em código limpo, resolvendo conversões entre unidades de medida.",
-    realWorld:
-      "Apps de previsão do tempo, conversão de moedas, cálculo de frete por peso/distância e sensores IoT.",
-  },
-  9: {
-    purpose:
-      "Introduz tomada de decisão no código: executar caminhos diferentes dependendo de uma regra de negócio.",
-    realWorld:
-      "Restrição de idade em cadastros, controle de acesso por permissão e checagem de limites.",
-  },
-  10: {
-    purpose:
-      "Une o operador de módulo com condicionais para classificar entradas automaticamente em categorias.",
-    realWorld:
-      "Alternar estilos visuais, distribuir cargas entre servidores ou validar regras numéricas.",
+    purpose: "Elimina duas pegadinhas clássicas de iniciantes: divisão inteira `5 / 2` truncando decimais e concatenação `'Total: ' + 10 + 5` virando `'105'`.",
+    realWorld: "Cálculo de ticket médio, taxas percentuais e exibição correta de somatórios em relatórios.",
   },
   11: {
-    purpose:
-      "Ensina a tratar múltiplos cenários mutuamente exclusivos (`if / else if / else`) sem deixar casos de borda sem resposta.",
-    realWorld:
-      "Indicar se um saldo está positivo, zerado ou negativo, ou classificar variações de estoque.",
-  },
-  12: {
-    purpose:
-      "Resolve comparações diretas entre valores para escolher automaticamente a melhor opção ou o limite superior.",
-    realWorld:
-      "Destacar o maior lance em um leilão, comparar preços ou definir limites de orçamento.",
-  },
-  13: {
-    purpose:
-      "Modela faixas de decisão com múltiplas condições (aprovado, recuperação, reprovado), muito comum em regras corporativas.",
-    realWorld:
-      "Sistemas acadêmicos, análise de crédito (aprovado/em análise/negado) e níveis de SLA.",
+    purpose: "Revela o estouro silencioso de 32 bits (`Integer.MAX_VALUE + 1` virando negativo) e como prevenir com `long` ou `Math.addExact`.",
+    realWorld: "Contadores de visualizações, IDs de transações globais e valores monetários em centavos.",
   },
   14: {
-    purpose:
-      "Aplica cálculos condicionais onde o preço ou resultado muda conforme critérios atingidos pelo usuário.",
-    realWorld:
-      "Cupons de desconto, frete grátis acima de um valor mínimo e tabelas progressivas de imposto.",
-  },
-  15: {
-    purpose:
-      "Substitui vários `if/else` repetitivos por um `switch` mais legível quando há um conjunto fixo de opções conhecidas.",
-    realWorld:
-      "Mapear códigos de status de pedido, dias de funcionamento, planos de assinatura ou menus.",
-  },
-  16: {
-    purpose:
-      "Usa `switch` para despachar operações diferentes a partir de um comando ou símbolo escolhido pelo usuário.",
-    realWorld:
-      "Interpretadores de comandos, ações em botões de interface e roteamento simples de eventos.",
-  },
-  17: {
-    purpose:
-      "Elimina repetição manual de código permitindo executar uma ação várias vezes de forma controlada com um laço `for`.",
-    realWorld:
-      "Gerar páginas de numeração, enviar lotes de notificações ou criar parcelas de um financiamento.",
+    purpose: "Mostra por que `0.1 + 0.2` em binário IEEE 754 gera `0.30000000000000004` e apresenta `BigDecimal` com String para valores monetários exatos.",
+    realWorld: "Sistemas bancários, e-commerces, cálculo de impostos e fechamento contábil sem erro de centavos.",
   },
   18: {
-    purpose:
-      "Mostra como controlar a direção e o passo de um laço para percorrer sequências do fim para o começo.",
-    realWorld:
-      "Contagens regressivas, exibir notificações mais recentes primeiro e desfazer históricos.",
-  },
-  19: {
-    purpose:
-      "Combina repetição com filtragem para processar apenas os itens que atendem a um critério específico.",
-    realWorld:
-      "Listar apenas pedidos pagos, clientes ativos ou horários disponíveis em uma agenda.",
+    purpose: "Demonstra como fazer unboxing automático de um Wrapper `Integer` nulo dispara `NullPointerException` em contas aparentemente inocentes.",
+    realWorld: "Campos opcionais vindos de JSON ou colunas `NULL` do banco mapeadas em entidades JPA.",
   },
   20: {
-    purpose:
-      "Aplica laços para gerar séries calculadas dinamicamente a partir de uma única entrada.",
-    realWorld:
-      "Simuladores de parcelas, tabelas de preços por quantidade e projeções mensais.",
+    purpose: "Desvenda o *Integer Cache* (`-128` a `127`): por que `100 == 100` em `Integer` dá `true`, mas `128 == 128` dá `false`!",
+    realWorld: "Comparação segura de IDs de pedidos, códigos de clientes e valores numéricos em DTOs usando `.equals()`.",
   },
   21: {
-    purpose:
-      "Introduz o padrão de variável acumuladora — fundamental para somar, contar e consolidar grandes volumes de dados.",
-    realWorld:
-      "Somar o valor total de uma fatura, calcular faturamento do mês ou totalizar horas trabalhadas.",
-  },
-  22: {
-    purpose:
-      "Apresenta o laço `while`, ideal quando você não sabe exatamente quantas repetições serão necessárias até uma condição ser satisfeita.",
-    realWorld:
-      "Ler páginas de uma API até acabar os resultados, aguardar entrada válida ou tentar reconexão.",
-  },
-  23: {
-    purpose:
-      "Treina raciocínio algorítmico com acumulação multiplicativa, consolidando como o estado evolui a cada iteração.",
-    realWorld:
-      "Cálculos de juros compostos, probabilidade, combinatória e algoritmos matemáticos.",
-  },
-  24: {
-    purpose:
-      "Reforça a identificação de padrões periódicos dentro de intervalos usando laços e condição de divisibilidade.",
-    realWorld:
-      "Agendamento de rotinas a cada N dias, lotes de processamento e regras de bonificação periódica.",
-  },
-  25: {
-    purpose:
-      "Resolve o limite das variáveis individuais: permite armazenar e percorrer uma coleção inteira de valores sob um único nome.",
-    realWorld:
-      "Listas de preços, notas de alunos, histórico de transações ou itens de um menu.",
-  },
-  26: {
-    purpose:
-      "Combina coleções com acumuladores para extrair totais a partir de dados que podem variar de tamanho.",
-    realWorld:
-      "Calcular o total de um carrinho de compras, soma de despesas ou consumo mensal.",
-  },
-  27: {
-    purpose:
-      "Ensina o algoritmo clássico de busca de extremos (máximo/mínimo) percorrendo uma coleção item por item.",
-    realWorld:
-      "Encontrar o produto mais caro, o recorde de pontuação ou o pico de acesso de um servidor.",
-  },
-  28: {
-    purpose:
-      "Trabalha com listas dinâmicas que crescem conforme novos itens chegam, sem precisar saber o tamanho final antes de rodar.",
-    realWorld:
-      "Cadastros em tempo real, filas de atendimento, lista de tarefas e carrinhos dinâmicos.",
-  },
-  29: {
-    purpose:
-      "Implementa busca em coleções para verificar se um registro existe e localizar sua posição.",
-    realWorld:
-      "Barra de pesquisa, checagem se um e-mail já está cadastrado e busca de contatos.",
-  },
-  30: {
-    purpose:
-      "Resolve a atualização de listas em memória removendo registros obsoletos sem perder o restante dos dados.",
-    realWorld:
-      "Remover um item do carrinho, cancelar uma tarefa ou excluir um participante de um grupo.",
-  },
-  31: {
-    purpose:
-      "Ensina a isolar um bloco de código em uma rotina com nome claro para evitar copiar e colar a mesma lógica em vários lugares.",
-    realWorld:
-      "Organizar etapas de um processo (validar, salvar, notificar) deixando o código legível e sustentável.",
-  },
-  32: {
-    purpose:
-      "Torna a lógica reutilizável para diferentes cenários recebendo dados externos como entrada (parâmetros).",
-    realWorld:
-      "Enviar e-mails personalizados para qualquer usuário ou formatar qualquer valor em reais.",
-  },
-  33: {
-    purpose:
-      "Permite que a lógica devolva um resultado calculado para ser reutilizado em outras operações, testes ou telas.",
-    realWorld:
-      "Calcular frete e usar o valor retornado tanto na tela de checkout quanto no pedido salvo no banco.",
-  },
-  34: {
-    purpose:
-      "Cria funções predicado (que retornam verdadeiro ou falso) para deixar condições complexas fáceis de ler e testar.",
-    realWorld:
-      "Validadores como `ehEmailValido`, `podeEditarPedido` ou `estaNoPrazo`.",
-  },
-  35: {
-    purpose:
-      "Encapsula uma fórmula de negócio com múltiplos parâmetros, garantindo que o cálculo seja feito sempre da mesma forma no sistema.",
-    realWorld:
-      "Cálculo de área para orçamento de materiais, IMC, juros ou dimensões de embalagens.",
-  },
-  36: {
-    purpose:
-      "Combina parâmetros, condicionais e retorno para construir utilitários de decisão reutilizáveis e fáceis de testar isoladamente.",
-    realWorld:
-      "Escolher o menor frete entre transportadoras ou a melhor oferta entre fornecedores.",
+    purpose: "Explica o *String Pool* da JVM e o idioma defensivo `\"ADMIN\".equals(perfil)` que nunca falha mesmo se a variável for `null`.",
+    realWorld: "Checagem de permissões, status de pagamento e leitura de parâmetros externos.",
   },
   37: {
-    purpose:
-      "Mostra como o estado de uma entidade muda ao longo do tempo de forma controlada após sua criação.",
-    realWorld:
-      "Atualizar dados de perfil, mudar endereço de entrega ou alterar o status de um chamado.",
-  },
-  38: {
-    purpose:
-      "Une listas com objetos — a estrutura mais comum em praticamente todo sistema real (uma coleção de registros estruturados).",
-    realWorld:
-      "Catálogo de produtos, lista de usuários retornada por uma API ou tabela de pedidos.",
-  },
-  39: {
-    purpose:
-      "Resolve a filtragem de coleções de objetos com base em regras sobre seus atributos, gerando subconjuntos prontos para exibição.",
-    realWorld:
-      "Filtrar produtos em estoque, clientes inadimplentes ou pedidos entregues no mês.",
+    purpose: "Ensina a projetar sua primeira classe do zero com atributos e instanciar múltiplos objetos independentes na memória Heap com `new`.",
+    realWorld: "Modelagem de produtos, clientes e pedidos em qualquer aplicação orientada a objetos.",
   },
   40: {
-    purpose:
-      "Ensina a controlar o ciclo de vida e o estado interno de um objeto (ligado/desligado) para evitar transições inválidas.",
-    realWorld:
-      "Máquinas de estado em pedidos (criado → pago → enviado), sessões de usuário ou dispositivos conectados.",
-  },
-  41: {
-    purpose:
-      "Aplica regras de proteção (invariantes) para impedir que um objeto entre em estado inválido ou inconsistente.",
-    realWorld:
-      "Impedir saque maior que o saldo, bloquear estoque negativo ou limitar velocidade/taxa de requisições.",
+    purpose: "Aplica o 1º Pilar de POO (Abstração): extrair do mundo real apenas os dados e operações essenciais para o domínio do sistema.",
+    realWorld: "Modelar uma conta bancária real com foco em operações seguras de depósito, saque e extrato.",
   },
   42: {
-    purpose:
-      "Pratica a comparação entre duas instâncias distintas a partir de seus atributos para tomar decisões de negócio.",
-    realWorld:
-      "Comparador de produtos, ordenação de rankings e detecção de conflitos entre registros.",
-  },
-  43: {
-    purpose:
-      "Introduz composição entre objetos: quando uma entidade contém ou se relaciona com outra, refletindo o domínio real.",
-    realWorld:
-      "Um Pedido que possui um Cliente e uma lista de Itens, ou um Usuário com seu Endereço.",
-  },
-  44: {
-    purpose:
-      "Combina iteração em coleções com inspeção de estado para gerar contagens e indicadores em tempo real.",
-    realWorld:
-      "Cards de KPI em dashboards (quantos usuários online, quantas tarefas abertas, quantos servidores ativos).",
-  },
-  45: {
-    purpose:
-      "Integra listas, acumulação e cálculo estatístico para consolidar dados de um grupo inteiro em um resumo gerencial.",
-    realWorld:
-      "Relatórios de desempenho de equipe, boletins escolares e médias de atendimento no suporte.",
+    purpose: "Aplica o 2º Pilar de POO (Encapsulamento): blindar invariantes de negócio impedindo saldo negativo ou estado inconsistente.",
+    realWorld: "Entidades de domínio ricas (DDD) onde o próprio objeto recusa transições ilegais.",
   },
   46: {
-    purpose:
-      "Resolve a consulta de registros específicos dentro de uma coleção de entidades tratando também o caso de não encontrado.",
-    realWorld:
-      "Endpoint `GET /usuarios?nome=...`, busca de clientes no CRM ou pesquisa em catálogos.",
+    purpose: "Aplica o 3º Pilar de POO (Herança): reaproveitar estrutura e especializar comportamento com `extends` e `super`.",
+    realWorld: "Hierarquias de colaboradores, tipos de contas ou documentos fiscais com base comum.",
   },
   47: {
-    purpose:
-      "Pratica buscas por atributos secundários retornando múltiplos resultados correspondentes a um critério.",
-    realWorld:
-      "Filtros de e-commerce por cor, marca, categoria ou faixa de preço.",
-  },
-  48: {
-    purpose:
-      "Aplica validação estrutural de documentos e strings antes de aceitar dados no sistema, prevenindo dados corrompidos.",
-    realWorld:
-      "Validação de CPF, CNPJ, CEP e cartões em formulários de cadastro e APIs de pagamento.",
-  },
-  49: {
-    purpose:
-      "Simula múltiplos objetos interagindo em rodadas sucessivas, consolidando estado, regras e laços em um cenário dinâmico.",
-    realWorld:
-      "Simuladores financeiros, engines de jogos, processamento de filas e testes de carga.",
-  },
-  50: {
-    purpose:
-      "Reúne tudo o que foi aprendido na trilha em um mini-sistema de cadastro completo (criar, listar, buscar e validar).",
-    realWorld:
-      "A espinha dorsal (CRUD) de praticamente qualquer aplicação comercial, ERP, SaaS ou API backend.",
+    purpose: "Aplica o 4º Pilar de POO (Polimorfismo): tratar diferentes implementações de forma uniforme despachando o método certo em tempo de execução.",
+    realWorld: "Cálculo de frete (PAC, Sedex, Retirada) ou gateways de pagamento sem cadeias gigantes de `if/else`.",
   },
 };
 
-const JAVA_OVERRIDES: Partial<Record<number, ExercisePracticalContext>> = {
-  1: {
-    purpose:
-      "Apresenta a tipagem estática do Java (`int`, `double`, `boolean`, `String`), que previne erros de tipo ainda antes de o programa rodar.",
-    realWorld:
-      "Sistemas bancários e corporativos onde precisão de tipos e segurança em tempo de compilação são essenciais.",
+const JS_MODULE_CONTEXT: Array<{ from: number; to: number; ctx: ExercisePracticalContext }> = [
+  {
+    from: 1,
+    to: 12,
+    ctx: {
+      purpose: "Domina `const`/`let`, os 7 tipos primitivos do JavaScript (`number`, `bigint`, `string`, `boolean`, `undefined`, `null`, `symbol`) e conversões explícitas.",
+      realWorld: "Base de todo código Node.js, React e TypeScript moderno sem variáveis vazando escopo.",
+    },
   },
-  2: {
-    purpose:
-      "Consolida o uso de variáveis combinando textos com `+` e formatando valores decimais (como preços) com `System.out.printf`, sem complicação de objetos ainda.",
-    realWorld:
-      "Exibição de recibos, notas fiscais, relatórios no terminal e logs legíveis para o usuário.",
+  {
+    from: 13,
+    to: 22,
+    ctx: {
+      purpose: "Desvenda coerção implícita, auto-boxing de Wrappers (`new Boolean(false)`), `typeof null`, `==` vs `===`, truthy/falsy e `NaN`.",
+      realWorld: "Prevenção de bugs críticos ao validar formulários, query params HTTP e payloads JSON dinâmicos.",
+    },
   },
-  5: {
-    purpose:
-      "Explica como converter tipos explicitamente (casting) no Java sem perder o controle sobre arredondamentos ou incompatibilidades.",
-    realWorld:
-      "Integração entre bibliotecas, cálculos de métricas inteiras a partir de médias decimais e otimização de memória.",
+  {
+    from: 23,
+    to: 32,
+    ctx: {
+      purpose: "Controla decisões com curto-circuito, corrigindo a armadilha do `0` falso no `||` através de Nullish Coalescing (`??`) e Optional Chaining (`?.`).",
+      realWorld: "Leitura segura de respostas de APIs com campos opcionais e configuração de preços/quantidades zeradas.",
+    },
   },
-  28: {
-    purpose:
-      "Apresenta `ArrayList`, a estrutura de lista dinâmica mais usada no dia a dia Java quando o número de registros não é fixo.",
-    realWorld:
-      "Retorno de consultas de banco de dados, listas de DTOs em APIs Spring Boot e filas em memória.",
+  {
+    from: 33,
+    to: 48,
+    ctx: {
+      purpose: "Constrói funções puras, Closures, objetos literais e classes ES2022+ aplicando Abstração, Encapsulamento (`#privado`), Herança e Polimorfismo.",
+      realWorld: "Serviços de negócio em Node.js, SDKs, fábricas com estado encapsulado e modelos de domínio.",
+    },
   },
-};
+  {
+    from: 49,
+    to: 58,
+    ctx: {
+      purpose: "Domina iterações clássicas e modernas (`for...of` vs armadilha do `for...in`, `Object.entries`) sobre listas e instâncias de classes.",
+      realWorld: "Processamento de lotes, relatórios financeiros e transformação de dicionários JSON.",
+    },
+  },
+  {
+    from: 59,
+    to: 72,
+    ctx: {
+      purpose: "Manipula estruturas de dados com imutabilidade (`slice` vs `splice`, `map`, `filter`, `reduce`, `toSorted`, `Set` e `Map`).",
+      realWorld: "Transformação declarativa de estados no React/Next.js, deduplicação rápida e indexação em memória.",
+    },
+  },
+  {
+    from: 73,
+    to: 77,
+    ctx: {
+      purpose: "Aplica tratamento estruturado de erros, classes `Error` customizadas, parsing seguro de JSON, `Object.freeze` e internacionalização `Intl`.",
+      realWorld: "Resiliência contra JSON malformado e exibição profissional de moedas e datas.",
+    },
+  },
+  {
+    from: 78,
+    to: 84,
+    ctx: {
+      purpose: "Domina Event Loop, Promises, `async/await`, concorrência com `Promise.all`, Cache LRU e arquitetura de regras assíncronas.",
+      realWorld: "Integrações paralelas com APIs externas, bancos de dados e serviços de alta vazão em Node.js.",
+    },
+  },
+];
 
-const JS_OVERRIDES: Partial<Record<number, ExercisePracticalContext>> = {
-  1: {
-    purpose:
-      "Mostra como escolher entre `const` e `let` para proteger dados que não mudam e evitar bugs silenciosos de reatribuição.",
-    realWorld:
-      "Configurações de app, estados iniciais em React/Node.js e scripts de automação.",
-  },
-  5: {
-    purpose:
-      "Evita uma das armadilhas mais famosas do JavaScript (somar `'10' + 5` e virar `'105'`) convertendo tipos de forma explícita.",
-    realWorld:
-      "Ler parâmetros de URL (`req.query`), inputs HTML ou variáveis de ambiente (`.env`) que chegam como texto.",
-  },
+const EXTRA_TRACK_MODULE_CONTEXT: Partial<
+  Record<TrackSlug, Array<{ from: number; to: number; ctx: ExercisePracticalContext }>>
+> = {
+  "spring-boot": [
+    {
+      from: 1,
+      to: 5,
+      ctx: {
+        purpose: "Desacopla regras de negócio de detalhes de infraestrutura usando interfaces, injeção via construtor e beans stateless.",
+        realWorld: "Arquitetura testável em microsserviços Spring Boot sem vazamento de estado entre requisições concorrentes.",
+      },
+    },
+    {
+      from: 6,
+      to: 10,
+      ctx: {
+        purpose: "Protege contratos de API com DTOs em Records, status HTTP semânticos, Bean Validation e tratamento global estilo @ControllerAdvice.",
+        realWorld: "Endpoints REST corporativos que nunca expõem entidades internas nem stack traces ao cliente.",
+      },
+    },
+    {
+      from: 11,
+      to: 15,
+      ctx: {
+        purpose: "Garante exatidão financeira com BigDecimal, atomicidade transacional (@Transactional) e controle de concorrência otimista (@Version).",
+        realWorld: "Sistemas de pedidos, pagamentos e abatimento de estoque sob alto tráfego simultâneo.",
+      },
+    },
+    {
+      from: 16,
+      to: 20,
+      ctx: {
+        purpose: "Implementa segurança em camadas (hashing com salt, validação JWT, RBAC anti-IDOR), paginação e filtros dinâmicos.",
+        realWorld: "APIs multi-usuário protegidas e listagens performáticas em catálogos com milhões de registros.",
+      },
+    },
+    {
+      from: 21,
+      to: 24,
+      ctx: {
+        purpose: "Consolida testes unitários rápidos com Fake Repository, chaves de idempotência, observabilidade e API comercial completa.",
+        realWorld: "Prevenção de cobrança duplicada no checkout e deploy seguro sustentado por suíte automatizada.",
+      },
+    },
+  ],
+  "react-nextjs": [
+    {
+      from: 1,
+      to: 5,
+      ctx: {
+        purpose: "Constrói a mentalidade declarativa (`UI = f(state)`), contratos tipados de Props, composição e prevenção dos bugs `0 &&` e `key={index}`.",
+        realWorld: "Design Systems reutilizáveis e listas dinâmicas sem perda de foco ou estado em produção.",
+      },
+    },
+    {
+      from: 6,
+      to: 10,
+      ctx: {
+        purpose: "Domina `useState`, atualizações imutáveis, prevenção de stale closures (`prev => prev + 1`), estado derivado e formulários acessíveis.",
+        realWorld: "Carrinhos interativos, filtros combinados e cadastros validados em aplicações React.",
+      },
+    },
+    {
+      from: 11,
+      to: 15,
+      ctx: {
+        purpose: "Sincroniza efeitos colaterais com cleanup seguro, 4 estados de busca assíncrona, `useRef`/`useMemo` e Custom Hooks.",
+        realWorld: "Consumo de APIs sem race conditions, busca com debounce e persistência reutilizável.",
+      },
+    },
+    {
+      from: 16,
+      to: 20,
+      ctx: {
+        purpose: "Aplica Context API e os pilares do Next.js App Router: layouts aninhados, Server vs Client Components, URL searchParams e Optimistic UI.",
+        realWorld: "Aplicações full-stack rápidas, links de busca compartilháveis e interações instantâneas.",
+      },
+    },
+    {
+      from: 21,
+      to: 24,
+      ctx: {
+        purpose: "Integra estado, efeitos, roteamento e acessibilidade em componentes ricos de mercado (Data Table, Multi-Step, Kanban e Dashboard).",
+        realWorld: "Painéis administrativos SaaS, CRMs e plataformas de gestão prontas para portfólio.",
+      },
+    },
+  ],
+  devops: [
+    {
+      from: 1,
+      to: 6,
+      ctx: {
+        purpose: "Constrói a base de execução em servidores: exit codes, stdout vs stderr, binding `0.0.0.0` vs `127.0.0.1`, variáveis de ambiente e isolamento de containers.",
+        realWorld: "Diagnosticar por que um container subiu mas não responde tráfego externo ou por que um pipeline quebrou.",
+      },
+    },
+    {
+      from: 7,
+      to: 36,
+      ctx: {
+        purpose: "Evolui de 12-Factor e Docker multi-stage até CI/CD, Nginx, Blue-Green/Canary, Kubernetes, Prometheus e SLOs de SRE.",
+        realWorld: "Automação de entrega contínua, observabilidade e alta disponibilidade em nuvem.",
+      },
+    },
+  ],
+  seguranca: [
+    {
+      from: 1,
+      to: 6,
+      ctx: {
+        purpose: "Estabelece a mentalidade defensiva: Tríade CIA, validação allowlist (vs armadilha de blocklist), encoding vs hash vs cripto, 401 vs 403 e proteção contra enumeração.",
+        realWorld: "Arquitetar fluxos de login, cadastro e entrada de dados sem brechas elementares de design.",
+      },
+    },
+    {
+      from: 7,
+      to: 36,
+      ctx: {
+        purpose: "Aplica defesas práticas contra vazamento de secrets, LGPD, OWASP Top 10 (SQLi, XSS, SSRF, CSRF, IDOR), JWT, RBAC, CSP e resposta a incidentes.",
+        realWorld: "Blindagem de aplicações web/APIs corporativas, auditoria de repositórios e atuação Blue Team.",
+      },
+    },
+  ],
 };
 
 const HTML_CSS_CONTEXT: Record<number, ExercisePracticalContext> = {
@@ -1310,16 +1383,27 @@ export function getExercisePracticalContext(
   exerciseNumber: number
 ): ExercisePracticalContext | null {
   if (trackSlug === "java") {
-    return JAVA_OVERRIDES[exerciseNumber] ?? LOGIC_EXERCISES_CONTEXT[exerciseNumber] ?? null;
+    return (
+      JAVA_SPECIFIC_CONTEXT[exerciseNumber] ??
+      JAVA_MODULE_CONTEXT.find((m) => exerciseNumber >= m.from && exerciseNumber <= m.to)?.ctx ??
+      null
+    );
   }
   if (trackSlug === "js") {
-    return JS_OVERRIDES[exerciseNumber] ?? LOGIC_EXERCISES_CONTEXT[exerciseNumber] ?? null;
+    return (
+      JS_MODULE_CONTEXT.find((m) => exerciseNumber >= m.from && exerciseNumber <= m.to)?.ctx ??
+      null
+    );
   }
   if (trackSlug === "html-css") {
     return HTML_CSS_CONTEXT[exerciseNumber] ?? null;
   }
   if (trackSlug === "web") {
     return WEB_CONTEXT[exerciseNumber] ?? null;
+  }
+  const extraRanges = EXTRA_TRACK_MODULE_CONTEXT[trackSlug];
+  if (extraRanges) {
+    return extraRanges.find((m) => exerciseNumber >= m.from && exerciseNumber <= m.to)?.ctx ?? null;
   }
   return null;
 }
@@ -1334,32 +1418,32 @@ export interface TrackOverview {
 
 export const TRACK_OVERVIEWS: Record<TrackSlug, TrackOverview> = {
   java: {
-    level: "Iniciante ao Intermediário",
-    prerequisites: "Nenhum — começa do zero absoluto",
-    headline: "Domine lógica de programação, estruturas de dados e Orientação a Objetos com Java 25.",
+    level: "Iniciante ao Avançado (Base Profunda)",
+    prerequisites: "Nenhum — começa do zero absoluto, sem atropelar fundamentos",
+    headline: "Construa base inabalável em Java 25: os 8 primitivos, Wrappers e pegadinhas, os 4 pilares de POO, laços, coleções e APIs modernas.",
     learnings: [
-      "Tipos primitivos (int, double, boolean), Strings, casting e operadores",
-      "Controle de fluxo com if/else, switch moderno e laços for/while",
-      "Arrays fixos, ArrayList, busca, filtragem e métodos reutilizáveis",
-      "Orientação a Objetos na prática: classes, construtores, encapsulamento e composição",
-      "Debug passo a passo (JDI) inspecionando variáveis em memória linha a linha",
+      "Os 8 tipos primitivos completos (byte, short, int, long, float, double, char, boolean), casting, overflow e Strings",
+      "Wrappers vs Primitivos, Stack vs Heap, Autoboxing/Unboxing, NullPointerException, Integer Cache (-128..127) e BigDecimal",
+      "Condicionais, curto-circuito, métodos e criação de classes do zero com Abstração, Encapsulamento, Herança e Polimorfismo",
+      "Laços de repetição (for, while, break/continue) seguidos de Arrays, Matrizes, ArrayList, HashSet, HashMap e ArrayDeque",
+      "Exceções customizadas, Enums ricos, Datas java.time, Records, Optional, Streams e Pattern Matching do Java 25",
     ],
     realWorldSummary:
-      "Base sólida para construir APIs backend com Spring Boot, microsserviços corporativos e sistemas de alta confiabilidade.",
+      "Prepara você sem lacunas de fundamento para atuar em backends Spring Boot, sistemas financeiros e entrevistas técnicas exigentes.",
   },
   js: {
-    level: "Iniciante ao Intermediário",
+    level: "Iniciante ao Avançado (Base Profunda)",
     prerequisites: "Nenhum — começa do zero absoluto",
-    headline: "Aprenda JavaScript moderno (ES2022+) com Node.js resolvendo 50 desafios progressivos.",
+    headline: "Domine JavaScript moderno (Node.js) em 84 exercícios: primitivos, coerção e pegadinhas, 4 pilares de POO, coleções e async/await.",
     learnings: [
-      "Declaração segura com const/let, template strings e conversão de tipos",
-      "Condicionais, operadores lógicos e laços de repetição (for, while, for...of)",
-      "Manipulação de Arrays com push, filter, map, find e reduce",
-      "Funções declarativas, arrow functions, objetos literais e coleções",
-      "Resolução de problemas reais como média de turma, busca, filtro e mini-cadastros",
+      "Os 7 tipos primitivos (number, bigint, string, boolean, undefined, null, symbol) e declaração segura com const/let",
+      "Coerção implícita, auto-boxing vs new Boolean(false), typeof null, == vs ===, truthy/falsy e NaN",
+      "Condicionais, curto-circuito, Nullish Coalescing (??), Optional Chaining (?.) e Closures",
+      "Classes modernas e os 4 pilares de POO (Abstração, Encapsulamento real com #privado, Herança e Polimorfismo)",
+      "Laços, imutabilidade, Arrays (map/filter/reduce/toSorted), Set, Map, Event Loop, Promises e async/await",
     ],
     realWorldSummary:
-      "Essencial para atuar tanto no Frontend (React, Next.js) quanto no Backend (Node.js, APIs REST e automações).",
+      "Base completa e sem vícios para construir tanto frontends em React/Next.js quanto APIs e automações em Node.js.",
   },
   "css-avancado": {
     level: "Intermediário / Avançado",
@@ -1418,32 +1502,32 @@ export const TRACK_OVERVIEWS: Record<TrackSlug, TrackOverview> = {
       "Indispensável para operar servidores Linux, containers Docker, pipelines CI/CD e investigar logs em produção.",
   },
   devops: {
-    level: "Intermediário",
+    level: "Iniciante em Infra ao Intermediário",
     prerequisites: "Noções básicas de lógica e terminal",
-    headline: "Aprenda os pilares de infraestrutura moderna: 12-Factor, logs, Docker, CI/CD e deploy.",
+    headline: "Comece entendendo processos, portas, exit codes e containers até chegar em Docker, CI/CD, Kubernetes e SRE.",
     learnings: [
-      "Gestão de variáveis de ambiente (.env) e validação fail-fast no boot",
-      "Logs estruturados em JSON, análise de erros e monitoramento de latência/SLOs",
-      "Boas práticas de Dockerfile, Docker Compose, portas e healthchecks",
-      "Pipelines de CI/CD (lint, build, testes) e gates de qualidade automatizados",
-      "Estratégias de entrega segura: Blue-Green, Canary e Rollback automático",
+      "Fundamentos de execução: exit codes, stdout vs stderr, pegadinha 127.0.0.1 vs 0.0.0.0 e isolamento VM vs Container",
+      "Gestão de variáveis de ambiente (.env), fallback local seguro e validação fail-fast Twelve-Factor",
+      "Boas práticas de Dockerfile multi-stage, cache de camadas, Docker Compose e Nginx Reverse Proxy",
+      "Pipelines de CI/CD, Healthchecks (Liveness vs Readiness) e entregas Blue-Green / Canary com Rollback",
+      "Manifests Kubernetes, métricas Prometheus, Graceful Shutdown (SIGTERM) e cálculo de SLO/Error Budget",
     ],
     realWorldSummary:
-      "Prepara você para empacotar, publicar, monitorar e manter aplicações em produção com segurança e previsibilidade.",
+      "Prepara você passo a passo para empacotar, publicar, monitorar e sustentar aplicações em produção sem mistério.",
   },
   seguranca: {
-    level: "Intermediário",
+    level: "Iniciante em AppSec ao Intermediário",
     prerequisites: "Noções básicas de Web/JavaScript e terminal",
-    headline: "Pense como Blue Team e AppSec defendendo aplicações contra vazamentos e ataques OWASP.",
+    headline: "Construa mentalidade defensiva desde a Tríade CIA e Allowlists até proteção OWASP Top 10, JWT, RBAC e Forense.",
     learnings: [
-      "Secret Scanning para caçar chaves vazadas e mascaramento de dados (LGPD / PII)",
-      "Defesa contra XSS, SQL Injection, Path Traversal, SSRF e CSRF",
-      "Headers de segurança HTTP, políticas de CORS e validação por allowlist",
-      "Hashing seguro de senhas, assinatura HMAC e validação de tokens JWT",
-      "Controle de acesso (RBAC), rate limiting contra força bruta e análise forense",
+      "Base de AppSec: Tríade CIA, por que allowlist vence blocklist, encoding vs hashing vs criptografia e 401 vs 403",
+      "Prevenção contra enumeração de usuários, vazamento de stack trace, Secret Scanning e mascaramento LGPD (PII)",
+      "Defesa prática contra SQL Injection, XSS, Path Traversal, Command Injection, SSRF, CSRF e IDOR",
+      "Senhas com Salt + scrypt, timingSafeEqual, HMAC-SHA256 e validação estrita de tokens JWT",
+      "Headers HTTP/CSP, CORS por allowlist, rate limiting anti-brute-force, forense de logs e resposta a incidentes",
     ],
     realWorldSummary:
-      "Habilidades críticas para escrever código resistente a vulnerabilidades desde o primeiro commit.",
+      "Habilidades críticas para escrever e auditar código resistente a vulnerabilidades reais desde o primeiro commit.",
   },
   mysql: {
     level: "Iniciante ao Intermediário",
@@ -1524,26 +1608,30 @@ export const TRACK_OVERVIEWS: Record<TrackSlug, TrackOverview> = {
     realWorldSummary: "Base indispensável para conectar qualquer frontend a APIs backend profissionais.",
   },
   "spring-boot": {
-    level: "Especialização Backend",
+    level: "Especialização Backend (24 Exercícios Graduais)",
     prerequisites: "Java 25, HTTP & APIs e PostgreSQL",
-    headline: "Construa serviços backend profissionais com padrões do ecossistema Spring Boot, DTOs/Records, transações, segurança RBAC e testes.",
+    headline: "Domine a arquitetura do Spring Boot por baixo dos panos: desacoplamento, IoC/DI, DTOs, transações, concorrência, RBAC e testes.",
     learnings: [
-      "Inversão de Controle (IoC), Injeção de Dependência, DTOs/Records e Bean Validation",
-      "Tratamento global de exceções, precisão financeira com BigDecimal e controle concorrente de estoque",
-      "Autenticação/autorização RBAC, paginação e testes automatizados",
+      "Desacoplamento por interfaces, Injeção via Construtor, Container IoC e perigo de estado mutável em Beans Singleton",
+      "DTOs imutáveis com Records, Status HTTP semânticos, Bean Validation e tratamento global (@ControllerAdvice / ProblemDetail)",
+      "Precisão com BigDecimal, repositórios Optional, rollback @Transactional e Optimistic Locking (@Version) contra race conditions",
+      "Segurança com Salt/Hash, validação JWT, RBAC anti-IDOR, paginação Page<T> e filtros dinâmicos (Specifications)",
+      "Testes unitários rápidos com Fake Repository, Idempotency-Key em pagamentos, observabilidade e API Comercial completa",
     ],
-    realWorldSummary: "Stack Java corporativa mais demandada para backends de alta confiabilidade.",
+    realWorldSummary: "Stack Java corporativa mais demandada do mercado, ensinada passo a passo sem caixas-pretas mágicas.",
   },
   "react-nextjs": {
-    level: "Especialização Frontend",
+    level: "Especialização Frontend (24 Exercícios Práticos)",
     prerequisites: "HTML5 & CSS3, JavaScript e Web Completo",
-    headline: "Evolua para o desenvolvimento frontend moderno com TypeScript, componentes React, Hooks, Next.js App Router e dashboards reais.",
+    headline: "Da UI declarativa (`UI = f(state)`) ao Next.js App Router: Props, imutabilidade, Hooks, pegadinhas reais e dashboards.",
     learnings: [
-      "TypeScript para contratos de componentes, composição, estado reativo e Hooks",
-      "Formulários acessíveis, listas filtráveis e gerenciamento de estado compartilhado",
-      "Next.js App Router, Server vs. Client Components e projeto de dashboard administrativo",
+      "Transição do DOM imperativo para componentes declarativos puros, composição e armadilhas de `0 &&` e `key={index}`",
+      "Estado reativo imutável, prevenção de stale closures (`prev => prev + 1`), estado derivado e formulários acessíveis",
+      "Ciclo de vida de efeitos (`useEffect`), cleanup contra vazamentos, 4 estados assíncronos e Custom Hooks",
+      "Context API, layouts aninhados no App Router, fronteira Server vs Client Components, URL searchParams e Optimistic UI",
+      "Projetos completos: Data Table ordenável/paginada, Checkout Multi-Step, Kanban e Dashboard Administrativo",
     ],
-    realWorldSummary: "Principal stack de mercado para aplicações web modernas e performáticas.",
+    realWorldSummary: "Principal stack de mercado para interfaces web reativas, acessíveis e de alta performance.",
   },
   "system-design": {
     level: "Intermediário ao Avançado",

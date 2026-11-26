@@ -1,22 +1,24 @@
-# Exercício 21 — Prevenção contra SQL Injection (Parameterized Queries)
+# Exercício 21 — Rate Limiter HTTP por IP (Status 200 OK vs 429 Too Many Requests)
 
 ## 🎯 Objetivo
-Substituir concatenação insegura de strings SQL por **consultas parametrizadas** (Prepared Statements) e validar entradas contra payloads clássicos de SQLi.
+Implementar um limitador de requisições por IP para bloquear tentativas excessivas de login com HTTP `429 Too Many Requests`.
 
 ## 📖 Conceito (Aprenda antes de codar)
-**SQL Injection (OWASP A03)** ocorre quando dados do usuário são concatenados diretamente no comando SQL (ex: `' OR '1'='1`), alterando a lógica da query.
-Com **Parameterized Queries**, o comando SQL (`SELECT ... WHERE email = $1`) é enviado separado dos parâmetros (`[email]`), impossibilitando que dados sejam interpretados como código SQL.
+Sem **Rate Limiting**, um bot pode testar milhares de senhas por segundo em `/login`.
+Controlando quantas requisições um IP pode fazer por janela (ex: máximo **3** tentativas), barramos o brute-force automaticamente.
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio21.js` e complete os `// TODO:`:
-1. Complete `construirQuerySegura(email)` retornando `{ sql: "SELECT id, nome FROM usuarios WHERE email = $1", params: [email] }`.
-2. Complete `executarConsultaSimulada(query, banco)` buscando no array `banco` apenas o usuário cujo `u.email === query.params[0]` (comparação exata, sem interpretar SQL).
+1. Complete `criarRateLimiter(limite)` mantendo um contador por `ip` e retornando `'200 OK'` até o limite ou `'429 TOO_MANY_REQUESTS'` quando ultrapassar.
 
 ## 💡 Dica
-Note como o payload malicioso `"admin@site.com' OR '1'='1"` é tratado como uma string literal comum e não encontra nenhum registro!
+Use um `Map` ou objeto `contagem[ip] = (contagem[ip] || 0) + 1`.
 
 ## ✅ Resultado esperado
 ```text
-Consulta legitima: Ana Silva
-Ataque SQLi bloqueado: NENHUM_USUARIO
+Req 1: 200 OK
+Req 2: 200 OK
+Req 3: 200 OK
+Req 4: 429 TOO_MANY_REQUESTS
+Req 5: 429 TOO_MANY_REQUESTS
 ```

@@ -1,11 +1,23 @@
-function checarReadiness(deps) {
-  const tudoOk = Object.values(deps).every(Boolean);
-  return tudoOk
-    ? { status: 200, estado: "READY" }
-    : { status: 503, estado: "NOT_READY" };
+const obrigatorias = ["FROM", "WORKDIR", "COPY", "CMD"];
+
+function auditarDockerfile(conteudo) {
+  const linhas = conteudo.split("\n").map((l) => l.trim());
+  return obrigatorias.filter((inst) => !linhas.some((l) => l.startsWith(inst + " ")));
 }
 
-const r1 = checarReadiness({ postgres: true, redis: true });
-const r2 = checarReadiness({ postgres: true, redis: false });
-console.log("Cenario 1:", r1.status, r1.estado);
-console.log("Cenario 2:", r2.status, r2.estado);
+const dockerA = `
+FROM node:22-alpine
+WORKDIR /app
+COPY . .
+CMD ["node", "server.js"]
+`;
+
+const dockerB = `
+FROM node:22-alpine
+COPY . .
+`;
+
+const faltA = auditarDockerfile(dockerA);
+const faltB = auditarDockerfile(dockerB);
+console.log("Dockerfile A:", faltA.length === 0 ? "VALIDO" : "FALTANDO -> " + faltA.join(", "));
+console.log("Dockerfile B:", faltB.length === 0 ? "VALIDO" : "FALTANDO -> " + faltB.join(", "));

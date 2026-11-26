@@ -1,26 +1,18 @@
-// Exercício 17 — Auditor de Headers de Segurança HTTP
-const obrigatorios = [
-  "Strict-Transport-Security",
-  "Content-Security-Policy",
-  "X-Content-Type-Options",
-];
+// Exercício 17 — Senhas com scrypt + timingSafeEqual
+const crypto = require("node:crypto");
 
-function auditarHeaders(headers) {
-  // TODO: Retorne a lista de headers obrigatórios que estão faltando em `headers`
-  return [];
+function derivarHash(senha, salt) {
+  // TODO: Retorne crypto.scryptSync(senha, salt, 32)
+  return Buffer.alloc(32);
 }
 
-const apiSegura = {
-  "Strict-Transport-Security": "max-age=31536000",
-  "Content-Security-Policy": "default-src 'self'",
-  "X-Content-Type-Options": "nosniff",
-};
+function verificarSenha(senha, salt, hashSalvo) {
+  // TODO: Derive o hash da senha informada e compare com crypto.timingSafeEqual
+  return false;
+}
 
-const apiVulneravel = {
-  "X-Content-Type-Options": "nosniff",
-};
+const salt = "salt-unico-do-usuario-42";
+const hashSalvo = derivarHash("MinhaSenha@2026", salt);
 
-const f1 = auditarHeaders(apiSegura);
-const f2 = auditarHeaders(apiVulneravel);
-console.log("API Segura:", f1.length === 0 ? "OK" : "FALTANDO -> " + f1.join(", "));
-console.log("API Vulneravel:", f2.length === 0 ? "OK" : "FALTANDO -> " + f2.join(", "));
+console.log("Senha correta:", verificarSenha("MinhaSenha@2026", salt, hashSalvo) ? "VALIDA" : "INVALIDA");
+console.log("Senha errada:", verificarSenha("SenhaErrada", salt, hashSalvo) ? "VALIDA" : "INVALIDA");

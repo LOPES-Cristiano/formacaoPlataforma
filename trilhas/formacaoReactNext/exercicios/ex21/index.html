@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ex21 — Projeto 1: Data Table Interativa</title>
+</head>
+<body>
+  <main class="dt-shell">
+    <header class="hero">
+      <div>
+        <span class="tag">Módulo 5 • Projeto Prático 1</span>
+        <h1>Data Table SaaS B2B (Sort Acessível, Busca &amp; Paginação)</h1>
+        <p>Clique nos cabeçalhos para ordenar com <code>Intl.Collator</code> e <code>aria-sort</code>, pesquise clientes e navegue entre páginas.</p>
+      </div>
+      <div id="dt-status" class="status-pill" role="status">Tabela Ativa</div>
+    </header>
+
+    <section class="table-card">
+      <div class="table-toolbar">
+        <input
+          type="search"
+          id="table-search"
+          placeholder="Buscar empresa ou plano (ex.: Nubla, Enterprise)..."
+          aria-label="Filtrar contas da tabela"
+        />
+        <span id="rows-summary" class="summary-label"></span>
+      </div>
+
+      <p id="sort-announcer" role="status" class="visually-hidden"></p>
+
+      <div class="table-region" role="region" aria-labelledby="accounts-caption" tabindex="0">
+        <table id="accounts-table" class="data-table">
+          <caption id="accounts-caption" class="visually-hidden">
+            Contas corporativas ativas e métricas de receita recorrente
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" data-key="company" data-type="text">
+                <button type="button" commandfor="accounts-table" command="--sort">
+                  Empresa <span class="sort-icon" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col">Plano</th>
+              <th scope="col" data-key="mrr" data-type="number" aria-sort="descending">
+                <button type="button" commandfor="accounts-table" command="--sort">
+                  MRR Mensal <span class="sort-icon" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-key="health" data-type="number">
+                <button type="button" commandfor="accounts-table" command="--sort">
+                  Health Score <span class="sort-icon" aria-hidden="true"></span>
+                </button>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+
+      <footer class="table-footer">
+        <span id="page-indicator">Página 1</span>
+        <div class="pager-btns">
+          <button type="button" id="btn-prev-page" class="btn-pager">← Anterior</button>
+          <button type="button" id="btn-next-page" class="btn-pager">Próxima →</button>
+        </div>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>

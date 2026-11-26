@@ -1,16 +1,16 @@
-// Exercício 55 — try/catch e Custom Errors
+// Exercício 55 — Iterando Objetos com Object.keys, Object.values e Object.entries
 
-class ValidacaoError extends Error {
-  constructor(campo, mensagem) {
-    super(mensagem);
-    // TODO: Defina this.name e this.campo
-  }
-}
+const latenciaPorRegiao = {
+  sul: 28,
+  sudeste: 19,
+  nordeste: 42,
+  norte: 55,
+};
 
-function cadastrarUsuario({ nome, idade }) {
-  // TODO: Valide nome (não vazio) e idade (>= 18), lançando ValidacaoError quando inválido.
-  return { nome, idade };
-}
+// TODO 1: Use Object.keys para exibir a contagem e os nomes das regiões
 
-// TODO: Teste um cadastro válido e um inválido usando try/catch e instanceof ValidacaoError.
-console.log('Pronto para testar validações.');
+
+// TODO 2: Use Object.values para calcular e imprimir a média com 1 casa decimal
+
+
+// TODO 3: Use Object.entries para listar cada região classificando < 40 como [OK] e >= 40 como [ALTA]

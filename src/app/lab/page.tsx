@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/seo";
 import { ProLabClient } from "@/components/ProLabClient";
+import s from "@/components/iso/IsoHome.module.css";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Laboratório Profissional — Demandas Reais Simuladas",
@@ -11,8 +12,10 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function LabPage() {
   return (
-    <main className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 pb-20 md:pb-8">
-      <ProLabClient />
-    </main>
+    <div className={s.root}>
+      <main className="mx-auto flex w-full max-w-[1480px] flex-1 flex-col px-4 py-5 pb-20 sm:px-6 md:pb-8 lg:px-8">
+        <ProLabClient />
+      </main>
+    </div>
   );
 }

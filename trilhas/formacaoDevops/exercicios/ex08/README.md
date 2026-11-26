@@ -1,20 +1,22 @@
-# Exercício 08 — Orquestração Local: Ordem de Inicialização (Docker Compose)
+# Exercício 08 — Separação de Ambientes e Feature Flags
 
 ## 🎯 Objetivo
-Resolver a ordem correta de inicialização de serviços baseada em `depends_on`.
+Controlar comportamentos por ambiente (`dev`, `staging`, `prod`) usando feature flags sem precisar de novo deploy.
 
 ## 📖 Conceito (Aprenda antes de codar)
-No `docker-compose.yml`, uma API depende do banco de dados (`depends_on: [postgres, redis]`).
-Entender dependências entre serviços evita que a aplicação tente conectar antes do banco estar pronto.
+**Feature Flags** permitem ligar/desligar funcionalidades em produção com segurança (ex.: ativar novo checkout em `dev` e `staging`, mantendo desligado em `prod` até validar).
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio08.js` e complete os `// TODO:`:
-1. Complete `ordemDeSubida(servicos)` para retornar os nomes dos serviços ordenados de forma que toda dependência apareça **antes** do serviço que depende dela.
+1. Complete `podeAtivarFeature(feature, ambiente)` verificando se a feature existe e se `ambiente` está na lista `ambientesPermitidos`.
+2. Imprima se `novo_checkout` está ativo em `dev`, `staging` e `prod`.
 
 ## 💡 Dica
-Use uma busca recursiva (visitar cada dependência antes de adicionar o serviço atual no array de resultado).
+Use `config[feature]?.ambientesPermitidos.includes(ambiente)`.
 
 ## ✅ Resultado esperado
 ```text
-Ordem de boot: postgres -> redis -> api -> frontend
+dev: ATIVA
+staging: ATIVA
+prod: DESATIVADA
 ```

@@ -1,16 +1,23 @@
-// Exercício 30 — Incident Runbook Automatizado
-function executarRunbook(alerta) {
-  // TODO: Classifique em SEV1, SEV2 ou SEV3 e retorne { severidade, acoes }
-  return { severidade: "SEV3", acoes: [] };
+// Exercício 30 — Rate Limiter de Infraestrutura (Token Bucket)
+class TokenBucket {
+  constructor(capacidade) {
+    this.capacidade = capacidade;
+    this.tokens = capacidade;
+  }
+
+  consumir() {
+    // TODO: Se houver tokens, consuma 1 e retorne 200; senão retorne 429
+    return 429;
+  }
+
+  recarregar(qtd) {
+    // TODO: Adicione qtd tokens sem ultrapassar this.capacidade
+  }
 }
 
-const alertas = [
-  { servico: "checkout-api", down: false, errorRate: 8.2, cpu: 60, latenciaMs: 400 },
-  { servico: "search-api", down: false, errorRate: 0.4, cpu: 92, latenciaMs: 350 },
-  { servico: "reports-worker", down: false, errorRate: 0.1, cpu: 45, latenciaMs: 200 },
-];
-
-for (const a of alertas) {
-  const r = executarRunbook(a);
-  console.log(`${a.servico} -> ${r.severidade} | Acoes: ${r.acoes.join(", ")}`);
-}
+const bucket = new TokenBucket(2);
+console.log("Req 1:", bucket.consumir());
+console.log("Req 2:", bucket.consumir());
+console.log("Req 3:", bucket.consumir());
+bucket.recarregar(1);
+console.log("Apos recarga:", bucket.consumir());

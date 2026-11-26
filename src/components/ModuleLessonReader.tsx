@@ -1,12 +1,13 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  Boxes,
   Check,
   CheckCircle2,
   ChevronLeft,
@@ -14,6 +15,7 @@ import {
   Clock,
   Code2,
   Copy,
+  Layers,
   Lightbulb,
   Map as MapIcon,
   Menu,
@@ -21,21 +23,30 @@ import {
   X,
   XCircle,
 } from "lucide-react";
-import { Button, Progress, toast } from "lopes-ui";
+import { toast } from "lopes-ui";
 import type { ExerciseSummary, TrackMeta } from "@/lib/track-meta";
 import type { TrackTopic } from "@/lib/track-curriculum";
 import type { LessonFlowStep, ModuleLesson } from "@/lib/module-lessons";
 import { isModuleIntroDone, markModuleIntroDone } from "@/lib/module-slides";
 import { usePlatform } from "@/context/PlatformContext";
 import { ModuleAnimatedVisual } from "@/components/ModuleAnimatedVisuals";
+import { BenchFigure } from "@/components/iso/BenchFigure";
+import { TrackBenchDeck } from "@/components/iso/TrackBenchDeck";
+import {
+  createModuleLessonScene,
+  createModulePartToStep,
+} from "@/components/iso/module-card-scene";
+import { getTrackBench, type TrackBenchSpec } from "@/components/iso/scenes";
+import s from "@/components/iso/IsoHome.module.css";
 
-interface ModuleLessonReaderProps {
+export interface ModuleLessonReaderProps {
   track: TrackMeta;
   lesson: ModuleLesson;
   allTopics: TrackTopic[];
   moduleExercises: ExerciseSummary[];
   firstExerciseHref: string;
   firstExerciseLabel: string;
+  trackBench?: TrackBenchSpec;
 }
 
 const OPTION_LETTERS = ["A", "B", "C", "D", "E"];
@@ -49,7 +60,11 @@ function InlineRichText({ text }: { text: string }) {
           return (
             <code
               key={i}
-              className="rounded-md bg-surface-muted px-1.5 py-0.5 font-mono text-[0.88em] text-brand border border-border/70"
+              className={`${s.mono} rounded-md border ${s.line} px-1.5 py-0.5 text-[0.88em]`}
+              style={{
+                color: "var(--iso-brand-left)",
+                background: "color-mix(in oklab, var(--brand) 8%, var(--iso-paper))",
+              }}
             >
               {part.slice(1, -1)}
             </code>
@@ -92,39 +107,39 @@ function CopyableCodeBlock({
   }
 
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-[#0d1117] text-zinc-100">
+    <div className={`overflow-hidden rounded-xl border ${s.line} bg-[#0d1117] text-zinc-100`}>
       <div className="flex items-center justify-between border-b border-white/10 bg-[#161b22] px-4 py-2">
-        <span className="inline-flex items-center gap-2 font-mono text-xs text-emerald-400">
+        <span className={`${s.mono} inline-flex items-center gap-2 text-xs text-emerald-400`}>
           <Code2 className="h-4 w-4" aria-hidden="true" />
           <span className="text-zinc-200">{title}</span>
         </span>
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-medium text-zinc-200 hover:bg-white/10 transition cursor-pointer"
+          className={`${s.mono} inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-zinc-200 transition hover:bg-white/10 cursor-pointer`}
         >
           {copied ? (
             <>
-              <Check className="h-3.5 w-3.5 text-emerald-400" />
+              <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
               <span>Copiado</span>
             </>
           ) : (
             <>
-              <Copy className="h-3.5 w-3.5" />
+              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Copiar código</span>
             </>
           )}
         </button>
       </div>
-      <div className="overflow-x-auto p-4 font-mono text-xs sm:text-[13px] leading-relaxed">
+      <div className={`${s.mono} overflow-x-auto p-4 text-xs leading-relaxed sm:text-[13px]`}>
         {lines.map((line, idx) => {
           const lineNo = idx + 1;
           const highlighted = highlightLines.includes(lineNo);
           return (
             <div
               key={idx}
-              className={`flex gap-4 px-2 py-0.5 rounded ${
-                highlighted ? "bg-emerald-500/15 border-l-2 border-emerald-400" : ""
+              className={`flex gap-4 rounded px-2 py-0.5 ${
+                highlighted ? "border-l-2 border-emerald-400 bg-emerald-500/15" : ""
               }`}
             >
               <span className="w-5 shrink-0 select-none text-right text-zinc-500 tabular-nums">
@@ -145,36 +160,30 @@ function FlowCarousel({ steps }: { steps: LessonFlowStep[] }) {
   const hasNext = index < steps.length - 1;
 
   return (
-    <div className="rounded-lg border border-border bg-surface-muted/35 p-4 sm:p-5 space-y-4">
+    <div className={`${s.stage} space-y-4 p-4 sm:p-5`}>
       {/* Barra de passos clicável no topo */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-3">
+      <div className={`flex flex-wrap items-center justify-between gap-3 border-b ${s.line} pb-3`}>
         <div className="flex flex-wrap items-center gap-1.5">
-          {steps.map((s, idx) => {
+          {steps.map((st, idx) => {
             const active = idx === index;
             const passed = idx < index;
             return (
               <button
-                key={s.title}
+                key={st.title}
                 type="button"
                 onClick={() => setIndex(idx)}
-                className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
-                  active
-                    ? "border-brand bg-brand-soft text-brand"
-                    : passed
-                      ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                      : "border-border bg-card text-muted-foreground hover:text-foreground"
-                }`}
+                className={`${s.opt} ${active ? s.optOn : passed ? s.optOk : ""} inline-flex items-center gap-1.5 cursor-pointer`}
               >
-                <span className="font-mono text-[11px]">{idx + 1}.</span>
-                <span className="hidden sm:inline max-w-[140px] truncate">
-                  {s.badge ?? `Passo ${idx + 1}`}
+                <span className={`${s.mono} text-[11px]`}>{idx + 1}.</span>
+                <span className="hidden max-w-[140px] truncate sm:inline">
+                  {st.badge ?? `Passo ${idx + 1}`}
                 </span>
               </button>
             );
           })}
         </div>
 
-        <span className="font-mono text-[11px] font-semibold text-muted-foreground tabular-nums">
+        <span className={`${s.mono} ${s.muted} text-[11px] font-bold tabular-nums`}>
           {index + 1} / {steps.length}
         </span>
       </div>
@@ -188,10 +197,8 @@ function FlowCarousel({ steps }: { steps: LessonFlowStep[] }) {
           transition={{ duration: 0.18 }}
           className="space-y-3"
         >
-          <h4 className="text-base sm:text-lg font-bold text-foreground">
-            {current.title}
-          </h4>
-          <p className="text-sm sm:text-[15px] leading-relaxed text-muted-foreground">
+          <h4 className="text-base font-bold sm:text-lg">{current.title}</h4>
+          <p className={`${s.muted} text-sm leading-relaxed sm:text-[15px]`}>
             <InlineRichText text={current.caption} />
           </p>
           {current.code && (
@@ -204,55 +211,52 @@ function FlowCarousel({ steps }: { steps: LessonFlowStep[] }) {
         </motion.div>
       </AnimatePresence>
 
-      {/* Controles inferiores claros com borda pulsante no botão Próximo */}
-      <div className="flex items-center justify-between gap-3 border-t border-border/70 pt-3">
+      {/* Controles inferiores */}
+      <div className={`flex items-center justify-between gap-3 border-t ${s.line} pt-3`}>
         <button
           type="button"
           disabled={index === 0}
           onClick={() => setIndex((i) => Math.max(0, i - 1))}
-          className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground disabled:opacity-40 hover:border-brand transition cursor-pointer"
+          className={`${s.btn} !px-3 !py-1.5 !text-xs cursor-pointer`}
         >
-          <ChevronLeft className="h-3.5 w-3.5" />
+          <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Anterior</span>
         </button>
 
         <div className="flex items-center gap-1.5">
-          {steps.map((s, idx) => (
+          {steps.map((st, idx) => (
             <button
-              key={s.title}
+              key={st.title}
               type="button"
               onClick={() => setIndex(idx)}
               aria-label={`Ir para passo ${idx + 1}`}
-              className={`h-1.5 rounded-sm transition-all cursor-pointer ${
-                idx === index ? "w-6 bg-brand" : "w-2 bg-border hover:bg-muted-foreground/50"
-              }`}
+              className="h-1.5 rounded-sm transition-all cursor-pointer"
+              style={{
+                width: idx === index ? 24 : 8,
+                background: idx === index ? "var(--iso-brand-left)" : "var(--iso-line)",
+              }}
             />
           ))}
         </div>
 
-        <div className="relative inline-flex">
-          {hasNext && (
-            <motion.span
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-1 rounded-lg border-2 border-brand/60"
-              animate={{ opacity: [0.8, 0.15, 0.8], scale: [1, 1.05, 1] }}
-              transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-            />
-          )}
-          <button
-            type="button"
-            disabled={!hasNext}
-            onClick={() => setIndex((i) => Math.min(steps.length - 1, i + 1))}
-            className={`relative inline-flex items-center gap-1.5 rounded-md border px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
-              hasNext
-                ? "border-brand bg-brand text-brand-foreground hover:opacity-95"
-                : "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 opacity-85"
-            }`}
-          >
-            <span>{hasNext ? "Próximo passo" : "Concluído ✓"}</span>
-            {hasNext && <ChevronRight className="h-3.5 w-3.5" />}
-          </button>
-        </div>
+        <button
+          type="button"
+          disabled={!hasNext}
+          onClick={() => setIndex((i) => Math.min(steps.length - 1, i + 1))}
+          className={`${hasNext ? s.btnBrand : s.btn} !px-3.5 !py-1.5 !text-xs cursor-pointer`}
+          style={
+            !hasNext
+              ? {
+                  color: "var(--iso-ok-left)",
+                  borderColor: "color-mix(in oklab, var(--iso-ok-left) 40%, var(--iso-line))",
+                  opacity: 0.9,
+                }
+              : undefined
+          }
+        >
+          <span>{hasNext ? "Próximo passo" : "Concluído ✓"}</span>
+          {hasNext && <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />}
+        </button>
       </div>
     </div>
   );
@@ -265,19 +269,24 @@ export function ModuleLessonReader({
   moduleExercises,
   firstExerciseHref,
   firstExerciseLabel,
+  trackBench: trackBenchProp,
 }: ModuleLessonReaderProps) {
+  const trackBench = trackBenchProp ?? getTrackBench(track.slug);
   const { awardFocusSessionXp, getExerciseProgress } = usePlatform();
   const [activeCardIndex, setActiveCardIndex] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [sidebarTab, setSidebarTab] = useState<"mapa" | "modulos">("mapa");
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [introDone, setIntroDone] = useState(false);
+  const [benchMode, setBenchMode] = useState<"lesson" | "track">("lesson");
 
   const cardRefs = useRef<Array<HTMLElement | null>>([]);
   const totalRailItems = lesson.cards.length + 1; // cards + micro-check
 
   useEffect(() => {
     setIntroDone(isModuleIntroDone(lesson.trackSlug, lesson.topicId));
+    setSelectedOption(null);
+    setActiveCardIndex(0);
   }, [lesson.trackSlug, lesson.topicId]);
 
   useEffect(() => {
@@ -294,19 +303,20 @@ export function ModuleLessonReader({
           if (!Number.isNaN(idx)) setActiveCardIndex(idx);
         }
       },
-      { rootMargin: "-15% 0px -55% 0px", threshold: [0.1, 0.3, 0.6] }
+      { rootMargin: "-15% 0px -55% 0px", threshold: [0.1, 0.3, 0.6] },
     );
 
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, [lesson.cards.length]);
+  }, [lesson.cards.length, lesson.topicId]);
 
   function scrollToCard(idx: number) {
+    const clamped = Math.max(0, Math.min(totalRailItems - 1, idx));
     setDrawerOpen(false);
-    const el = cardRefs.current[idx];
+    setActiveCardIndex(clamped);
+    const el = cardRefs.current[clamped];
     if (el) {
       el.scrollIntoView({ behavior: "smooth", block: "start" });
-      setActiveCardIndex(idx);
     }
   }
 
@@ -334,140 +344,135 @@ export function ModuleLessonReader({
 
   const progressPct = Math.round(((activeCardIndex + 1) / totalRailItems) * 100);
   const isCorrect = selectedOption === lesson.microCheck.correctIndex;
+  const checkPassed = introDone || isCorrect;
 
-  const railEntries = [
-    ...lesson.cards.map((c, idx) => ({
-      idx,
-      label: c.title,
-      sub: c.badge,
-    })),
-    {
-      idx: lesson.cards.length,
-      label: "Micro-Check & Prática",
-      sub: "Check Final",
-    },
-  ];
+  const lessonScene = useMemo(
+    () => createModuleLessonScene(lesson, checkPassed),
+    [lesson, checkPassed],
+  );
+  const partToStep = useMemo(() => createModulePartToStep(lesson), [lesson]);
+
+  const railEntries = useMemo(
+    () => [
+      ...lesson.cards.map((c, idx) => ({
+        idx,
+        label: c.title,
+        sub: c.badge,
+      })),
+      {
+        idx: lesson.cards.length,
+        label: "Micro-Check & Prática",
+        sub: "Check",
+      },
+    ],
+    [lesson.cards],
+  );
+
+  const activeEntry = railEntries[activeCardIndex] ?? railEntries[0]!;
+  const litMeter = Math.round(((activeCardIndex + 1) / totalRailItems) * 12);
 
   const sidebarContent = (
     <div className="flex h-full flex-col">
-      {/* Cabeçalho da sidebar: voltar + título + progresso */}
-      <div className="space-y-3 border-b border-border p-4">
+      {/* Cabeçalho da sidebar */}
+      <div className={`space-y-3 border-b ${s.line} p-4`}>
         <Link
           href={`/trilha/${track.slug}`}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-brand transition"
+          className={`${s.muted} inline-flex items-center gap-1.5 text-xs font-semibold transition hover:text-foreground`}
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Voltar à trilha</span>
         </Link>
 
         <div className="space-y-1">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-brand">
+          <p
+            className={`${s.mono} text-[10.5px] font-bold uppercase tracking-[0.12em]`}
+            style={{ color: "var(--iso-brand-left)" }}
+          >
             Missão {String(lesson.order).padStart(2, "0")} · {track.title}
           </p>
-          <h2 className="text-sm font-extrabold text-foreground leading-snug">
-            {lesson.title}
-          </h2>
+          <h2 className="text-sm font-extrabold leading-snug">{lesson.title}</h2>
         </div>
 
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-[11px]">
-            <span className="font-mono font-bold text-brand tabular-nums">
+          <div className={`${s.mono} flex items-center justify-between text-[11px] tabular-nums`}>
+            <span className="font-bold" style={{ color: "var(--iso-brand-left)" }}>
               Card {String(activeCardIndex + 1).padStart(2, "0")}/
               {String(totalRailItems).padStart(2, "0")}
             </span>
-            <span className="text-muted-foreground tabular-nums">{progressPct}%</span>
+            <span className={s.muted}>{progressPct}%</span>
           </div>
-          <Progress value={progressPct} size="sm" tone="success" />
+          <div
+            className={s.meter}
+            style={{ ["--acc" as string]: "var(--iso-brand-left)" }}
+            aria-hidden="true"
+          >
+            {Array.from({ length: 12 }).map((_, k) => (
+              <span key={k} data-on={k < litMeter ? "" : undefined} />
+            ))}
+          </div>
         </div>
 
-        {/* Abas compactas da sidebar: Mapa da Aula | Módulos */}
-        <div className="grid grid-cols-2 gap-1 rounded-xl border border-border bg-surface-muted/60 p-1">
+        {/* Abas compactas da sidebar: Cards | Módulos */}
+        <div className="grid grid-cols-2 gap-1.5">
           <button
             type="button"
             onClick={() => setSidebarTab("mapa")}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
-              sidebarTab === "mapa"
-                ? "bg-card text-foreground shadow-2xs border border-border/80"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
+            aria-pressed={sidebarTab === "mapa"}
+            className={`${s.opt} ${sidebarTab === "mapa" ? s.optOn : ""} inline-flex items-center justify-center gap-1.5 cursor-pointer`}
           >
-            <MapIcon className="h-3.5 w-3.5 text-brand" />
+            <MapIcon className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Cards</span>
           </button>
           <button
             type="button"
             onClick={() => setSidebarTab("modulos")}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
-              sidebarTab === "modulos"
-                ? "bg-card text-foreground shadow-2xs border border-border/80"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
+            aria-pressed={sidebarTab === "modulos"}
+            className={`${s.opt} ${sidebarTab === "modulos" ? s.optOn : ""} inline-flex items-center justify-center gap-1.5 cursor-pointer`}
           >
-            <Menu className="h-3.5 w-3.5 text-brand" />
+            <Layers className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Módulos</span>
           </button>
         </div>
       </div>
 
       {/* Corpo rolável da sidebar */}
-      <div className="thin-scrollbar flex-1 overflow-y-auto p-3 space-y-4">
+      <div className="thin-scrollbar flex-1 space-y-4 overflow-y-auto p-3">
         {sidebarTab === "mapa" ? (
           <>
-            {/* Trilho integrado dos Cards da Aula */}
-            <div className="space-y-1">
-              <p className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <div className="space-y-0.5">
+              <p className={`${s.mono} ${s.muted} px-2 pb-1 text-[10px] font-bold uppercase tracking-[0.12em]`}>
                 Mapa desta Aula
               </p>
               {railEntries.map((entry) => {
                 const isCurrent = entry.idx === activeCardIndex;
-                const isPassed = entry.idx < activeCardIndex;
+                const isPassed =
+                  entry.idx < activeCardIndex ||
+                  (entry.idx === lesson.cards.length && checkPassed);
                 return (
                   <button
                     key={entry.idx}
                     type="button"
                     onClick={() => scrollToCard(entry.idx)}
-                    className={`group flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition cursor-pointer ${
-                      isCurrent
-                        ? "bg-brand-soft/60 text-foreground"
-                        : "hover:bg-surface-muted/70 text-muted-foreground hover:text-foreground"
-                    }`}
+                    className={`${s.navItem} ${isCurrent ? s.navItemOn : ""} w-full text-left cursor-pointer`}
                   >
                     <span
-                      className={`h-6 w-1 shrink-0 rounded-full transition-all ${
-                        isCurrent
-                          ? "bg-brand"
-                          : isPassed
-                            ? "bg-emerald-500"
-                            : "bg-border group-hover:bg-muted-foreground"
-                      }`}
-                    />
-                    <span
-                      className={`font-mono text-[11px] font-bold tabular-nums shrink-0 ${
-                        isCurrent
-                          ? "text-brand"
-                          : isPassed
-                            ? "text-emerald-500"
-                            : "text-muted-foreground/70"
-                      }`}
+                      className={`${s.navDot} ${isPassed ? s.navDotDone : ""}`}
+                      aria-hidden="true"
                     >
+                      {isPassed ? <Check className="h-2.5 w-2.5" /> : null}
+                    </span>
+                    <span className={`${s.mono} shrink-0 text-[10.5px] font-bold tabular-nums`}>
                       {String(entry.idx + 1).padStart(2, "0")}
                     </span>
-                    <span
-                      className={`truncate text-xs ${
-                        isCurrent ? "font-bold text-foreground" : "font-medium"
-                      }`}
-                    >
-                      {entry.label}
-                    </span>
+                    <span className="min-w-0 flex-1 truncate">{entry.label}</span>
                   </button>
                 );
               })}
             </div>
 
-            {/* Exercícios desta Missão logo abaixo */}
             {moduleExercises.length > 0 && (
-              <div className="border-t border-border pt-3 space-y-1">
-                <p className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <div className={`space-y-0.5 border-t ${s.line} pt-3`}>
+                <p className={`${s.mono} ${s.muted} px-2 pb-1 text-[10px] font-bold uppercase tracking-[0.12em]`}>
                   Exercícios da Missão ({moduleExercises.length})
                 </p>
                 {moduleExercises.map((ex) => {
@@ -478,14 +483,17 @@ export function ModuleLessonReader({
                       key={ex.slug}
                       href={`/trilha/${track.slug}/${ex.slug}`}
                       onClick={() => setDrawerOpen(false)}
-                      className="flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs text-muted-foreground hover:bg-surface-muted hover:text-foreground transition"
+                      className={s.navItem}
                     >
-                      <span className="truncate">
+                      <span
+                        className={`${s.navDot} ${exDone ? s.navDotDone : ""}`}
+                        aria-hidden="true"
+                      >
+                        {exDone ? <Check className="h-2.5 w-2.5" /> : null}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate">
                         Ex {String(ex.number).padStart(2, "0")} — {ex.title}
                       </span>
-                      {exDone && (
-                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
-                      )}
                     </Link>
                   );
                 })}
@@ -493,8 +501,8 @@ export function ModuleLessonReader({
             )}
           </>
         ) : (
-          <nav className="space-y-1">
-            <p className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+          <nav aria-label="Todos os módulos da trilha" className="space-y-0.5">
+            <p className={`${s.mono} ${s.muted} px-2 pb-1 text-[10px] font-bold uppercase tracking-[0.12em]`}>
               Todos os Módulos ({allTopics.length})
             </p>
             {allTopics.map((t) => {
@@ -504,17 +512,19 @@ export function ModuleLessonReader({
                 <Link
                   key={t.id}
                   href={`/trilha/${track.slug}/modulo/${t.id}`}
+                  aria-current={isCurrent ? "page" : undefined}
                   onClick={() => setDrawerOpen(false)}
-                  className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-xs transition ${
-                    isCurrent
-                      ? "border-brand bg-brand-soft/45 font-bold text-foreground"
-                      : "border-transparent hover:bg-surface-muted text-muted-foreground hover:text-foreground"
-                  }`}
+                  className={`${s.navItem} ${isCurrent ? s.navItemOn : ""}`}
                 >
-                  <span className="truncate">
+                  <span
+                    className={`${s.navDot} ${done ? s.navDotDone : ""}`}
+                    aria-hidden="true"
+                  >
+                    {done ? <Check className="h-2.5 w-2.5" /> : null}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate">
                     {String(t.order).padStart(2, "0")}. {t.title}
                   </span>
-                  {done && <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />}
                 </Link>
               );
             })}
@@ -522,42 +532,147 @@ export function ModuleLessonReader({
         )}
       </div>
 
-      {/* Rodapé da sidebar: CTA direto para o exercício */}
-      <div className="border-t border-border p-3">
-        <Link href={firstExerciseHref} className="block">
-          <Button
-            variant="brand"
-            size="sm"
-            className="w-full"
-            rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
-          >
-            Ir para {firstExerciseLabel}
-          </Button>
+      {/* Rodapé da sidebar */}
+      <div className={`border-t ${s.line} p-3`}>
+        <Link href={firstExerciseHref} className={`${s.btnBrand} w-full`}>
+          <span>Ir para {firstExerciseLabel}</span>
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
       </div>
     </div>
   );
 
+  const synchronizedLessonStage = (
+    <aside
+      aria-label="Palco isométrico sincronizado da aula"
+      className="2xl:sticky 2xl:top-[4.5rem]"
+    >
+      <div className={`${s.stage} flex flex-col overflow-hidden`}>
+        <div className={`flex flex-wrap items-center justify-between gap-2 border-b ${s.line} px-3.5 py-2.5`}>
+          <div className="flex min-w-0 items-center gap-2">
+            <span className={s.pillBrand}>Bancada da Aula</span>
+            <span className={`${s.mono} ${s.muted} truncate text-[11px] tabular-nums`}>
+              {String(activeCardIndex + 1).padStart(2, "0")}/{String(totalRailItems).padStart(2, "0")} ·{" "}
+              {activeEntry.sub}
+            </span>
+          </div>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => scrollToCard(activeCardIndex - 1)}
+              disabled={activeCardIndex === 0}
+              aria-label="Card anterior"
+              className={`${s.mini} cursor-pointer`}
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToCard(activeCardIndex + 1)}
+              disabled={activeCardIndex >= totalRailItems - 1}
+              aria-label="Próximo card"
+              className={`${s.mini} cursor-pointer`}
+            >
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        <div className="relative flex items-center justify-center px-2 py-3">
+          <BenchFigure
+            key={`${lesson.trackSlug}:${lesson.topicId}`}
+            scene={lessonScene}
+            step={activeCardIndex}
+            tilt
+            className="max-h-[260px] 2xl:max-h-[300px]"
+            label={`Bancada da missão ${lesson.title}, etapa ${activeCardIndex + 1}: ${activeEntry.label}`}
+            onPartClick={(partId) => {
+              const targetIdx = partToStep[partId];
+              if (targetIdx !== undefined) scrollToCard(targetIdx);
+            }}
+          />
+        </div>
+
+        {/* Régua sincronizada de passos 01..0N */}
+        <ol
+          className={`grid gap-1.5 border-t ${s.line} px-3.5 py-2.5 overflow-x-auto`}
+          style={{
+            gridTemplateColumns: `repeat(${totalRailItems}, minmax(${totalRailItems > 6 ? "56px" : "0"}, 1fr))`,
+          }}
+          aria-label="Passos da aula na bancada"
+        >
+          {railEntries.map((entry) => {
+            const on = entry.idx === activeCardIndex;
+            const filled = entry.idx <= activeCardIndex;
+            return (
+              <li key={entry.idx}>
+                <button
+                  type="button"
+                  onClick={() => scrollToCard(entry.idx)}
+                  aria-current={on ? "step" : undefined}
+                  className="w-full cursor-pointer text-left"
+                >
+                  <div className={s.step}>
+                    <div
+                      className={s.stepFill}
+                      style={{
+                        transform: filled ? "scaleX(1)" : "scaleX(0)",
+                        transition: "transform 0.32s cubic-bezier(0.23, 1, 0.32, 1)",
+                      }}
+                    />
+                  </div>
+                  <span
+                    className={`${s.mono} mt-1 block truncate text-[9.5px] font-bold uppercase tracking-[0.08em] ${
+                      on ? "" : s.muted
+                    }`}
+                  >
+                    {String(entry.idx + 1).padStart(2, "0")} {entry.sub}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+
+        <div className={`border-t ${s.line} bg-[var(--iso-paper)] px-3.5 py-2.5`}>
+          <p className="truncate text-xs font-bold">{activeEntry.label}</p>
+          <p className={`${s.muted} mt-0.5 text-[11.5px] leading-snug`}>
+            {activeCardIndex === lesson.cards.length
+              ? checkPassed
+                ? "Missão validada! Selo verde aceso e +10 XP empilhados na bancada."
+                : "Responda o Micro-Check para acender o selo verde e destravar +10 XP."
+              : "Role pelos cards ou clique na régua acima para ver cada conceito ganhar forma física."}
+          </p>
+        </div>
+      </div>
+    </aside>
+  );
+
   return (
-    <div className="min-h-[calc(100vh-4rem)]">
+    <div className={`${s.root} min-h-[calc(100dvh-3.5rem)]`}>
       {/* BARRA COMPACTA APENAS NO MOBILE (< lg) */}
-      <div className="sticky top-16 z-30 border-b border-border bg-card/95 backdrop-blur-md lg:hidden">
-        <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+      <div
+        className={`sticky top-14 z-30 border-b ${s.line} lg:hidden`}
+        style={{
+          background: "color-mix(in oklab, var(--iso-page) 88%, transparent)",
+          backdropFilter: "blur(12px) saturate(1.4)",
+        }}
+      >
+        <div className="flex items-center justify-between gap-2 px-4 py-2">
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-foreground"
+            className={`${s.btn} !py-1.5 !px-3 !text-xs cursor-pointer`}
           >
-            <Menu className="h-4 w-4 text-brand" />
-            <span>
+            <Menu className="h-4 w-4" style={{ color: "var(--iso-brand-left)" }} aria-hidden="true" />
+            <span className={`${s.mono} tabular-nums`}>
               Card {String(activeCardIndex + 1).padStart(2, "0")}/
               {String(totalRailItems).padStart(2, "0")}
             </span>
           </button>
-          <Link href={`/trilha/${track.slug}`}>
-            <Button variant="outline" size="sm" leftIcon={<ArrowLeft className="h-3.5 w-3.5" />}>
-              Trilha
-            </Button>
+          <Link href={`/trilha/${track.slug}`} className={`${s.btn} !py-1.5 !px-3 !text-xs`}>
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Trilha</span>
           </Link>
         </div>
       </div>
@@ -578,15 +693,15 @@ export function ModuleLessonReader({
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 360, damping: 34 }}
-              className="fixed inset-y-0 left-0 z-50 w-80 max-w-[85vw] border-r border-border bg-card shadow-2xl lg:hidden"
+              className={`fixed inset-y-0 left-0 z-50 w-80 max-w-[85vw] border-r ${s.line} bg-[var(--iso-paper)] shadow-2xl lg:hidden`}
             >
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
                 aria-label="Fechar menu"
-                className="absolute right-3 top-3 z-10 rounded-lg p-1.5 text-muted-foreground hover:bg-surface-muted cursor-pointer"
+                className={`${s.mini} absolute right-3 top-3 z-10 cursor-pointer`}
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
               {sidebarContent}
             </motion.aside>
@@ -594,246 +709,344 @@ export function ModuleLessonReader({
         )}
       </AnimatePresence>
 
-      {/* LAYOUT FULL-WIDTH: SIDEBAR ANCORADA À ESQUERDA (ALTURA TOTAL) + CANVAS AMPLO DE LEITURA */}
-      <div className="flex w-full min-h-[calc(100vh-4rem)] items-stretch">
-        <aside className="hidden w-80 xl:w-[340px] shrink-0 border-r border-border bg-card lg:block">
-          <div className="sticky top-16 h-[calc(100vh-4rem)]">
-            {sidebarContent}
-          </div>
+      {/* LAYOUT FULL-WIDTH: SIDEBAR ANCORADA À ESQUERDA + ÁREA DE LEITURA & BANCADA */}
+      <div className="flex min-h-[calc(100dvh-3.5rem)] w-full items-stretch">
+        <aside className={`hidden w-76 shrink-0 border-r ${s.line} bg-[var(--iso-paper)] lg:block xl:w-80`}>
+          <div className="sticky top-14 h-[calc(100dvh-3.5rem)]">{sidebarContent}</div>
         </aside>
 
-        {/* CANVAS DE LEITURA COM CONTRASTE SUTIL PARA OS CARDS SALTAREM */}
-        <main className="min-w-0 flex-1 bg-surface-muted/35 px-4 pt-6 pb-24 sm:px-8 lg:px-10 lg:pb-12 xl:px-14">
-          <div className="mx-auto max-w-4xl xl:max-w-5xl space-y-6">
-            {/* HERO COMPACTO E DIRETO AO PONTO (TRAZ O CARD 01 PARA A PRIMEIRA DOBRA) */}
-            <section className="rounded-lg border border-border bg-card px-6 py-5 sm:px-8 sm:py-6 shadow-xs">
+        <main className="min-w-0 flex-1 px-4 pt-5 pb-24 sm:px-6 lg:px-8 lg:pb-14 xl:px-10">
+          <div className="mx-auto max-w-5xl 2xl:max-w-[1380px] space-y-6">
+            {/* HERO COMPACTO DA MISSÃO */}
+            <section className={`${s.card} px-5 py-5 sm:px-7 sm:py-6 space-y-4`}>
               <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-                <div className="space-y-2.5 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-brand-border/60 bg-brand-soft px-2.5 py-0.5 text-xs font-bold text-brand">
-                      <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <div className="min-w-0 space-y-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className={s.pillBrand}>
+                      <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
                       <span>{lesson.heroTag}</span>
                     </span>
-                    <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs text-muted-foreground">
-                      <Clock className="h-3.5 w-3.5 shrink-0" /> ~{lesson.estimatedMinutes} min
+                    <span className={`${s.pill} ${s.muted}`}>
+                      <Clock className="h-3 w-3 shrink-0" aria-hidden="true" /> ~{lesson.estimatedMinutes} min
                     </span>
-                    <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs text-muted-foreground">
-                      <BookOpen className="h-3.5 w-3.5 shrink-0" /> {lesson.cards.length} cards + check
+                    <span className={`${s.pill} ${s.muted}`}>
+                      <BookOpen className="h-3 w-3 shrink-0" aria-hidden="true" /> {lesson.cards.length} cards + check
                     </span>
                   </div>
 
-                  <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground leading-tight">
+                  <h1 className="text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">
                     {lesson.title}
                   </h1>
-                  <p className="text-sm sm:text-[15px] text-muted-foreground leading-relaxed max-w-3xl">
+                  <p className={`${s.muted} max-w-3xl text-sm leading-relaxed sm:text-[15px]`}>
                     {lesson.subtitle}
                   </p>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={handleMarkDone}
-                    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
+                    className={`${s.btn} !text-xs cursor-pointer`}
+                    style={
                       introDone
-                        ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                        : "border-border bg-surface text-muted-foreground hover:border-brand hover:text-foreground"
-                    }`}
+                        ? {
+                            color: "var(--iso-ok-left)",
+                            borderColor: "color-mix(in oklab, var(--iso-ok-left) 45%, var(--iso-line))",
+                            background: "color-mix(in oklab, var(--iso-ok-left) 12%, var(--iso-paper))",
+                          }
+                        : undefined
+                    }
                   >
-                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{introDone ? "Concluída" : "Marcar concluída"}</span>
                   </button>
                 </div>
               </div>
+
+              {/* Alternador 1-clique quando trackBench estiver disponível */}
+              {trackBench && (
+                <div
+                  className={`flex flex-wrap items-center justify-between gap-2 border-t ${s.line} pt-3.5`}
+                >
+                  <span className={`${s.mono} ${s.muted} text-[10.5px] font-bold uppercase tracking-[0.1em]`}>
+                    Modo de visualização 3D
+                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Alternar bancada isométrica">
+                    <button
+                      type="button"
+                      aria-pressed={benchMode === "lesson"}
+                      onClick={() => setBenchMode("lesson")}
+                      className={`${s.opt} ${benchMode === "lesson" ? s.optOn : ""} inline-flex items-center gap-1.5 cursor-pointer`}
+                    >
+                      <Boxes className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Cena desta Aula (Cards)</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={benchMode === "track"}
+                      onClick={() => setBenchMode("track")}
+                      className={`${s.opt} ${benchMode === "track" ? s.optOn : ""} inline-flex items-center gap-1.5 cursor-pointer`}
+                    >
+                      <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Bancada Completa da Trilha</span>
+                    </button>
+                  </div>
+                </div>
+              )}
             </section>
 
-            {/* CARDS DIDÁTICOS VERTICAIS */}
-            {lesson.cards.map((card, idx) => (
-              <article
-                key={card.id}
-                ref={(el) => {
-                  cardRefs.current[idx] = el;
-                }}
-                data-card-idx={idx}
-                className="scroll-mt-24 space-y-3"
-              >
-                {card.stageNumber && card.stageLabel && (
-                  <div className="flex items-center gap-3 pt-1">
-                    <span className="font-mono text-xl sm:text-2xl font-extrabold text-emerald-500/85">
-                      {card.stageNumber}
-                    </span>
-                    <div className="flex items-center gap-3">
-                      <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
-                        {card.stageLabel}
-                      </p>
-                      <div className="h-px w-16 bg-emerald-500/35" />
-                    </div>
-                  </div>
-                )}
+            {/* MODO BANCADA COMPLETA DA TRILHA */}
+            {trackBench && benchMode === "track" && (
+              <section aria-label="Bancada completa da trilha">
+                <TrackBenchDeck
+                  spec={trackBench}
+                  initialStep={currentTopicIdx >= 0 ? currentTopicIdx : 0}
+                  trackSlug={track.slug}
+                  autoPlay={false}
+                />
+              </section>
+            )}
 
-                <div className="rounded-lg border border-border bg-card p-6 sm:p-8 shadow-xs space-y-5">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span className="inline-flex items-center whitespace-nowrap rounded-md bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                      {card.badge}
-                    </span>
-                    <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">
-                      {card.title}
-                    </h2>
-                  </div>
-
-                  <div className="space-y-3 text-[15px] sm:text-base leading-relaxed text-muted-foreground max-w-4xl">
-                    {card.paragraphs.map((p, pIdx) => (
-                      <p key={pIdx}>
-                        <InlineRichText text={p} />
-                      </p>
-                    ))}
-                  </div>
-
-                  {card.visualDemo && (
-                    <div className="space-y-2 pt-1">
-                      <ModuleAnimatedVisual demoId={card.visualDemo} />
-                      {card.visualCaption && (
-                        <p className="text-center text-xs text-muted-foreground">
-                          {card.visualCaption}
-                        </p>
-                      )}
-                    </div>
-                  )}
-
-                  {card.flowSteps && card.flowSteps.length > 0 && (
-                    <FlowCarousel steps={card.flowSteps} />
-                  )}
-
-                  {card.codeBlock && (
-                    <CopyableCodeBlock
-                      title={card.codeBlock.title}
-                      code={card.codeBlock.code}
-                      highlightLines={card.codeBlock.highlightLines}
-                    />
-                  )}
-
-                  {card.compare && (
-                    <div className="grid gap-4 md:grid-cols-2">
-                      <div className="rounded-lg border border-rose-500/30 bg-rose-500/6 p-4 space-y-2">
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-rose-600 dark:text-rose-400">
-                          <XCircle className="h-4 w-4" />
-                          <span>{card.compare.avoidLabel ?? "Evite"}</span>
-                        </div>
-                        <pre className="rounded-md border border-rose-500/20 bg-card p-3.5 font-mono text-xs text-foreground overflow-x-auto leading-relaxed">
-                          {card.compare.avoid}
-                        </pre>
-                      </div>
-                      <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/6 p-4 space-y-2">
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                          <CheckCircle2 className="h-4 w-4" />
-                          <span>{card.compare.preferLabel ?? "Prefira"}</span>
-                        </div>
-                        <pre className="rounded-md border border-emerald-500/20 bg-card p-3.5 font-mono text-xs text-foreground overflow-x-auto leading-relaxed">
-                          {card.compare.prefer}
-                        </pre>
-                      </div>
-                    </div>
-                  )}
-
-                  {card.takeaway && (
-                    <div className="rounded-lg border border-brand-border/60 bg-brand-soft/25 p-4 sm:p-5 flex items-start gap-3">
-                      <Lightbulb className="h-5 w-5 shrink-0 text-brand mt-0.5" />
-                      <div className="space-y-1 text-sm leading-relaxed text-foreground">
-                        <p className="text-xs font-bold uppercase tracking-wider text-brand">
-                          Regra de Ouro
-                        </p>
-                        <p>
-                          <InlineRichText text={card.takeaway} />
-                        </p>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </article>
-            ))}
-
-            {/* CARD FINAL: MICRO-CHECK + PRÓXIMOS PASSOS */}
-            <section
-              ref={(el) => {
-                cardRefs.current[lesson.cards.length] = el;
-              }}
-              data-card-idx={lesson.cards.length}
-              className="scroll-mt-24 rounded-lg border border-border bg-card p-6 sm:p-8 shadow-xs space-y-5"
+            {/* CONTEÚDO PRINCIPAL + PALCO SINCRONIZADO DA AULA */}
+            <div
+              className={
+                benchMode === "lesson"
+                  ? "grid grid-cols-[minmax(0,1fr)] gap-6 2xl:grid-cols-[minmax(0,1fr)_390px] 2xl:items-start"
+                  : "space-y-6"
+              }
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center whitespace-nowrap rounded-md bg-brand-soft border border-brand-border/60 px-2.5 py-0.5 font-mono text-xs font-bold text-brand">
-                  Check Final · +10 XP
-                </span>
-                {introDone && (
-                  <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                    <CheckCircle2 className="h-3.5 w-3.5" /> Concluído
-                  </span>
-                )}
-              </div>
-
-              <h2 className="text-lg sm:text-xl font-extrabold text-foreground leading-snug">
-                <InlineRichText text={lesson.microCheck.question} />
-              </h2>
-
-              <div className="space-y-2.5">
-                {lesson.microCheck.options.map((opt, idx) => {
-                  const picked = selectedOption === idx;
-                  const right = idx === lesson.microCheck.correctIndex;
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => handleSelectOption(idx)}
-                      className={`w-full text-left flex items-center gap-3.5 rounded-xl border px-4 py-3.5 text-sm transition cursor-pointer ${
-                        picked
-                          ? right
-                            ? "border-emerald-500 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 font-semibold"
-                            : "border-rose-500 bg-rose-500/12 text-rose-700 dark:text-rose-300"
-                          : "border-border bg-surface hover:bg-surface-hover text-foreground"
-                      }`}
-                    >
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-surface-muted border border-border/70 font-mono text-xs font-bold">
-                        {OPTION_LETTERS[idx]}
-                      </span>
-                      <span className="leading-relaxed">
-                        <InlineRichText text={opt} />
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {selectedOption !== null && (
-                <motion.div
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className={`rounded-xl border p-4 text-sm leading-relaxed ${
-                    isCorrect
-                      ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                      : "border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300"
-                  }`}
-                >
-                  <strong>{isCorrect ? "Mandou bem! " : "Quase lá! "}</strong>
-                  <InlineRichText text={lesson.microCheck.explanation} />
-                </motion.div>
+              {/* Em telas < 2xl, o palco sincronizado aparece logo acima do Card 01; em >= 2xl fica fixo ao lado */}
+              {benchMode === "lesson" && (
+                <div className="order-first 2xl:order-last">{synchronizedLessonStage}</div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
-                <Link href={firstExerciseHref}>
-                  <Button variant="brand" size="md" rightIcon={<ArrowRight className="h-4 w-4" />}>
-                    Praticar agora: {firstExerciseLabel}
-                  </Button>
-                </Link>
+              <div className="min-w-0 space-y-6">
+                {/* CARDS DIDÁTICOS VERTICAIS */}
+                {lesson.cards.map((card, idx) => (
+                  <article
+                    key={card.id}
+                    ref={(el) => {
+                      cardRefs.current[idx] = el;
+                    }}
+                    data-card-idx={idx}
+                    className="scroll-mt-20 space-y-3"
+                  >
+                    {card.stageNumber && card.stageLabel && (
+                      <div className="flex items-center gap-3 pt-1">
+                        <span
+                          className={`${s.mono} text-xl font-extrabold sm:text-2xl`}
+                          style={{ color: "var(--iso-ok-left)" }}
+                        >
+                          {card.stageNumber}
+                        </span>
+                        <div className="flex items-center gap-3">
+                          <p
+                            className={`${s.mono} text-[11px] font-bold uppercase tracking-[0.14em]`}
+                            style={{ color: "var(--iso-ok-left)" }}
+                          >
+                            {card.stageLabel}
+                          </p>
+                          <div
+                            className="h-px w-16"
+                            style={{ background: "color-mix(in oklab, var(--iso-ok-left) 40%, transparent)" }}
+                          />
+                        </div>
+                      </div>
+                    )}
 
-                {nextTopic && (
-                  <Link href={`/trilha/${track.slug}/modulo/${nextTopic.id}`}>
-                    <Button variant="outline" size="md" rightIcon={<ChevronRight className="h-4 w-4" />}>
-                      Próximo módulo: {nextTopic.title}
-                    </Button>
-                  </Link>
-                )}
+                    <div className={`${s.card} space-y-5 p-6 sm:p-8`}>
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <span className={s.pillBrand}>{card.badge}</span>
+                        <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">
+                          {card.title}
+                        </h2>
+                      </div>
+
+                      <div className={`${s.muted} max-w-4xl space-y-3 text-[15px] leading-relaxed sm:text-base`}>
+                        {card.paragraphs.map((p, pIdx) => (
+                          <p key={pIdx}>
+                            <InlineRichText text={p} />
+                          </p>
+                        ))}
+                      </div>
+
+                      {card.visualDemo && (
+                        <div className="space-y-2 pt-1">
+                          <ModuleAnimatedVisual demoId={card.visualDemo} />
+                          {card.visualCaption && (
+                            <p className={`${s.muted} text-center text-xs`}>{card.visualCaption}</p>
+                          )}
+                        </div>
+                      )}
+
+                      {card.flowSteps && card.flowSteps.length > 0 && (
+                        <FlowCarousel steps={card.flowSteps} />
+                      )}
+
+                      {card.codeBlock && (
+                        <CopyableCodeBlock
+                          title={card.codeBlock.title}
+                          code={card.codeBlock.code}
+                          highlightLines={card.codeBlock.highlightLines}
+                        />
+                      )}
+
+                      {card.compare && (
+                        <div className="grid gap-4 md:grid-cols-2">
+                          <div
+                            className="space-y-2.5 rounded-xl border p-4"
+                            style={{
+                              borderColor: "color-mix(in oklab, #e5534b 38%, var(--iso-line))",
+                              background: "color-mix(in oklab, #e5534b 6%, var(--iso-paper))",
+                            }}
+                          >
+                            <div className={`${s.mono} flex items-center gap-1.5 text-xs font-bold text-[#d2453d]`}>
+                              <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                              <span>{card.compare.avoidLabel ?? "Evite"}</span>
+                            </div>
+                            <pre className={`${s.mono} ${s.code} !max-h-none`}>
+                              {card.compare.avoid}
+                            </pre>
+                          </div>
+
+                          <div
+                            className="space-y-2.5 rounded-xl border p-4"
+                            style={{
+                              borderColor: "color-mix(in oklab, var(--iso-ok-left) 40%, var(--iso-line))",
+                              background: "color-mix(in oklab, var(--iso-ok-left) 7%, var(--iso-paper))",
+                            }}
+                          >
+                            <div
+                              className={`${s.mono} flex items-center gap-1.5 text-xs font-bold`}
+                              style={{ color: "var(--iso-ok-left)" }}
+                            >
+                              <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                              <span>{card.compare.preferLabel ?? "Prefira"}</span>
+                            </div>
+                            <pre className={`${s.mono} ${s.code} !max-h-none`}>
+                              {card.compare.prefer}
+                            </pre>
+                          </div>
+                        </div>
+                      )}
+
+                      {card.takeaway && (
+                        <div className={`${s.note} flex items-start gap-3 p-4 sm:p-5`}>
+                          <Lightbulb
+                            className="mt-0.5 h-5 w-5 shrink-0"
+                            style={{ color: "var(--iso-brand-left)" }}
+                            aria-hidden="true"
+                          />
+                          <div className="space-y-1 text-sm leading-relaxed">
+                            <p
+                              className={`${s.mono} text-[10.5px] font-bold uppercase tracking-[0.12em]`}
+                              style={{ color: "var(--iso-brand-left)" }}
+                            >
+                              Regra de Ouro
+                            </p>
+                            <p>
+                              <InlineRichText text={card.takeaway} />
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                ))}
+
+                {/* CARD FINAL: MICRO-CHECK + PRÓXIMOS PASSOS */}
+                <section
+                  ref={(el) => {
+                    cardRefs.current[lesson.cards.length] = el;
+                  }}
+                  data-card-idx={lesson.cards.length}
+                  className={`${s.card} scroll-mt-20 space-y-5 p-6 sm:p-8`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className={s.pillBrand}>Check Final · +10 XP</span>
+                    {introDone && (
+                      <span
+                        className={s.pill}
+                        style={{
+                          color: "var(--iso-ok-left)",
+                          borderColor: "color-mix(in oklab, var(--iso-ok-left) 40%, var(--iso-line))",
+                          background: "color-mix(in oklab, var(--iso-ok-left) 12%, var(--iso-paper))",
+                        }}
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        Concluído
+                      </span>
+                    )}
+                  </div>
+
+                  <h2 className="text-lg font-extrabold leading-snug sm:text-xl">
+                    <InlineRichText text={lesson.microCheck.question} />
+                  </h2>
+
+                  <div className="space-y-2">
+                    {lesson.microCheck.options.map((opt, idx) => {
+                      const picked = selectedOption === idx;
+                      const right = idx === lesson.microCheck.correctIndex;
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => handleSelectOption(idx)}
+                          className={`${s.opt} ${s.optBlock} ${
+                            picked ? (right ? s.optOk : s.optBad) : ""
+                          } !flex items-center gap-3 !px-4 !py-3 text-sm cursor-pointer`}
+                        >
+                          <span
+                            className={`${s.mono} inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border ${s.line} bg-[var(--iso-stage)] text-xs font-bold`}
+                          >
+                            {OPTION_LETTERS[idx]}
+                          </span>
+                          <span className="leading-relaxed">
+                            <InlineRichText text={opt} />
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {selectedOption !== null && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className={isCorrect ? s.good : s.bad}
+                      role="status"
+                    >
+                      {isCorrect ? (
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                      ) : (
+                        <XCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                      )}
+                      <div>
+                        <strong>{isCorrect ? "Mandou bem! " : "Quase lá! "}</strong>
+                        <InlineRichText text={lesson.microCheck.explanation} />
+                      </div>
+                    </motion.div>
+                  )}
+
+                  <div className={`flex flex-wrap items-center justify-between gap-3 border-t ${s.line} pt-5`}>
+                    <Link href={firstExerciseHref} className={s.btnBrand}>
+                      <span>Praticar agora: {firstExerciseLabel}</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+
+                    {nextTopic && (
+                      <Link
+                        href={`/trilha/${track.slug}/modulo/${nextTopic.id}`}
+                        className={s.btn}
+                      >
+                        <span>Próximo módulo: {nextTopic.title}</span>
+                        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                      </Link>
+                    )}
+                  </div>
+                </section>
               </div>
-            </section>
+            </div>
           </div>
         </main>
       </div>

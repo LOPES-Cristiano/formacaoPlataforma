@@ -1,17 +1,13 @@
-// Exercício 08 — Defesa contra Command Injection
-function validarHostSeguro(host) {
-  // TODO: Permita apenas hostnames/IPs compostos por [a-zA-Z0-9.-]
-  return true;
+// Exercício 08 — Mascaramento de PII (LGPD)
+function mascararCpf(cpf) {
+  // TODO: Retorne "***.***.***-" + os 2 últimos dígitos do CPF
+  return cpf;
 }
 
-const entradas = [
-  "google.com",
-  "8.8.8.8",
-  "google.com; cat /etc/passwd",
-  "$(whoami).evil.com",
-  "1.1.1.1 | rm -rf /",
-];
-
-for (const e of entradas) {
-  console.log(`${e} -> ${validarHostSeguro(e) ? "PERMITIDO" : "BLOQUEADO"}`);
+function mascararEmail(email) {
+  // TODO: Retorne a primeira letra + "***@" + domínio
+  return email;
 }
+
+console.log("CPF:", mascararCpf("123.456.789-00"));
+console.log("Email:", mascararEmail("maria@empresa.com"));

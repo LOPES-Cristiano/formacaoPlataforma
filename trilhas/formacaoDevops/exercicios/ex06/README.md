@@ -1,22 +1,25 @@
-# Exercício 06 — Otimização de Cache de Camadas no Docker
+# Exercício 06 — Máquina Virtual vs Container: Simulando Imagem Imutável e Camadas Antes do Dockerfile
 
 ## 🎯 Objetivo
-Identificar se um `Dockerfile` copia `package.json` e instala dependências **antes** de copiar o código-fonte.
+Compreender na prática por que **Containers** são muito mais leves que **Máquinas Virtuais (VMs)** e como funcionam as **camadas imutáveis da Imagem** versus a **camada efêmera do Container**.
 
 ## 📖 Conceito (Aprenda antes de codar)
-Cada instrução no `Dockerfile` gera uma **camada (layer)** em cache.
-Se você fizer `COPY . .` antes de `RUN npm ci`, qualquer alteração de 1 vírgula no código invalida o cache e obriga o Docker a baixar todos os pacotes novamente!
-A ordem correta é: `COPY package*.json ./` → `RUN npm ci` → `COPY . .`.
+Antes de escrever comandos de `Dockerfile`, entenda o modelo mental por trás dos containers:
+1. **VM vs Container**: uma Máquina Virtual carrega um Sistema Operacional Guest completo (GBs de disco/RAM). Um **Container** compartilha o Kernel do Host e empilha apenas camadas enxutas (`alpine` + `node` + `app`).
+2. **Imagem Imutável vs Container Efêmero**: a **Imagem** é um molde somente-leitura. Quando um container sobe, ele ganha uma **camada temporária de escrita** (`camadaTemporaria`) no topo. Se o container reiniciar ou for recriado num deploy, tudo na camada temporária desaparece, mas as camadas da imagem permanecem intactas!
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio06.js` e complete os `// TODO:`:
-1. Complete `cacheOtimizado(dockerfile)` retornando `true` apenas se a linha de `COPY package` vier **antes** de `RUN npm ci`, e `RUN npm ci` vier **antes** de `COPY . .`.
+1. Complete `calcularTamanhoTotalMb(camadas)` somando o campo `mb` de cada item do array `camadas`.
+2. Complete `iniciarContainer(imagem)` retornando um novo objeto `{ camadasImagem: [...imagem], camadaTemporaria: [] }`.
+3. Complete `reiniciarContainer(container)` retornando um novo container limpo preservando `container.camadasImagem` e zerando `camadaTemporaria: []`.
 
 ## 💡 Dica
-Encontre o índice (`findIndex`) de cada uma das 3 linhas e compare `idxPkg < idxNpm && idxNpm < idxAll`.
+Use `.reduce((acc, item) => acc + item.mb, 0)` para somar o tamanho das camadas.
 
 ## ✅ Resultado esperado
 ```text
-Dockerfile lento: NAO OTIMIZADO
-Dockerfile rapido: OTIMIZADO
+VM tradicional: 2450 MB | Container enxuto: 95 MB
+Antes do restart -> imagem=3 camadas | temp=2 arquivos
+Apos restart -> imagem=3 camadas | temp=0 arquivos
 ```

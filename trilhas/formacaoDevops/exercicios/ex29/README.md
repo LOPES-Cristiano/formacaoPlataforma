@@ -1,28 +1,25 @@
-# Exercício 29 — Cálculo de SLO & Error Budget (SRE)
+# Exercício 29 — Graceful Shutdown (SIGTERM)
 
 ## 🎯 Objetivo
-Calcular o **SLI** (Service Level Indicator), o **Error Budget** restante e decidir se novos deploys estão liberados ou congelados (*feature freeze*).
+Simular a sequência ordenada de encerramento gracioso (`SIGTERM`) para drenar requisições em andamento e fechar conexões sem perda de dados.
 
 ## 📖 Conceito (Aprenda antes de codar)
-Na engenharia de confiabilidade (**SRE**):
-- **SLO** (ex: `99.9%`): meta de confiabilidade acordada.
-- **Error Budget**: margem aceitável de erro (`100% - SLO`, ou seja, `0.1%`).
-- Se a taxa real de sucesso (`SLI`) ficar abaixo do `SLO`, o orçamento de erro foi estourado e o time prioriza estabilidade em vez de novas features.
+Quando o Kubernetes encerra um pod, ele envia `SIGTERM`. Um serviço resiliente executa 3 passos em ordem:
+1. Para de aceitar novas conexões (`fecharServidor`).
+2. Aguarda requisições em andamento terminarem (`drenarRequisicoes`).
+3. Fecha pools de banco de dados e filas (`fecharBanco`).
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio29.js` e complete os `// TODO:`:
-1. Complete `calcularSlo({ totalRequisicoes, requisicoesErro, sloAlvo })`:
-   - `errosPermitidos = totalRequisicoes * ((100 - sloAlvo) / 100)`
-   - `sli = ((totalRequisicoes - requisicoesErro) / totalRequisicoes) * 100`
-   - `budgetConsumidoPct = (requisicoesErro / errosPermitidos) * 100`
-   - `status = budgetConsumidoPct <= 100 ? "DEPLOY_LIBERADO" : "FREEZE_ATIVADO"`
-2. Retorne `{ sli: Number(sli.toFixed(2)), budgetConsumidoPct: Number(budgetConsumidoPct.toFixed(1)), status }`.
+1. Complete `executarGracefulShutdown(passos, eventos)` como função `async`.
+2. Execute na ordem exata: `await passos.fecharServidor()`, `await passos.drenarRequisicoes()`, `await passos.fecharBanco()`.
+3. Se qualquer passo lançar erro, capture no `catch`, registre `"ERRO_NO_SHUTDOWN"` em `eventos` e retorne código de saída `1`; caso contrário, registre `"SHUTDOWN_LIMPO"` e retorne `0`.
 
 ## 💡 Dica
-Com 10.000 requisições e SLO de 99.9%, o orçamento permite até 10 erros. 4 erros consomem 40% do budget; 15 erros consomem 150%.
+Use `try { ... return 0; } catch { ... return 1; }`.
 
 ## ✅ Resultado esperado
 ```text
-API A: SLI=99.96% | Budget=40% | DEPLOY_LIBERADO
-API B: SLI=99.85% | Budget=150% | FREEZE_ATIVADO
+Exit code: 0
+Eventos: servidor_fechado -> requisicoes_drenadas -> banco_fechado -> SHUTDOWN_LIMPO
 ```

@@ -1,24 +1,24 @@
-# Exercício 17 — Headers de Segurança HTTP e Cookies Protegidos
+# Exercício 17 — Derivação de Senhas com scryptSync e Comparação timingSafeEqual
 
 ## 🎯 Objetivo
-Auditar headers de resposta HTTP (`CSP`, `HSTS`, `X-Content-Type-Options`) e flags de cookie de sessão (`HttpOnly`, `Secure`, `SameSite`).
+Armazenar senhas com derivação lenta (`scryptSync` + salt) e compará-las sem vazar tempo de execução (`timingSafeEqual`).
 
 ## 📖 Conceito (Aprenda antes de codar)
-Headers defensivos instruem o navegador a proteger seus usuários:
-- `Strict-Transport-Security` (HSTS): força HTTPS.
-- `Content-Security-Policy` (CSP): restringe de onde scripts podem carregar.
-- `X-Content-Type-Options: nosniff`: bloqueia MIME sniffing.
-- Cookies de sessão devem ter `HttpOnly; Secure; SameSite=Strict`.
+Nunca guarde senhas em texto puro nem com SHA-256 simples sem salt!
+- **Salt** impede ataques de Rainbow Table (duas pessoas com a mesma senha têm hashes diferentes).
+- **`scrypt`** é intencionalmente lento para dificultar força bruta.
+- **`crypto.timingSafeEqual`** compara buffers em tempo constante, prevenindo *timing attacks*.
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio17.js` e complete os `// TODO:`:
-1. Complete `auditarHeaders(headers)` retornando os nomes dos headers obrigatórios que estão ausentes.
+1. Complete `derivarHash(senha, salt)` usando `crypto.scryptSync(senha, salt, 32)`.
+2. Complete `verificarSenha(senha, salt, hashSalvo)` usando `crypto.timingSafeEqual(atual, hashSalvo)`.
 
 ## 💡 Dica
-Verifique `['Strict-Transport-Security', 'Content-Security-Policy', 'X-Content-Type-Options']`.
+`timingSafeEqual` exige dois `Buffer` do mesmo tamanho.
 
 ## ✅ Resultado esperado
 ```text
-API Segura: OK
-API Vulneravel: FALTANDO -> Strict-Transport-Security, Content-Security-Policy
+Senha correta: VALIDA
+Senha errada: INVALIDA
 ```

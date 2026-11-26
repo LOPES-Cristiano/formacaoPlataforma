@@ -1,25 +1,24 @@
-# Exercício 13 — Validando JWT com Segurança (Rejeitar alg: none e Expirado)
+# Exercício 13 — Defesa contra Path Traversal (Bloqueando ../../etc/passwd)
 
 ## 🎯 Objetivo
-Implementar a verificação segura de um JWT HS256 bloqueando o ataque clássico `alg: "none"`, assinatura forjada e token expirado.
+Impedir que usuários escapem da pasta de uploads usando sequências `../` em nomes de arquivos.
 
 ## 📖 Conceito (Aprenda antes de codar)
-Um **JWT** tem 3 partes separadas por ponto: `header.payload.signature`.
-Vulnerabilidades clássicas:
-1. Aceitar `header.alg === "none"` (sem assinatura!).
-2. Não verificar a assinatura HMAC-SHA256.
-3. Esquecer de checar `payload.exp` (expiração).
+No ataque de **Path Traversal**, o atacante solicita `/download?arquivo=../../etc/passwd`.
+A defesa correta usa `path.resolve(baseDir, arquivo)` e confirma se o caminho final **ainda começa** com `baseDir + path.sep`.
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio13.js` e complete os `// TODO:`:
-1. Complete `validarJwt(token, segredo, agoraSegundos)` verificando: 3 partes, `header.alg === 'HS256'`, assinatura HMAC-SHA256 em `base64url` válida e `payload.exp > agoraSegundos`.
+1. Complete `resolverArquivoSeguro(baseDir, nomeArquivo)` usando `path.resolve`.
+2. Retorne o caminho resolvido se estiver dentro de `baseDir`, ou `null` se tentar escapar.
 
 ## 💡 Dica
-Calcule a assinatura com `crypto.createHmac('sha256', segredo).update(h + '.' + p).digest('base64url')`.
+Compare `const destino = path.resolve(base, nome); return destino.startsWith(base + path.sep) ? destino : null;`.
 
 ## ✅ Resultado esperado
 ```text
-Token valido: ACEITO
-Token alg=none: REJEITADO
-Token expirado: REJEITADO
+relatorio.pdf -> PERMITIDO
+sub/nota.txt -> PERMITIDO
+../../etc/passwd -> BLOQUEADO
+../.env -> BLOQUEADO
 ```

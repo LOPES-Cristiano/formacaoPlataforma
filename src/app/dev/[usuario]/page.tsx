@@ -19,7 +19,7 @@ import {
   Trophy,
   UserX,
 } from "lucide-react";
-import { Avatar, Badge, Button, Card, Progress, toast } from "lopes-ui";
+import { Avatar, Skeleton, toast } from "lopes-ui";
 import { TRACKS } from "@/lib/track-meta";
 import {
   TRACK_TOTALS,
@@ -29,7 +29,9 @@ import {
 } from "@/lib/gamification";
 import { usePlatform } from "@/context/PlatformContext";
 import { ActivityHeatmap } from "@/components/ActivityHeatmap";
-import { SpotlightCard } from "@/components/tech/SpotlightCard";
+import { TrackBrandIcon, getTrackBrandTheme } from "@/components/tech/TrackBrandIcon";
+import { IsoTower } from "@/components/iso/IsoTower";
+import s from "@/components/iso/IsoHome.module.css";
 
 interface PortfolioPerfil {
   id: string;
@@ -80,6 +82,7 @@ interface PortfolioPayload {
 const LOCAL_CERT_KEYS = [
   "formacao_local_certificados_v1",
   "formacao_certificados_v1",
+  "formacao_certificates_v1",
 ];
 const LOCAL_PROJ_KEYS = [
   "formacao_local_projetos_v1",
@@ -132,7 +135,7 @@ export default function DevPortfolioPage() {
   } = usePlatform();
 
   const [remoteData, setRemoteData] = useState<Omit<PortfolioPayload, "isLocalPreview"> | null>(
-    null
+    null,
   );
   const [fetching, setFetching] = useState(!isExplicitLocal);
   const [notFound, setNotFound] = useState(false);
@@ -142,7 +145,12 @@ export default function DevPortfolioPage() {
   const [guestName, setGuestName] = useState<string | null>(null);
 
   useEffect(() => {
-    setLocalCerts(readLocalArray<PortfolioCertificado>(LOCAL_CERT_KEYS));
+    const rawCerts = readLocalArray<PortfolioCertificado>(LOCAL_CERT_KEYS);
+    const dedupCerts = new Map<string, PortfolioCertificado>();
+    for (const c of rawCerts) {
+      if (c?.codigo) dedupCerts.set(c.codigo, c);
+    }
+    setLocalCerts(Array.from(dedupCerts.values()));
     setLocalProjs(readLocalArray<PortfolioProjeto>(LOCAL_PROJ_KEYS));
     try {
       const saved = window.localStorage.getItem("formacao_guest_name_v1");
@@ -221,7 +229,6 @@ export default function DevPortfolioPage() {
 
   const portfolio: PortfolioPayload | null = useMemo(() => {
     if (remoteData) {
-      // Se for o próprio usuário visualizando seu portfólio remoto, mescla certificados/projetos locais ainda não sincronizados
       if (matchesCurrentUser) {
         const certCodes = new Set(remoteData.certificados.map((c) => c.codigo));
         const mergedCerts = [
@@ -229,12 +236,12 @@ export default function DevPortfolioPage() {
           ...localCerts.filter((c) => c.codigo && !certCodes.has(c.codigo)),
         ];
         const projKeys = new Set(
-          remoteData.projetos.map((p) => `${p.trilha_slug}:${p.missao_id ?? p.titulo}`)
+          remoteData.projetos.map((p) => `${p.trilha_slug}:${p.missao_id ?? p.titulo}`),
         );
         const mergedProjs = [
           ...remoteData.projetos,
           ...localProjs.filter(
-            (p) => !projKeys.has(`${p.trilha_slug}:${p.missao_id ?? p.titulo}`)
+            (p) => !projKeys.has(`${p.trilha_slug}:${p.missao_id ?? p.titulo}`),
           ),
         ];
         return {
@@ -247,7 +254,6 @@ export default function DevPortfolioPage() {
       return { ...remoteData, isLocalPreview: false };
     }
 
-    // Fallback para portfólio local do usuário atual (ou /dev/local)
     if (isExplicitLocal || matchesCurrentUser) {
       const completedLocal: PortfolioProgressRow[] = Object.values(myProgressMap)
         .filter((item) => item.situacao === "concluido")
@@ -292,7 +298,7 @@ export default function DevPortfolioPage() {
 
   const streak: StudyStreakInfo = useMemo(
     () => computeStudyStreak(portfolio?.progresso ?? []),
-    [portfolio]
+    [portfolio],
   );
 
   const trackCounts = useMemo(() => {
@@ -344,47 +350,55 @@ export default function DevPortfolioPage() {
 
   if (fetching || (isExplicitLocal && platformLoading)) {
     return (
-      <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <div className="h-44 animate-pulse rounded-2xl bg-surface-muted" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="h-24 animate-pulse rounded-xl bg-surface-muted" />
-          <div className="h-24 animate-pulse rounded-xl bg-surface-muted" />
-          <div className="h-24 animate-pulse rounded-xl bg-surface-muted" />
-          <div className="h-24 animate-pulse rounded-xl bg-surface-muted" />
-        </div>
-        <div className="h-48 animate-pulse rounded-xl bg-surface-muted" />
-      </main>
+      <div className={s.root}>
+        <main className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+          <Skeleton className="h-48 rounded-2xl" />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Skeleton className="h-24 rounded-2xl" />
+            <Skeleton className="h-24 rounded-2xl" />
+            <Skeleton className="h-24 rounded-2xl" />
+            <Skeleton className="h-24 rounded-2xl" />
+          </div>
+          <Skeleton className="h-52 rounded-2xl" />
+        </main>
+      </div>
     );
   }
 
   if (!portfolio || (notFound && !isExplicitLocal && !matchesCurrentUser)) {
     return (
-      <main className="mx-auto w-full max-w-2xl px-4 sm:px-6 py-16 text-center space-y-5">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-border bg-surface-muted text-muted-foreground">
-          <UserX className="h-7 w-7" aria-hidden="true" />
-        </div>
-        <div className="space-y-1.5">
-          <h1 className="text-2xl font-bold text-foreground">
-            Portfólio não encontrado
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Não encontramos um desenvolvedor público com o identificador{" "}
-            <span className="font-mono text-foreground">{rawUsuario}</span>.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <Link href="/dev/local">
-            <Button variant="brand" size="sm">
-              Ver meu portfólio local
-            </Button>
-          </Link>
-          <Link href="/ranking">
-            <Button variant="outline" size="sm">
-              Explorar Ranking
-            </Button>
-          </Link>
-        </div>
-      </main>
+      <div className={s.root}>
+        <main className="mx-auto flex w-full max-w-xl flex-1 items-center px-4 py-12 sm:px-6">
+          <div className={`${s.card} w-full space-y-5 p-8 text-center`}>
+            <span
+              className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border ${s.line} ${s.muted}`}
+              style={{ background: "var(--iso-stage)" }}
+            >
+              <UserX className="h-7 w-7" aria-hidden="true" />
+            </span>
+            <div className="space-y-1.5">
+              <h1 className="text-2xl font-extrabold tracking-tight">
+                Portfólio não encontrado
+              </h1>
+              <p className={`${s.muted} text-sm leading-relaxed`}>
+                Não encontramos um desenvolvedor público com o identificador{" "}
+                <span className={`${s.mono} font-bold`} style={{ color: "var(--iso-text)" }}>
+                  {rawUsuario}
+                </span>
+                .
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+              <Link href="/dev/local" className={s.btnBrand}>
+                Ver meu portfólio local
+              </Link>
+              <Link href="/ranking" className={s.btn}>
+                Explorar Ranking
+              </Link>
+            </div>
+          </div>
+        </main>
+      </div>
     );
   }
 
@@ -393,380 +407,428 @@ export default function DevPortfolioPage() {
     portfolio.perfil.github_usuario ||
     "Desenvolvedor Formação Dev";
   const levelInfo = getLevelInfo(portfolio.perfil.xp);
-  const totalExercisesAllTracks = Object.values(TRACK_TOTALS).reduce(
-    (acc, n) => acc + n,
-    0
-  );
+  const totalExercisesAllTracks = Object.values(TRACK_TOTALS).reduce((acc, n) => acc + n, 0);
+  const activeTracksCount = TRACKS.filter((t) => (trackCounts[t.slug] ?? 0) > 0).length;
+
+  const hud = [
+    {
+      k: "XP Acumulado",
+      v: `${portfolio.perfil.xp}`,
+      sub: `Nv. ${levelInfo.level}`,
+      brand: true,
+    },
+    {
+      k: "Exercícios",
+      v: `${portfolio.progresso.length}`,
+      sub: `de ${totalExercisesAllTracks}`,
+    },
+    {
+      k: "Ofensiva",
+      v: `${streak.currentStreak}d`,
+      sub: `recorde ${streak.longestStreak}d`,
+    },
+    {
+      k: "Certificados",
+      v: `${portfolio.certificados.length}`,
+      sub: "verificáveis",
+    },
+    {
+      k: "Projetos",
+      v: `${portfolio.projetos.length}`,
+      sub: "entregues",
+    },
+  ];
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
-      {/* Hero do Portfólio */}
-      <SpotlightCard className="rounded-2xl p-5 sm:p-8">
-        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-            <Avatar
-              src={portfolio.perfil.avatar_url ?? undefined}
-              name={displayName}
-              size="lg"
-            />
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-bold text-foreground">
-                  {displayName}
-                </h1>
-                <Badge variant={levelInfo.badgeVariant} className="px-2.5 py-0.5 text-xs">
-                  Nível {levelInfo.level} · {levelInfo.title}
-                </Badge>
-                {portfolio.isLocalPreview ? (
-                  <Badge variant="warning" className="px-2.5 py-0.5 text-xs">
-                    Prévia Local
-                  </Badge>
-                ) : (
-                  <Badge variant="success" className="px-2.5 py-0.5 text-xs">
-                    Portfólio Público
-                  </Badge>
-                )}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                {portfolio.perfil.github_usuario && (
-                  <a
-                    href={`https://github.com/${portfolio.perfil.github_usuario}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 font-medium text-foreground hover:text-brand transition"
+    <div className={s.root}>
+      <main className="mx-auto flex w-full max-w-[1240px] flex-1 flex-col gap-10 px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+        {/* Hero do Portfólio + HUD Numérico */}
+        <section className={`${s.card} space-y-6 p-5 sm:p-8`}>
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+              <Avatar
+                src={portfolio.perfil.avatar_url ?? undefined}
+                name={displayName}
+                size="lg"
+              />
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="text-2xl font-black tracking-tight sm:text-3xl">
+                    {displayName}
+                  </h1>
+                  <span className={s.pillBrand}>
+                    Nível {levelInfo.level} · {levelInfo.title}
+                  </span>
+                  <span
+                    className={s.pill}
+                    style={{
+                      color: portfolio.isLocalPreview
+                        ? "var(--iso-warn-left)"
+                        : "var(--iso-ok-left)",
+                    }}
                   >
-                    <Github className="h-3.5 w-3.5" aria-hidden="true" />
-                    @{portfolio.perfil.github_usuario}
-                  </a>
-                )}
-                <span className="inline-flex items-center gap-1 font-medium text-foreground">
-                  <Flame className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
-                  Ofensiva atual: {streak.currentStreak}{" "}
-                  {streak.currentStreak === 1 ? "dia" : "dias"}
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <Trophy className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-                  Recorde: {streak.longestStreak}{" "}
-                  {streak.longestStreak === 1 ? "dia" : "dias"}
-                </span>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                <Button
-                  variant="brand"
-                  size="sm"
-                  onClick={handleSharePortfolio}
-                  leftIcon={
-                    copiedShare ? (
-                      <Check className="h-3.5 w-3.5" />
-                    ) : (
-                      <Share2 className="h-3.5 w-3.5" />
-                    )
-                  }
-                >
-                  {copiedShare ? "Link Copiado!" : "Compartilhar Portfólio"}
-                </Button>
-                {portfolio.isLocalPreview && (
-                  <Link href="/perfil">
-                    <Button variant="outline" size="sm">
-                      Editar Perfil
-                    </Button>
-                  </Link>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="w-full lg:w-72 rounded-xl border border-border bg-surface-muted/60 p-4 space-y-2.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-muted-foreground">
-                <Sparkles className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-                Experiência Acumulada
-              </span>
-              <span className="font-extrabold text-base text-foreground tabular-nums">
-                {portfolio.perfil.xp} XP
-              </span>
-            </div>
-            <Progress value={levelInfo.progressPct} size="sm" tone="primary" />
-            <p className="text-[11px] text-muted-foreground">
-              {levelInfo.nextXp
-                ? `${levelInfo.progressPct}% rumo a ${levelInfo.nextXp} XP`
-                : "Nível máximo atingido!"}
-            </p>
-          </div>
-        </div>
-      </SpotlightCard>
-
-      {/* Métricas Rápidas */}
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Card variant="default" radius="xl" className="p-4 space-y-1">
-          <p className="text-xs font-medium text-muted-foreground">Exercícios Concluídos</p>
-          <p className="text-2xl font-extrabold text-foreground tabular-nums">
-            {portfolio.progresso.length}
-            <span className="text-xs font-medium text-muted-foreground ml-1">
-              / {totalExercisesAllTracks}
-            </span>
-          </p>
-        </Card>
-        <Card variant="default" radius="xl" className="p-4 space-y-1">
-          <p className="text-xs font-medium text-muted-foreground">Ofensiva de Estudos</p>
-          <p className="text-2xl font-extrabold text-foreground tabular-nums">
-            {streak.currentStreak}
-            <span className="text-xs font-medium text-muted-foreground ml-1">
-              {streak.currentStreak === 1 ? "dia" : "dias"} (recorde {streak.longestStreak})
-            </span>
-          </p>
-        </Card>
-        <Card variant="default" radius="xl" className="p-4 space-y-1">
-          <p className="text-xs font-medium text-muted-foreground">Certificados Verificados</p>
-          <p className="text-2xl font-extrabold text-foreground tabular-nums">
-            {portfolio.certificados.length}
-          </p>
-        </Card>
-        <Card variant="default" radius="xl" className="p-4 space-y-1">
-          <p className="text-xs font-medium text-muted-foreground">Projetos Entregues</p>
-          <p className="text-2xl font-extrabold text-foreground tabular-nums">
-            {portfolio.projetos.length}
-          </p>
-        </Card>
-      </section>
-
-      {/* Mapa de Calor de Atividade */}
-      <section>
-        <ActivityHeatmap
-          dailyCounts={streak.dailyCounts}
-          title="Atividade de estudos (últimos 12 meses)"
-        />
-      </section>
-
-      {/* Progresso nas 7 Trilhas */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-lg font-bold tracking-tight text-foreground">
-              Progresso nas 7 Trilhas
-            </h2>
-            <p className="text-xs sm:text-sm text-muted-foreground">
-              Evolução prática em Back-end, Front-end, Linux, DevOps e Segurança.
-            </p>
-          </div>
-          <Badge variant="neutral" className="px-2.5 py-1 text-xs">
-            {TRACKS.filter((t) => (trackCounts[t.slug] ?? 0) > 0).length} / {TRACKS.length} ativas
-          </Badge>
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {TRACKS.map((track) => {
-            const total = TRACK_TOTALS[track.slug] ?? 20;
-            const done = trackCounts[track.slug] ?? 0;
-            const pct = Math.min(100, Math.round((done / total) * 100));
-            return (
-              <SpotlightCard key={track.slug} className="rounded-xl p-4 space-y-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <h3 className="text-sm font-bold text-foreground truncate">
-                      {track.title}
-                    </h3>
-                    <p className="text-xs text-muted-foreground tabular-nums">
-                      {done} de {total} exercícios
-                    </p>
-                  </div>
-                  <Badge
-                    variant={pct === 100 ? "success" : pct > 0 ? "primary" : "neutral"}
-                    className="px-2 py-0.5 text-[10px] shrink-0"
-                  >
-                    {pct}%
-                  </Badge>
+                    {portfolio.isLocalPreview ? "Prévia Local" : "Portfólio Público"}
+                  </span>
                 </div>
 
-                <Progress
-                  value={pct}
-                  size="sm"
-                  tone={pct === 100 ? "success" : "primary"}
-                />
-
-                <Link
-                  href={`/trilha/${track.slug}`}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
-                >
-                  Ver trilha
-                  <ArrowRight className="h-3 w-3" />
-                </Link>
-              </SpotlightCard>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Certificados Verificados */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Award className="h-5 w-5 text-brand" aria-hidden="true" />
-            <h2 className="text-lg font-bold tracking-tight text-foreground">
-              Certificados Verificados
-            </h2>
-          </div>
-          <Badge variant="primary" className="px-2.5 py-0.5 text-xs">
-            {portfolio.certificados.length}
-          </Badge>
-        </div>
-
-        {portfolio.certificados.length === 0 ? (
-          <Card variant="default" radius="xl" className="p-6 text-center space-y-2">
-            <ShieldCheck
-              className="mx-auto h-7 w-7 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <p className="text-sm font-semibold text-foreground">
-              Nenhum certificado emitido ainda
-            </p>
-            <p className="text-xs text-muted-foreground max-w-md mx-auto">
-              Conclua avaliações de proficiência nas trilhas para conquistar certificados
-              verificáveis com código único.
-            </p>
-          </Card>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {portfolio.certificados.map((cert) => {
-              const track = trackMetaBySlug[cert.trilha_slug];
-              return (
-                <Card
-                  key={cert.codigo}
-                  variant="default"
-                  radius="xl"
-                  className="p-4 flex flex-col justify-between gap-4 border-brand-border/60"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <Badge variant="success" className="px-2 py-0.5 text-[10px]">
-                        <CheckCircle2 className="mr-1 inline h-3 w-3" />
-                        Verificado
-                      </Badge>
-                      <span className="text-xs font-bold text-foreground tabular-nums">
-                        {cert.nota_pct}%
-                      </span>
-                    </div>
-                    <h3 className="text-sm font-bold text-foreground">
-                      {track?.title ?? cert.trilha_slug.toUpperCase()}
-                    </h3>
-                    <p className="text-xs text-muted-foreground">
-                      Emitido para <strong className="text-foreground">{cert.nome_aluno}</strong>
-                      {cert.carga_horaria ? ` · ${cert.carga_horaria}h` : ""}
-                    </p>
-                    <p className="font-mono text-[11px] text-muted-foreground">
-                      Código: {cert.codigo}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-2 border-t border-border/60 text-xs">
-                    <span className="text-muted-foreground">
-                      {formatDatePtBr(cert.data_emissao)}
-                    </span>
-                    <Link
-                      href={`/certificado/${encodeURIComponent(cert.codigo)}`}
-                      className="inline-flex items-center gap-1 font-semibold text-brand hover:underline"
-                    >
-                      Validar
-                      <ExternalLink className="h-3 w-3" />
-                    </Link>
-                  </div>
-                </Card>
-              );
-            })}
-          </div>
-        )}
-      </section>
-
-      {/* Projetos de Portfólio */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <FolderGit2 className="h-5 w-5 text-brand" aria-hidden="true" />
-            <h2 className="text-lg font-bold tracking-tight text-foreground">
-              Projetos de Portfólio
-            </h2>
-          </div>
-          <Badge variant="neutral" className="px-2.5 py-0.5 text-xs">
-            {portfolio.projetos.length}
-          </Badge>
-        </div>
-
-        {portfolio.projetos.length === 0 ? (
-          <Card variant="default" radius="xl" className="p-6 text-center space-y-2">
-            <FolderGit2
-              className="mx-auto h-7 w-7 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <p className="text-sm font-semibold text-foreground">
-              Nenhum projeto de portfólio entregue ainda
-            </p>
-            <p className="text-xs text-muted-foreground max-w-md mx-auto">
-              Envie seus repositórios GitHub e links de demonstração nas missões práticas
-              para exibir projetos reais no seu portfólio.
-            </p>
-          </Card>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
-            {portfolio.projetos.map((proj, idx) => {
-              const track = trackMetaBySlug[proj.trilha_slug];
-              return (
-                <Card
-                  key={proj.id ?? `${proj.trilha_slug}-${proj.titulo}-${idx}`}
-                  variant="default"
-                  radius="xl"
-                  className="p-5 flex flex-col justify-between gap-4"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <Badge variant="primary" className="px-2 py-0.5 text-[10px]">
-                        {track?.title ?? proj.trilha_slug}
-                      </Badge>
-                      {proj.data_entrega && (
-                        <span className="text-[11px] text-muted-foreground">
-                          {formatDatePtBr(proj.data_entrega)}
-                        </span>
-                      )}
-                    </div>
-                    <h3 className="text-base font-bold text-foreground">{proj.titulo}</h3>
-                    {proj.resumo && (
-                      <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                        {proj.resumo}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/60">
+                <div className={`flex flex-wrap items-center gap-3 text-xs ${s.muted}`}>
+                  {portfolio.perfil.github_usuario && (
                     <a
-                      href={proj.repo_url}
+                      href={`https://github.com/${portfolio.perfil.github_usuario}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-muted px-3 py-1.5 text-xs font-semibold text-foreground hover:border-brand hover:text-brand transition"
+                      className="inline-flex items-center gap-1 font-bold transition hover:opacity-80"
+                      style={{ color: "var(--iso-text)" }}
                     >
                       <Github className="h-3.5 w-3.5" aria-hidden="true" />
-                      Repositório
-                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      @{portfolio.perfil.github_usuario}
                     </a>
-                    {proj.demo_url && (
-                      <a
-                        href={proj.demo_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-brand-border bg-brand-soft px-3 py-1.5 text-xs font-semibold text-brand hover:opacity-90 transition"
-                      >
-                        <Globe className="h-3.5 w-3.5" aria-hidden="true" />
-                        Demo ao Vivo
-                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                      </a>
+                  )}
+                  <span className="inline-flex items-center gap-1 font-semibold">
+                    <Flame
+                      className="h-3.5 w-3.5"
+                      style={{ color: "var(--iso-warn-left)" }}
+                      aria-hidden="true"
+                    />
+                    Ofensiva atual: {streak.currentStreak}{" "}
+                    {streak.currentStreak === 1 ? "dia" : "dias"}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Trophy
+                      className="h-3.5 w-3.5"
+                      style={{ color: "var(--iso-brand-left)" }}
+                      aria-hidden="true"
+                    />
+                    Recorde: {streak.longestStreak}{" "}
+                    {streak.longestStreak === 1 ? "dia" : "dias"}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleSharePortfolio}
+                    className={`${s.btnBrand} cursor-pointer`}
+                  >
+                    {copiedShare ? (
+                      <Check className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <Share2 className="h-4 w-4" aria-hidden="true" />
                     )}
+                    {copiedShare ? "Link Copiado!" : "Compartilhar Portfólio"}
+                  </button>
+                  {portfolio.isLocalPreview && (
+                    <Link href="/perfil" className={s.btn}>
+                      Editar Perfil
+                    </Link>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Evolução de nível compacta */}
+            <div className={`${s.stage} w-full space-y-2.5 p-4 lg:w-80`}>
+              <div className="flex items-center justify-between text-xs">
+                <span className={`${s.mono} ${s.muted} inline-flex items-center gap-1.5 font-bold uppercase tracking-[0.08em]`}>
+                  <Sparkles
+                    className="h-3.5 w-3.5"
+                    style={{ color: "var(--iso-brand-left)" }}
+                    aria-hidden="true"
+                  />
+                  Experiência
+                </span>
+                <span className={`${s.mono} text-base font-extrabold tabular-nums`}>
+                  {portfolio.perfil.xp} XP
+                </span>
+              </div>
+              <div className={s.bar}>
+                <div className={s.barFill} style={{ width: `${levelInfo.progressPct}%` }} />
+              </div>
+              <p className={`${s.mono} ${s.muted} text-[11px]`}>
+                {levelInfo.nextXp
+                  ? `${levelInfo.progressPct}% rumo a ${levelInfo.nextXp} XP`
+                  : "Nível máximo atingido!"}
+              </p>
+            </div>
+          </div>
+
+          {/* HUD Numérico Limpo */}
+          <dl className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+            {hud.map((h) => (
+              <div key={h.k} className={`${s.stage} px-4 py-3.5`}>
+                <dt
+                  className={`${s.mono} ${s.muted} text-[10px] font-bold uppercase tracking-[0.12em]`}
+                >
+                  {h.k}
+                </dt>
+                <dd
+                  className={`${s.mono} mt-1 text-2xl font-extrabold tabular-nums`}
+                  style={h.brand ? { color: "var(--iso-brand-left)" } : undefined}
+                >
+                  {h.v}
+                </dd>
+                <p className={`${s.mono} ${s.muted} mt-0.5 text-[11px]`}>{h.sub}</p>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        {/* Mapa de Calor de Atividade */}
+        <section>
+          <ActivityHeatmap
+            dailyCounts={streak.dailyCounts}
+            title="Atividade de estudos (últimos 12 meses)"
+          />
+        </section>
+
+        {/* Domínio nas Trilhas com IsoTower + .meter */}
+        <section className="space-y-4" aria-labelledby="portfolio-trilhas-heading">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div className="space-y-1.5">
+              <span className={s.pill}>Vitrine Técnica</span>
+              <h2 id="portfolio-trilhas-heading" className="text-xl font-extrabold tracking-tight sm:text-2xl">
+                Progresso nas Trilhas
+              </h2>
+              <p className={`${s.muted} text-xs sm:text-sm`}>
+                Evolução prática em Back-end, Front-end, Bancos de Dados, Linux, DevOps e Segurança.
+              </p>
+            </div>
+            <span className={s.pillBrand}>
+              {activeTracksCount} / {TRACKS.length} ativas
+            </span>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {TRACKS.map((track) => {
+              const total = TRACK_TOTALS[track.slug] ?? 20;
+              const done = trackCounts[track.slug] ?? 0;
+              const pct = Math.min(100, Math.round((done / total) * 100));
+              const lit = Math.round((pct / 100) * 12);
+              const brand = getTrackBrandTheme(track.slug);
+
+              return (
+                <Link
+                  key={track.slug}
+                  href={`/trilha/${track.slug}`}
+                  className={`${s.trackCard} flex min-w-0 flex-col justify-between gap-4 p-4 sm:p-5`}
+                  style={{ ["--acc" as string]: brand.accent }}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 space-y-2">
+                      <span className={s.techTile} aria-hidden="true">
+                        <TrackBrandIcon slug={track.slug} className="h-6 w-6" />
+                      </span>
+                      <div>
+                        <h3 className="line-clamp-2 text-sm font-extrabold leading-snug tracking-tight">
+                          {track.title}
+                        </h3>
+                        <p className={`${s.mono} ${s.muted} mt-0.5 text-[11px] tabular-nums`}>
+                          {done} de {total} exercícios
+                        </p>
+                      </div>
+                    </div>
+
+                    <IsoTower done={done} total={total} size="sm" />
                   </div>
-                </Card>
+
+                  <div className="space-y-2">
+                    <div className={s.meter} aria-hidden="true">
+                      {Array.from({ length: 12 }).map((_, k) => (
+                        <span key={k} data-on={k < lit ? "" : undefined} />
+                      ))}
+                    </div>
+                    <div className={`${s.mono} flex items-center justify-between text-[11px]`}>
+                      <span
+                        style={
+                          pct === 100
+                            ? { color: "var(--iso-ok-left)", fontWeight: 700 }
+                            : undefined
+                        }
+                        className={pct === 100 ? undefined : s.muted}
+                      >
+                        {pct}%
+                      </span>
+                      <span
+                        className="inline-flex items-center gap-1 font-bold"
+                        style={{ color: "var(--iso-brand-left)" }}
+                      >
+                        Ver trilha
+                        <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                      </span>
+                    </div>
+                  </div>
+                </Link>
               );
             })}
           </div>
-        )}
-      </section>
-    </main>
+        </section>
+
+        {/* Certificados Verificados */}
+        <section className="space-y-4" aria-labelledby="portfolio-certs-heading">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className={s.pillBrand}>
+                <Award className="h-3.5 w-3.5" aria-hidden="true" />
+                Autoridade
+              </span>
+              <h2 id="portfolio-certs-heading" className="text-xl font-extrabold tracking-tight">
+                Certificados Verificados
+              </h2>
+            </div>
+            <span className={s.pill}>{portfolio.certificados.length}</span>
+          </div>
+
+          {portfolio.certificados.length === 0 ? (
+            <div className={`${s.stage} space-y-2 p-6 text-center`}>
+              <ShieldCheck className={`mx-auto h-7 w-7 ${s.muted}`} aria-hidden="true" />
+              <p className="text-sm font-extrabold">Nenhum certificado emitido ainda</p>
+              <p className={`${s.muted} mx-auto max-w-md text-xs leading-relaxed`}>
+                Conclua avaliações de proficiência nas trilhas para conquistar certificados
+                verificáveis com código único.
+              </p>
+            </div>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {portfolio.certificados.map((cert) => {
+                const track = trackMetaBySlug[cert.trilha_slug];
+                return (
+                  <article
+                    key={cert.codigo}
+                    className={`${s.card} flex flex-col justify-between gap-4 p-5`}
+                  >
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={s.pill}
+                          style={{ color: "var(--iso-ok-left)" }}
+                        >
+                          <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                          Verificado
+                        </span>
+                        <span className={`${s.mono} text-xs font-extrabold tabular-nums`}>
+                          {cert.nota_pct}%
+                        </span>
+                      </div>
+                      <h3 className="text-base font-extrabold tracking-tight">
+                        {track?.title ?? cert.trilha_slug.toUpperCase()}
+                      </h3>
+                      <p className={`${s.muted} text-xs`}>
+                        Emitido para{" "}
+                        <strong style={{ color: "var(--iso-text)" }}>{cert.nome_aluno}</strong>
+                        {cert.carga_horaria ? ` · ${cert.carga_horaria}h` : ""}
+                      </p>
+                      <p className={`${s.mono} ${s.muted} text-[11px]`}>
+                        Código: {cert.codigo}
+                      </p>
+                    </div>
+
+                    <div
+                      className={`flex items-center justify-between border-t ${s.line} pt-3 text-xs`}
+                    >
+                      <span className={`${s.mono} ${s.muted}`}>
+                        {formatDatePtBr(cert.data_emissao)}
+                      </span>
+                      <Link
+                        href={`/certificado/${encodeURIComponent(cert.codigo)}`}
+                        className="inline-flex items-center gap-1 font-bold hover:underline"
+                        style={{ color: "var(--iso-brand-left)" }}
+                      >
+                        Validar
+                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* Projetos de Portfólio */}
+        <section className="space-y-4" aria-labelledby="portfolio-projetos-heading">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className={s.pill}>
+                <FolderGit2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Entregas
+              </span>
+              <h2 id="portfolio-projetos-heading" className="text-xl font-extrabold tracking-tight">
+                Projetos de Portfólio
+              </h2>
+            </div>
+            <span className={s.pill}>{portfolio.projetos.length}</span>
+          </div>
+
+          {portfolio.projetos.length === 0 ? (
+            <div className={`${s.stage} space-y-2 p-6 text-center`}>
+              <FolderGit2 className={`mx-auto h-7 w-7 ${s.muted}`} aria-hidden="true" />
+              <p className="text-sm font-extrabold">
+                Nenhum projeto de portfólio entregue ainda
+              </p>
+              <p className={`${s.muted} mx-auto max-w-md text-xs leading-relaxed`}>
+                Envie seus repositórios GitHub e links de demonstração nas missões práticas para
+                exibir projetos reais no seu portfólio.
+              </p>
+            </div>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {portfolio.projetos.map((proj, idx) => {
+                const track = trackMetaBySlug[proj.trilha_slug];
+                return (
+                  <article
+                    key={proj.id ?? `${proj.trilha_slug}-${proj.titulo}-${idx}`}
+                    className={`${s.card} flex flex-col justify-between gap-4 p-5`}
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className={s.pillBrand}>
+                          {track?.title ?? proj.trilha_slug}
+                        </span>
+                        {proj.data_entrega && (
+                          <span className={`${s.mono} ${s.muted} text-[11px]`}>
+                            {formatDatePtBr(proj.data_entrega)}
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="text-base font-extrabold tracking-tight">{proj.titulo}</h3>
+                      {proj.resumo && (
+                        <p className={`${s.muted} text-xs leading-relaxed sm:text-sm`}>
+                          {proj.resumo}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className={`flex flex-wrap items-center gap-2 border-t ${s.line} pt-3`}>
+                      <a
+                        href={proj.repo_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={`${s.btn} !px-3 !py-1.5 !text-xs`}
+                      >
+                        <Github className="h-3.5 w-3.5" aria-hidden="true" />
+                        Repositório
+                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      </a>
+                      {proj.demo_url && (
+                        <a
+                          href={proj.demo_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className={`${s.btnBrand} !px-3 !py-1.5 !text-xs`}
+                        >
+                          <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                          Demo ao Vivo
+                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                        </a>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </main>
+    </div>
   );
 }

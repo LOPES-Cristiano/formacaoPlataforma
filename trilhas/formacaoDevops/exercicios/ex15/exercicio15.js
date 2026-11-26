@@ -1,16 +1,10 @@
-// Exercício 15 — Projeto Final DevOps: Production Readiness Check
-function avaliarProntidao(s) {
-  // TODO: Cada item (temEnvValidado, temHealthcheck, temMultiStage, temLogsJson) vale 25 pontos.
-  // Retorne { score, status: score === 100 ? "APROVADO" : "BLOQUEADO" }
-  return { score: 0, status: "BLOQUEADO" };
+// Exercício 15 — Semantic Versioning (SemVer)
+function bumpVersao(atual, tipo) {
+  let [major, minor, patch] = atual.split(".").map(Number);
+  // TODO: Atualize major, minor ou patch conforme `tipo` ("major" | "minor" | "patch")
+  return `${major}.${minor}.${patch}`;
 }
 
-const servicos = [
-  { nome: "api-pagamentos", temEnvValidado: true, temHealthcheck: true, temMultiStage: true, temLogsJson: true },
-  { nome: "worker-legado", temEnvValidado: true, temHealthcheck: false, temMultiStage: false, temLogsJson: true },
-];
-
-for (const s of servicos) {
-  const r = avaliarProntidao(s);
-  console.log(`${s.nome}: ${r.score}/100 -> ${r.status}`);
-}
+console.log("patch:", bumpVersao("1.4.2", "patch"));
+console.log("minor:", bumpVersao("1.4.2", "minor"));
+console.log("major:", bumpVersao("1.4.2", "major"));

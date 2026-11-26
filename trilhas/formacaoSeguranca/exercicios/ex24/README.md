@@ -1,25 +1,20 @@
-# Exercício 24 — Rate Limiting Anti-Brute-Force de Login
+# Exercício 24 — Blue Team: Forense de access.log (Detectar IP de Brute-Force)
 
 ## 🎯 Objetivo
-Proteger um endpoint de autenticação contra ataques de força bruta e *credential stuffing* bloqueando temporariamente IPs/contas após falhas consecutivas.
+Investigar um arquivo `access.log` real simulado usando Bash para descobrir qual IP disparou um ataque de força bruta em `/login`.
 
 ## 📖 Conceito (Aprenda antes de codar)
-Sem proteção de **Rate Limiting / Account Lockout**, atacantes podem testar milhares de senhas por segundo.
-Uma defesa eficaz conta falhas consecutivas por chave (`ip:email`), bloqueia ao atingir o limite (ex: 3 falhas) e zera o contador após um login bem-sucedido.
+Em resposta a incidentes (**Blue Team**), o primeiro passo é isolar os eventos de falha (`401` em `/login`), extrair a 1ª coluna (IP) com `awk '{print $1}'`, contar com `sort | uniq -c` e pegar o maior ofensor com `sort -rn | head -n 1`.
 
 ## 📝 O que fazer
-Abra o arquivo `exercicio24.js` e complete os `// TODO:`:
-1. Complete `ProtecaoBruteForce(maxTentativas)`:
-   - `registrarFalha(chave)`: incrementa falhas da chave.
-   - `registrarSucesso(chave)`: remove/zera falhas da chave.
-   - `estaBloqueado(chave)`: retorna `true` se as falhas forem `>= this.maxTentativas`.
+Abra o arquivo `exercicio24.sh` e complete os `# TODO:`:
+1. Filtre em `access.log` as linhas com `POST /login` e status `401` usando `grep "POST /login 401"`.
+2. Extraia o IP (`awk '{print $1}'`), agrupe com `sort | uniq -c`, ordene do maior para o menor (`sort -rn`) e exiba o top 1 (`head -n 1`).
 
 ## 💡 Dica
-Use `new Map()` para mapear cada chave ao seu número atual de falhas.
+Encadeie: `grep "POST /login 401" access.log | awk '{print $1}' | sort | uniq -c | sort -rn | head -n 1`.
 
 ## ✅ Resultado esperado
 ```text
-Apos 2 falhas -> bloqueado=false
-Apos 3 falhas -> bloqueado=true
-Apos login valido -> bloqueado=false
+4 198.51.100.77
 ```

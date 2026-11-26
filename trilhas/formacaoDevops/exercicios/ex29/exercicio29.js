@@ -1,11 +1,18 @@
-// Exercício 29 — Cálculo de SLO & Error Budget (SRE)
-function calcularSlo({ totalRequisicoes, requisicoesErro, sloAlvo }) {
-  // TODO: Calcule sli (2 casas), budgetConsumidoPct (1 casa) e status ("DEPLOY_LIBERADO" | "FREEZE_ATIVADO")
-  return { sli: 0, budgetConsumidoPct: 0, status: "FREEZE_ATIVADO" };
+// Exercício 29 — Graceful Shutdown (SIGTERM)
+async function executarGracefulShutdown(passos, eventos) {
+  // TODO: Execute fecharServidor, drenarRequisicoes e fecharBanco em ordem com await
+  // Registre "SHUTDOWN_LIMPO" e retorne 0 em sucesso, ou "ERRO_NO_SHUTDOWN" e retorne 1 em caso de erro
+  return 1;
 }
 
-const a = calcularSlo({ totalRequisicoes: 10000, requisicoesErro: 4, sloAlvo: 99.9 });
-const b = calcularSlo({ totalRequisicoes: 10000, requisicoesErro: 15, sloAlvo: 99.9 });
+const eventos = [];
+const passos = {
+  fecharServidor: async () => eventos.push("servidor_fechado"),
+  drenarRequisicoes: async () => eventos.push("requisicoes_drenadas"),
+  fecharBanco: async () => eventos.push("banco_fechado"),
+};
 
-console.log(`API A: SLI=${a.sli}% | Budget=${a.budgetConsumidoPct}% | ${a.status}`);
-console.log(`API B: SLI=${b.sli}% | Budget=${b.budgetConsumidoPct}% | ${b.status}`);
+executarGracefulShutdown(passos, eventos).then((code) => {
+  console.log("Exit code:", code);
+  console.log("Eventos:", eventos.join(" -> "));
+});

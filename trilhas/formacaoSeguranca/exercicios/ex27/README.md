@@ -1,29 +1,22 @@
-# Exercício 27 — Prevenção contra SSRF (Allowlist de URLs)
+# Exercício 27 — Motor de Prepared Statements: Simulando Execução Segura contra SQLi
 
 ## 🎯 Objetivo
-Validar URLs externas antes de efetuar requisições server-side para impedir ataques de **SSRF** (Server-Side Request Forgery) contra redes internas e metadados de nuvem.
+Substituir concatenação insegura de strings SQL por **consultas parametrizadas** (Prepared Statements) e validar entradas contra payloads clássicos de SQLi.
 
 ## 📖 Conceito (Aprenda antes de codar)
-Em um ataque **SSRF (OWASP A10)**, o atacante faz seu servidor requisitar endereços internos como `http://169.254.169.254/latest/meta-data/` (AWS metadata) ou `http://127.0.0.1:6379`.
-A defesa mais sólida combina:
-1. Exigir protocolo `https:`.
-2. Validar o `hostname` contra uma **allowlist explícita** de domínios confiáveis.
-3. Rejeitar IPs locais/privados ou URLs malformadas.
+**SQL Injection (OWASP A03)** ocorre quando dados do usuário são concatenados diretamente no comando SQL (ex: `' OR '1'='1`), alterando a lógica da query.
+Com **Parameterized Queries**, o comando SQL (`SELECT ... WHERE email = $1`) é enviado separado dos parâmetros (`[email]`), impossibilitando que dados sejam interpretados como código SQL.
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio27.js` e complete os `// TODO:`:
-1. Complete `validarUrlExterna(urlStr, dominiosPermitidos)`:
-   - Use `new URL(urlStr)` dentro de `try/catch`.
-   - Verifique `url.protocol === "https:"` e `dominiosPermitidos.includes(url.hostname)`.
-   - Retorne `true` apenas se ambos forem verdadeiros; senão `false`.
+1. Complete `construirQuerySegura(email)` retornando `{ sql: "SELECT id, nome FROM usuarios WHERE email = $1", params: [email] }`.
+2. Complete `executarConsultaSimulada(query, banco)` buscando no array `banco` apenas o usuário cujo `u.email === query.params[0]` (comparação exata, sem interpretar SQL).
 
 ## 💡 Dica
-O construtor nativo `new URL()` já normaliza e extrai `protocol` e `hostname` com segurança, evitando bypasses com `@` ou barras invertidas.
+Note como o payload malicioso `"admin@site.com' OR '1'='1"` é tratado como uma string literal comum e não encontra nenhum registro!
 
 ## ✅ Resultado esperado
 ```text
-https://api.stripe.com/v1/charges -> SEGURA
-http://169.254.169.254/latest/meta-data/ -> BLOQUEADA
-http://127.0.0.1:8080/admin -> BLOQUEADA
-https://api.stripe.com.evil.com/steal -> BLOQUEADA
+Consulta legitima: Ana Silva
+Ataque SQLi bloqueado: NENHUM_USUARIO
 ```

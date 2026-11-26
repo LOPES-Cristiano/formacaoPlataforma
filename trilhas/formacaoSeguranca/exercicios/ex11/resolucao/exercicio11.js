@@ -1,17 +1,25 @@
-const crypto = require("node:crypto");
-
-function derivarHash(senha, salt) {
-  return crypto.scryptSync(senha, salt, 32);
+function buscarUsuarioSeguro(email) {
+  const emailValido = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  if (typeof email !== "string" || !emailValido.test(email)) {
+    return null;
+  }
+  return {
+    sql: "SELECT id, email FROM users WHERE email = $1",
+    params: [email],
+  };
 }
 
-function verificarSenha(senha, salt, hashSalvo) {
-  const atual = derivarHash(senha, salt);
-  if (atual.length !== hashSalvo.length) return false;
-  return crypto.timingSafeEqual(atual, hashSalvo);
+const testes = [
+  "ana@site.com",
+  "' OR '1'='1' --",
+  "admin'; DROP TABLE users;--",
+];
+
+for (const entrada of testes) {
+  const res = buscarUsuarioSeguro(entrada);
+  if (res && res.sql.includes("$1") && res.params[0] === entrada) {
+    console.log(`${entrada} -> PERMITIDO ($1)`);
+  } else {
+    console.log(`${entrada} -> BLOQUEADO`);
+  }
 }
-
-const salt = "salt-unico-do-usuario-42";
-const hashSalvo = derivarHash("MinhaSenha@2026", salt);
-
-console.log("Senha correta:", verificarSenha("MinhaSenha@2026", salt, hashSalvo) ? "VALIDA" : "INVALIDA");
-console.log("Senha errada:", verificarSenha("SenhaErrada", salt, hashSalvo) ? "VALIDA" : "INVALIDA");

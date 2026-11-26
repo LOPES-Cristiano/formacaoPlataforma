@@ -9,26 +9,21 @@ import {
   ArrowRight,
   Bookmark,
   BookOpen,
-  BookOpenCheck,
-  Briefcase,
-  CheckSquare,
+  Boxes,
+  Check,
   CheckCircle2,
-  ChevronDown,
   Code2,
   Columns2,
   GraduationCap,
-  HelpCircle,
   Lightbulb,
   ListChecks,
   Maximize2,
   MessageCircleQuestion,
   Sparkles,
   StickyNote,
-  Square,
-  Target,
   Users,
 } from "lucide-react";
-import { Badge, Button, Card, Drawer, Progress, SplitPane } from "lopes-ui";
+import { Drawer, SplitPane } from "lopes-ui";
 import type { ExerciseData, ExerciseSummary, TrackMeta, TrackTopic } from "@/lib/tracks";
 import { CHEATSHEETS } from "@/lib/cheatsheets-data";
 import { MarkdownDoc } from "@/components/MarkdownDoc";
@@ -39,23 +34,27 @@ import { ExerciseQnaTab } from "@/components/ExerciseQnaTab";
 import { CodePlayground } from "@/components/CodePlayground";
 import { SystemDesignInteractiveStage } from "@/components/SystemDesignInteractiveStage";
 import { getSystemDesignLesson } from "@/lib/system-design-lessons";
-import { IntroInteractiveStage } from "@/components/IntroInteractiveStage";
 import { getIntroLesson } from "@/lib/intro-lessons";
 import { GitInteractiveStage } from "@/components/GitInteractiveStage";
 import { getGitLesson } from "@/lib/git-lessons";
 import { HttpApiStage } from "@/components/HttpApiStage";
 import { getHttpApiLesson } from "@/lib/http-api-lessons";
+import { LessonScreen } from "@/components/iso/LessonScreen";
+import { TrackBenchDeck } from "@/components/iso/TrackBenchDeck";
+import { getTrackBench, type TrackBenchSpec } from "@/components/iso/scenes";
+import s from "@/components/iso/IsoHome.module.css";
 import { usePlatform } from "@/context/PlatformContext";
 
-interface ExerciseWorkspaceProps {
+export interface ExerciseWorkspaceProps {
   track: TrackMeta;
   detail: ExerciseData;
   allExercises: ExerciseSummary[];
   prevEx: ExerciseSummary | null;
   nextEx: ExerciseSummary | null;
+  benchSpec?: TrackBenchSpec;
 }
 
-type LeftTab = "guia" | "dicas" | "notas" | "solucoes" | "duvidas";
+type LeftTab = "guia" | "bancada" | "dicas" | "notas" | "solucoes" | "duvidas";
 type DesktopLayout = "split" | "reading" | "coding";
 
 export function ExerciseWorkspace({
@@ -64,7 +63,9 @@ export function ExerciseWorkspace({
   allExercises,
   prevEx,
   nextEx,
+  benchSpec: benchSpecProp,
 }: ExerciseWorkspaceProps) {
+  const benchSpec = benchSpecProp ?? getTrackBench(track.slug);
   const router = useRouter();
   const {
     getExerciseProgress,
@@ -82,6 +83,7 @@ export function ExerciseWorkspace({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [conceptModalOpen, setConceptModalOpen] = useState(false);
   const [activeConceptId, setActiveConceptId] = useState<string | null>(null);
+
   const systemDesignLesson = useMemo(
     () => (track.slug === "system-design" ? getSystemDesignLesson(detail.slug) : null),
     [detail.slug, track.slug]
@@ -101,9 +103,24 @@ export function ExerciseWorkspace({
   const isCustomInteractiveStage = Boolean(introLesson || gitLesson || httpApiLesson);
   const [sdViewMode, setSdViewMode] = useState<"visual" | "code">("visual");
 
+  const benchStepIndex = useMemo(
+    () =>
+      benchSpec
+        ? Math.max(0, benchSpec.steps.findIndex((st) => st.topicId === detail.topic.id))
+        : 0,
+    [benchSpec, detail.topic.id]
+  );
+  const currentBenchStep = benchSpec?.steps[benchStepIndex] ?? benchSpec?.steps[0] ?? null;
+
   useEffect(() => {
     setSdViewMode("visual");
   }, [detail.slug, track.slug]);
+
+  useEffect(() => {
+    if (!benchSpec && leftTab === "bancada") {
+      setLeftTab("guia");
+    }
+  }, [benchSpec, leftTab]);
 
   function openConceptModal(conceptId: string | null = null) {
     setActiveConceptId(conceptId);
@@ -117,6 +134,7 @@ export function ExerciseWorkspace({
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, []);
+
   const [checkedSteps, setCheckedSteps] = useState<Record<number, boolean>>({});
   const [noteDraft, setNoteDraft] = useState("");
 
@@ -221,19 +239,34 @@ export function ExerciseWorkspace({
     };
   }, [allExercises, detail.topic.id, getExerciseProgress, nextEx, track.slug]);
 
-  const useDesktopSplit = isDesktop && desktopLayout === "split";
+  /* Trilha de Introdução: usa o LessonScreen isométrico completo sem sub-barra duplicada */
+  if (introLesson) {
+    return <LessonScreen lesson={introLesson} />;
+  }
 
-  const leftTabs = [
-    { id: "guia" as const, label: "Instruções", icon: BookOpen, desktopOnly: true },
-    { id: "dicas" as const, label: "Cola Rápida", icon: Lightbulb, desktopOnly: false },
+  const useDesktopSplit = isDesktop && desktopLayout === "split";
+  const showCodeWorkspace =
+    !gitLesson && !httpApiLesson && !(systemDesignLesson && sdViewMode === "visual");
+
+  const leftTabs: Array<{
+    id: LeftTab;
+    label: string;
+    icon: typeof BookOpen;
+    desktopOnly: boolean;
+  }> = [
+    { id: "guia", label: "Instruções", icon: BookOpen, desktopOnly: true },
+    ...(benchSpec
+      ? [{ id: "bancada" as const, label: "Bancada 3D", icon: Boxes, desktopOnly: false }]
+      : []),
+    { id: "dicas", label: "Cola Rápida", icon: Lightbulb, desktopOnly: false },
     {
-      id: "notas" as const,
+      id: "notas",
       label: noteDraft.trim() ? "Notas •" : "Minhas Notas",
       icon: StickyNote,
       desktopOnly: false,
     },
-    { id: "solucoes" as const, label: "Comunidade", icon: Users, desktopOnly: false },
-    { id: "duvidas" as const, label: "Dúvidas", icon: MessageCircleQuestion, desktopOnly: false },
+    { id: "solucoes", label: "Comunidade", icon: Users, desktopOnly: false },
+    { id: "duvidas", label: "Dúvidas", icon: MessageCircleQuestion, desktopOnly: false },
   ];
 
   const leftColumnContent = (
@@ -242,10 +275,10 @@ export function ExerciseWorkspace({
         useDesktopSplit ? "flex pr-1" : mobilePanel === "codigo" ? "hidden" : "flex"
       } ${!useDesktopSplit && desktopLayout === "coding" ? "lg:hidden" : "lg:flex"}`}
     >
-      {/* Rail lateral vertical no Desktop (estilo IDE minimalista) */}
+      {/* Rail lateral vertical no Desktop (estilo bancada isométrica) */}
       <aside
         aria-label="Ferramentas do exercício"
-        className="hidden lg:flex w-10 shrink-0 flex-col items-center gap-1.5 rounded-xl border border-border bg-surface-muted/45 py-2"
+        className={`${s.card} hidden lg:flex w-11 shrink-0 flex-col items-center gap-1.5 py-2`}
       >
         {leftTabs.map((tab) => {
           const Icon = tab.icon;
@@ -258,21 +291,31 @@ export function ExerciseWorkspace({
               aria-label={tab.label}
               aria-pressed={active}
               onClick={() => setLeftTab(tab.id)}
-              className={`relative flex h-8 w-8 items-center justify-center rounded-lg transition cursor-pointer ${
-                active
-                  ? "bg-brand-soft text-brand shadow-2xs"
-                  : "text-muted-foreground hover:bg-surface-hover hover:text-foreground"
+              className={`relative flex h-8 w-8 items-center justify-center rounded-[9px] transition cursor-pointer ${
+                active ? s.navItemOn : `${s.muted} hover:text-[var(--iso-text)]`
               }`}
+              style={
+                active
+                  ? { color: "var(--iso-brand-left)" }
+                  : undefined
+              }
             >
               <Icon className="h-4 w-4" aria-hidden="true" />
+              {tab.id === "bancada" && !active && (
+                <span
+                  className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full"
+                  style={{ background: "var(--iso-brand-left)" }}
+                  aria-hidden="true"
+                />
+              )}
             </button>
           );
         })}
       </aside>
 
-      {/* Sub-abas horizontais no Mobile (apenas na aba Apoio) */}
+      {/* Sub-abas horizontais no Mobile (aba Apoio) */}
       <div
-        className={`no-scrollbar items-center gap-1 overflow-x-auto border-b border-border pb-2 shrink-0 lg:hidden ${
+        className={`no-scrollbar items-center gap-1.5 overflow-x-auto border-b ${s.line} pb-2 shrink-0 lg:hidden ${
           mobilePanel === "guia" ? "hidden" : "flex"
         }`}
       >
@@ -287,43 +330,43 @@ export function ExerciseWorkspace({
                 type="button"
                 aria-selected={active}
                 onClick={() => setLeftTab(tab.id)}
-                className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
-                  active
-                    ? "text-brand-soft-foreground font-semibold"
-                    : "text-muted-foreground hover:bg-surface-hover hover:text-foreground"
-                }`}
+                className={`${s.opt} ${
+                  active ? s.optOn : ""
+                } inline-flex shrink-0 items-center gap-1.5 !py-1.5 !px-3 !text-xs cursor-pointer`}
               >
-                {active && (
-                  <motion.span
-                    layoutId="workspace-left-tab-pill"
-                    transition={{ type: "spring", stiffness: 450, damping: 32 }}
-                    className="absolute inset-0 rounded-lg bg-brand-soft border border-brand-border"
-                  />
-                )}
-                <Icon className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
-                <span className="relative z-10">{tab.label}</span>
+                <Icon
+                  className="h-3.5 w-3.5"
+                  style={active ? { color: "var(--iso-brand-left)" } : undefined}
+                  aria-hidden="true"
+                />
+                <span>{tab.label}</span>
               </button>
             );
           })}
       </div>
 
       {/* Conteúdo rolável da aba ativa */}
-      <div className="flex-1 overflow-y-auto pr-0.5 space-y-4 min-h-0">
+      <div className="flex-1 overflow-y-auto pr-0.5 space-y-3.5 min-h-0">
         {leftTab === "guia" && (
           <div className="space-y-3">
             {/* Banner de Transição & Progresso da Missão ao concluir */}
             {isCompleted && (
-              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-3 flex flex-wrap items-center justify-between gap-2.5">
-                <div className="flex items-center gap-2 min-w-0">
+              <div
+                className={`${s.card} px-3.5 py-3 flex flex-wrap items-center justify-between gap-2.5`}
+                style={{
+                  borderColor: "color-mix(in oklab, var(--iso-ok-left) 40%, var(--iso-line))",
+                  background: "color-mix(in oklab, var(--iso-ok-left) 10%, var(--iso-paper))",
+                }}
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
                   <CheckCircle2
-                    className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+                    className="h-4 w-4 shrink-0"
+                    style={{ color: "var(--iso-ok-left)" }}
                     aria-hidden="true"
                   />
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-foreground">
-                      Exercício concluído!
-                    </p>
-                    <p className="text-[11px] text-muted-foreground tabular-nums">
+                    <p className="text-xs font-extrabold">Exercício concluído!</p>
+                    <p className={`${s.mono} ${s.muted} text-[11px] tabular-nums`}>
                       Missão {String(detail.topic.order).padStart(2, "0")}:{" "}
                       {missionStats.done}/{missionStats.total} concluídos
                     </p>
@@ -331,55 +374,89 @@ export function ExerciseWorkspace({
                 </div>
 
                 {missionStats.nextMissionHref ? (
-                  <Link href={missionStats.nextMissionHref}>
-                    <Button
-                      variant="brand"
-                      size="sm"
-                      rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
-                    >
-                      Slides da Próxima Missão
-                    </Button>
+                  <Link
+                    href={missionStats.nextMissionHref}
+                    className={`${s.btnBrand} !px-3 !py-1.5 !text-xs`}
+                  >
+                    <span>Aula da Próxima Missão</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                 ) : nextExerciseHref ? (
-                  <Link href={nextExerciseHref}>
-                    <Button
-                      variant="brand"
-                      size="sm"
-                      rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
-                    >
-                      Próximo exercício
-                    </Button>
+                  <Link
+                    href={nextExerciseHref}
+                    className={`${s.btnBrand} !px-3 !py-1.5 !text-xs`}
+                  >
+                    <span>Próximo exercício</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                 ) : (
-                  <Link href={`/trilha/${track.slug}/prova`}>
-                    <Button
-                      variant="brand"
-                      size="sm"
-                      rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
-                    >
-                      Prova & Certificado
-                    </Button>
+                  <Link
+                    href={`/trilha/${track.slug}/prova`}
+                    className={`${s.btnBrand} !px-3 !py-1.5 !text-xs`}
+                  >
+                    <span>Prova & Certificado</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                 )}
               </div>
             )}
 
-            {/* Atalho compacto para os Slides Introdutórios da Missão atual */}
+            {/* Atalho compacto para a Aula da Missão atual */}
             <Link
               href={missionStats.currentMissionSlidesHref}
-              className="flex items-center justify-between gap-2 rounded-lg border border-border bg-surface-muted/45 px-3 py-2 text-xs hover:border-brand-border hover:bg-brand-soft/35 transition"
+              className={`${s.card} flex items-center justify-between gap-2.5 px-3.5 py-2.5 text-xs transition hover:border-[color-mix(in_oklab,var(--brand)_42%,var(--iso-line))]`}
             >
-              <span className="inline-flex items-center gap-1.5 font-medium text-foreground truncate">
-                <GraduationCap className="h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
+              <span className="inline-flex min-w-0 items-center gap-2 font-semibold truncate">
+                <GraduationCap
+                  className="h-3.5 w-3.5 shrink-0"
+                  style={{ color: "var(--iso-brand-left)" }}
+                  aria-hidden="true"
+                />
                 <span className="truncate">
-                  Slides da Missão {String(detail.topic.order).padStart(2, "0")}:{" "}
+                  Aula da Missão {String(detail.topic.order).padStart(2, "0")}:{" "}
                   {detail.topic.title}
                 </span>
               </span>
-              <span className="shrink-0 text-[11px] font-semibold text-brand">
+              <span
+                className={`${s.mono} shrink-0 text-[11px] font-bold`}
+                style={{ color: "var(--iso-brand-left)" }}
+              >
                 Abrir →
               </span>
             </Link>
+
+            {/* Card contextual para abrir a Bancada 3D no módulo atual */}
+            {benchSpec && currentBenchStep && (
+              <button
+                type="button"
+                onClick={() => {
+                  setLeftTab("bancada");
+                  if (!isDesktop) setMobilePanel("apoio");
+                }}
+                className={`${s.stage} group flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition hover:border-[color-mix(in_oklab,var(--brand)_45%,var(--iso-line))] cursor-pointer`}
+              >
+                <div className="min-w-0 space-y-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className={s.pillBrand}>
+                      <Boxes className="h-3 w-3" aria-hidden="true" />
+                      <span>Bancada 3D</span>
+                    </span>
+                    <span className={`${s.mono} ${s.muted} truncate text-[10px] font-bold uppercase tracking-[0.08em]`}>
+                      Módulo {String(benchStepIndex + 1).padStart(2, "0")} · {currentBenchStep.tag}
+                    </span>
+                  </div>
+                  <p className="truncate text-xs font-bold">
+                    Ver conceito na Bancada 3D: {currentBenchStep.title}
+                  </p>
+                </div>
+                <span
+                  className={`${s.mono} shrink-0 text-[11px] font-bold transition-transform group-hover:translate-x-0.5`}
+                  style={{ color: "var(--iso-brand-left)" }}
+                >
+                  Animar →
+                </span>
+              </button>
+            )}
 
             <ExerciseGuideFlow
               track={track}
@@ -400,75 +477,120 @@ export function ExerciseWorkspace({
           </div>
         )}
 
+        {leftTab === "bancada" && benchSpec && (
+          <div className="space-y-3">
+            <TrackBenchDeck
+              key={`${track.slug}:${detail.topic.id}`}
+              spec={benchSpec}
+              initialStep={benchStepIndex}
+              trackSlug={track.slug}
+              compact
+            />
+            <div className={`${s.card} flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-3`}>
+              <div className="min-w-0">
+                <p className={`${s.mono} ${s.muted} text-[10px] font-bold uppercase tracking-[0.1em]`}>
+                  Missão {String(detail.topic.order).padStart(2, "0")} · Teoria & Exemplos
+                </p>
+                <p className="truncate text-xs font-bold">{detail.topic.title}</p>
+              </div>
+              <Link
+                href={missionStats.currentMissionSlidesHref}
+                className={`${s.btnBrand} !px-3 !py-1.5 !text-xs shrink-0`}
+              >
+                <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Abrir aula completa</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        )}
+
         {leftTab === "dicas" && (
           <div className="space-y-3">
             {detail.guide && (
-              <Card
-                variant="default"
-                radius="xl"
-                className="p-4 space-y-2 border-brand-border/80 bg-brand-soft/30"
-              >
+              <div className={`${s.card} p-4 space-y-2.5`}>
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-xs sm:text-sm font-bold text-foreground">
+                  <h3 className="text-xs sm:text-sm font-extrabold tracking-tight">
                     {detail.guide.conceptTitle}
                   </h3>
-                  <Badge variant="primary" className="px-2 py-0.5 text-[10px]">
-                    Deste exercício
-                  </Badge>
+                  <span className={s.pillBrand}>Deste exercício</span>
                 </div>
-                <div className="text-xs text-muted-foreground">
+                <div className={`${s.muted} text-xs leading-relaxed`}>
                   <MarkdownDoc content={detail.guide.howItWorks} />
                 </div>
-                <MarkdownDoc content={`\`\`\`\n${detail.guide.syntaxExample}\n\`\`\``} />
-              </Card>
+                {detail.guide.syntaxExample && (
+                  <pre className={`${s.mono} ${s.code} !max-h-[220px]`}>
+                    {detail.guide.syntaxExample}
+                  </pre>
+                )}
+              </div>
             )}
-            <div className="flex items-center justify-between">
-              <p className="text-xs text-muted-foreground">
+
+            <div className="flex items-center justify-between gap-2 px-0.5">
+              <p className={`${s.muted} text-xs`}>
                 Lembretes rápidos de sintaxe para{" "}
-                <strong className="text-foreground">{track.title}</strong>:
+                <strong style={{ color: "var(--iso-text)" }}>{track.title}</strong>:
               </p>
-              <Link href="/cola" className="text-xs font-semibold text-brand hover:underline">
-                Ver Cola Completa →
+              <Link
+                href="/cola"
+                className={`${s.mono} shrink-0 text-[11px] font-bold hover:underline`}
+                style={{ color: "var(--iso-brand-left)" }}
+              >
+                Cola completa →
               </Link>
             </div>
+
             {trackTips.map((tip) => (
-              <Card key={tip.id} variant="default" radius="xl" className="p-4 space-y-2">
+              <div key={tip.id} className={`${s.card} p-4 space-y-2.5`}>
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-xs sm:text-sm font-bold text-foreground">{tip.title}</h3>
-                  <Badge variant="neutral" className="px-2 py-0.5 text-[10px]">
-                    {tip.category}
-                  </Badge>
+                  <h3 className="text-xs sm:text-sm font-extrabold tracking-tight">
+                    {tip.title}
+                  </h3>
+                  <span className={s.pill}>{tip.category}</span>
                 </div>
-                <p className="text-xs text-muted-foreground">{tip.summary}</p>
-                <MarkdownDoc content={`\`\`\`\n${tip.code}\n\`\`\``} />
-              </Card>
+                <p className={`${s.muted} text-xs leading-relaxed`}>{tip.summary}</p>
+                <pre className={`${s.mono} ${s.code} !max-h-[220px]`}>{tip.code}</pre>
+              </div>
             ))}
           </div>
         )}
 
         {leftTab === "notas" && (
-          <Card variant="default" radius="xl" className="p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-sm font-bold text-foreground">Bloco de Anotações Pessoais</h2>
-                <p className="text-xs text-muted-foreground">
+          <div className={`${s.card} p-4 space-y-3`}>
+            <div className="flex items-start justify-between gap-2">
+              <div className="space-y-0.5">
+                <h2 className="text-sm font-extrabold tracking-tight">
+                  Bloco de Anotações Pessoais
+                </h2>
+                <p className={`${s.muted} text-xs leading-relaxed`}>
                   Suas anotações ficam salvas automaticamente e podem ser consultadas em Meu Painel.
                 </p>
               </div>
               {noteDraft.trim() && (
-                <Badge variant="success" className="px-2 py-0.5 text-[10px]">
+                <span
+                  className={s.pill}
+                  style={{
+                    color: "var(--iso-ok-left)",
+                    borderColor: "color-mix(in oklab, var(--iso-ok-left) 38%, transparent)",
+                    background: "color-mix(in oklab, var(--iso-ok-left) 10%, var(--iso-paper))",
+                  }}
+                >
                   Salvo
-                </Badge>
+                </span>
               )}
             </div>
             <textarea
-              rows={8}
+              rows={9}
               value={noteDraft}
               onChange={(e) => handleNoteChange(e.target.value)}
               placeholder="Anote aqui resumos, armadilhas que aprendeu ou ideias sobre este exercício..."
-              className="w-full rounded-xl border border-input-border bg-input p-3 text-xs sm:text-sm leading-relaxed text-input-foreground placeholder:text-input-placeholder focus:outline-none focus:ring-2 focus:ring-brand/40"
+              className={`w-full rounded-[10px] border ${s.line} p-3 text-xs sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand/40`}
+              style={{
+                background: "var(--iso-stage)",
+                color: "var(--iso-text)",
+              }}
             />
-          </Card>
+          </div>
         )}
 
         {leftTab === "solucoes" && (
@@ -519,13 +641,19 @@ export function ExerciseWorkspace({
   );
 
   return (
-    <main className="flex h-[calc(100dvh-4rem)] flex-col overflow-hidden bg-background">
-      {/* Sub-header da IDE */}
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border bg-surface px-3 sm:px-5 py-2">
-        <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+    <main
+      className={`${s.root} flex h-[calc(100dvh-3.5rem)] flex-col overflow-hidden`}
+      style={{ minHeight: 0 }}
+    >
+      {/* Sub-barra superior da IDE Isométrica */}
+      <div
+        className={`flex shrink-0 items-center justify-between gap-2 border-b ${s.line} px-3 sm:px-4 py-2`}
+        style={{ background: "color-mix(in oklab, var(--iso-paper) 88%, var(--iso-page))" }}
+      >
+        <div className="flex min-w-0 items-center gap-2">
           <Link
             href={`/trilha/${track.slug}`}
-            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-border bg-surface-muted px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition"
+            className={`${s.btn} !px-2.5 !py-1 !text-xs shrink-0`}
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">{track.title}</span>
@@ -534,33 +662,39 @@ export function ExerciseWorkspace({
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-surface-hover transition cursor-pointer"
+            className={`${s.btn} ${s.mono} !px-2.5 !py-1 !text-xs shrink-0 tabular-nums cursor-pointer`}
             title="Abrir lista de exercícios da trilha"
           >
-            <ListChecks className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-            <span className="tabular-nums">
+            <ListChecks
+              className="h-3.5 w-3.5"
+              style={{ color: "var(--iso-brand-left)" }}
+              aria-hidden="true"
+            />
+            <span>
               {detail.number}/{allExercises.length}
             </span>
           </button>
 
-          <Badge
-            variant="neutral"
-            className="hidden md:inline-flex shrink-0 px-2 py-0.5 text-[11px]"
-          >
+          <span className={`${s.pill} hidden md:inline-flex shrink-0 max-w-[200px] truncate`}>
             {detail.topic.title}
-          </Badge>
+          </span>
 
-          <h1 className="truncate text-xs sm:text-sm font-semibold text-foreground">
+          <h1 className="truncate text-xs sm:text-sm font-bold tracking-tight">
             {detail.title}
           </h1>
 
           {isCompleted && (
-            <Badge
-              variant="success"
-              className="hidden xl:inline-flex shrink-0 px-2 py-0.5 text-[11px]"
+            <span
+              className={`${s.pill} hidden xl:inline-flex shrink-0`}
+              style={{
+                color: "var(--iso-ok-left)",
+                borderColor: "color-mix(in oklab, var(--iso-ok-left) 38%, transparent)",
+                background: "color-mix(in oklab, var(--iso-ok-left) 10%, var(--iso-paper))",
+              }}
             >
-              Concluído
-            </Badge>
+              <Check className="h-3 w-3 stroke-[3]" aria-hidden="true" />
+              <span>Concluído</span>
+            </span>
           )}
         </div>
 
@@ -571,11 +705,16 @@ export function ExerciseWorkspace({
             onClick={() => toggleBookmark(track.slug, detail.slug, detail.title)}
             aria-label={bookmarked ? "Remover dos favoritos" : "Salvar exercício para revisão"}
             title={bookmarked ? "Salvo nos favoritos" : "Marcar para revisar depois"}
-            className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition cursor-pointer ${
+            className={`${s.iconBtn} !h-8 !w-8 cursor-pointer`}
+            style={
               bookmarked
-                ? "border-amber-400/60 bg-amber-500/15 text-amber-500"
-                : "border-border bg-surface text-muted-foreground hover:text-foreground hover:bg-surface-hover"
-            }`}
+                ? {
+                    borderColor: "color-mix(in oklab, var(--iso-warn-left) 55%, transparent)",
+                    background: "color-mix(in oklab, var(--iso-warn-left) 14%, var(--iso-paper))",
+                    color: "var(--iso-warn-left)",
+                  }
+                : undefined
+            }
           >
             <Bookmark
               className={`h-3.5 w-3.5 ${bookmarked ? "fill-current" : ""}`}
@@ -585,15 +724,21 @@ export function ExerciseWorkspace({
 
           {/* Alternador Visual / Código exclusivo para aulas interativas de System Design */}
           {systemDesignLesson && (
-            <div className="inline-flex items-center rounded-lg border border-brand-border/70 bg-brand-soft/40 p-0.5">
+            <div
+              className={`inline-flex items-center rounded-[10px] border ${s.line} p-0.5`}
+              style={{ background: "var(--iso-stage)" }}
+            >
               <button
                 type="button"
                 onClick={() => setSdViewMode("visual")}
-                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
-                  sdViewMode === "visual"
-                    ? "bg-brand text-brand-foreground shadow-2xs"
-                    : "text-foreground/80 hover:text-foreground"
+                className={`${s.mono} inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[10.5px] font-bold transition cursor-pointer ${
+                  sdViewMode === "visual" ? "shadow-2xs" : s.muted
                 }`}
+                style={
+                  sdViewMode === "visual"
+                    ? { background: "var(--brand)", color: "var(--brand-foreground, #fff)" }
+                    : undefined
+                }
               >
                 <Sparkles className="h-3 w-3" aria-hidden="true" />
                 <span>Simulador Visual</span>
@@ -601,11 +746,14 @@ export function ExerciseWorkspace({
               <button
                 type="button"
                 onClick={() => setSdViewMode("code")}
-                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
-                  sdViewMode === "code"
-                    ? "bg-brand text-brand-foreground shadow-2xs"
-                    : "text-foreground/80 hover:text-foreground"
+                className={`${s.mono} inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[10.5px] font-bold transition cursor-pointer ${
+                  sdViewMode === "code" ? "shadow-2xs" : s.muted
                 }`}
+                style={
+                  sdViewMode === "code"
+                    ? { background: "var(--brand)", color: "var(--brand-foreground, #fff)" }
+                    : undefined
+                }
               >
                 <Code2 className="h-3 w-3" aria-hidden="true" />
                 <span>Laboratório</span>
@@ -615,97 +763,93 @@ export function ExerciseWorkspace({
 
           {/* Modo de Layout no Desktop */}
           {!isCustomInteractiveStage && (!systemDesignLesson || sdViewMode === "code") && (
-          <div
-            role="group"
-            aria-label="Layout da tela"
-            className="hidden lg:inline-flex items-center rounded-lg border border-border bg-surface-muted p-0.5"
-          >
-            <button
-              type="button"
-              onClick={() => setDesktopLayout("reading")}
-              title="Expandir instruções"
-              aria-label="Modo foco na leitura"
-              aria-pressed={desktopLayout === "reading"}
-              className={`rounded-md px-2 py-1 text-[11px] font-medium transition cursor-pointer ${
-                desktopLayout === "reading"
-                  ? "bg-surface text-foreground shadow-2xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
+            <div
+              role="group"
+              aria-label="Layout da tela"
+              className={`hidden lg:inline-flex items-center rounded-[10px] border ${s.line} p-0.5`}
+              style={{ background: "var(--iso-stage)" }}
             >
-              Guia
-            </button>
-            <button
-              type="button"
-              onClick={() => setDesktopLayout("split")}
-              title="Instruções e código lado a lado"
-              aria-label="Modo visão dividida"
-              aria-pressed={desktopLayout === "split"}
-              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition cursor-pointer ${
-                desktopLayout === "split"
-                  ? "bg-surface text-foreground shadow-2xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <Columns2 className="h-3 w-3" aria-hidden="true" />
-              Dividido
-            </button>
-            <button
-              type="button"
-              onClick={() => setDesktopLayout("coding")}
-              title="Focar no editor de código"
-              aria-label="Modo foco no código"
-              aria-pressed={desktopLayout === "coding"}
-              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition cursor-pointer ${
-                desktopLayout === "coding"
-                  ? "bg-surface text-foreground shadow-2xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <Maximize2 className="h-3 w-3" aria-hidden="true" />
-              Código
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={() => setDesktopLayout("reading")}
+                title="Expandir instruções"
+                aria-label="Modo foco na leitura"
+                aria-pressed={desktopLayout === "reading"}
+                className={`rounded-md px-2 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                  desktopLayout === "reading" ? "shadow-2xs" : s.muted
+                }`}
+                style={
+                  desktopLayout === "reading"
+                    ? { background: "var(--iso-paper)", color: "var(--iso-text)" }
+                    : undefined
+                }
+              >
+                Guia
+              </button>
+              <button
+                type="button"
+                onClick={() => setDesktopLayout("split")}
+                title="Instruções e código lado a lado"
+                aria-label="Modo visão dividida"
+                aria-pressed={desktopLayout === "split"}
+                className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                  desktopLayout === "split" ? "shadow-2xs" : s.muted
+                }`}
+                style={
+                  desktopLayout === "split"
+                    ? { background: "var(--iso-paper)", color: "var(--iso-text)" }
+                    : undefined
+                }
+              >
+                <Columns2 className="h-3 w-3" aria-hidden="true" />
+                <span>Dividido</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setDesktopLayout("coding")}
+                title="Focar no editor de código"
+                aria-label="Modo foco no código"
+                aria-pressed={desktopLayout === "coding"}
+                className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                  desktopLayout === "coding" ? "shadow-2xs" : s.muted
+                }`}
+                style={
+                  desktopLayout === "coding"
+                    ? { background: "var(--iso-paper)", color: "var(--iso-text)" }
+                    : undefined
+                }
+              >
+                <Maximize2 className="h-3 w-3" aria-hidden="true" />
+                <span>Código</span>
+              </button>
+            </div>
           )}
 
           {prevEx && (
-            <Link href={`/trilha/${track.slug}/${prevEx.slug}`}>
-              <Button
-                variant="outline"
-                size="sm"
-                tooltip="Anterior (Alt + ←)"
-                leftIcon={<ArrowLeft className="h-3.5 w-3.5" />}
-              >
-                <span className="hidden sm:inline">Anterior</span>
-              </Button>
+            <Link
+              href={`/trilha/${track.slug}/${prevEx.slug}`}
+              title="Exercício anterior (Alt + ←)"
+              className={`${s.btn} !px-2.5 !py-1 !text-xs`}
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Anterior</span>
             </Link>
           )}
           {nextEx && (
-            <Link href={`/trilha/${track.slug}/${nextEx.slug}`}>
-              <Button
-                variant="brand"
-                size="sm"
-                tooltip="Próximo (Alt + →)"
-                rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
-              >
-                <span className="hidden sm:inline">Próximo</span>
-              </Button>
+            <Link
+              href={`/trilha/${track.slug}/${nextEx.slug}`}
+              title="Próximo exercício (Alt + →)"
+              className={`${s.btnBrand} !px-3 !py-1 !text-xs`}
+            >
+              <span className="hidden sm:inline">Próximo</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           )}
         </div>
       </div>
 
-      {/* Main Workspace Area */}
-      {introLesson ? (
-        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5">
-          <div className="mx-auto w-full max-w-5xl">
-            <IntroInteractiveStage
-              lesson={introLesson}
-              nextExerciseHref={nextExerciseHref}
-              nextExerciseTitle={nextEx?.title ?? null}
-            />
-          </div>
-        </div>
-      ) : gitLesson ? (
+      {/* Área Principal do Workspace */}
+      {gitLesson ? (
         <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5">
           <div className="mx-auto w-full max-w-7xl">
             <GitInteractiveStage
@@ -737,79 +881,84 @@ export function ExerciseWorkspace({
           </div>
         </div>
       ) : (
-      <div
-        className={`flex flex-1 min-h-0 flex-col overflow-hidden ${
-          mobilePanel === "codigo" ? "p-1.5 sm:p-4" : "p-3 sm:p-4"
-        }`}
-      >
-        {useDesktopSplit ? (
-          <SplitPane
-            direction="horizontal"
-            defaultSplit={44}
-            minFirst={20}
-            maxFirst={75}
-            withHandle
-            collapsible
-            showCollapseButtons
-            storageKey="formacao_workspace_split_v1"
-            className="flex-1 min-h-0"
-            first={leftColumnContent}
-            second={rightColumnContent}
-          />
-        ) : (
-          <div className="grid flex-1 min-h-0 grid-cols-1 overflow-hidden">
-            {leftColumnContent}
-            {rightColumnContent}
-          </div>
-        )}
-      </div>
+        <div
+          className={`flex flex-1 min-h-0 flex-col overflow-hidden ${
+            mobilePanel === "codigo" ? "p-1.5 sm:p-3.5" : "p-3 sm:p-3.5"
+          }`}
+        >
+          {useDesktopSplit ? (
+            <SplitPane
+              direction="horizontal"
+              defaultSplit={44}
+              minFirst={20}
+              maxFirst={75}
+              withHandle
+              collapsible
+              showCollapseButtons
+              storageKey="formacao_workspace_split_v1"
+              className="flex-1 min-h-0"
+              first={leftColumnContent}
+              second={rightColumnContent}
+            />
+          ) : (
+            <div className="grid flex-1 min-h-0 grid-cols-1 overflow-hidden">
+              {leftColumnContent}
+              {rightColumnContent}
+            </div>
+          )}
+        </div>
       )}
 
-      {/* Mobile Bottom IDE Navigation Bar (< lg) */}
-      <nav
-        aria-label="Alternar área do exercício"
-        className="shrink-0 border-t border-border bg-surface/95 backdrop-blur-md pb-safe lg:hidden"
-      >
-        <div className="grid h-13 grid-cols-3">
-          {[
-            { id: "guia" as const, label: "Instruções", icon: BookOpen },
-            { id: "codigo" as const, label: "Código", icon: Code2 },
-            { id: "apoio" as const, label: "Apoio", icon: Lightbulb },
-          ].map((item) => {
-            const active = mobilePanel === item.id;
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-current={active ? "page" : undefined}
-                onClick={() => {
-                  setMobilePanel(item.id);
-                  if (item.id === "guia") setLeftTab("guia");
-                  if (item.id === "apoio" && leftTab === "guia") setLeftTab("dicas");
-                }}
-                className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
-                  active
-                    ? "text-brand font-semibold"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="exercise-mobile-tab-bar"
-                    transition={{ type: "spring", stiffness: 450, damping: 32 }}
-                    className="absolute top-0 h-0.5 w-10 rounded-full bg-brand"
-                  />
-                )}
-                <Icon className="h-4 w-4" aria-hidden="true" />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+      {/* Barra Inferior Mobile da IDE (< lg) */}
+      {showCodeWorkspace && (
+        <nav
+          aria-label="Alternar área do exercício"
+          className={`shrink-0 border-t ${s.line} backdrop-blur-md pb-safe lg:hidden`}
+          style={{ background: "color-mix(in oklab, var(--iso-paper) 92%, transparent)" }}
+        >
+          <div className="grid h-13 grid-cols-3">
+            {[
+              { id: "guia" as const, label: "Instruções", icon: BookOpen },
+              { id: "codigo" as const, label: "Código", icon: Code2 },
+              { id: "apoio" as const, label: benchSpec ? "Bancada & Apoio" : "Apoio", icon: benchSpec ? Boxes : Lightbulb },
+            ].map((item) => {
+              const active = mobilePanel === item.id;
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => {
+                    setMobilePanel(item.id);
+                    if (item.id === "guia") setLeftTab("guia");
+                    if (item.id === "apoio" && leftTab === "guia") {
+                      setLeftTab(benchSpec ? "bancada" : "dicas");
+                    }
+                  }}
+                  className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+                    active ? "" : s.muted
+                  }`}
+                  style={active ? { color: "var(--iso-brand-left)" } : undefined}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="exercise-mobile-tab-bar"
+                      transition={{ type: "spring", stiffness: 450, damping: 32 }}
+                      className="absolute top-0 h-0.5 w-10 rounded-full"
+                      style={{ background: "var(--iso-brand-left)" }}
+                    />
+                  )}
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      )}
 
-      {/* Exercise Navigation Drawer */}
+      {/* Drawer de Navegação dos Exercícios da Trilha */}
       <Drawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
@@ -818,7 +967,10 @@ export function ExerciseWorkspace({
         title={track.title}
         description={`${completedInTrack} de ${allExercises.length} concluídos`}
       >
-        <div className="space-y-4">
+        <div
+          className={`${s.root} space-y-4`}
+          style={{ minHeight: "auto", background: "transparent" }}
+        >
           {groupedDrawerTopics.map(({ topic, items }) => {
             const topicCompleted = items.filter(
               ({ ex }) => getExerciseProgress(track.slug, ex.slug)?.situacao === "concluido"
@@ -826,47 +978,54 @@ export function ExerciseWorkspace({
 
             return (
               <div key={topic.id} className="space-y-1">
-                <div className="sticky top-0 z-10 flex items-center justify-between gap-2 rounded-md bg-surface/95 px-2.5 py-1.5 backdrop-blur-xs border-b border-border/60">
-                  <span className="truncate text-[11px] font-bold uppercase tracking-wider text-brand">
+                <div
+                  className={`sticky top-0 z-10 flex items-center justify-between gap-2 border-b ${s.line} px-2 py-1.5 backdrop-blur-xs`}
+                  style={{ background: "color-mix(in oklab, var(--iso-paper) 92%, transparent)" }}
+                >
+                  <span className={`${s.mono} truncate text-[10.5px] font-bold uppercase tracking-[0.1em]`} style={{ color: "var(--iso-brand-left)" }}>
                     {String(topic.order).padStart(2, "0")}. {topic.title}
                   </span>
-                  <span className="shrink-0 text-[10px] font-semibold tabular-nums text-muted-foreground">
+                  <span className={`${s.mono} ${s.muted} shrink-0 text-[10.5px] font-bold tabular-nums`}>
                     {topicCompleted}/{items.length}
                   </span>
                 </div>
 
-                {items.map(({ ex, index }) => {
-                  const active = ex.slug === detail.slug;
-                  const prog = getExerciseProgress(track.slug, ex.slug);
-                  const done = prog?.situacao === "concluido";
-                  const savedMark = isBookmarked(track.slug, ex.slug);
-                  return (
-                    <Link
-                      key={ex.slug}
-                      href={`/trilha/${track.slug}/${ex.slug}`}
-                      onClick={() => setDrawerOpen(false)}
-                      className={`flex items-center justify-between gap-2.5 rounded-lg px-3 py-2 text-xs transition ${
-                        active
-                          ? "bg-brand-soft text-brand-soft-foreground font-semibold border border-brand-border"
-                          : "text-foreground hover:bg-surface-hover border border-transparent"
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        {done ? (
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-success" />
-                        ) : (
-                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-surface-muted text-[10px] font-bold text-muted-foreground tabular-nums">
-                            {index}
+                <ul className="space-y-0.5">
+                  {items.map(({ ex, index }) => {
+                    const active = ex.slug === detail.slug;
+                    const prog = getExerciseProgress(track.slug, ex.slug);
+                    const done = prog?.situacao === "concluido";
+                    const savedMark = isBookmarked(track.slug, ex.slug);
+                    return (
+                      <li key={ex.slug}>
+                        <Link
+                          href={`/trilha/${track.slug}/${ex.slug}`}
+                          onClick={() => setDrawerOpen(false)}
+                          aria-current={active ? "page" : undefined}
+                          className={`${s.navItem} ${active ? s.navItemOn : ""}`}
+                        >
+                          <span
+                            className={`${s.navDot} ${done ? s.navDotDone : ""}`}
+                            aria-hidden="true"
+                          >
+                            {done ? <Check className="h-2.5 w-2.5 stroke-[3]" /> : null}
                           </span>
-                        )}
-                        <span className="truncate">{ex.title}</span>
-                      </div>
-                      {savedMark && (
-                        <Bookmark className="h-3.5 w-3.5 shrink-0 text-amber-500 fill-current" />
-                      )}
-                    </Link>
-                  );
-                })}
+                          <span className={`${s.mono} ${s.muted} shrink-0 text-[10.5px] tabular-nums`}>
+                            {String(index).padStart(2, "0")}
+                          </span>
+                          <span className="min-w-0 flex-1 truncate">{ex.title}</span>
+                          {savedMark && (
+                            <Bookmark
+                              className="h-3.5 w-3.5 shrink-0 fill-current"
+                              style={{ color: "var(--iso-warn-left)" }}
+                              aria-hidden="true"
+                            />
+                          )}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
             );
           })}

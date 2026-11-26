@@ -1,17 +1,13 @@
-// Exercício 16 — CORS com Allowlist Estrita
-const ALLOWLIST = ["https://app.formacao.dev", "https://admin.formacao.dev"];
+// Exercício 16 — Base64 vs SHA-256
+const crypto = require("node:crypto");
 
-function originPermitida(origin) {
-  // TODO: Retorne true apenas se `origin` corresponder exatamente a um item da ALLOWLIST
-  return true;
-}
+const tokenBase64 = "c2VuaGFTdXBlclNlY3JldGExMjM=";
 
-const testes = [
-  "https://app.formacao.dev",
-  "https://app.formacao.dev.evil.com",
-  "http://localhost:3000",
-];
+// TODO: Decodifique tokenBase64 para UTF-8
+const decodificado = "";
 
-for (const o of testes) {
-  console.log(`${o} -> ${originPermitida(o) ? "PERMITIDA" : "BLOQUEADA"}`);
-}
+// TODO: Calcule o hash SHA-256 (hex) de `decodificado`
+const hashHex = "";
+
+console.log("Base64 decodificado:", decodificado);
+console.log(`SHA-256 (${hashHex.length} chars): ${hashHex.slice(0, 16)}...`);

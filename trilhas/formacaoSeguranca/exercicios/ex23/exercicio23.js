@@ -1,17 +1,26 @@
-// Exercício 23 — Validação Segura de CORS (Allowlist Estrita)
-function gerarHeadersCors(origin, allowlist) {
-  // TODO: Faça verificação EXATA da origem na allowlist e retorne { permitido, headers }
-  return { permitido: false, headers: {} };
-}
-
-const allowlist = ["https://app.empresa.com", "https://admin.empresa.com"];
-const origens = [
-  "https://app.empresa.com",
-  "https://app.empresa.com.evil.com",
-  "null",
+// Exercício 23 — Auditor de Headers de Segurança HTTP
+const obrigatorios = [
+  "Strict-Transport-Security",
+  "Content-Security-Policy",
+  "X-Content-Type-Options",
 ];
 
-for (const o of origens) {
-  const r = gerarHeadersCors(o, allowlist);
-  console.log(`${o} -> ${r.permitido ? "PERMITIDO" : "BLOQUEADO"}`);
+function auditarHeaders(headers) {
+  // TODO: Retorne a lista de headers obrigatórios que estão faltando em `headers`
+  return [];
 }
+
+const apiSegura = {
+  "Strict-Transport-Security": "max-age=31536000",
+  "Content-Security-Policy": "default-src 'self'",
+  "X-Content-Type-Options": "nosniff",
+};
+
+const apiVulneravel = {
+  "X-Content-Type-Options": "nosniff",
+};
+
+const f1 = auditarHeaders(apiSegura);
+const f2 = auditarHeaders(apiVulneravel);
+console.log("API Segura:", f1.length === 0 ? "OK" : "FALTANDO -> " + f1.join(", "));
+console.log("API Vulneravel:", f2.length === 0 ? "OK" : "FALTANDO -> " + f2.join(", "));

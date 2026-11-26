@@ -1,29 +1,24 @@
 package formacao.exercicios.ex58;
 
-import java.util.List;
-
 public class Exercicio58 {
 
-    record ItemRecibo(String nome, int quantidade, double precoUnitario) {
-        double subtotal() {
-            return quantidade * precoUnitario;
-        }
+    // TODO 1: Implemente calcularFatorial(int n) retornando long (0! = 1).
+    static long calcularFatorial(int n) {
+        return 0L;
+    }
+
+    // TODO 2: Implemente ehPrimo(int n) testando divisores ate d * d <= n.
+    static boolean ehPrimo(int n) {
+        return false;
+    }
+
+    // TODO 3: Implemente gerarFibonacci(int termos) retornando ex: "0 1 1 2 3 5 8 13".
+    static String gerarFibonacci(int termos) {
+        return "";
     }
 
     public static void main(String[] args) {
-        List<ItemRecibo> itens = List.of(
-            new ItemRecibo("Café Especial", 2, 35.0),
-            new ItemRecibo("Filtro Papel", 1, 18.5)
-        );
-
-        // TODO: Use StringBuilder para montar as linhas de cada item.
-        // TODO: Use um Text Block (""") com .formatted(...) para gerar o recibo completo.
-        String cabecalho = """
-                ==============================
-                        RECIBO DE COMPRA
-                ==============================
-                """;
-        System.out.print(cabecalho);
-        System.out.println("Itens no recibo: " + itens.size());
+        // TODO 4: Chame os metodos e imprima as 6 linhas conforme o README.
+        System.out.println("Fatorial provisorio de 10: " + calcularFatorial(10));
     }
 }

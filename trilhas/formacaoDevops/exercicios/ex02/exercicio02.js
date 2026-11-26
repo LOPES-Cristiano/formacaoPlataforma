@@ -1,14 +1,21 @@
-// Exercício 02 — Ambientes e Feature Flags
-const flags = {
-  novo_checkout: { ambientesPermitidos: ["dev", "staging"] },
-  modo_manutencao: { ambientesPermitidos: [] },
-};
+// Exercício 02 — stdout vs stderr: Separando Saída Padrão de Fluxo de Erros
+function rotearEventos(eventos) {
+  const stdout = [];
+  const stderr = [];
 
-function podeAtivarFeature(feature, ambiente) {
-  // TODO: Retorne true se a feature existir e permitir o ambiente informado
-  return false;
+  // TODO: Percorra eventos; envie nivel === "INFO" para stdout e "WARN"/"ERROR" para stderr
+  // Formato de cada entrada: "[NIVEL] mensagem"
+
+  return { stdout, stderr };
 }
 
-for (const amb of ["dev", "staging", "prod"]) {
-  console.log(`${amb}: ${podeAtivarFeature("novo_checkout", amb) ? "ATIVA" : "DESATIVADA"}`);
-}
+const eventos = [
+  { nivel: "INFO", mensagem: "Servidor iniciado" },
+  { nivel: "WARN", mensagem: "Memoria em 82%" },
+  { nivel: "INFO", mensagem: "Job concluido" },
+  { nivel: "ERROR", mensagem: "Timeout no Redis" },
+];
+
+const resultado = rotearEventos(eventos);
+console.log(`STDOUT (${resultado.stdout.length}): ${resultado.stdout.join(" | ")}`);
+console.log(`STDERR (${resultado.stderr.length}): ${resultado.stderr.join(" | ")}`);

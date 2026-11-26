@@ -1,13 +1,18 @@
-// Exercício 02 — Mascaramento de PII (LGPD)
-function mascararCpf(cpf) {
-  // TODO: Retorne "***.***.***-" + os 2 últimos dígitos do CPF
-  return cpf;
+// Exercício 02 — Pegadinha #1 de AppSec (Caça-Bug): Por Que Blocklist Ingênua Falha vs Allowlist
+function sanitizarBlocklistIngenua(input) {
+  // DEMONSTRAÇÃO DE BUG CLÁSSICO: apagar "<script>" uma vez permite reconstrução!
+  return input.replace("<script>", "");
 }
 
-function mascararEmail(email) {
-  // TODO: Retorne a primeira letra + "***@" + domínio
-  return email;
+function validarUsernameAllowlist(username) {
+  // TODO: Retorne true SOMENTE se username for string e casar com /^[a-zA-Z0-9_]{3,20}$/
+  return false;
 }
 
-console.log("CPF:", mascararCpf("123.456.789-00"));
-console.log("Email:", mascararEmail("maria@empresa.com"));
+const payloadAninhado = "<scr<script>ipt>alert(1)</script>";
+console.log("Bypass na blocklist ingenua:", sanitizarBlocklistIngenua(payloadAninhado));
+
+const entradas = ["ana_dev_99", "<SCR<script>IPT>", "<img onerror=alert(1)>"];
+for (const item of entradas) {
+  console.log(`${item} -> ${validarUsernameAllowlist(item) ? "VALIDO" : "BLOQUEADO"}`);
+}

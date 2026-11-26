@@ -1,15 +1,47 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><meta charset="UTF-8" /><title>Gerenciamento de Estado Compartilhado (Context)</title></head>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ex07 — Caça-Bug: .push() vs Imutabilidade</title>
+</head>
 <body>
-  <main id="app" class="card">
-    <span class="badge">React & Next.js Lab</span>
-    <h1>Gerenciamento de Estado Compartilhado (Context)</h1>
-    <p>Compartilhar tema e sessão do usuário entre componentes sem prop drilling.</p>
-    <div class="controls">
-      <button id="btn-action">Interagir com Estado</button>
-      <span id="counter">Interações: 0</span>
-    </div>
+  <main class="playlist-lab">
+    <header class="top-card">
+      <div>
+        <span class="bug-tag">Pegadinha #3 • Imutabilidade no React</span>
+        <h1>Por que <code>tracks.push()</code> congela a interface?</h1>
+        <p>O <code>setTracks</code> do React compara referências com <code>Object.is(prev, next)</code>. Se você mutar o mesmo array, a referência não muda e o render é cancelado!</p>
+      </div>
+      <div id="immutability-status" class="status-pill" role="status">Verificando mutações...</div>
+    </header>
+
+    <section class="ref-monitor" aria-label="Monitor de Referência de Memória">
+      <div class="ref-box">
+        <span class="ref-label">Referência Atual do Array</span>
+        <strong id="ref-id">Ref #1</strong>
+      </div>
+      <div class="ref-box">
+        <span class="ref-label">Última checagem <code>Object.is(prev, next)</code></span>
+        <strong id="ref-check">Aguardando ação...</strong>
+      </div>
+    </section>
+
+    <section class="editor-card" aria-labelledby="playlist-title">
+      <div class="add-row">
+        <input
+          type="text"
+          id="track-input"
+          class="track-input"
+          placeholder="Nome da faixa (ex.: Lo-Fi TypeScript Beats)"
+          aria-label="Nome da nova faixa"
+        />
+        <button type="button" id="btn-add-track" class="btn-add">+ Adicionar Faixa</button>
+      </div>
+
+      <h2 id="playlist-title" class="section-sub">Faixas Renderizadas na UI</h2>
+      <ul id="track-list" class="track-list"></ul>
+    </section>
   </main>
 </body>
 </html>

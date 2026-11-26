@@ -1,23 +1,21 @@
-# Exercício 10 — Simulador de Pipeline CI (Lint → Test → Build)
+# Exercício 10 — Filtrando Logs JSON de Produção com jq (Bash)
 
 ## 🎯 Objetivo
-Entender como um pipeline CI interrompe imediatamente o deploy quando qualquer etapa crítica falha.
+Usar `jq` no terminal Linux para filtrar apenas eventos de erro em um arquivo de logs JSON (NDJSON).
 
 ## 📖 Conceito (Aprenda antes de codar)
-Em **Integração Contínua (CI)** (GitHub Actions, GitLab CI), as etapas rodam em sequência: `lint` → `test` → `build` → `deploy`.
-Se `test` falhar, o pipeline **aborta** e **nunca** executa o `deploy`.
+`jq` é o canivete suíço de DevOps para JSON no terminal:
+- `jq -r 'select(.level == "ERROR") | .service' logs.jsonl` filtra apenas os objetos com `level == "ERROR"` e extrai o campo `service` sem aspas (`-r` = raw).
 
 ## 📝 O que fazer
-Abra o arquivo `exercicio10.js` e complete os `// TODO:`:
-1. Complete `executarPipeline(etapas)` percorrendo cada etapa; se `etapa.ok` for `false`, pare imediatamente e retorne `FALHOU em <nome>`.
-2. Se todas passarem, retorne `DEPLOY APROVADO`.
+Abra o arquivo `exercicio10.sh` e complete os `# TODO:`:
+1. Use `jq -r` em `logs.jsonl` para selecionar apenas registros onde `.level == "ERROR"` e extrair `.msg`.
 
 ## 💡 Dica
-Imprima `[OK] <nome>` ou `[ERRO] <nome>` durante o loop e dê `return` no primeiro erro.
+Use `jq -r 'select(.level == "ERROR") | .msg' logs.jsonl`.
 
 ## ✅ Resultado esperado
 ```text
-[OK] lint
-[ERRO] test
-Resultado: FALHOU em test
+Falha ao conectar no Postgres
+Timeout na fila RabbitMQ
 ```

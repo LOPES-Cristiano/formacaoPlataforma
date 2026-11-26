@@ -1,26 +1,22 @@
-# Exercício 22 — Proteção CSRF com Token em Tempo Constante
+# Exercício 22 — Política de CORS: Verificador de Origem em Allowlist Exata
 
 ## 🎯 Objetivo
-Implementar geração e validação segura de tokens **CSRF** (Cross-Site Request Forgery) usando comparação em tempo constante (`crypto.timingSafeEqual`).
+Corrigir uma configuração de CORS permissiva (`*` com credenciais) aplicando allowlist estrita de domínios confiáveis.
 
 ## 📖 Conceito (Aprenda antes de codar)
-Em um ataque **CSRF**, um site malicioso induz o navegador autenticado da vítima a enviar requisições de escrita (`POST`, `PUT`, `DELETE`) para sua API.
-A defesa **Synchronizer Token Pattern** exige um token aleatório criptográfico (`crypto.randomBytes`) associado à sessão e comparado com `crypto.timingSafeEqual` para evitar *timing attacks*.
+Configurar `Access-Control-Allow-Origin: *` junto com `credentials: true` (ou refletir qualquer `Origin` sem checar) permite que sites maliciosos façam requisições autenticadas em nome do usuário!
+A prática segura é validar a `origin` contra uma **allowlist exata**.
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio22.js` e complete os `// TODO:`:
-1. Complete `gerarCsrfToken()` usando `crypto.randomBytes(16).toString("hex")`.
-2. Complete `validarCsrfToken(tokenSessao, tokenRecebido)`:
-   - Retorne `false` se algum deles não for string ou se tiverem tamanhos diferentes.
-   - Use `crypto.timingSafeEqual(Buffer.from(tokenSessao), Buffer.from(tokenRecebido))`.
+1. Complete `originPermitida(origin)` retornando `true` apenas se `origin` estiver em `ALLOWLIST`.
 
 ## 💡 Dica
-`crypto.timingSafeEqual` lança exceção se os Buffers tiverem comprimentos diferentes — por isso verifique `bufA.length !== bufB.length` antes!
+Nunca use `.includes('meuapp.com')` (pois `meuapp.com.evil.com` passaria!). Use `ALLOWLIST.includes(origin)` para igualdade exata.
 
 ## ✅ Resultado esperado
 ```text
-Token valido (32 hex): true
-Validacao correta: true
-Token forjado: false
-Token ausente: false
+https://app.formacao.dev -> PERMITIDA
+https://app.formacao.dev.evil.com -> BLOQUEADA
+http://localhost:3000 -> BLOQUEADA
 ```

@@ -1,14 +1,38 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><meta charset="UTF-8" /><title>Listas, Filtros em Tempo Real e Keys</title></head>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ex06 — Anatomia Interna do useState</title>
+</head>
 <body>
-  <main id="app" class="card">
-    <span class="badge">React & Next.js Lab</span>
-    <h1>Listas, Filtros em Tempo Real e Keys</h1>
-    <p>Renderizar tabelas filtráveis preservando identidade de cada item com keys estáveis.</p>
-    <div class="controls">
-      <button id="btn-action">Interagir com Estado</button>
-      <span id="counter">Interações: 0</span>
+  <main class="hook-lab">
+    <header class="hero">
+      <div>
+        <span class="tag">Módulo 2 • Motor de Hooks</span>
+        <h1>Anatomia do <code>useState</code>: Slots, Lazy Init &amp; Bailout</h1>
+        <p>Veja em tempo real o array de memória da Fiber (<code>hookSlots[]</code>) que permite a uma função pura lembrar seu estado entre re-renderizações.</p>
+      </div>
+      <div id="engine-status" class="engine-badge" role="status">Inicializando Hook Engine...</div>
+    </header>
+
+    <div class="lab-columns">
+      <section class="widget-panel" aria-labelledby="comp-title">
+        <div class="panel-head">
+          <h2 id="comp-title">Componente <code>&lt;FocusSessionWidget /&gt;</code></h2>
+          <span id="render-badge" class="counter-pill">Renders: 0</span>
+        </div>
+        <div id="component-root" class="component-root"></div>
+      </section>
+
+      <section class="fiber-panel" aria-labelledby="fiber-title">
+        <div class="panel-head">
+          <h2 id="fiber-title">Memória Interna da Fiber (<code>hookSlots[]</code>)</h2>
+          <span id="bailout-badge" class="counter-pill muted-pill">Bailouts evitados: 0</span>
+        </div>
+        <p class="fiber-note">Repare como a ordem de chamada <code>Slot[0] → Slot[1] → Slot[2]</code> nunca muda!</p>
+        <div id="slots-table" class="slots-list"></div>
+      </section>
     </div>
   </main>
 </body>

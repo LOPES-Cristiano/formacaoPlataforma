@@ -1,13 +1,27 @@
-function promoverDeploy(estadoAtual, greenSaudavel) {
-  if (greenSaudavel) {
-    return { ativo: "green", rollback: false };
+const compose = {
+  frontend: ["api"],
+  api: ["postgres", "redis"],
+  postgres: [],
+  redis: [],
+};
+
+function ordemDeSubida(servicos) {
+  const visitados = new Set();
+  const ordem = [];
+
+  function visitar(nome) {
+    if (visitados.has(nome)) return;
+    visitados.add(nome);
+    for (const dep of servicos[nome] || []) {
+      visitar(dep);
+    }
+    ordem.push(nome);
   }
-  return { ativo: estadoAtual.ativo, rollback: true };
+
+  for (const nome of Object.keys(servicos)) {
+    visitar(nome);
+  }
+  return ordem;
 }
 
-const inicial = { ativo: "blue" };
-const t1 = promoverDeploy(inicial, false);
-const t2 = promoverDeploy(inicial, true);
-
-console.log(`Tentativa 1 (falha): ativo=${t1.ativo} rollback=${t1.rollback}`);
-console.log(`Tentativa 2 (ok): ativo=${t2.ativo} rollback=${t2.rollback}`);
+console.log("Ordem de boot:", ordemDeSubida(compose).join(" -> "));

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ex22 — Projeto 2: Checkout Multi-Step Reativo</title>
+</head>
+<body>
+  <main class="checkout-shell">
+    <header class="hero">
+      <div>
+        <span class="tag">Módulo 5 • Projeto Prático 2</span>
+        <h1>Checkout Multi-Step &amp; Resumo Financeiro Derivado</h1>
+        <p>Estado elevado entre etapas + validação acessível + cálculo reativo de plano, add-ons e cupom <code>REACT20</code>.</p>
+      </div>
+      <ol class="stepper" aria-label="Etapas do checkout">
+        <li id="step-ind-1" class="step-pill" aria-current="step">1. Empresa</li>
+        <li id="step-ind-2" class="step-pill">2. Plano &amp; Add-ons</li>
+        <li id="step-ind-3" class="step-pill">3. Confirmação</li>
+      </ol>
+    </header>
+
+    <div class="checkout-grid">
+      <section class="wizard-card">
+        <div id="step-1" class="step-pane">
+          <h2>Etapa 1: Dados da Organização</h2>
+          <div class="field">
+            <label for="company-name">Razão Social ou Nome do Time</label>
+            <span class="hint">Mínimo de 3 caracteres</span>
+            <input type="text" id="company-name" aria-invalid="false" />
+            <div id="company-error" class="err-text" hidden></div>
+          </div>
+          <div class="field">
+            <label for="admin-email">E-mail do Administrador Financeiro</label>
+            <span class="hint">Receberá a nota fiscal e o link de acesso</span>
+            <input type="email" id="admin-email" aria-invalid="false" />
+            <div id="email-error" class="err-text" hidden></div>
+          </div>
+        </div>
+
+        <div id="step-2" class="step-pane" hidden>
+          <h2>Etapa 2: Escolha seu Plano &amp; Add-ons</h2>
+          <div class="plan-choices">
+            <label class="plan-option">
+              <input type="radio" name="plan" value="pro" checked />
+              <div><strong>Plano Pro</strong><span>R$ 290/mês • Até 15 devs</span></div>
+            </label>
+            <label class="plan-option">
+              <input type="radio" name="plan" value="enterprise" />
+              <div><strong>Plano Enterprise</strong><span>R$ 890/mês • Devs ilimitados + SLA 99.99%</span></div>
+            </label>
+          </div>
+
+          <label class="addon-check">
+            <input type="checkbox" id="addon-sso" />
+            <span>Single Sign-On SAML / Okta (+R$ 120/mês)</span>
+          </label>
+          <label class="addon-check">
+            <input type="checkbox" id="addon-audit" />
+            <span>Logs de Auditoria Imutáveis (+R$ 150/mês)</span>
+          </label>
+
+          <div class="field">
+            <label for="coupon-code">Cupom Promocional (experimente <code>REACT20</code>)</label>
+            <input type="text" id="coupon-code" placeholder="Ex.: REACT20" />
+          </div>
+        </div>
+
+        <div id="step-3" class="step-pane" hidden>
+          <h2>Etapa 3: Revisão Final</h2>
+          <div id="review-details" class="review-box"></div>
+          <div id="order-confirmed" class="confirmed-banner" hidden></div>
+        </div>
+
+        <footer class="wizard-nav">
+          <button type="button" id="btn-back" class="btn-secondary" hidden>← Voltar</button>
+          <button type="button" id="btn-next" class="btn-primary">Continuar para Plano →</button>
+        </footer>
+      </section>
+
+      <aside class="summary-card" aria-labelledby="summary-title">
+        <h2 id="summary-title">Resumo em Tempo Real</h2>
+        <dl class="summary-list">
+          <div><dt>Plano Base</dt><dd id="sum-base">R$ 290</dd></div>
+          <div><dt>Add-ons de Segurança</dt><dd id="sum-addons">R$ 0</dd></div>
+          <div class="disc-row"><dt>Desconto Cupom</dt><dd id="sum-discount">- R$ 0</dd></div>
+          <div class="tot-row"><dt>Total Mensal</dt><dd id="sum-total">R$ 290/mês</dd></div>
+        </dl>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

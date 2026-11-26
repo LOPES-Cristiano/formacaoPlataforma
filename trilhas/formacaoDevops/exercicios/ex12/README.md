@@ -1,22 +1,22 @@
-# Exercício 12 — Script de Pre-Deploy Check em Bash
+# Exercício 12 — Otimização de Cache de Camadas no Docker
 
 ## 🎯 Objetivo
-Escrever um script Bash que valida pré-requisitos de deploy (`Dockerfile` e `dist/server.js`) antes de publicar.
+Identificar se um `Dockerfile` copia `package.json` e instala dependências **antes** de copiar o código-fonte.
 
 ## 📖 Conceito (Aprenda antes de codar)
-Scripts de *pre-flight check* evitam deploys quebrados verificando arquivos obrigatórios antes de subir a imagem para a nuvem.
+Cada instrução no `Dockerfile` gera uma **camada (layer)** em cache.
+Se você fizer `COPY . .` antes de `RUN npm ci`, qualquer alteração de 1 vírgula no código invalida o cache e obriga o Docker a baixar todos os pacotes novamente!
+A ordem correta é: `COPY package*.json ./` → `RUN npm ci` → `COPY . .`.
 
 ## 📝 O que fazer
-Abra o arquivo `exercicio12.sh` e complete os `# TODO:`:
-1. Verifique com `if [ -f "Dockerfile" ]` e `if [ -f "dist/server.js" ]` se os dois arquivos existem.
-2. Imprima `OK: Dockerfile` e `OK: dist/server.js` quando encontrados, e ao final `PRE-DEPLOY APROVADO`.
+Abra o arquivo `exercicio12.js` e complete os `// TODO:`:
+1. Complete `cacheOtimizado(dockerfile)` retornando `true` apenas se a linha de `COPY package` vier **antes** de `RUN npm ci`, e `RUN npm ci` vier **antes** de `COPY . .`.
 
 ## 💡 Dica
-Você pode inspecionar os arquivos presentes nas abas ao lado de `script.sh`.
+Encontre o índice (`findIndex`) de cada uma das 3 linhas e compare `idxPkg < idxNpm && idxNpm < idxAll`.
 
 ## ✅ Resultado esperado
 ```text
-OK: Dockerfile
-OK: dist/server.js
-PRE-DEPLOY APROVADO
+Dockerfile lento: NAO OTIMIZADO
+Dockerfile rapido: OTIMIZADO
 ```

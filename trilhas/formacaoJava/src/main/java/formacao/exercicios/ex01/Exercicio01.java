@@ -1,18 +1,19 @@
 package formacao.exercicios.ex01;
 
+import java.util.Locale;
+
 public class Exercicio01 {
 
     public static void main(String[] args) {
-        // TODO: 1. Declare uma variável String chamada 'nome'
+        double metaHoras = 1.5;
+        int versaoLts = 25;
 
-        // TODO: 2. Declare uma variável int chamada 'idade'
+        // TODO: 1. Imprima "=== Ambiente Java ===" pulando linha com println
 
-        // TODO: 3. Declare uma variável double chamada 'altura'
+        // TODO: 2. Use print para exibir "Linguagem: Java" e println para completar " | Versao LTS: " + versaoLts
 
-        // TODO: 4. Declare uma variável boolean chamada 'gostaDeProgramar'
+        // TODO: 3. Use printf com Locale.US para imprimir "Meta diaria: 1.50 horas" usando metaHoras e %n
 
-        // TODO: 5. Imprima os valores usando System.out.println(...)
-        // Exemplo: System.out.println("Nome: " + nome);
-
+        // TODO: 4. Imprima "Status: Pronto para compilar!" com println
     }
 }

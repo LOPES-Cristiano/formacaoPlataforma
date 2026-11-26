@@ -1,9 +1,28 @@
-// Exercício 13 — Reverse Proxy / Roteamento de Upstream
-function rotearRequisicao(url) {
-  // TODO: Retorne "auth:4001" para /api/auth*, "pagamentos:4002" para /api/pagamentos* e "frontend:3000" no restante
-  return "";
+// Exercício 13 — Validador de Multi-Stage Build
+function ehMultiStage(dockerfile) {
+  // TODO: Verifique se há >= 2 instruções FROM e pelo menos um COPY --from=
+  return false;
 }
 
-for (const rota of ["/api/auth/login", "/api/pagamentos/pix", "/sobre"]) {
-  console.log(`${rota} -> ${rotearRequisicao(rota)}`);
-}
+const simples = `
+FROM node:22
+WORKDIR /app
+COPY . .
+RUN npm run build
+CMD ["node", "dist/app.js"]
+`;
+
+const producao = `
+FROM node:22-alpine AS builder
+WORKDIR /app
+COPY . .
+RUN npm run build
+
+FROM node:22-alpine
+WORKDIR /app
+COPY --from=builder /app/dist ./dist
+CMD ["node", "dist/app.js"]
+`;
+
+console.log("Build simples:", ehMultiStage(simples) ? "MULTI-STAGE" : "SINGLE-STAGE");
+console.log("Build producao:", ehMultiStage(producao) ? "MULTI-STAGE" : "SINGLE-STAGE");

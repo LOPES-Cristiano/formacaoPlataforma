@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ex14 — useRef &amp; useMemo em Listas Pesadas</title>
+</head>
+<body>
+  <main class="perf-lab">
+    <header class="hero">
+      <div>
+        <span class="tag">Módulo 3 • Performance &amp; Referências</span>
+        <h1><code>useRef</code> (Foco Imperativo) &amp; <code>useMemo</code> (Filtro de 2.400 Logs)</h1>
+        <p>Alterne a densidade visual da tabela sem reprocessar os 2.400 registros de telemetria graças à memoização por dependências.</p>
+      </div>
+      <div id="memo-status" class="status-pill" role="status">Checando memoização...</div>
+    </header>
+
+    <section class="profiler-grid" aria-label="Métricas do Profiler">
+      <div class="prof-card">
+        <span>Dataset em Memória</span>
+        <strong>2.400 linhas</strong>
+      </div>
+      <div class="prof-card">
+        <span>Computações Pesadas (<code>filter</code>)</span>
+        <strong id="calc-count">0</strong>
+      </div>
+      <div class="prof-card">
+        <span><code>useMemo</code> Cache Hits ⚡</span>
+        <strong id="hit-count">0</strong>
+      </div>
+      <div class="prof-card">
+        <span>Atalhos <code>useRef</code> (0 renders)</span>
+        <strong id="ref-clicks">0</strong>
+      </div>
+    </section>
+
+    <section class="log-panel">
+      <div class="toolbar">
+        <input
+          type="search"
+          id="log-search"
+          placeholder="Filtrar nos 2.400 logs (ex.: timeout, payment, auth)..."
+          aria-label="Filtrar logs"
+        />
+        <select id="severity-filter" aria-label="Filtrar severidade">
+          <option value="ALL">Todas Severidades</option>
+          <option value="ERROR">Apenas ERROR</option>
+          <option value="WARN">Apenas WARN</option>
+        </select>
+        <button type="button" id="btn-toggle-density" class="btn btn-indigo">
+          Alternar Densidade Compacta
+        </button>
+        <button type="button" id="btn-focus-search" class="btn">
+          🎯 Focar Busca (<code>useRef</code>)
+        </button>
+      </div>
+
+      <p id="match-summary" class="match-summary"></p>
+      <ul id="log-viewport" class="log-viewport"></ul>
+    </section>
+  </main>
+</body>
+</html>

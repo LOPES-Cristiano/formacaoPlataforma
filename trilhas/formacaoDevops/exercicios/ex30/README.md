@@ -1,27 +1,27 @@
-# Exercício 30 — Projeto Final Avançado: Incident Runbook Automatizado
+# Exercício 30 — Rate Limiter de Infraestrutura (Token Bucket)
 
 ## 🎯 Objetivo
-Construir um motor de **Runbook Automatizado** que recebe alertas de monitoramento, classifica a severidade (SEV1/SEV2/SEV3) e dispara a ação de remediação correta.
+Implementar um algoritmo **Token Bucket** para limitar taxa de requisições em um API Gateway ou Edge Proxy.
 
 ## 📖 Conceito (Aprenda antes de codar)
-Um **Incident Runbook** reduz o MTTR (*Mean Time To Recovery*) automatizando decisões repetitivas durante incidentes:
-- **SEV1** (`errorRate >= 5` ou `down === true`): aciona plantão (`PAGE_ONCALL`) e executa `AUTO_ROLLBACK`.
-- **SEV2** (`cpu >= 85` ou `latenciaMs >= 1000`): executa `SCALE_OUT` e notifica Slack.
-- **SEV3** (demais casos): abre ticket de acompanhamento (`CREATE_TICKET`).
+O **Token Bucket** permite pequenos picos (*burst*) controlados sem derrubar o backend:
+- O balde tem capacidade máxima `capacidade`.
+- Cada requisição consome 1 token. Se houver tokens (`tokens >= 1`), a requisição é permitida (`200`); senão, é bloqueada (`429 Too Many Requests`).
+- Com o passar do tempo, `recarregar(qtd)` repõe tokens sem ultrapassar `capacidade`.
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio30.js` e complete os `// TODO:`:
-1. Complete `executarRunbook(alerta)` retornando `{ severidade, acoes }`:
-   - Se `alerta.down || alerta.errorRate >= 5` -> `{ severidade: "SEV1", acoes: ["PAGE_ONCALL", "AUTO_ROLLBACK"] }`
-   - Senão se `alerta.cpu >= 85 || alerta.latenciaMs >= 1000` -> `{ severidade: "SEV2", acoes: ["SCALE_OUT", "NOTIFY_SLACK"] }`
-   - Senão -> `{ severidade: "SEV3", acoes: ["CREATE_TICKET"] }`
+1. Complete a classe `TokenBucket(capacidade)` iniciando `this.tokens = capacidade`.
+2. `consumir()`: se `this.tokens > 0`, decremente 1 e retorne `200`; senão retorne `429`.
+3. `recarregar(qtd)`: some `qtd` a `this.tokens` limitado a `Math.min(this.capacidade, this.tokens + qtd)`.
 
 ## 💡 Dica
-Avalie sempre da severidade mais crítica (`SEV1`) para a menos crítica (`SEV3`).
+Nunca deixe `this.tokens` ficar negativo nem maior que `this.capacidade`.
 
 ## ✅ Resultado esperado
 ```text
-checkout-api -> SEV1 | Acoes: PAGE_ONCALL, AUTO_ROLLBACK
-search-api -> SEV2 | Acoes: SCALE_OUT, NOTIFY_SLACK
-reports-worker -> SEV3 | Acoes: CREATE_TICKET
+Req 1: 200
+Req 2: 200
+Req 3: 429
+Apos recarga: 200
 ```

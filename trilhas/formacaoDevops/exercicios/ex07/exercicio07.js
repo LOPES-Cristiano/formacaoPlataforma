@@ -1,28 +1,16 @@
-// Exercício 07 — Validador de Multi-Stage Build
-function ehMultiStage(dockerfile) {
-  // TODO: Verifique se há >= 2 instruções FROM e pelo menos um COPY --from=
-  return false;
+// Exercício 07 — Validação Fail-Fast de Variáveis de Ambiente (.env)
+const obrigatorias = ["PORT", "DATABASE_URL", "JWT_SECRET"];
+
+function validarEnv(env, lista) {
+  // TODO: Retorne um array com as chaves que estão ausentes ou vazias em `env`
+  return [];
 }
 
-const simples = `
-FROM node:22
-WORKDIR /app
-COPY . .
-RUN npm run build
-CMD ["node", "dist/app.js"]
-`;
+const envValido = { PORT: "8080", DATABASE_URL: "postgres://db", JWT_SECRET: "segredo" };
+const envIncompleto = { PORT: "8080", DATABASE_URL: "" };
 
-const producao = `
-FROM node:22-alpine AS builder
-WORKDIR /app
-COPY . .
-RUN npm run build
+const faltando1 = validarEnv(envValido, obrigatorias);
+const faltando2 = validarEnv(envIncompleto, obrigatorias);
 
-FROM node:22-alpine
-WORKDIR /app
-COPY --from=builder /app/dist ./dist
-CMD ["node", "dist/app.js"]
-`;
-
-console.log("Build simples:", ehMultiStage(simples) ? "MULTI-STAGE" : "SINGLE-STAGE");
-console.log("Build producao:", ehMultiStage(producao) ? "MULTI-STAGE" : "SINGLE-STAGE");
+console.log("Cenário 1:", faltando1.length === 0 ? "OK" : "FALTANDO -> " + faltando1.join(", "));
+console.log("Cenário 2:", faltando2.length === 0 ? "OK" : "FALTANDO -> " + faltando2.join(", "));

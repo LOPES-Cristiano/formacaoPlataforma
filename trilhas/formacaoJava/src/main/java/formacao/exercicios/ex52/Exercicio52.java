@@ -1,24 +1,17 @@
 package formacao.exercicios.ex52;
 
-import java.util.List;
+import java.util.Locale;
 
 public class Exercicio52 {
 
-    record Pedido(String cliente, double valor, boolean pago) {}
-
     public static void main(String[] args) {
-        List<Pedido> pedidos = List.of(
-            new Pedido("Ana", 450.0, true),
-            new Pedido("Bruno", 150.0, true),
-            new Pedido("Carlos", 550.0, true),
-            new Pedido("Diana", 800.0, false)
-        );
+        int somaTotal = 0;
+        int qtdMultiplos4 = 0;
+        int somaMultiplos4 = 0;
 
-        // TODO: Use stream().filter().map().sorted().toList() para listar clientes VIP
-        // (pedidos pagos com valor > 200) em letras maiúsculas.
+        // TODO: Percorra de 1 ate 20 acumulando somaTotal e filtrando os multiplos de 4 (n % 4 == 0).
 
-        // TODO: Use stream().filter().map().reduce() para calcular o total faturado dos pedidos pagos.
-
-        System.out.println("Total de pedidos carregados: " + pedidos.size());
+        // TODO: Calcule mediaGeral e mediaMultiplos4 usando cast para (double) e imprima com Locale.US.
+        System.out.println("Soma total inicial: " + somaTotal + " (implemente o laco)");
     }
 }

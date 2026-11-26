@@ -1,11 +1,15 @@
-// Exercício 56 — Currying e Pipeline Funcional
+// Exercício 56 — Laços Aninhados e Grade de Combinações
 
-const pipe = (...fns) => (valorInicial) => {
-  // TODO: Aplique cada função em sequência usando reduce.
-  return valorInicial;
-};
+const tamanhos = ["P", "M", "G"];
+const cores = ["PRETO", "AZUL"];
 
-// TODO: Crie as funções currificadas aplicarDesconto(percentual), somarTaxa(taxa) e formatarMoeda(valor).
+const nomesFileiras = ["A", "B"];
+const mapaAssentos = [
+  ["L", "O", "L"],
+  ["O", "O", "L"],
+];
 
-// TODO: Combine todas em um pipeline calcularPrecoFinal e teste com 200 e 100.
-console.log('Teste pipe:', pipe()(200));
+// TODO 1: Gere e imprima os SKUs combinando tamanhos x cores, além do "Total de SKUs: X"
+
+
+// TODO 2: Percorra a matriz mapaAssentos coletando os códigos dos assentos "L" (ex.: A1, A3, B3)

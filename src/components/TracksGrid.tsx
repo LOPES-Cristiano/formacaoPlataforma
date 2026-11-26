@@ -35,7 +35,7 @@ import {
   getTrackBrandTheme,
 } from "@/components/tech/TrackBrandIcon";
 
-const TRACK_TAGS: Record<string, string[]> = {
+export const TRACK_TAGS: Record<string, string[]> = {
   introducao: ["Sem código", "Computador", "HTTP & Redes", "Lógica"],
   "git-github": ["Commits", "Branches", "Conflitos", "Pull Request"],
   "http-apis": ["REST", "Status HTTP", "JWT & CORS", "OpenAPI"],

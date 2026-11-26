@@ -1,27 +1,26 @@
-# Exercício 29 — Auditoria de Dependências & Supply Chain (SCA)
+# Exercício 29 — Headers HTTP de CORS: Emitindo Access-Control-Allow-Origin e Vary
 
 ## 🎯 Objetivo
-Criar um gate de **SCA** (Software Composition Analysis) para bloquear builds no CI quando houver vulnerabilidades críticas/altas ou pacotes sem versão travada.
+Configurar políticas de **CORS** com allowlist exata de origens, evitando armadilhas clássicas como `*` com credenciais ou checagem vulnerável com `.includes()`.
 
 ## 📖 Conceito (Aprenda antes de codar)
-Ataques de **Supply Chain** exploram dependências desatualizadas ou comprometidas (como `npm audit` e Dependabot detectam).
-Um policy gate automatizado no CI verifica:
-1. Se há vulnerabilidades de severidade `CRITICAL` ou `HIGH`.
-2. Se algum pacote está usando versão aberta como `"*"` ou `"latest"`.
+Erros comuns de CORS expõem dados autenticados de usuários:
+- Nunca reflita cegamente o header `Origin` da requisição.
+- Nunca use `origin.includes("empresa.com")` — um atacante pode registrar `https://empresa.com.evil.com`!
+- Use comparação exata contra um `Set` de origens permitidas (`ALLOWLIST.has(origin)`).
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio29.js` e complete os `// TODO:`:
-1. Complete `auditarDependencias(pacotes, cves)`:
-   - Conte `bloqueantes`: CVEs com `severidade === "CRITICAL" || severidade === "HIGH"`.
-   - Encontre `versoesAbertas`: nomes de pacotes cuja `versao` seja `"*"` ou `"latest"`.
-   - Retorne `{ aprovado: bloqueantes === 0 && versoesAbertas.length === 0, bloqueantes, versoesAbertas }`.
+1. Complete `gerarHeadersCors(origin, allowlist)`:
+   - Se `allowlist.includes(origin)`, retorne `{ permitido: true, headers: { "Access-Control-Allow-Origin": origin, "Vary": "Origin" } }`.
+   - Caso contrário, retorne `{ permitido: false, headers: {} }`.
 
 ## 💡 Dica
-Use `.filter()` nos dois arrays para extrair exatamente os itens que violam a política.
+Sempre inclua `"Vary": "Origin"` quando retornar origens dinâmicas permitidas para evitar envenenamento de cache CDN.
 
 ## ✅ Resultado esperado
 ```text
-Build bloqueado: true
-CVEs bloqueantes (HIGH/CRITICAL): 2
-Versoes abertas: left-pad-x
+https://app.empresa.com -> PERMITIDO
+https://app.empresa.com.evil.com -> BLOQUEADO
+null -> BLOQUEADO
 ```

@@ -26,15 +26,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import {
-  Avatar,
-  Badge,
-  Button,
-  Card,
-  Progress,
-  SegmentedControl,
-  useTheme,
-} from "lopes-ui";
+import { Avatar, SegmentedControl, useTheme } from "lopes-ui";
 import { TRACKS } from "@/lib/track-meta";
 import { usePlatform } from "@/context/PlatformContext";
 import {
@@ -47,7 +39,21 @@ import {
 import { getLocalCertificates, type CertificateRecord } from "@/lib/certificates";
 import { ActivityHeatmap } from "@/components/ActivityHeatmap";
 import { CompetencyMapCard } from "@/components/CompetencyMapCard";
-import { SpotlightCard } from "@/components/tech/SpotlightCard";
+import { TrackBrandIcon, getTrackBrandTheme } from "@/components/tech/TrackBrandIcon";
+import {
+  BenchFigure,
+  BZ,
+  combinePresets,
+  createCertificatePreset,
+  createCoinStackPreset,
+  LIVE_FIT,
+  makeScene,
+  type CalloutDef,
+  type Group,
+  type Scene,
+} from "@/components/iso";
+import { IsoTower } from "@/components/iso/IsoTower";
+import s from "@/components/iso/IsoHome.module.css";
 
 const ICON_MAP: Record<AchievementDef["iconName"], typeof Rocket> = {
   Terminal,
@@ -59,6 +65,79 @@ const ICON_MAP: Record<AchievementDef["iconName"], typeof Rocket> = {
   Sparkles,
   Crown,
 };
+
+const profileCoins = createCoinStackPreset({
+  id: "pxp",
+  x: 50,
+  y: 64,
+  z: BZ,
+  tone: "brand",
+  label: "XP",
+  ariaLabel: "Sua pilha de XP",
+  count: 6,
+});
+
+const profileCert = createCertificatePreset({
+  id: "pcert",
+  x: 152,
+  y: 64,
+  z: BZ,
+  tone: "brand",
+  ariaLabel: "Placa de Certificado de Autoridade",
+});
+
+const PROFILE_BENCH_PARTS = combinePresets(profileCoins, profileCert);
+
+function createProfileBenchScene(xp: number, level: number, certsCount: number): Scene {
+  const coinCount = Math.max(1, Math.min(6, Math.max(level, xp > 0 ? 2 : 1)));
+  const hasCerts = certsCount > 0;
+
+  const pose: Group = {
+    ...profileCoins.pose({ count: coinCount, delay: 40 }),
+    ...profileCert.pose({ sealed: hasCerts, delay: 100 }),
+  };
+
+  const callouts: CalloutDef[] = [
+    {
+      id: "pc-xp",
+      part: `pxp-coin${coinCount - 1}`,
+      text: `${xp} XP · Nv. ${level}`,
+      tone: "brand",
+      steps: [0],
+      stem: 22,
+    },
+    {
+      id: "pc-cert",
+      part: hasCerts ? "pcert-seal" : "pcert-plate",
+      text: hasCerts
+        ? `${certsCount} ${certsCount === 1 ? "certificado selado" : "certificados selados"} ✓`
+        : "Conquiste seu 1º selo",
+      tone: hasCerts ? "ok" : "ink",
+      steps: [0],
+      stem: hasCerts ? 24 : 18,
+    },
+  ];
+
+  return makeScene({
+    parts: PROFILE_BENCH_PARTS,
+    poses: [pose],
+    wires: [
+      {
+        id: "w-prof-cert",
+        points: [
+          [96, 87, BZ + 0.6],
+          [126, 87, BZ + 0.6],
+          [152, 82, BZ + 0.6],
+        ],
+        steps: hasCerts ? [0] : [],
+        tone: "ok",
+      },
+    ],
+    callouts,
+    fit: LIVE_FIT,
+    headroom: 58,
+  });
+}
 
 export default function PerfilPage() {
   const { mode, setTheme } = useTheme();
@@ -101,7 +180,7 @@ export default function PerfilPage() {
 
   const streak = useMemo(
     () => computeStudyStreak(Object.values(progressMap)),
-    [progressMap]
+    [progressMap],
   );
   const portfolioHref = `/dev/${perfil?.github_usuario || "local"}`;
   const [editingName, setEditingName] = useState(false);
@@ -123,27 +202,22 @@ export default function PerfilPage() {
     () =>
       Object.values(progressMap)
         .filter((p) => p.situacao === "concluido")
-        .sort((a, b) =>
-          (b.data_conclusao ?? "").localeCompare(a.data_conclusao ?? "")
-        ),
-    [progressMap]
+        .sort((a, b) => (b.data_conclusao ?? "").localeCompare(a.data_conclusao ?? "")),
+    [progressMap],
   );
 
   const notesList = useMemo(
-    () =>
-      Object.values(notesMap).sort((a, b) =>
-        b.updatedAt.localeCompare(a.updatedAt)
-      ),
-    [notesMap]
+    () => Object.values(notesMap).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
+    [notesMap],
   );
 
   const tracksStarted = useMemo(() => {
-    const s = new Set(Object.values(progressMap).map((p) => p.trilha_slug));
-    return s.size;
+    const set = new Set(Object.values(progressMap).map((p) => p.trilha_slug));
+    return set.size;
   }, [progressMap]);
 
   const unlockedSet = useMemo(() => {
-    const s = new Set(unlockedAchievements);
+    const set = new Set(unlockedAchievements);
     const stats = {
       completedCount: completedEntries.length,
       tracksStartedCount: new Set(completedEntries.map((c) => c.trilha_slug)).size,
@@ -152,10 +226,15 @@ export default function PerfilPage() {
       hasExecutedCode,
     };
     for (const ach of ACHIEVEMENTS) {
-      if (ach.check(stats)) s.add(ach.id);
+      if (ach.check(stats)) set.add(ach.id);
     }
-    return s;
+    return set;
   }, [completedEntries, hasExecutedCode, unlockedAchievements, xp]);
+
+  const benchScene = useMemo(
+    () => createProfileBenchScene(xp, levelInfo.level, certs.length),
+    [xp, levelInfo.level, certs.length],
+  );
 
   function handleDownloadBackup() {
     const json = exportBackupJson();
@@ -207,477 +286,578 @@ export default function PerfilPage() {
     }
   }
 
+  const kpis = [
+    { id: "xp", label: "XP acumulado", value: `${xp}`, brand: true },
+    { id: "done", label: "Resolvidos", value: `${completedEntries.length}` },
+    { id: "medals", label: "Medalhas", value: `${unlockedSet.size}/${ACHIEVEMENTS.length}` },
+    { id: "tracks", label: "Trilhas", value: `${tracksStarted}/${TRACKS.length}` },
+  ];
+
   return (
-    <main className="mx-auto w-full max-w-[1280px] space-y-10 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-      {/* Profile Hero Card */}
-      <SpotlightCard className="rounded-2xl p-5 sm:p-8">
-        <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-            <Avatar
-              src={perfil?.avatar_url ?? undefined}
-              name={displayName}
-              size="lg"
-            />
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                {editingName ? (
-                  <form
-                    onSubmit={handleSaveName}
-                    className="flex items-center gap-1.5"
+    <div className={s.root}>
+      <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-10 px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+        {/* Cabeçalho do Perfil + Mini-Bancada Isométrica de Evolução */}
+        <section className="grid gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.95fr)]">
+          {/* Card Principal do Aluno */}
+          <div className={`${s.card} flex flex-col justify-between gap-6 p-5 sm:p-7`}>
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+              <Avatar src={perfil?.avatar_url ?? undefined} name={displayName} size="lg" />
+
+              <div className="min-w-0 flex-1 space-y-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  {editingName ? (
+                    <form onSubmit={handleSaveName} className="flex items-center gap-1.5">
+                      <input
+                        type="text"
+                        value={nameDraft}
+                        onChange={(e) => setNameDraft(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Escape") setEditingName(false);
+                        }}
+                        placeholder="Seu nome"
+                        maxLength={60}
+                        autoFocus
+                        aria-label="Editar nome de exibição"
+                        style={{ background: "var(--iso-stage)" }}
+                        className={`h-8 w-44 rounded-lg border ${s.line} px-2.5 text-sm font-bold focus:outline-none sm:w-56`}
+                      />
+                      <button
+                        type="submit"
+                        disabled={savingName}
+                        aria-label="Salvar nome"
+                        className={`${s.btnBrand} !h-8 !w-8 !p-0 cursor-pointer`}
+                      >
+                        <Check className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingName(false)}
+                        aria-label="Cancelar edição"
+                        className={`${s.btn} !h-8 !w-8 !p-0 cursor-pointer`}
+                      >
+                        <X className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </form>
+                  ) : (
+                    <div className="flex items-center gap-1.5">
+                      <h1 className="text-xl font-black tracking-tight sm:text-2xl">
+                        {displayName}
+                      </h1>
+                      <button
+                        type="button"
+                        onClick={startEditingName}
+                        aria-label="Alterar nome de exibição"
+                        title="Alterar nome"
+                        className={`${s.mini} cursor-pointer`}
+                      >
+                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
+
+                  <span className={s.pillBrand}>
+                    Nv. {levelInfo.level} · {levelInfo.title}
+                  </span>
+                  <span
+                    className={s.pill}
+                    style={{
+                      color: isAuthenticated ? "var(--iso-ok-left)" : "var(--iso-warn-left)",
+                    }}
                   >
-                    <input
-                      type="text"
-                      value={nameDraft}
-                      onChange={(e) => setNameDraft(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Escape") setEditingName(false);
-                      }}
-                      placeholder="Seu nome"
-                      maxLength={60}
-                      autoFocus
-                      aria-label="Editar nome de exibição"
-                      className="h-8 w-48 sm:w-56 rounded-lg border border-brand-border bg-input px-2.5 text-sm font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-brand/40"
-                    />
-                    <button
-                      type="submit"
-                      disabled={savingName}
-                      aria-label="Salvar nome"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-brand-foreground hover:bg-brand-hover disabled:opacity-50 transition cursor-pointer"
-                    >
-                      <Check className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setEditingName(false)}
-                      aria-label="Cancelar edição"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-muted-foreground hover:text-foreground hover:bg-surface-hover transition cursor-pointer"
-                    >
-                      <X className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  </form>
-                ) : (
-                  <div className="flex items-center gap-1.5">
-                    <h1 className="text-xl sm:text-2xl font-bold text-foreground">
-                      {displayName}
-                    </h1>
-                    <button
-                      type="button"
-                      onClick={startEditingName}
-                      aria-label="Alterar nome de exibição"
-                      title="Alterar nome"
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-hover hover:text-foreground transition cursor-pointer"
-                    >
-                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                  </div>
-                )}
-                <Badge variant={levelInfo.badgeVariant} className="px-2.5 py-0.5 text-xs">
-                  Nível {levelInfo.level} · {levelInfo.title}
-                </Badge>
-                {isAuthenticated ? (
-                  <Badge variant="success" className="px-2.5 py-0.5 text-xs">
-                    Sincronizado na Nuvem
-                  </Badge>
-                ) : (
-                  <Badge variant="warning" className="px-2.5 py-0.5 text-xs">
-                    Progresso Local
-                  </Badge>
-                )}
-              </div>
+                    {isAuthenticated ? "Sincronizado na Nuvem" : "Progresso Local"}
+                  </span>
+                </div>
 
-              <p className="text-xs sm:text-sm text-muted-foreground">
-                {isAuthenticated
-                  ? "Seus exercícios, XP e resoluções ficam salvos automaticamente na sua conta."
-                  : "Você está praticando sem login. Entre na sua conta para salvar seu XP na nuvem e aparecer no Ranking!"}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                {!isAuthenticated && (
-                  <Link href="/login">
-                    <Button
-                      variant="brand"
-                      size="sm"
-                      leftIcon={<LogIn className="h-3.5 w-3.5" />}
-                    >
-                      Conectar conta gratuita
-                    </Button>
-                  </Link>
-                )}
-                <Link href={portfolioHref}>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    leftIcon={<Globe className="h-3.5 w-3.5" />}
-                  >
-                    Ver Portfólio Público
-                  </Button>
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          <div className="w-full md:w-72 rounded-xl border border-border bg-surface-muted/60 p-4 space-y-2.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-muted-foreground">XP Total</span>
-              <span className="font-extrabold text-base text-foreground tabular-nums">
-                {xp} XP
-              </span>
-            </div>
-            <Progress value={levelInfo.progressPct} size="sm" tone="primary" />
-            <p className="text-[11px] text-muted-foreground">
-              {levelInfo.nextXp
-                ? `${levelInfo.progressPct}% rumo a ${levelInfo.nextXp} XP`
-                : "Nível máximo atingido!"}
-            </p>
-          </div>
-        </div>
-      </SpotlightCard>
-
-      {/* KPIs */}
-      <section aria-label="Resumo" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {[
-          { id: "xp", icon: Sparkles, label: "XP acumulado", value: xp, suffix: " XP" },
-          { id: "done", icon: CheckCircle2, label: "Exercícios resolvidos", value: completedEntries.length, suffix: "" },
-          { id: "medals", icon: Award, label: "Medalhas", value: unlockedSet.size, suffix: ` / ${ACHIEVEMENTS.length}` },
-          { id: "tracks", icon: Layers, label: "Trilhas exploradas", value: tracksStarted, suffix: ` / ${TRACKS.length}` },
-        ].map((kpi) => {
-          const Icon = kpi.icon;
-          return (
-            <div
-              key={kpi.id}
-              className="gb flex flex-col gap-4 rounded-2xl border border-border bg-card/85 p-5 backdrop-blur"
-            >
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-brand ring-1 ring-brand/20">
-                <Icon className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <div>
-                <p className="text-3xl font-black tabular-nums tracking-tight text-foreground">
-                  {kpi.value}
-                  <span className="ml-1 text-sm font-semibold text-muted-foreground">{kpi.suffix}</span>
+                <p className={`${s.muted} text-xs leading-relaxed sm:text-sm`}>
+                  {isAuthenticated
+                    ? "Seus exercícios, XP e resoluções ficam salvos automaticamente na sua conta."
+                    : "Você está praticando sem login. Entre na sua conta para salvar seu XP na nuvem e aparecer no Ranking!"}
                 </p>
-                <p className="mt-0.5 text-xs font-medium text-muted-foreground">{kpi.label}</p>
+
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  {!isAuthenticated && (
+                    <Link href="/login" className={s.btnBrand}>
+                      <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+                      Conectar conta gratuita
+                    </Link>
+                  )}
+                  <Link href={portfolioHref} className={s.btn}>
+                    <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                    Ver Portfólio Público
+                  </Link>
+                </div>
               </div>
             </div>
-          );
-        })}
-      </section>
 
-      {/* Heatmap de Constância (90 dias) */}
-      <ActivityHeatmap
-        dailyCounts={streak.dailyCounts}
-        title="Sua constância nos últimos 12 meses"
-      />
+            {/* Barra de evolução de nível + KPIs */}
+            <div className="space-y-4">
+              <div className={`${s.stage} space-y-2 p-3.5`}>
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className={`${s.mono} ${s.muted} font-bold uppercase tracking-[0.1em]`}>
+                    Progresso de Nível · Ofensiva {streak.currentStreak}d
+                  </span>
+                  <span className={`${s.mono} font-extrabold tabular-nums`}>
+                    {xp} XP
+                  </span>
+                </div>
+                <div className={s.bar}>
+                  <div className={s.barFill} style={{ width: `${levelInfo.progressPct}%` }} />
+                </div>
+                <p className={`${s.mono} ${s.muted} text-[11px]`}>
+                  {levelInfo.nextXp
+                    ? `${levelInfo.progressPct}% rumo a ${levelInfo.nextXp} XP`
+                    : "Nível máximo atingido!"}
+                </p>
+              </div>
 
-      {/* Mapa de Competências & Revisão Espaçada (SRS) */}
-      <CompetencyMapCard />
-
-      {/* Certificados Emitidos */}
-      {certs.length > 0 && (
-        <section className="space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-bold tracking-tight text-foreground">
-              Certificados de Autoridade ({certs.length})
-            </h2>
-            <Link
-              href={portfolioHref}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
-            >
-              Ver no portfólio
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+              <dl className={`grid grid-cols-2 gap-2.5 sm:grid-cols-4`}>
+                {kpis.map((kpi) => (
+                  <div key={kpi.id} className={`${s.stage} px-3.5 py-3`}>
+                    <dt
+                      className={`${s.mono} ${s.muted} text-[10px] font-bold uppercase tracking-[0.12em]`}
+                    >
+                      {kpi.label}
+                    </dt>
+                    <dd
+                      className={`${s.mono} mt-1 text-xl font-extrabold tabular-nums`}
+                      style={kpi.brand ? { color: "var(--iso-brand-left)" } : undefined}
+                    >
+                      {kpi.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {certs.map((cert) => {
-              const trackObj = TRACKS.find((t) => t.slug === cert.trilha_slug);
+
+          {/* Mini-Bancada Isométrica de Evolução */}
+          <div className={`${s.stage} flex flex-col justify-between overflow-hidden`}>
+            <div
+              className={`flex items-center justify-between gap-2 border-b ${s.line} px-4 py-3`}
+            >
+              <span className={s.pill}>Bancada de Evolução</span>
+              <span className={`${s.mono} ${s.muted} text-[11px]`}>
+                {certs.length > 0 ? "Certificação ativa" : "XP & Certificados"}
+              </span>
+            </div>
+
+            <div className="relative flex flex-1 items-center justify-center px-2 py-4">
+              <BenchFigure
+                scene={benchScene}
+                step={0}
+                tilt
+                className="max-w-[440px]"
+                label="Bancada isométrica de evolução com pilha de XP e certificado"
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* Heatmap de Constância */}
+        <ActivityHeatmap
+          dailyCounts={streak.dailyCounts}
+          title="Sua constância nos últimos 12 meses"
+        />
+
+        {/* Mapa de Competências & Revisão Espaçada (SRS) */}
+        <CompetencyMapCard />
+
+        {/* Certificados Emitidos */}
+        {certs.length > 0 && (
+          <section className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className={s.pillBrand}>
+                  <Award className="h-3.5 w-3.5" aria-hidden="true" />
+                  Certificados
+                </span>
+                <h2 className="text-xl font-extrabold tracking-tight">
+                  Certificados de Autoridade ({certs.length})
+                </h2>
+              </div>
+              <Link
+                href={portfolioHref}
+                className="inline-flex items-center gap-1 text-xs font-bold hover:underline"
+                style={{ color: "var(--iso-brand-left)" }}
+              >
+                Ver no portfólio
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+              {certs.map((cert) => {
+                const trackObj = TRACKS.find((t) => t.slug === cert.trilha_slug);
+                return (
+                  <Link
+                    key={cert.codigo}
+                    href={`/certificado/${cert.codigo}`}
+                    className={`${s.trackCard} flex flex-col justify-between gap-3 p-4 sm:p-5`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className={s.pillBrand}>
+                        <Award className="h-3.5 w-3.5" aria-hidden="true" />
+                        Verificado
+                      </span>
+                      <span
+                        className={s.pill}
+                        style={{ color: "var(--iso-ok-left)" }}
+                      >
+                        Nota {cert.nota_pct}%
+                      </span>
+                    </div>
+                    <div>
+                      <p className="text-base font-extrabold tracking-tight">
+                        {trackObj?.title ?? cert.trilha_slug}
+                      </p>
+                      <p className={`${s.mono} ${s.muted} mt-1 text-xs`}>
+                        {cert.codigo} · {cert.carga_horaria}h
+                      </p>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* Desempenho por Trilha com IsoTower + .meter */}
+        <section className="space-y-4" aria-labelledby="desempenho-trilhas-heading">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div className="space-y-1.5">
+              <span className={s.pill}>Progresso modular</span>
+              <h2 id="desempenho-trilhas-heading" className="text-xl font-extrabold tracking-tight sm:text-2xl">
+                Desempenho por Trilha
+              </h2>
+            </div>
+            <span className={`${s.mono} ${s.muted} text-xs`}>
+              {tracksStarted} de {TRACKS.length} iniciadas
+            </span>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {TRACKS.map((track) => {
+              const total = TRACK_TOTALS[track.slug] ?? 20;
+              const done = getTrackCompletedCount(track.slug);
+              const pct = Math.min(100, Math.round((done / total) * 100));
+              const lit = Math.round((pct / 100) * 12);
+              const brand = getTrackBrandTheme(track.slug);
+
               return (
                 <Link
-                  key={cert.codigo}
-                  href={`/certificado/${cert.codigo}`}
-                  className="group rounded-xl border border-border bg-card p-4 transition hover:border-brand-border hover:shadow-sm"
+                  key={track.slug}
+                  href={`/trilha/${track.slug}`}
+                  className={`${s.trackCard} flex min-w-0 flex-col justify-between gap-4 p-4 sm:p-5`}
+                  style={{ ["--acc" as string]: brand.accent }}
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-brand-soft text-brand">
-                      <Award className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <Badge variant="success" className="text-[11px]">
-                      Nota {cert.nota_pct}%
-                    </Badge>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 space-y-2">
+                      <span className={s.techTile} aria-hidden="true">
+                        <TrackBrandIcon slug={track.slug} className="h-6 w-6" />
+                      </span>
+                      <div>
+                        <h3 className="line-clamp-2 text-sm font-extrabold leading-snug tracking-tight">
+                          {track.title}
+                        </h3>
+                        <p className={`${s.mono} ${s.muted} mt-0.5 text-[11px] tabular-nums`}>
+                          {done}/{total} exercícios
+                        </p>
+                      </div>
+                    </div>
+
+                    <IsoTower done={done} total={total} size="sm" />
                   </div>
-                  <p className="mt-3 text-sm font-bold text-foreground group-hover:text-brand transition">
-                    {trackObj?.title ?? cert.trilha_slug}
-                  </p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    Código: <span className="font-mono">{cert.codigo}</span> · {cert.carga_horaria}h
-                  </p>
+
+                  <div className="space-y-2">
+                    <div className={s.meter} aria-hidden="true">
+                      {Array.from({ length: 12 }).map((_, k) => (
+                        <span key={k} data-on={k < lit ? "" : undefined} />
+                      ))}
+                    </div>
+                    <div className={`${s.mono} flex items-center justify-between text-[11px]`}>
+                      <span className={s.muted}>{pct}% concluído</span>
+                      <span
+                        className="inline-flex items-center gap-1 font-bold"
+                        style={{ color: "var(--iso-brand-left)" }}
+                      >
+                        Abrir
+                        <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                      </span>
+                    </div>
+                  </div>
                 </Link>
               );
             })}
           </div>
         </section>
-      )}
 
-      {/* Progresso por Trilha */}
-      <section className="space-y-4">
-        <h2 className="text-lg font-bold tracking-tight text-foreground">
-          Desempenho por Trilha
-        </h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {TRACKS.map((track) => {
-            const total = TRACK_TOTALS[track.slug] ?? 20;
-            const done = getTrackCompletedCount(track.slug);
-            const pct = Math.min(100, Math.round((done / total) * 100));
-            return (
-              <SpotlightCard
-                key={track.slug}
-                className="scroll-reveal-card rounded-xl p-4"
-              >
-                <div className="flex flex-col items-center text-center gap-3">
-                  <Progress
-                    variant="circular"
-                    value={pct}
-                    size="md"
-                    tone={pct === 100 ? "success" : "primary"}
-                    showValue
-                  />
-                  <div>
-                    <h3 className="text-sm font-bold text-foreground">{track.title}</h3>
-                    <p className="text-xs text-muted-foreground tabular-nums">
-                      {done} de {total} exercícios
-                    </p>
-                  </div>
-                  <Link
-                    href={`/trilha/${track.slug}`}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
-                  >
-                    Abrir trilha
-                    <ArrowRight className="h-3 w-3" />
-                  </Link>
-                </div>
-              </SpotlightCard>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Favoritos para Revisão & Anotações Pessoais */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card variant="default" radius="xl" className="p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="inline-flex items-center gap-2 text-base font-bold text-foreground">
-              <Bookmark className="h-4 w-4 text-amber-500" />
-              Exercícios Salvos para Revisão
-            </h2>
-            <Badge variant="neutral" className="px-2 py-0.5 text-xs">
-              {bookmarks.length}
-            </Badge>
-          </div>
-          {bookmarks.length === 0 ? (
-            <p className="text-xs text-muted-foreground py-3">
-              Clique no ícone de marcador em qualquer exercício para salvá-lo aqui para revisão rápida.
-            </p>
-          ) : (
-            <div className="divide-y divide-border">
-              {bookmarks.slice(0, 8).map((key) => {
-                const [tSlug, exSlug] = key.split(":");
-                return (
-                  <Link
-                    key={key}
-                    href={`/trilha/${tSlug}/${exSlug}`}
-                    className="flex items-center justify-between gap-2 py-2.5 text-xs sm:text-sm hover:text-brand transition"
-                  >
-                    <span className="font-medium text-foreground">
-                      {tSlug?.toUpperCase()} · {exSlug?.toUpperCase()}
-                    </span>
-                    <span className="text-xs font-semibold text-brand">Revisar →</span>
-                  </Link>
-                );
-              })}
+        {/* Favoritos para Revisão & Anotações Pessoais */}
+        <div className="grid gap-5 lg:grid-cols-2">
+          <section className={`${s.card} space-y-3 p-5`}>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="inline-flex items-center gap-2 text-base font-extrabold tracking-tight">
+                <Bookmark
+                  className="h-4 w-4"
+                  style={{ color: "var(--iso-warn-left)" }}
+                  aria-hidden="true"
+                />
+                Exercícios Salvos para Revisão
+              </h2>
+              <span className={s.pill}>{bookmarks.length}</span>
             </div>
-          )}
-        </Card>
 
-        <Card variant="default" radius="xl" className="p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="inline-flex items-center gap-2 text-base font-bold text-foreground">
-              <StickyNote className="h-4 w-4 text-brand" />
-              Suas Anotações de Estudo
-            </h2>
-            <Badge variant="neutral" className="px-2 py-0.5 text-xs">
-              {notesList.length}
-            </Badge>
-          </div>
-          {notesList.length === 0 ? (
-            <p className="text-xs text-muted-foreground py-3">
-              Escreva resumos na aba &quot;Minhas Notas&quot; dentro dos exercícios e consulte tudo aqui.
-            </p>
-          ) : (
-            <div className="space-y-2.5 max-h-60 overflow-y-auto pr-1">
-              {notesList.map((note) => (
-                <Link
-                  key={note.key}
-                  href={`/trilha/${note.trilhaSlug}/${note.exercicioSlug}`}
-                  className="block rounded-lg border border-border bg-surface p-3 hover:border-brand transition"
-                >
-                  <p className="text-xs font-bold text-brand truncate">
-                    {note.exercicioTitulo}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground line-clamp-2">
-                    {note.content}
-                  </p>
-                </Link>
-              ))}
+            {bookmarks.length === 0 ? (
+              <p className={`${s.muted} py-3 text-xs leading-relaxed`}>
+                Clique no ícone de marcador em qualquer exercício para salvá-lo aqui para revisão
+                rápida.
+              </p>
+            ) : (
+              <ul className="space-y-1">
+                {bookmarks.slice(0, 8).map((key) => {
+                  const [tSlug, exSlug] = key.split(":");
+                  return (
+                    <li key={key}>
+                      <Link href={`/trilha/${tSlug}/${exSlug}`} className={s.lessonRow}>
+                        <Bookmark
+                          className="h-3.5 w-3.5 shrink-0"
+                          style={{ color: "var(--iso-warn-left)" }}
+                          aria-hidden="true"
+                        />
+                        <span className={`${s.mono} min-w-0 flex-1 truncate text-xs font-bold`}>
+                          {tSlug?.toUpperCase()} · {exSlug?.toUpperCase()}
+                        </span>
+                        <span
+                          className={`${s.mono} shrink-0 text-xs font-bold`}
+                          style={{ color: "var(--iso-brand-left)" }}
+                        >
+                          Revisar →
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+
+          <section className={`${s.card} space-y-3 p-5`}>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="inline-flex items-center gap-2 text-base font-extrabold tracking-tight">
+                <StickyNote
+                  className="h-4 w-4"
+                  style={{ color: "var(--iso-brand-left)" }}
+                  aria-hidden="true"
+                />
+                Suas Anotações de Estudo
+              </h2>
+              <span className={s.pill}>{notesList.length}</span>
             </div>
-          )}
-        </Card>
-      </div>
 
-      {/* Galeria de Conquistas */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-bold tracking-tight text-foreground">
-              Conquistas & Medalhas
-            </h2>
-            <p className="text-xs sm:text-sm text-muted-foreground">
-              Desbloqueie medalhas conforme avança nos desafios práticos.
-            </p>
-          </div>
-          <Badge variant="primary" className="px-2.5 py-1 text-xs">
-            {unlockedSet.size}/{ACHIEVEMENTS.length}
-          </Badge>
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {ACHIEVEMENTS.map((ach) => {
-            const unlocked = unlockedSet.has(ach.id);
-            const Icon = ICON_MAP[ach.iconName] ?? Award;
-            return (
-              <SpotlightCard
-                key={ach.id}
-                className={`scroll-reveal-card group rounded-xl p-4 ${
-                  unlocked
-                    ? "border-brand-border bg-brand-soft/20"
-                    : "opacity-65 bg-surface-muted/30"
-                }`}
-              >
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={`tech-spring-hover flex h-9 w-9 items-center justify-center rounded-xl border group-hover:scale-105 ${
-                        unlocked
-                          ? "bg-brand text-brand-foreground border-brand shadow-xs"
-                          : "bg-surface-muted text-muted-foreground border-border"
-                      }`}
+            {notesList.length === 0 ? (
+              <p className={`${s.muted} py-3 text-xs leading-relaxed`}>
+                Escreva resumos na aba &quot;Minhas Notas&quot; dentro dos exercícios e consulte
+                tudo aqui.
+              </p>
+            ) : (
+              <div className="thin-scrollbar max-h-64 space-y-2 overflow-y-auto pr-1">
+                {notesList.map((note) => (
+                  <Link
+                    key={note.key}
+                    href={`/trilha/${note.trilhaSlug}/${note.exercicioSlug}`}
+                    className={`${s.item} block transition hover:opacity-90`}
+                  >
+                    <p
+                      className="truncate text-xs font-extrabold"
+                      style={{ color: "var(--iso-brand-left)" }}
                     >
-                      {unlocked ? <Icon className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
+                      {note.exercicioTitulo}
+                    </p>
+                    <p className={`${s.muted} mt-1 line-clamp-2 text-xs leading-relaxed`}>
+                      {note.content}
+                    </p>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+
+        {/* Galeria de Conquistas */}
+        <section className="space-y-4" aria-labelledby="conquistas-heading">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div className="space-y-1">
+              <span className={s.pill}>Gamificação</span>
+              <h2 id="conquistas-heading" className="text-xl font-extrabold tracking-tight sm:text-2xl">
+                Conquistas & Medalhas
+              </h2>
+              <p className={`${s.muted} text-xs sm:text-sm`}>
+                Desbloqueie medalhas conforme avança nos desafios práticos.
+              </p>
+            </div>
+            <span className={s.pillBrand}>
+              {unlockedSet.size} / {ACHIEVEMENTS.length} desbloqueadas
+            </span>
+          </div>
+
+          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+            {ACHIEVEMENTS.map((ach) => {
+              const unlocked = unlockedSet.has(ach.id);
+              const Icon = ICON_MAP[ach.iconName] ?? Award;
+              return (
+                <div
+                  key={ach.id}
+                  className={`${s.card} flex flex-col justify-between gap-3 p-4 transition`}
+                  style={
+                    unlocked
+                      ? {
+                          borderColor: "color-mix(in oklab, var(--brand) 45%, var(--iso-line))",
+                          background: "color-mix(in oklab, var(--brand) 7%, var(--iso-paper))",
+                        }
+                      : { opacity: 0.65 }
+                  }
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className="flex h-9 w-9 items-center justify-center rounded-xl border"
+                      style={
+                        unlocked
+                          ? {
+                              background: "var(--brand)",
+                              borderColor: "var(--brand)",
+                              color: "var(--brand-foreground, #fff)",
+                            }
+                          : {
+                              background: "var(--iso-stage)",
+                              borderColor: "var(--iso-line)",
+                              color: "var(--iso-text-muted)",
+                            }
+                      }
+                    >
+                      {unlocked ? (
+                        <Icon className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <Lock className="h-4 w-4" aria-hidden="true" />
+                      )}
                     </span>
-                    <Badge
-                      variant={unlocked ? "success" : "neutral"}
-                      className="px-2 py-0.5 text-[10px]"
+
+                    <span
+                      className={unlocked ? s.pillBrand : s.pill}
+                      style={unlocked ? { color: "var(--iso-ok-left)" } : undefined}
                     >
                       {unlocked ? "Desbloqueada" : `+${ach.xpBonus} XP`}
-                    </Badge>
+                    </span>
                   </div>
+
                   <div>
-                    <h3 className="text-sm font-bold text-foreground">{ach.title}</h3>
-                    <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                    <h3 className="text-sm font-extrabold">{ach.title}</h3>
+                    <p className={`${s.muted} mt-0.5 text-xs leading-relaxed`}>
                       {ach.description}
                     </p>
                   </div>
                 </div>
-              </SpotlightCard>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Preferências, Backup & Histórico Recente */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card variant="default" radius="xl" className="p-5 space-y-5">
-          <div className="space-y-3">
-            <div>
-              <h2 className="text-base font-bold text-foreground">Aparência do Sistema</h2>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Escolha entre tema claro, escuro ou automático.
-              </p>
-            </div>
-            <SegmentedControl
-              fullWidth
-              size="sm"
-              value={mode}
-              onChange={(val) => setTheme(val as "light" | "dark" | "system")}
-              data={[
-                { value: "light", label: "Claro", icon: <Sun className="h-3.5 w-3.5" /> },
-                { value: "dark", label: "Escuro", icon: <Moon className="h-3.5 w-3.5" /> },
-                { value: "system", label: "Sistema", icon: <Laptop className="h-3.5 w-3.5" /> },
-              ]}
-            />
+              );
+            })}
           </div>
+        </section>
 
-          <div className="pt-4 border-t border-border space-y-2.5">
-            <div>
-              <h3 className="text-sm font-bold text-foreground">Backup Local (.json)</h3>
-              <p className="text-xs text-muted-foreground">
-                Exporte ou restaure seu progresso, notas e favoritos.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                variant="outline"
+        {/* Preferências, Backup & Histórico Recente */}
+        <div className="grid gap-5 lg:grid-cols-3">
+          <section className={`${s.card} space-y-5 p-5`}>
+            <div className="space-y-3">
+              <div>
+                <h2 className="text-base font-extrabold tracking-tight">Aparência do Sistema</h2>
+                <p className={`${s.muted} mt-0.5 text-xs`}>
+                  Escolha entre tema claro, escuro ou automático.
+                </p>
+              </div>
+              <SegmentedControl
+                fullWidth
                 size="sm"
-                leftIcon={<Download className="h-3.5 w-3.5" />}
-                onClick={handleDownloadBackup}
-              >
-                Exportar
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                leftIcon={<Upload className="h-3.5 w-3.5" />}
-                onClick={() => fileInputRef.current?.click()}
-              >
-                Importar
-              </Button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="application/json"
-                onChange={handleUploadBackup}
-                className="hidden"
+                value={mode}
+                onChange={(val) => setTheme(val as "light" | "dark" | "system")}
+                data={[
+                  { value: "light", label: "Claro", icon: <Sun className="h-3.5 w-3.5" /> },
+                  { value: "dark", label: "Escuro", icon: <Moon className="h-3.5 w-3.5" /> },
+                  { value: "system", label: "Sistema", icon: <Laptop className="h-3.5 w-3.5" /> },
+                ]}
               />
             </div>
-          </div>
-        </Card>
 
-        <Card variant="default" radius="xl" className="p-5 lg:col-span-2 space-y-3">
-          <h2 className="text-base font-bold text-foreground">
-            Últimos Exercícios Concluídos
-          </h2>
-          {completedEntries.length === 0 ? (
-            <p className="text-xs text-muted-foreground py-4">
-              Você ainda não concluiu nenhum exercício. Escolha uma trilha e comece agora!
-            </p>
-          ) : (
-            <div className="divide-y divide-border">
-              {completedEntries.slice(0, 6).map((item) => (
-                <Link
-                  key={`${item.trilha_slug}:${item.exercicio_slug}`}
-                  href={`/trilha/${item.trilha_slug}/${item.exercicio_slug}`}
-                  className="flex items-center justify-between gap-3 py-2.5 hover:text-brand transition"
+            <div className={`space-y-2.5 border-t ${s.line} pt-4`}>
+              <div>
+                <h3 className="text-sm font-extrabold">Backup Local (.json)</h3>
+                <p className={`${s.muted} text-xs`}>
+                  Exporte ou restaure seu progresso, notas e favoritos.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={handleDownloadBackup}
+                  className={`${s.btn} cursor-pointer !text-xs`}
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-success" />
-                    <span className="truncate text-xs sm:text-sm font-medium text-foreground">
-                      {item.trilha_slug.toUpperCase()} · {item.exercicio_slug.toUpperCase()}
-                    </span>
-                  </div>
-                  <span className="text-xs font-semibold text-brand shrink-0">Revisar →</span>
-                </Link>
-              ))}
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  Exportar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className={`${s.btn} cursor-pointer !text-xs`}
+                >
+                  <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                  Importar
+                </button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="application/json"
+                  onChange={handleUploadBackup}
+                  className="hidden"
+                />
+              </div>
             </div>
-          )}
-        </Card>
-      </div>
-    </main>
+          </section>
+
+          <section className={`${s.card} space-y-3 p-5 lg:col-span-2`}>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base font-extrabold tracking-tight">
+                Últimos Exercícios Concluídos
+              </h2>
+              <span className={s.pill}>{completedEntries.length}</span>
+            </div>
+
+            {completedEntries.length === 0 ? (
+              <p className={`${s.muted} py-4 text-xs leading-relaxed`}>
+                Você ainda não concluiu nenhum exercício. Escolha uma trilha e comece agora!
+              </p>
+            ) : (
+              <ul className="space-y-1">
+                {completedEntries.slice(0, 6).map((item) => (
+                  <li key={`${item.trilha_slug}:${item.exercicio_slug}`}>
+                    <Link
+                      href={`/trilha/${item.trilha_slug}/${item.exercicio_slug}`}
+                      className={s.lessonRow}
+                    >
+                      <span className={`${s.navDot} ${s.navDotDone}`} aria-hidden="true">
+                        <Check className="h-2.5 w-2.5" />
+                      </span>
+                      <span className={`${s.mono} min-w-0 flex-1 truncate text-xs font-bold sm:text-sm`}>
+                        {item.trilha_slug.toUpperCase()} · {item.exercicio_slug.toUpperCase()}
+                      </span>
+                      <span
+                        className={`${s.mono} shrink-0 text-xs font-bold`}
+                        style={{ color: "var(--iso-brand-left)" }}
+                      >
+                        Revisar →
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      </main>
+    </div>
   );
 }

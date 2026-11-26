@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ex15 — Custom Hooks: useDebounce &amp; useLocalStorage</title>
+</head>
+<body>
+  <main class="hooks-studio">
+    <header class="hero">
+      <div>
+        <span class="tag">Módulo 3 • Custom Hooks</span>
+        <h1>Estúdio de Notas com <code>useDebounce</code> &amp; <code>useLocalStorage</code></h1>
+        <p>Digite rápido na busca ou no rascunho técnico e veja o debounce amortecer chamadas custosas antes de persistir os dados.</p>
+      </div>
+      <div id="hooks-badge" class="status-pill" role="status">Verificando Custom Hooks...</div>
+    </header>
+
+    <section class="counters-row" aria-label="Economia gerada pelo useDebounce">
+      <div class="stat-box">
+        <span>Eventos <code>onInput</code> Disparados</span>
+        <strong id="raw-events">0</strong>
+      </div>
+      <div class="stat-box">
+        <span>Execuções Reais Pós-Debounce (350ms)</span>
+        <strong id="debounced-events">0</strong>
+      </div>
+      <div class="stat-box">
+        <span>Último Auto-Save Persistido</span>
+        <strong id="saved-status">Sincronizado</strong>
+      </div>
+    </section>
+
+    <div class="studio-grid">
+      <section class="card">
+        <h2>📝 Rascunho Persistente (<code>useLocalStorage</code>)</h2>
+        <textarea
+          id="note-editor"
+          rows="7"
+          placeholder="Escreva suas anotações de arquitetura React &amp; Next.js..."
+          aria-label="Editor de rascunho persistente"
+        ></textarea>
+        <div class="card-foot">
+          <span id="char-count">0 caracteres</span>
+          <button type="button" id="btn-clear-storage" class="btn-reset">Limpar Rascunho Salvo</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>🔎 Busca de Snippets (<code>useDebounce</code>)</h2>
+        <input
+          type="search"
+          id="snippet-search"
+          placeholder="Ex.: suspense, cache, server action..."
+          aria-label="Buscar snippets"
+        />
+        <ul id="snippet-results" class="snippet-list"></ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,25 +1,28 @@
-# Exercício 25 — Blue-Green Deploy Switch
+# Exercício 25 — Boot Fail-Fast: Validação de Formato de URL e Força de Secrets
 
 ## 🎯 Objetivo
-Implementar a troca atômica de tráfego entre ambientes **Blue** e **Green** com verificação de saúde prévia e suporte a rollback instantâneo.
+Implementar um validador de boot (fail-fast) que impede a aplicação de subir se variáveis obrigatórias estiverem ausentes ou fracas.
 
 ## 📖 Conceito (Aprenda antes de codar)
-No **Blue-Green Deployment**, mantemos dois ambientes idênticos: um ativo (`blue`) recebendo 100% do tráfego e outro inativo (`green`) onde a nova versão é implantada e testada.
-Só viramos o roteador se o ambiente de destino estiver saudável (`healthy: true`). Se algo der errado depois, o rollback é apenas virar a chave de volta.
+O padrão **Fail-Fast** evita que um serviço suba em produção e só quebre horas depois ao tentar acessar o banco ou assinar um JWT.
+Validamos na inicialização:
+- Presença obrigatória (`DATABASE_URL`, `JWT_SECRET`).
+- Tamanho mínimo para segredos (`JWT_SECRET.length >= 16`).
+- Formato válido (`DATABASE_URL` começando com `postgres://`).
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio25.js` e complete os `// TODO:`:
-1. Complete `alternarTrafego(estado)`:
-   - Determine `destino = estado.ativo === "blue" ? "green" : "blue"`.
-   - Se `!estado.ambientes[destino].healthy`, mantenha `estado.ativo` inalterado e retorne `{ sucesso: false, ativo: estado.ativo, motivo: "DESTINO_NAO_SAUDAVEL" }`.
-   - Caso contrário, atualize `estado.ativo = destino` e retorne `{ sucesso: true, ativo: destino, versao: estado.ambientes[destino].versao }`.
+1. Complete `validarAmbiente(env)` retornando `{ ok: boolean, erros: string[] }`.
+2. Verifique:
+   - Se `!env.DATABASE_URL` ou não começar com `"postgres://"` -> adicione `"DATABASE_URL invalida"`.
+   - Se `!env.JWT_SECRET` ou `env.JWT_SECRET.length < 16` -> adicione `"JWT_SECRET fraca ou ausente"`.
+   - `ok` deve ser `erros.length === 0`.
 
 ## 💡 Dica
-Valide a saúde do destino antes de mutar `estado.ativo`.
+Acumule todos os erros antes de retornar, assim o operador corrige tudo de uma vez só.
 
 ## ✅ Resultado esperado
 ```text
-Tentativa 1: sucesso=false ativo=blue motivo=DESTINO_NAO_SAUDAVEL
-Tentativa 2: sucesso=true ativo=green versao=v2.0.0
-Rollback: sucesso=true ativo=blue versao=v1.9.0
+Env invalido: ok=false | erros=DATABASE_URL invalida, JWT_SECRET fraca ou ausente
+Env valido: ok=true | erros=nenhum
 ```

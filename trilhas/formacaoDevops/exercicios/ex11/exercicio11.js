@@ -1,11 +1,24 @@
-// Exercício 11 — Readiness Probe (/ready)
-function checarReadiness(deps) {
-  // TODO: Retorne { status: 200, estado: "READY" } se todas as dependências forem true,
-  // senão { status: 503, estado: "NOT_READY" }
-  return { status: 503, estado: "NOT_READY" };
+// Exercício 11 — Anatomia de um Dockerfile
+const obrigatorias = ["FROM", "WORKDIR", "COPY", "CMD"];
+
+function auditarDockerfile(conteudo) {
+  // TODO: Retorne a lista de instruções obrigatórias que NÃO aparecem no Dockerfile
+  return [];
 }
 
-const r1 = checarReadiness({ postgres: true, redis: true });
-const r2 = checarReadiness({ postgres: true, redis: false });
-console.log("Cenario 1:", r1.status, r1.estado);
-console.log("Cenario 2:", r2.status, r2.estado);
+const dockerA = `
+FROM node:22-alpine
+WORKDIR /app
+COPY . .
+CMD ["node", "server.js"]
+`;
+
+const dockerB = `
+FROM node:22-alpine
+COPY . .
+`;
+
+const faltA = auditarDockerfile(dockerA);
+const faltB = auditarDockerfile(dockerB);
+console.log("Dockerfile A:", faltA.length === 0 ? "VALIDO" : "FALTANDO -> " + faltA.join(", "));
+console.log("Dockerfile B:", faltB.length === 0 ? "VALIDO" : "FALTANDO -> " + faltB.join(", "));

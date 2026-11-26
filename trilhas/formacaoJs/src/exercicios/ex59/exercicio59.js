@@ -1,31 +1,11 @@
-// Exercício 59 — Cache LRU Simples
+// Exercício 59 — Arrays: Índices, .at(-1), push/pop e shift/unshift
 
-class LRUCache {
-  constructor(capacidade = 3) {
-    this.capacidade = capacidade;
-    this.cache = new Map();
-  }
+const fila = ["T-101", "T-102", "T-103"];
 
-  get(chave) {
-    // TODO: Se não existir, retorne null.
-    // Se existir, delete e re-insira no Map para marcar como mais recente.
-    return null;
-  }
+// TODO 1: Imprima o primeiro e o último elemento usando fila[0] e fila.at(-1)
 
-  set(chave, valor) {
-    // TODO: Atualize/insira no Map e remova o item mais antigo se cache.size > capacidade.
-  }
 
-  chaves() {
-    return [...this.cache.keys()];
-  }
-}
+// TODO 2: Adicione "T-104" e "T-105" no fim (push) e "VIP-01" no início (unshift)
 
-const lru = new LRUCache(3);
-lru.set('a', 1);
-lru.set('b', 2);
-lru.set('c', 3);
-console.log("get('a'):", lru.get('a'));
-lru.set('d', 4);
-console.log('Chaves:', lru.chaves());
-console.log("get('b'):", lru.get('b'));
+
+// TODO 3: Remova o primeiro (shift) e o último (pop) e imprima o relatório final

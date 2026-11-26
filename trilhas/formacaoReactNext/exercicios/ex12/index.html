@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ex12 — Caça-Bug: Cleanup de Timers &amp; AbortController</title>
+</head>
+<body>
+  <main class="cleanup-lab">
+    <header class="hero-card">
+      <div>
+        <span class="bug-tag">Pegadinha #5 • Memory Leak &amp; Race Condition</span>
+        <h1><code>clearInterval</code> &amp; <code>AbortController</code> no Cleanup</h1>
+        <p>Desmonte o componente ou troque rapidamente entre um par lento (BTC 900ms) e um rápido (SOL 150ms) para caçar timers órfãos e respostas fora de ordem.</p>
+      </div>
+      <div id="cleanup-status" class="status-pill" role="status">Monitorando recursos...</div>
+    </header>
+
+    <section class="metrics-bar" aria-label="Medidores de vazamento">
+      <div class="metric-box">
+        <span>Estado do Componente</span>
+        <strong id="mount-state">Montado</strong>
+      </div>
+      <div class="metric-box">
+        <span>Timers <code>setInterval</code> Ativos</span>
+        <strong id="active-timers">0</strong>
+      </div>
+      <div class="metric-box">
+        <span>Requisições Abortadas com Sucesso</span>
+        <strong id="aborted-reqs">0</strong>
+      </div>
+    </section>
+
+    <section class="workspace-card">
+      <div class="top-actions">
+        <button type="button" id="btn-toggle-mount" class="btn-mount">
+          Desmontar / Remontar Widget
+        </button>
+        <div class="pair-buttons" id="pair-buttons">
+          <button type="button" class="btn-pair active" data-pair="BTC">BTC/BRL (Lento 900ms)</button>
+          <button type="button" class="btn-pair" data-pair="ETH">ETH/BRL (Médio 450ms)</button>
+          <button type="button" class="btn-pair" data-pair="SOL">SOL/BRL (Rápido 150ms)</button>
+        </div>
+      </div>
+
+      <div id="widget-container" class="widget-container">
+        <div class="quote-pair" id="quote-pair-label">Par Selecionado: BTC/BRL</div>
+        <div class="quote-price" id="quote-price">Carregando...</div>
+        <div class="quote-tick" id="quote-tick">Ticks do Heartbeat: 0</div>
+      </div>
+
+      <ul id="network-log" class="network-log" aria-label="Log de rede e ciclo de vida"></ul>
+    </section>
+  </main>
+</body>
+</html>

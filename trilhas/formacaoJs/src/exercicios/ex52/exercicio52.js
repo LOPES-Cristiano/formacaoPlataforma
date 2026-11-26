@@ -1,9 +1,15 @@
-// Exercício 52 — Closures e Factory Functions
+// Exercício 52 — Laços while e do / while
 
-function criarContador(valorInicial = 0, passo = 1) {
-  // TODO: Declare a variável privada de estado e retorne o objeto com
-  // incrementar(), decrementar(), resetar() e valor().
-}
+let estoque = 50;
+const pedidos = [18, 22, 15, 10];
+let indice = 0;
 
-// TODO: Teste dois contadores independentes e exiba os resultados no console.
-console.log('Implemente criarContador() acima.');
+// TODO 1: Use while para atender os pedidos enquanto houver itens na fila E estoque suficiente
+
+
+// TODO 2: Imprima a mensagem de parada indicando o pedido que não pôde ser atendido
+
+
+// TODO 3: Use do / while com sistemaSincronizado = true para provar a execução mínima de 1 vez
+let verificacoes = 0;
+const sistemaSincronizado = true;

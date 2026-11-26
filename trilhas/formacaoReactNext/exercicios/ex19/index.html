@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ex19 — URL como Fonte da Verdade (URLSearchParams)</title>
+</head>
+<body>
+  <main class="url-lab">
+    <header class="hero">
+      <div>
+        <span class="tag">Módulo 4 • Deep Linking &amp; Next.js</span>
+        <h1>URL como Fonte da Verdade (<code>useSearchParams</code>)</h1>
+        <p>Filtre, ordene, mude de página ou cole uma query string pronta para hidratar todos os controles a partir da URL.</p>
+      </div>
+      <div id="url-status" class="status-pill" role="status">URL Sincronizada</div>
+    </header>
+
+    <section class="url-simulator" aria-label="Barra de endereço sincronizada">
+      <label for="raw-url-input">🔗 Query String Compartilhável:</label>
+      <div class="url-input-row">
+        <span class="domain-prefix">/catalogo</span>
+        <input
+          type="text"
+          id="raw-url-input"
+          value="?page=1"
+          aria-label="Editar query string diretamente"
+        />
+        <button type="button" id="btn-apply-deeplink" class="btn-apply">Hidratar Link</button>
+      </div>
+    </section>
+
+    <section class="catalog-card">
+      <div class="filters-bar">
+        <input
+          type="search"
+          id="filter-q"
+          placeholder="Buscar módulo..."
+          aria-label="Buscar por título"
+        />
+        <select id="filter-track" aria-label="Filtrar trilha">
+          <option value="all">Todas as Áreas</option>
+          <option value="typescript">TypeScript</option>
+          <option value="react">React Core</option>
+          <option value="nextjs">Next.js App Router</option>
+        </select>
+        <select id="filter-sort" aria-label="Ordenar por">
+          <option value="popular">Mais Alunos</option>
+          <option value="rating">Maior Avaliação</option>
+        </select>
+      </div>
+
+      <ul id="courses-grid" class="courses-grid"></ul>
+
+      <footer class="pagination-bar">
+        <span id="page-info">Página 1</span>
+        <div class="page-btns">
+          <button type="button" id="btn-prev" class="btn-page">← Anterior</button>
+          <button type="button" id="btn-next" class="btn-page">Próxima →</button>
+        </div>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>

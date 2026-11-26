@@ -1,28 +1,19 @@
-// Exercício 60 — Desafio Final Avançado: Mini-Motor de Regras
+// Exercício 60 — Pegadinha #8 (Caça-Bug): slice (Imutável) vs splice (Mutável)
+// BUG: O código abaixo usa splice por engano e destrói o array ranking original!
 
-const regras = [
-  {
-    nome: 'Desconto VIP 15%',
-    condicao: (pedido) => pedido.vip === true,
-    acao: (pedido) => ({ ...pedido, total: pedido.total * 0.85 })
-  },
-  {
-    nome: 'Frete Grátis acima de R$ 500',
-    condicao: (pedido) => pedido.subtotal > 500,
-    acao: (pedido) => ({ ...pedido, frete: 0 })
-  },
-  {
-    nome: 'Bônus Primeira Compra (-R$ 30)',
-    condicao: (pedido) => pedido.primeiraCompra === true,
-    acao: (pedido) => ({ ...pedido, total: Math.max(0, pedido.total - 30) })
-  }
-];
+const ranking = ["Notebook", "Monitor", "Teclado", "Mouse", "Headset"];
 
-function executarRegras(pedidoInicial, listaRegras) {
-  // TODO: Percorra listaRegras, verifique condicao(estadoAtual),
-  // aplique acao(estadoAtual) e registre o nome da regra em aplicadas[].
-  return { resultado: pedidoInicial, aplicadas: [] };
-}
+// BUG 1: splice arrancou os 3 primeiros itens do ranking original!
+const top3 = ranking.splice(0, 3);
 
-const pedido = { id: 101, subtotal: 600, total: 600, frete: 25, vip: true, primeiraCompra: false };
-console.log(executarRegras(pedido, regras));
+// BUG 2: além de ranking já estar mutilado, confundiu fimExclusivo com quantidade!
+const intermediarios = ranking.splice(1, 3);
+
+// BUG 3: editou diretamente o array original em vez de uma cópia
+const catalogoEditado = ranking;
+catalogoEditado.splice(2, 1, "Teclado Mecanico");
+
+console.log(`Top 3: ${top3.join(", ")}`);
+console.log(`Intermediarios: ${intermediarios.join(", ")}`);
+console.log(`Catalogo editado: ${catalogoEditado.join(", ")}`);
+console.log(`Original intacto (${ranking.length}): ${ranking.join(", ")}`);

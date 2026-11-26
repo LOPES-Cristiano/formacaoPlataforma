@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ex11 — Sincronizando Efeitos com useEffect e Dependências</title>
+</head>
+<body>
+  <main class="effect-lab">
+    <header class="lab-header">
+      <div>
+        <span class="tag">Módulo 3 • Ciclo de Efeitos</span>
+        <h1><code>useEffect(fn, [roomId])</code> &amp; Comparação de Dependências</h1>
+        <p>Alterne de sala vs alterne apenas o layout visual para observar quando o motor de efeitos reconecta o canal externo e quando ele ignora o re-render.</p>
+      </div>
+      <div id="deps-status" class="status-pill" role="status">Inspecionando deps...</div>
+    </header>
+
+    <section class="controls-row" aria-label="Controles de estado do componente">
+      <div class="room-group">
+        <span class="group-label">Trocar <code>roomId</code>:</span>
+        <button type="button" class="btn-room active" data-room="payments">#payments</button>
+        <button type="button" class="btn-room" data-room="auth">#auth</button>
+        <button type="button" class="btn-room" data-room="checkout">#checkout</button>
+      </div>
+
+      <button type="button" id="btn-toggle-hud" class="btn-hud">
+        Alternar Modo Compacto (Estado Visual Isolado)
+      </button>
+    </section>
+
+    <div class="two-cols">
+      <article id="hud-card" class="hud-card" aria-labelledby="hud-title">
+        <div class="hud-top">
+          <h2 id="hud-title">Canal Ativo: <code id="active-room">#payments</code></h2>
+          <span id="render-counter" class="metric-pill">Renders: 0</span>
+        </div>
+        <p id="hud-desc" class="hud-desc">Layout Expandido • Monitorando eventos de pagamento em tempo real.</p>
+        <div class="stats-strip">
+          <div><span>Conexões Abertas</span><strong id="conn-count">0</strong></div>
+          <div><span>Renders Ignorados pelo Effect</span><strong id="skipped-count">0</strong></div>
+        </div>
+      </article>
+
+      <section class="timeline-card" aria-labelledby="log-title">
+        <div class="hud-top">
+          <h2 id="log-title">Linha do Tempo do Ciclo <code>useEffect</code></h2>
+          <button type="button" id="btn-clear-log" class="btn-clear">Limpar</button>
+        </div>
+        <ul id="effect-log" class="effect-log"></ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,16 +1,22 @@
-// Exercício 01 — Validação Fail-Fast de Variáveis de Ambiente (.env)
-const obrigatorias = ["PORT", "DATABASE_URL", "JWT_SECRET"];
-
-function validarEnv(env, lista) {
-  // TODO: Retorne um array com as chaves que estão ausentes ou vazias em `env`
-  return [];
+// Exercício 01 — Anatomia de um Processo e Exit Codes (0 Sucesso vs 1 Falha no Pipeline)
+function calcularExitCode(testesPassaram, errosLint) {
+  // TODO: Retorne 0 somente se testesPassaram === true e errosLint === 0; senão retorne 1
+  return -1;
 }
 
-const envValido = { PORT: "8080", DATABASE_URL: "postgres://db", JWT_SECRET: "segredo" };
-const envIncompleto = { PORT: "8080", DATABASE_URL: "" };
+function decidirStatusPipeline(exitCode) {
+  // TODO: Retorne "PIPELINE VERDE (AVANCAR)" se exitCode === 0,
+  // ou "PIPELINE VERMELHO (BLOQUEAR DEPLOY)" caso contrário
+  return "";
+}
 
-const faltando1 = validarEnv(envValido, obrigatorias);
-const faltando2 = validarEnv(envIncompleto, obrigatorias);
+const execucoes = [
+  { nome: "Run 1", testesPassaram: true, errosLint: 0 },
+  { nome: "Run 2", testesPassaram: false, errosLint: 0 },
+  { nome: "Run 3", testesPassaram: true, errosLint: 3 },
+];
 
-console.log("Cenário 1:", faltando1.length === 0 ? "OK" : "FALTANDO -> " + faltando1.join(", "));
-console.log("Cenário 2:", faltando2.length === 0 ? "OK" : "FALTANDO -> " + faltando2.join(", "));
+for (const run of execucoes) {
+  const code = calcularExitCode(run.testesPassaram, run.errosLint);
+  console.log(`${run.nome} -> exitCode=${code} | ${decidirStatusPipeline(code)}`);
+}

@@ -1,28 +1,26 @@
-# Exercício 25 — Hashing Seguro de Senhas (Salt + Scrypt)
+# Exercício 25 — Hardening Linux: Corrigindo Permissões Perigosas (777 → 600/644)
 
 ## 🎯 Objetivo
-Armazenar e verificar senhas de forma segura utilizando **Salt aleatório único** e **`crypto.scryptSync`** com comparação em tempo constante.
+Endurecer um servidor corrigindo permissões abertas (`777`) em arquivos críticos de autenticação e configuração.
 
 ## 📖 Conceito (Aprenda antes de codar)
-Nunca armazene senhas em texto puro nem com hashes rápidos como MD5/SHA-256!
-Algoritmos de derivação de chave resistentes a GPU como **Scrypt** ou **Argon2**, combinados com um **salt único por senha**, impedem ataques de *rainbow tables* e dificultam força bruta offline.
+Permissão `777` (`rwxrwxrwx`) significa que **qualquer usuário ou processo comprometido** na máquina pode ler e alterar o arquivo!
+Regra de ouro de Hardening:
+- Chaves privadas e `.env` → `600` (`-rw-------`)
+- Configurações públicas de leitura → `644` (`-rw-r--r--`)
 
 ## 📝 O que fazer
-Abra o arquivo `exercicio25.js` e complete os `// TODO:`:
-1. Complete `hashSenha(senha)`:
-   - Gere `salt = crypto.randomBytes(16).toString("hex")`.
-   - Derive `hash = crypto.scryptSync(senha, salt, 32).toString("hex")`.
-   - Retorne `"${salt}:${hash}"`.
-2. Complete `verificarSenha(senha, armazenado)`:
-   - Separe `const [salt, hashOriginal] = armazenado.split(":")`.
-   - Recalcule o hash com `scryptSync` e compare com `crypto.timingSafeEqual`.
+Abra o arquivo `exercicio25.sh` e complete os `# TODO:`:
+1. Aplique `chmod 600` em `.env` e `id_rsa`.
+2. Aplique `chmod 644` em `nginx.conf`.
+3. Valide as novas permissões usando `stat -c "%a %n" .env id_rsa nginx.conf`.
 
 ## 💡 Dica
-Duas chamadas a `hashSenha("mesmaSenha")` devem produzir resultados **diferentes** por causa do salt aleatório!
+Use `chmod 600 .env id_rsa` e `chmod 644 nginx.conf`.
 
 ## ✅ Resultado esperado
 ```text
-Salts unicos: true
-Senha correta: true
-Senha incorreta: false
+600 .env
+600 id_rsa
+644 nginx.conf
 ```

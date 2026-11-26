@@ -1,22 +1,33 @@
-// Exercício 05 — Defesa contra SQL Injection
-function buscarUsuarioSeguro(email) {
-  // TODO: Valide o formato do e-mail com regex segura.
-  // Se inválido (ex: payloads de SQLi), retorne null.
-  // Se válido, retorne { sql: "SELECT id, email FROM users WHERE email = $1", params: [email] }.
-  return { sql: `SELECT * FROM users WHERE email = '${email}'`, params: [] };
+// Exercício 05 — Pegadinha #2 de AppSec (Caça-Bug): Vazamento de Stack Trace e Enumeração de Usuários no Login
+function responderFalhaLogin(emailExiste) {
+  // BUG ATUAL: permite descobrir quais e-mails estão cadastrados no banco!
+  // TODO: Retorne sempre { status: 401, mensagemPublica: "Credenciais invalidas" }
+  return {
+    status: 401,
+    mensagemPublica: emailExiste ? "Senha incorreta" : "E-mail nao cadastrado",
+  };
 }
 
-const testes = [
-  "ana@site.com",
-  "' OR '1'='1' --",
-  "admin'; DROP TABLE users;--",
-];
-
-for (const entrada of testes) {
-  const res = buscarUsuarioSeguro(entrada);
-  if (res && res.sql.includes("$1") && res.params[0] === entrada) {
-    console.log(`${entrada} -> PERMITIDO ($1)`);
-  } else {
-    console.log(`${entrada} -> BLOQUEADO`);
-  }
+function tratarErroInesperado(erro) {
+  // BUG ATUAL: vaza detalhes internos do banco e stack trace para o cliente HTTP!
+  // TODO: Retorne mensagem genérica em respostaCliente ({ status: 500, mensagemPublica: "Erro interno do servidor" })
+  // e mantenha os detalhes técnicos apenas em logInterno (erro.stack || erro.message)
+  return {
+    respostaCliente: { status: 500, mensagemPublica: erro.stack },
+    logInterno: erro.stack,
+  };
 }
+
+const r1 = responderFalhaLogin(false);
+const r2 = responderFalhaLogin(true);
+console.log(`Login email inexistente -> ${r1.status} ${r1.mensagemPublica}`);
+console.log(`Login senha errada -> ${r2.status} ${r2.mensagemPublica}`);
+
+const erroBanco = new Error("PostgresError: relation 'usuarios_v2' does not exist at /srv/api/db.js:42");
+const tratado = tratarErroInesperado(erroBanco);
+const vazouNoCliente = tratado.respostaCliente.mensagemPublica.includes("PostgresError");
+const salvouNoLog = Boolean(tratado.logInterno && tratado.logInterno.includes("PostgresError"));
+
+console.log(
+  `Cliente recebe: ${tratado.respostaCliente.status} ${tratado.respostaCliente.mensagemPublica} | Stack restrito ao log interno: ${!vazouNoCliente && salvouNoLog}`
+);

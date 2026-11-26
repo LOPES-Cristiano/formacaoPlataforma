@@ -1,35 +1,17 @@
-function auditarSegurancaDocker(conteudo) {
-  const linhas = conteudo.split("\n").map((l) => l.trim());
-  const alertas = [];
-  if (linhas.some((l) => l.startsWith("FROM ") && l.includes(":latest"))) {
-    alertas.push("EVITE_TAG_LATEST");
+const pedidos = [
+  { id: 101, ownerId: "u1", total: 250 },
+  { id: 102, ownerId: "u2", total: 980 },
+];
+
+function obterPedido(usuario, pedidoId) {
+  const pedido = pedidos.find((p) => p.id === pedidoId);
+  if (!pedido) return "404 NOT_FOUND";
+  if (pedido.ownerId !== usuario.id && usuario.role !== "admin") {
+    return "403 FORBIDDEN";
   }
-  if (linhas.some((l) => l.startsWith("ENV ") && (l.includes("PASSWORD") || l.includes("SECRET")))) {
-    alertas.push("SEGREDO_NO_DOCKERFILE");
-  }
-  if (!linhas.some((l) => l.startsWith("USER "))) {
-    alertas.push("RODA_COMO_ROOT");
-  }
-  return alertas;
+  return "200 OK";
 }
 
-const inseguro = `
-FROM node:latest
-WORKDIR /app
-ENV DB_PASSWORD=12345
-COPY . .
-CMD ["node", "server.js"]
-`;
-
-const seguro = `
-FROM node:22-alpine
-WORKDIR /app
-USER node
-COPY . .
-CMD ["node", "server.js"]
-`;
-
-const a1 = auditarSegurancaDocker(inseguro);
-const a2 = auditarSegurancaDocker(seguro);
-console.log("Dockerfile Inseguro:", a1.length ? a1.join(", ") : "APROVADO");
-console.log("Dockerfile Seguro:", a2.length ? a2.join(", ") : "APROVADO");
+console.log("Dono acessando proprio pedido:", obterPedido({ id: "u1", role: "user" }, 101));
+console.log("Outro usuario tentando IDOR:", obterPedido({ id: "u1", role: "user" }, 102));
+console.log("Admin acessando pedido:", obterPedido({ id: "adm", role: "admin" }, 102));

@@ -1,15 +1,84 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><meta charset="UTF-8" /><title>Projeto Final: Dashboard Administrativo Consumindo API</title></head>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ex10 — Formulários Controlados, touched &amp; aria-invalid</title>
+</head>
 <body>
-  <main id="app" class="card">
-    <span class="badge">React & Next.js Lab</span>
-    <h1>Projeto Final: Dashboard Administrativo Consumindo API</h1>
-    <p>Construir um painel com filtros, KPIs e tabela interativa pronto para portfólio.</p>
-    <div class="controls">
-      <button id="btn-action">Interagir com Estado</button>
-      <span id="counter">Interações: 0</span>
+  <main class="form-lab">
+    <header class="lab-banner">
+      <div>
+        <span class="tag">Módulo 2 • Forms &amp; Acessibilidade</span>
+        <h1>Formulário Controlado + <code>touched</code> + <code>aria-invalid</code></h1>
+        <p>Validação sem erros prematuros: sincronizando estado visual, <code>aria-invalid="false" | "true"</code> e anúncio acessível pós-interação.</p>
+      </div>
+      <div id="a11y-status" class="status-pill" role="status">Verificando regras...</div>
+    </header>
+
+    <div class="form-grid">
+      <section class="card-form">
+        <form id="signup-form" novalidate>
+          <div class="field">
+            <label for="email">E-mail Profissional</label>
+            <span id="email-hint" class="hint">Formato esperado: nome@dominio.com</span>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              autocomplete="email"
+              required
+              aria-invalid="false"
+              aria-describedby="email-hint"
+              data-error="email-error"
+            />
+            <div id="email-error" class="error-msg" hidden></div>
+          </div>
+
+          <div class="field">
+            <label for="github">Usuário do GitHub</label>
+            <span id="github-hint" class="hint">Inicie com @ (ex.: @adinamo)</span>
+            <input
+              type="text"
+              id="github"
+              name="github"
+              required
+              aria-invalid="false"
+              aria-describedby="github-hint"
+              data-error="github-error"
+            />
+            <div id="github-error" class="error-msg" hidden></div>
+          </div>
+
+          <div class="field">
+            <label for="password">Senha de Acesso</label>
+            <span id="password-hint" class="hint">Mínimo de 8 caracteres incluindo ao menos 1 número</span>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              autocomplete="new-password"
+              required
+              minlength="8"
+              aria-invalid="false"
+              aria-describedby="password-hint"
+              data-error="password-error"
+            />
+            <div id="password-error" class="error-msg" hidden></div>
+          </div>
+
+          <button type="submit" class="btn-submit">Concluir Cadastro Dev</button>
+          <p id="submit-feedback" class="submit-feedback" hidden></p>
+        </form>
+      </section>
+
+      <aside class="card-inspector" aria-labelledby="insp-title">
+        <h2 id="insp-title">Inspetor de Estado &amp; ARIA em Tempo Real</h2>
+        <pre id="form-state-json" class="json-view"></pre>
+      </aside>
     </div>
+
+    <div id="polite-announcer" aria-live="polite" class="visually-hidden"></div>
   </main>
 </body>
 </html>

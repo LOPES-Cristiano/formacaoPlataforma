@@ -1,27 +1,21 @@
-# Exercício 09 — Defesa contra SSRF (Bloqueando IPs Internos e Metadata Cloud)
+# Exercício 09 — DTO Seguro: Evitando Exposição Excessiva de Dados na API
 
 ## 🎯 Objetivo
-Proteger endpoints que fazem `fetch` em URLs fornecidas pelo usuário contra Server-Side Request Forgery (SSRF).
+Corrigir uma função de resposta de API que devolve o objeto inteiro do banco (vazando `passwordHash` e `resetToken`).
 
 ## 📖 Conceito (Aprenda antes de codar)
-Em um ataque **SSRF**, o atacante faz seu servidor consultar endereços internos que não deveriam ser públicos:
-- `http://127.0.0.1:8080/admin` ou `localhost`
-- `http://169.254.169.254/latest/meta-data/` (credenciais de nuvem AWS/GCP!)
-- Redes privadas `10.*` e `192.168.*`, ou protocolos como `file://`.
+**Excessive Data Exposure (OWASP API3)** acontece quando o backend faz `res.json(usuarioDoBanco)` confiando que o frontend vai "esconder" campos sensíveis.
+Qualquer pessoa abrindo o DevTools (aba Network) vê o JSON inteiro! Sempre use um **DTO com allowlist explícita** (`id`, `nome`, `email`).
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio09.js` e complete os `// TODO:`:
-1. Complete `urlExternaSegura(rawUrl)` usando `new URL(rawUrl)`.
-2. Exija protocolo `https:` e bloqueie hosts `localhost`, `127.0.0.1`, `169.254.169.254`, e prefixos `10.` ou `192.168.`.
+1. Complete `toPublicUserDto(user)` retornando **somente** `{ id, nome, email }`.
+2. Confira no console que `passwordHash`, `resetToken` e `isAdmin` foram removidos.
 
 ## 💡 Dica
-Envolva `new URL(rawUrl)` em `try/catch` para retornar `false` em URLs malformadas.
+Use desestruturação: `const { id, nome, email } = user; return { id, nome, email };`.
 
 ## ✅ Resultado esperado
 ```text
-https://api.github.com/users -> PERMITIDO
-http://169.254.169.254/latest/meta-data/ -> BLOQUEADO
-https://localhost/admin -> BLOQUEADO
-http://127.0.0.1:8080 -> BLOQUEADO
-file:///etc/passwd -> BLOQUEADO
+{"id":42,"nome":"Carla","email":"carla@dev.com"}
 ```

@@ -276,55 +276,54 @@ const CURATED_DECKS: Record<string, CuratedDeckOverride> = {
       explanation: "'A partir de R$ 100' usa comparação inclusiva (>= 100), logo R$ 100 recebe 10% de desconto e fica R$ 90,00.",
     },
   },
-  "java:primeiros-passos": {
-    estimatedMinutes: 2,
+  "java:primitivos-fundamentos": {
+    estimatedMinutes: 3,
     flowSteps: [
-      "Declarar variáveis tipadas (String, int, double, boolean)",
-      "Processar cálculos, operadores e concatenações",
-      "Exibir a saída formatada com println ou printf",
+      "Escolher o tipo primitivo certo entre os 8 da linguagem (byte..double, char, boolean)",
+      "Respeitar literais (L, f), casting e precedência evitando divisão inteira e overflow",
+      "Manipular Strings imutáveis e formatar saídas com println e printf",
     ],
     realWorldUse:
-      "Todo backend corporativo em Java — de sistemas bancários a APIs de pedidos — começa modelando dados com tipos seguros para evitar erros silenciosos de cálculo ou texto.",
+      "Todo backend corporativo em Java — de sistemas bancários a APIs de pedidos — começa modelando dados com tipos seguros para evitar truncamentos, estouros de 32 bits ou erros de centavos.",
     pillars: [
       {
-        term: "Tipos Primitivos & String",
+        term: "Os 8 Tipos Primitivos",
         category: "Sintaxe",
-        summary: "Cada variável declara seu tipo fixo antes do nome, garantindo segurança em tempo de compilação.",
-        snippet: `String nome = "Ana";\nint idade = 22;\ndouble altura = 1.68;`,
+        summary: "byte, short, int, long (inteiros), float, double (decimais), char ('A') e boolean (true/false).",
+        snippet: `long populacao = 8_100_000_000L;\nfloat taxa = 2.5f;\nchar conceito = 'A';`,
       },
       {
-        term: "Operadores & Precedência",
+        term: "Divisão Inteira & Overflow",
+        category: "Pegadinha",
+        summary: "int / int corta decimais (5 / 2 == 2) e Integer.MAX_VALUE + 1 estoura para negativo silenciosamente!",
+        snippet: `double exato = 5.0 / 2; // 2.5\nlong seguro = Math.addExact(2_000_000_000L, 500_000_000L);`,
+      },
+      {
+        term: "String & Imutabilidade",
         category: "Conceito",
-        summary: "Use parênteses para controlar a ordem de cálculos e evitar divisão inteira indesejada.",
-        snippet: `double media = (7.5 + 8.0) / 2.0;\nint resto = 10 % 3; // 1`,
+        summary: "String é classe (começa com maiúscula) e toda transformação devolve um novo objeto.",
+        snippet: `String limpo = "  Java 25  ".trim().toUpperCase();`,
       },
       {
-        term: "Saída com println e printf",
-        category: "Método",
-        summary: "Use println para linhas diretas e printf(\"%.2f%n\", valor) quando precisar formatar casas decimais.",
-        snippet: `System.out.printf("Total: R$ %.2f%n", 49.9);`,
-      },
-      {
-        term: "Casting Explícito",
-        category: "Sintaxe",
-        summary: "Converta int para double antes de dividir quando precisar de resultado com casas decimais.",
-        snippet: `int soma = 5, qtd = 2;\ndouble media = (double) soma / qtd; // 2.5`,
+        term: "Decimal Exato (BigDecimal)",
+        category: "Boas Práticas",
+        summary: "0.1 + 0.2 em double gera 0.30000000000000004; para dinheiro use sempre BigDecimal com String.",
+        snippet: `var total = new BigDecimal("0.10").add(new BigDecimal("0.20"));`,
       },
     ],
-    codeTitle: "Resumo de Pedido em Java 25",
-    codeExample: `String produto = "Teclado Mecânico";
-int quantidade = 2;
-double precoUnitario = 249.90;
-boolean freteGratis = true;
+    codeTitle: "Tipos Primitivos e Precisão em Java 25",
+    codeExample: `int itens = 3;
+long pedidoId = 9_500_000_001L;
+double pesoKg = 1.75;
+char categoria = 'A';
+boolean expresso = true;
 
-double total = quantidade * precoUnitario;
-System.out.println("Produto: " + produto);
-System.out.printf("Total: R$ %.2f%n", total);
-System.out.println("Frete grátis: " + freteGratis);`,
-    avoidSnippet: `double altura = 1,75; // vírgula causa erro\ndouble metade = 5 / 2; // retorna 2.0`,
-    preferSnippet: `double altura = 1.75; // ponto decimal\ndouble metade = 5.0 / 2; // retorna 2.5`,
+System.out.printf("Pedido #%d [%c] — %.2f kg (expresso: %b)%n",
+    pedidoId, categoria, pesoKg, expresso);`,
+    avoidSnippet: `double metade = 5 / 2; // 2.0\nint estouro = 2_147_483_647 + 1; // negativo!`,
+    preferSnippet: `double metade = 5.0 / 2; // 2.5\nlong seguro = 2_147_483_647L + 1;`,
     commonMistake:
-      "Dividir dois inteiros (5 / 2) esperando 2.5 — em Java, int / int descarta a parte decimal e retorna 2.",
+      "Dividir dois inteiros (5 / 2) esperando 2.5 ou esquecer o sufixo L em literais long grandes.",
     microCheck: {
       question: "Qual será o valor armazenado em `double resultado = 5 / 2;` em Java?",
       options: ["2.5", "2.0", "Erro de compilação"],
@@ -334,53 +333,96 @@ System.out.println("Frete grátis: " + freteGratis);`,
     },
   },
 
-  "js:primeiros-passos": {
-    estimatedMinutes: 2,
+  "java:wrappers-pegadinhas": {
+    estimatedMinutes: 3,
     flowSteps: [
-      "Guardar valores com const (padrão) e let (quando muda)",
-      "Aplicar operadores, template strings e conversões explícitas",
-      "Imprimir e validar resultados com console.log",
+      "Diferenciar primitivos na Stack (valor bruto) de Wrappers na Heap (objetos que aceitam null)",
+      "Entender Autoboxing/Unboxing e prevenir NullPointerException silencioso",
+      "Dominar .equals() vs == (Integer Cache -128..127 e String Pool)",
     ],
     realWorldUse:
-      "Em aplicações React, Next.js e APIs Node.js, declarar variáveis previsíveis com const e formatar dados com template strings é a base de cada componente e endpoint.",
+      "Em APIs Spring Boot e bancos SQL, colunas opcionais viram Wrappers (`Integer`, `Long`, `Boolean`); saber tratar `null` e comparar com `.equals()` evita os bugs mais traiçoeiros de produção.",
+    pillars: [
+      {
+        term: "Classes Wrapper",
+        category: "Conceito",
+        summary: "Byte, Short, Integer, Long, Float, Double, Character e Boolean envolvem primitivos como objetos.",
+        snippet: `Integer idadeOpcional = null;\nint limite = Integer.parseInt("42");`,
+      },
+      {
+        term: "Integer Cache (-128..127)",
+        category: "Pegadinha",
+        summary: "Com ==, Integer 100 == 100 dá true, mas Integer 128 == 128 dá false! Use sempre .equals().",
+        snippet: `Integer a = 128, b = 128;\nboolean igual = a.equals(b); // true`,
+      },
+      {
+        term: "Unboxing de null (NPE)",
+        category: "Pegadinha",
+        summary: "Atribuir ou somar um Integer nulo em um int chama .intValue() e lança NullPointerException!",
+        snippet: `int desc = (descontoWrapper != null) ? descontoWrapper : 0;`,
+      },
+    ],
+    codeTitle: "Comparação e Unboxing Seguros",
+    codeExample: `Integer codigoA = 500;
+Integer codigoB = 500;
+Integer desconto = null;
+
+boolean mesmoCodigo = codigoA.equals(codigoB); // true!
+int valorDesconto = (desconto != null) ? desconto : 0;
+System.out.println(mesmoCodigo + " | Desconto: " + valorDesconto);`,
+    avoidSnippet: `Integer x = 128, y = 128;\nif (x == y) { ... } // false!\nint total = 100 - descontoNulo; // NPE!`,
+    preferSnippet: `if (x.equals(y)) { ... } // true!\nint total = 100 - (descontoNulo != null ? descontoNulo : 0);`,
+    commonMistake:
+      "Confiar no `==` para comparar `Integer` ou `String` porque funcionou em testes com números pequenos (-128 a 127).",
+    microCheck: {
+      question: "Qual é o resultado de `Integer a = 200; Integer b = 200; System.out.println(a == b);` em Java?",
+      options: ["true", "false", "NullPointerException"],
+      correctIndex: 1,
+      explanation:
+        "200 está fora do Integer Cache (-128 a 127), então `a` e `b` são dois objetos distintos na Heap e `==` compara referências, retornando `false`.",
+    },
+  },
+
+  "js:primitivos-fundamentos": {
+    estimatedMinutes: 3,
+    flowSteps: [
+      "Declarar variáveis seguras com const e let conhecendo os 7 tipos primitivos",
+      "Distinguir number, BigInt, string, boolean, undefined, null e Symbol",
+      "Converter tipos explicitamente com Number(), String() e Boolean()",
+    ],
+    realWorldUse:
+      "Em aplicações React, Next.js e APIs Node.js, dominar os 7 primitivos e conversões explícitas elimina erros de concatenação e escopo desde o primeiro arquivo.",
     pillars: [
       {
         term: "const vs let",
         category: "Sintaxe",
-        summary: "Prefira const por padrão para evitar reatribuições acidentais; use let apenas para contadores e acumuladores.",
+        summary: "Prefira const por padrão; use let apenas para reatribuições, aposentando o antigo var.",
         snippet: `const taxa = 0.1;\nlet total = 100;\ntotal += total * taxa;`,
       },
       {
-        term: "Template Strings (`...`)",
-        category: "Sintaxe",
-        summary: "Use crase e ${expressao} para interpolar variáveis sem poluir o código com vários sinais de +.",
-        snippet: `const nome = "Lucas";\nconsole.log(\`Olá, \${nome}!\`);`,
-      },
-      {
-        term: "Tipos & Number()",
+        term: "7 Tipos Primitivos",
         category: "Conceito",
-        summary: "Texto somado com número concatena em vez de somar. Converta entradas com Number() antes de calcular.",
-        snippet: `Number("10") + 5 // 15\n"10" + 5         // "105"`,
+        summary: "number, bigint (10n), string, boolean, undefined, null e symbol são imutáveis e copiados por valor.",
+        snippet: `const id = 9007199254740993n;\nconst cupom = null;`,
       },
       {
-        term: "Formatação com toFixed(2)",
+        term: "Conversão Explícita",
         category: "Método",
-        summary: "Padronize valores monetários ou médias com duas casas decimais na exibição.",
-        snippet: `const preco = 19.5;\nconsole.log(\`R$ \${preco.toFixed(2)}\`);`,
+        summary: "Converta textos com Number() ou parseInt(str, 10) antes de qualquer soma.",
+        snippet: `const soma = Number("42") + 8; // 50`,
       },
     ],
-    codeTitle: "Cálculo de Carrinho em Node.js",
-    codeExample: `const produto = "Mouse Wireless";
-const quantidade = 3;
-const precoUnitario = 89.9;
+    codeTitle: "Primitivos e Conversão Segura em Node.js",
+    codeExample: `const produto = "Teclado";
+const qtdTexto = "3";
+const preco = 199.9;
 
-const subtotal = quantidade * precoUnitario;
-console.log(\`Item: \${produto} (\${quantidade}x)\`);
-console.log(\`Subtotal: R$ \${subtotal.toFixed(2)}\`);`,
-    avoidSnippet: `var preco = "50";\nconst total = preco + 10; // "5010" (string!)`,
-    preferSnippet: `const preco = 50;\nconst total = Number(preco) + 10; // 60`,
+const total = Number(qtdTexto) * preco;
+console.log(\`\${produto}: R$ \${total.toFixed(2)}\`);`,
+    avoidSnippet: `var qtd = "3";\nconst total = qtd + 1; // "31" (concatenou!)`,
+    preferSnippet: `const qtd = Number("3");\nconst total = qtd + 1; // 4`,
     commonMistake:
-      "Usar aspas em números ou booleanos (\"true\", \"42\") — isso transforma o valor em string e quebra somas e comparações.",
+      "Somar strings numéricas sem converter com Number() antes, gerando concatenação silenciosa.",
     microCheck: {
       question: "Qual é o resultado de `console.log(\"10\" + 5)` em JavaScript?",
       options: ["15", "\"105\"", "NaN"],
@@ -862,11 +904,32 @@ function inferFlowSteps(trackSlug: TrackSlug, topic: TrackTopic): [string, strin
       "Devolver o resultado com return para reutilizar no programa",
     ];
   }
-  if (id.includes("orientacao-objetos")) {
+  if (id.includes("wrapper") || id.includes("coercao") || id.includes("pegadinha")) {
     return [
-      "Modelar a entidade com atributos privados e construtor",
-      "Proteger invariantes e regras dentro dos métodos da classe",
-      "Instanciar objetos e combiná-los em listas de domínio",
+      "Distinguir valor primitivo bruto na Stack de referência/objeto na Heap",
+      "Identificar conversões implícitas (autoboxing, unboxing ou coerção de tipos)",
+      "Blindar comparações e nulos com .equals(), ===, Number() e BigDecimal",
+    ];
+  }
+  if (id.includes("poo") || id.includes("classes") || id.includes("orientacao-objetos")) {
+    return [
+      "Abstrair a entidade com atributos privados, construtor e invariantes protegidas",
+      "Organizar comportamentos coesos em métodos e compor ou herdar onde fizer sentido",
+      "Usar polimorfismo e interfaces para desacoplar regras de negócio",
+    ];
+  }
+  if (id.includes("ioc") || id.includes("dtos")) {
+    return [
+      "Definir contratos claros (interfaces e Records DTO imutáveis)",
+      "Injetar dependências pelo construtor mantendo Services stateless",
+      "Validar entradas e traduzir erros de domínio em respostas HTTP padronizadas",
+    ];
+  }
+  if (id.includes("declarativa") || id.includes("imutabilidade")) {
+    return [
+      "Modelar a interface como função pura do estado: UI = f(state)",
+      "Atualizar arrays e objetos de forma imutável disparando re-render previsível",
+      "Manter keys estáveis e evitar armadilhas de renderização condicional",
     ];
   }
   if (id.includes("css") || id.includes("layout") || id.includes("interface")) {
@@ -954,6 +1017,18 @@ function inferAvoidPrefer(
   const id = topic.id.toLowerCase();
 
   if (trackSlug === "java") {
+    if (id.includes("wrapper")) {
+      return {
+        avoidSnippet: `Integer a = 128, b = 128;\nif (a == b) { ... } // false fora do cache!`,
+        preferSnippet: `Integer a = 128, b = 128;\nif (a.equals(b)) { ... } // compara valor!`,
+      };
+    }
+    if (id.includes("poo") || id.includes("classes")) {
+      return {
+        avoidSnippet: `conta.saldo = -500; // atributo público sem validação`,
+        preferSnippet: `conta.sacar(new BigDecimal("500.00")); // encapsulado!`,
+      };
+    }
     if (id.includes("condicion")) {
       return {
         avoidSnippet: `if (nome == "Ana") { ... } // compara referência!`,
@@ -979,6 +1054,18 @@ function inferAvoidPrefer(
   }
 
   if (trackSlug === "js") {
+    if (id.includes("coercao")) {
+      return {
+        avoidSnippet: `if (new Boolean(false)) { ... } // objeto é truthy!\nconst soma = "10" + 5; // "105"`,
+        preferSnippet: `if (Boolean(false)) { ... }\nconst soma = Number("10") + 5; // 15`,
+      };
+    }
+    if (id.includes("poo") || id.includes("classes")) {
+      return {
+        avoidSnippet: `conta._saldo = -999; // convenção fraca, continua público`,
+        preferSnippet: `class Conta { #saldo = 0; depositar(v) { if (v > 0) this.#saldo += v; } }`,
+      };
+    }
     if (id.includes("condicion")) {
       return {
         avoidSnippet: `if (status == 0) { ... } // coerção implícita perigosa`,

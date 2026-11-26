@@ -13,6 +13,35 @@ export function buildContextualQuiz(
   const haystack = `${title} ${readme}`.toLowerCase();
 
   if (trackSlug === "java") {
+    if (haystack.includes("wrapper") || haystack.includes("integer") || haystack.includes("unboxing") || haystack.includes("cache")) {
+      return {
+        question: "Em Java, por que devemos comparar objetos `Integer` usando `.equals()` em vez de `==`?",
+        options: [
+          "Porque fora do cache (-128 a 127), `==` compara endereços distintos na Heap e retorna `false`",
+          "Porque `==` não compila com objetos `Integer`",
+          "Porque `.equals()` converte o número em texto HTML",
+        ],
+        correctIndex: 0,
+      };
+    }
+    if (haystack.includes("bigdecimal") || haystack.includes("0.1 + 0.2")) {
+      return {
+        question: "Qual é a forma recomendada de instanciar `BigDecimal` sem carregar imprecisão binária de ponto flutuante?",
+        options: [
+          "new BigDecimal(\"0.10\") ou BigDecimal.valueOf(0.10)",
+          "new BigDecimal(0.10) passando double direto no construtor",
+          "Usar float em vez de BigDecimal",
+        ],
+        correctIndex: 0,
+      };
+    }
+    if (haystack.includes("polimorf") || haystack.includes("interface") || haystack.includes("encapsul") || haystack.includes("abstra")) {
+      return {
+        question: "Qual pilar de POO protege os atributos com `private` e exige validação antes de alterar o estado do objeto?",
+        options: ["Encapsulamento", "Unboxing", "Concatenação"],
+        correctIndex: 0,
+      };
+    }
     if (haystack.includes("primitivo") || haystack.includes("variáv") || haystack.includes("string")) {
       return {
         question: "Em Java, qual combinação representa corretamente tipos para texto, inteiro e decimal?",
@@ -80,6 +109,28 @@ export function buildContextualQuiz(
   }
 
   if (trackSlug === "js") {
+    if (haystack.includes("coerç") || haystack.includes("wrapper") || haystack.includes("truthy") || haystack.includes("nan") || haystack.includes("nullish")) {
+      return {
+        question: "Qual operador em JavaScript aplica um valor padrão APENAS quando o lado esquerdo é `null` ou `undefined` (preservando `0` e `\"\"`)?",
+        options: [
+          "?? (Nullish Coalescing)",
+          "|| (OU lógico tradicional)",
+          "== (Igualdade solta)",
+        ],
+        correctIndex: 0,
+      };
+    }
+    if (haystack.includes("class") || haystack.includes("#") || haystack.includes("herança") || haystack.includes("polimorf")) {
+      return {
+        question: "Em classes modernas do JavaScript (ES2022+), qual sintaxe cria um atributo realmente privado em tempo de execução?",
+        options: [
+          "Prefixar o campo com `#` (ex.: `#saldo = 0;`)",
+          "Escrever a palavra-chave `hidden` antes do campo",
+          "Colocar o campo em letras maiúsculas",
+        ],
+        correctIndex: 0,
+      };
+    }
     if (haystack.includes("let") || haystack.includes("const") || haystack.includes("variáv")) {
       return {
         question: "Em JavaScript moderno, quando devemos preferir `const` em vez de `let`?",
@@ -314,6 +365,52 @@ export function buildContextualQuiz(
       },
     ];
     return secPool[exerciseNumber % secPool.length];
+  }
+
+  if (trackSlug === "spring-boot") {
+    if (haystack.includes("dto") || haystack.includes("record") || haystack.includes("valid")) {
+      return {
+        question: "Por que APIs Spring Boot usam DTOs (`record`) na entrada e saída em vez de expor a `Entity` do banco diretamente?",
+        options: [
+          "Para evitar vazamento de campos sensíveis (como hash de senha) e ataques de Mass Assignment",
+          "Porque classes Entity não podem ter atributos String",
+          "Para desativar a validação HTTP",
+        ],
+        correctIndex: 0,
+      };
+    }
+    return {
+      question: "Por que um `@Service` Singleton no Spring Boot NÃO deve guardar dados de um usuário específico em atributos mutáveis da classe?",
+      options: [
+        "Porque a mesma instância é compartilhada entre requisições simultâneas, vazando estado de um cliente para outro",
+        "Porque o Java apaga atributos privados após 1 segundo",
+        "Porque Services só aceitam variáveis booleanas",
+      ],
+      correctIndex: 0,
+    };
+  }
+
+  if (trackSlug === "react-nextjs") {
+    if (haystack.includes("key") || haystack.includes("lista") || haystack.includes("push") || haystack.includes("imut")) {
+      return {
+        question: "Por que fazer `itens.push(novo); setItens(itens);` não atualiza a tela no React?",
+        options: [
+          "Porque a referência do array continua a mesma (`Object.is`), fazendo o React ignorar a re-renderização",
+          "Porque arrays não são permitidos dentro de componentes",
+          "Porque `.push()` apaga todos os elementos anteriores",
+        ],
+        correctIndex: 0,
+      };
+    }
+    return {
+      question: "No Next.js App Router, qual é uma vantagem direta dos Server Components (padrão sem `\"use client\"`)?",
+      options: [
+        "Executam apenas no servidor sem enviar JS extra ao bundle do cliente e sem expor secrets",
+        "Permitem chamar `window.localStorage` diretamente no servidor",
+        "Substituem o protocolo HTTP por Bluetooth",
+      ],
+      correctIndex: 0,
+    };
   }
 
   // Web Completo (DOM, Eventos, LocalStorage, Fetch)

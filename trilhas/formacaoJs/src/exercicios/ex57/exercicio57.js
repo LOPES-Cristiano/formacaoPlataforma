@@ -1,14 +1,21 @@
-// Exercício 57 — Agrupamento com Object.groupBy e reduce
+// Exercício 57 — Laços + Classes: Simulando Rodadas e Eventos de Domínio
 
-const transacoes = [
-  { categoria: 'Moradia', valor: 2200 },
-  { categoria: 'Alimentação', valor: 450 },
-  { categoria: 'Lazer', valor: 180 },
-  { categoria: 'Moradia', valor: 250 },
-  { categoria: 'Alimentação', valor: 180 }
+class Competidor {
+  #energia = 100;
+  #pontos = 0;
+
+  constructor(nome) {
+    this.nome = nome;
+  }
+
+  // TODO 1: Crie os getters energia e pontos e o método executarRodada(custoEnergia, pontosDesafio)
+}
+
+const rodadas = [
+  { custo: 40, pontos: 25 },
+  { custo: 45, pontos: 30 },
+  { custo: 30, pontos: 20 },
+  { custo: 40, pontos: 35 },
 ];
 
-// TODO: Agrupe as transações por categoria usando Object.groupBy ou reduce.
-// TODO: Calcule quantidade e total de cada grupo e imprima ordenado por maior total.
-
-console.log('Transações carregadas:', transacoes.length);
+// TODO 2: Instancie Competidor("Ana"), simule as 4 rodadas com laço e imprima o placar final

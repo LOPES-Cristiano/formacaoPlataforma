@@ -1,29 +1,26 @@
-# Exercício 26 — Controle de Acesso Baseado em Papéis (RBAC)
+# Exercício 26 — Projeto Integrador: Auditor de Segurança de Dockerfile
 
 ## 🎯 Objetivo
-Implementar um motor de autorização **RBAC** seguindo o princípio do menor privilégio (*Least Privilege*) e negação por padrão (*Default Deny*).
+Criar um scanner estático (SAST/IaC) que identifica 3 falhas graves de segurança em um `Dockerfile` antes do deploy.
 
 ## 📖 Conceito (Aprenda antes de codar)
-**Broken Access Control (OWASP A01)** é a vulnerabilidade mais crítica em aplicações web.
-No modelo **RBAC** (*Role-Based Access Control*):
-- Usuários possuem papéis (`viewer`, `editor`, `admin`).
-- Cada papel possui um conjunto explícito de permissões (`relatorios:ler`, `usuarios:deletar`, etc.).
-- Qualquer papel desconhecido ou permissão não listada é **negada por padrão**.
+Em **DevSecOps**, auditamos automaticamente arquivos de infraestrutura no CI (como Trivy/Hadolint):
+1. **Tag `:latest`**: build não determinístico — exija versão fixada.
+2. **Segredo hardcoded**: nunca coloque `ENV .*SECRET` ou `ENV .*PASSWORD` no Dockerfile.
+3. **Execução como `root`**: exija instrução `USER ` definindo um usuário sem privilégios.
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio26.js` e complete os `// TODO:`:
-1. Complete `autorizar(usuario, permissao, matrizPermissoes)`:
-   - Busque as permissões do papel `usuario?.role` em `matrizPermissoes`.
-   - Se o papel não existir, retorne `false`.
-   - Retorne `true` se a lista contiver `"*"` ou incluir `permissao`; senão `false`.
+1. Complete `auditarSegurancaDocker(conteudo)` retornando um array de alertas:
+2. Adicione `'EVITE_TAG_LATEST'` se alguma linha `FROM` usar `:latest`.
+3. Adicione `'SEGREDO_NO_DOCKERFILE'` se alguma linha `ENV` contiver `PASSWORD` ou `SECRET`.
+4. Adicione `'RODA_COMO_ROOT'` se não houver nenhuma linha começando com `USER `.
 
 ## 💡 Dica
-Trate `usuario` nulo ou `role` inexistente sem lançar exceção (Default Deny).
+Divida por `\n` com `.trim()` e verifique cada regra independentemente.
 
 ## ✅ Resultado esperado
 ```text
-viewer ler relatorio: PERMITIDO
-viewer deletar usuario: NEGADO
-admin deletar usuario: PERMITIDO
-guest ler relatorio: NEGADO
+Dockerfile Inseguro: EVITE_TAG_LATEST, SEGREDO_NO_DOCKERFILE, RODA_COMO_ROOT
+Dockerfile Seguro: APROVADO
 ```

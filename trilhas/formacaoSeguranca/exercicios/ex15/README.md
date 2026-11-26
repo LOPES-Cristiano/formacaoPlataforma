@@ -1,24 +1,27 @@
-# Exercício 15 — Rate Limiter contra Ataques de Força Bruta
+# Exercício 15 — Defesa contra SSRF: Bloqueio de IPs Privados, Loopback e Cloud Metadata
 
 ## 🎯 Objetivo
-Implementar um limitador de requisições por IP para bloquear tentativas excessivas de login com HTTP `429 Too Many Requests`.
+Proteger endpoints que fazem `fetch` em URLs fornecidas pelo usuário contra Server-Side Request Forgery (SSRF).
 
 ## 📖 Conceito (Aprenda antes de codar)
-Sem **Rate Limiting**, um bot pode testar milhares de senhas por segundo em `/login`.
-Controlando quantas requisições um IP pode fazer por janela (ex: máximo **3** tentativas), barramos o brute-force automaticamente.
+Em um ataque **SSRF**, o atacante faz seu servidor consultar endereços internos que não deveriam ser públicos:
+- `http://127.0.0.1:8080/admin` ou `localhost`
+- `http://169.254.169.254/latest/meta-data/` (credenciais de nuvem AWS/GCP!)
+- Redes privadas `10.*` e `192.168.*`, ou protocolos como `file://`.
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio15.js` e complete os `// TODO:`:
-1. Complete `criarRateLimiter(limite)` mantendo um contador por `ip` e retornando `'200 OK'` até o limite ou `'429 TOO_MANY_REQUESTS'` quando ultrapassar.
+1. Complete `urlExternaSegura(rawUrl)` usando `new URL(rawUrl)`.
+2. Exija protocolo `https:` e bloqueie hosts `localhost`, `127.0.0.1`, `169.254.169.254`, e prefixos `10.` ou `192.168.`.
 
 ## 💡 Dica
-Use um `Map` ou objeto `contagem[ip] = (contagem[ip] || 0) + 1`.
+Envolva `new URL(rawUrl)` em `try/catch` para retornar `false` em URLs malformadas.
 
 ## ✅ Resultado esperado
 ```text
-Req 1: 200 OK
-Req 2: 200 OK
-Req 3: 200 OK
-Req 4: 429 TOO_MANY_REQUESTS
-Req 5: 429 TOO_MANY_REQUESTS
+https://api.github.com/users -> PERMITIDO
+http://169.254.169.254/latest/meta-data/ -> BLOQUEADO
+https://localhost/admin -> BLOQUEADO
+http://127.0.0.1:8080 -> BLOQUEADO
+file:///etc/passwd -> BLOQUEADO
 ```

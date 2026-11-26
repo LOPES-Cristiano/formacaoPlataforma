@@ -1,14 +1,43 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><meta charset="UTF-8" /><title>Next.js App Router: Rotas, Layouts e Loading</title></head>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ex08 — Caça-Bug: Stale Closure vs Functional Updater</title>
+</head>
 <body>
-  <main id="app" class="card">
-    <span class="badge">React & Next.js Lab</span>
-    <h1>Next.js App Router: Rotas, Layouts e Loading</h1>
-    <p>Organizar rotas aninhadas, layouts persistentes e estados de carregamento.</p>
-    <div class="controls">
-      <button id="btn-action">Interagir com Estado</button>
-      <span id="counter">Interações: 0</span>
+  <main class="closure-lab">
+    <header class="hero-box">
+      <div>
+        <span class="pill-bug">Pegadinha #4 • State Snapshot &amp; Batching</span>
+        <h1>Stale Closure: <code>setUnits(units + 1)</code> vs <code>prev =&gt; prev + 1</code></h1>
+        <p>Veja a fila de atualizações em lote do React processar valores fixos obsoletos vs funções encadeadas.</p>
+      </div>
+      <div id="closure-status" class="status-badge" role="status">Analisando closures...</div>
+    </header>
+
+    <div class="grid-two">
+      <section class="card-counter" aria-labelledby="cart-title">
+        <h2 id="cart-title">Reserva de Lotes GPU Cloud</h2>
+        <div class="big-counter">
+          <span id="units-value">1</span>
+          <small>instâncias reservadas</small>
+        </div>
+
+        <div class="actions-stack">
+          <button type="button" id="btn-plus-one" class="btn">+1 Unidade Simples</button>
+          <button type="button" id="btn-triple-batch" class="btn btn-primary">⚡ +3 Lote Rápido (3x setState no mesmo evento)</button>
+          <button type="button" id="btn-async-bonus" class="btn btn-amber">⏱ +10 Bônus Assíncrono (após 1s)</button>
+          <button type="button" id="btn-reset" class="btn btn-ghost">Zerar Reserva</button>
+        </div>
+        <p id="pending-timer-msg" class="timer-hint" aria-live="polite"></p>
+      </section>
+
+      <section class="card-queue" aria-labelledby="queue-title">
+        <h2 id="queue-title">Fila Interna de Batching do React</h2>
+        <p class="queue-desc">Como o React processou o último evento a partir da fotografia do render:</p>
+        <pre id="batch-trace" class="trace-box">Clique em "+3 Lote Rápido" para inspecionar a fila.</pre>
+      </section>
     </div>
   </main>
 </body>

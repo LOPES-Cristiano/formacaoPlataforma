@@ -1,16 +1,35 @@
-# Exercício 60 — Desafio Final Avançado: Mini-Motor de Regras
+# Exercício 60 — Pegadinha #8 (Caça-Bug) — `slice` (Imutável) vs `splice` (Mutável)
 
 ## 🎯 Objetivo
-Criar um motor de regras extensível para avaliar descontos e aprovações de pedidos.
+Corrigir efeitos colaterais destrutivos diferenciando `slice(inicio, fimExclusivo)` (cópia imutável) de `splice(inicio, qtdRemover, ...novos)` (edição mutável).
+
+## 📖 Conceito (Aprenda antes de codar)
+Apenas uma letra separa `slice` de `splice`, mas seus comportamentos e parâmetros são completamente diferentes — o que gera bugs silenciosos em paginações, rankings e carrinhos de compras!
+
+- `array.slice(inicio, fimExclusivo)`: é **100% imutável**. Recorta uma cópia rasa do índice `inicio` até `fimExclusivo - 1` sem tocar no array original. Ex.: `["A", "B", "C", "D"].slice(1, 3)` devolve `["B", "C"]`.
+- `array.splice(inicio, quantidadeRemover, ...itensInseridos)`: é **mutável (destrutivo)**. Arranca `quantidadeRemover` itens diretamente do array original a partir de `inicio` (podendo inserir substitutos no lugar) e devolve os itens arrancados!
+
+```js
+const base = ["P1", "P2", "P3", "P4"];
+const vitrine = base.slice(0, 2); // ["P1", "P2"] -> base continua com 4 itens!
+
+const copia = [...base];
+copia.splice(1, 1, "P2-PRO"); // substitui índice 1 só na cópia
+```
 
 ## 📝 O que fazer
-Abra o arquivo `exercicio60.js` e complete os `// TODO:`:
-- Defina regras como objetos `{ nome, condicao: (ctx) => boolean, acao: (ctx) => ctx }` (ex.: cliente VIP ganha 15%, compra > R$ 500 ganha frete grátis, primeira compra ganha R$ 30).
-- Implemente `executarRegras(contextoInicial, regras)` que aplique todas as regras válidas de forma imutável registrando o histórico de regras disparadas.
-- Teste com 2 pedidos diferentes e imprima o valor final e o log de auditoria das regras aplicadas.
+1. Analise o código bugado: o autor usou `ranking.splice(0, 3)` achando que estava apenas lendo o Top 3, o que destruiu o array `ranking` e quebrou a segunda consulta!
+2. Corrija `top3` usando `ranking.slice(0, 3)` e `intermediarios` (posições de índice `1`, `2` e `3`: Monitor, Teclado e Mouse) usando `ranking.slice(1, 4)`.
+3. Para atualizar o item de índice `2` (`"Teclado"` -> `"Teclado Mecanico"`) sem alterar `ranking`, crie antes `const catalogoEditado = [...ranking]` e aplique `.splice(2, 1, "Teclado Mecanico")` apenas na cópia.
+4. Mantenha os 4 `console.log` finais conferindo que `ranking` permanece intacto com 5 itens.
+
+## 💡 Dica
+Fique atento ao **segundo argumento**: em `slice(1, 4)`, o `4` é o **índice final exclusivo** (pega índices 1, 2 e 3). Já em `splice(1, 4)`, o `4` seria a **quantidade de elementos removidos**! No ES2023+, também existe `array.toSpliced(...)` como versão imutável nativa do `splice`.
 
 ## ✅ Resultado esperado
 ```text
-Pedido #101 -> Original: R$ 600.00 | Final: R$ 510.00 | Frete: R$ 0.00
-Regras aplicadas: [ 'Desconto VIP 15%', 'Frete Grátis acima de R$ 500' ]
+Top 3: Notebook, Monitor, Teclado
+Intermediarios: Monitor, Teclado, Mouse
+Catalogo editado: Notebook, Monitor, Teclado Mecanico, Mouse, Headset
+Original intacto (5): Notebook, Monitor, Teclado, Mouse, Headset
 ```

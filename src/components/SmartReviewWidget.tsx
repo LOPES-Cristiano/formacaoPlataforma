@@ -13,14 +13,14 @@ import {
   X,
   XCircle,
 } from "lucide-react";
-import { Badge, toast } from "lopes-ui";
+import { toast } from "lopes-ui";
 import {
   CHALLENGES_BANK,
   type ChallengeItem,
   type ChallengeTrack,
 } from "@/lib/challenges-bank";
 import { usePlatform, type ProgressoItem } from "@/context/PlatformContext";
-import { SpotlightCard } from "@/components/tech/SpotlightCard";
+import s from "@/components/iso/IsoHome.module.css";
 
 const SESSION_SIZE = 3;
 const SESSION_XP_BONUS = 20;
@@ -49,30 +49,30 @@ const TRACK_LABELS: Record<ChallengeTrack, string> = {
 };
 
 function normalizeTrackSlug(slug: string): ChallengeTrack | null {
-  const s = slug.toLowerCase();
-  if (s === "introducao" || s.includes("intro")) return "introducao";
-  if (s === "git-github" || s === "git") return "git-github";
-  if (s === "http-apis" || s.includes("http") || s.includes("rest")) return "http-apis";
-  if (s === "spring-boot" || s.includes("spring")) return "spring-boot";
-  if (s === "react-nextjs" || s.includes("react") || s.includes("next")) return "react-nextjs";
-  if (s === "java" || s.includes("java")) return "java";
-  if (s === "js" || s.includes("javascript")) return "js";
-  if (s === "css-avancado" || s.includes("avancado")) return "css-avancado";
-  if (s === "html-css" || s.includes("html") || s.includes("css")) return "html-css";
-  if (s === "web" || s.includes("dom") || s.includes("browser")) return "web";
-  if (s === "mysql") return "mysql";
-  if (s === "postgresql" || s.includes("postgres")) return "postgresql";
-  if (s === "oracle" || s.includes("plsql")) return "oracle";
-  if (s === "linux-terminal" || s.includes("linux") || s.includes("terminal")) {
+  const lower = slug.toLowerCase();
+  if (lower === "introducao" || lower.includes("intro")) return "introducao";
+  if (lower === "git-github" || lower === "git") return "git-github";
+  if (lower === "http-apis" || lower.includes("http") || lower.includes("rest")) return "http-apis";
+  if (lower === "spring-boot" || lower.includes("spring")) return "spring-boot";
+  if (lower === "react-nextjs" || lower.includes("react") || lower.includes("next")) return "react-nextjs";
+  if (lower === "java" || lower.includes("java")) return "java";
+  if (lower === "js" || lower.includes("javascript")) return "js";
+  if (lower === "css-avancado" || lower.includes("avancado")) return "css-avancado";
+  if (lower === "html-css" || lower.includes("html") || lower.includes("css")) return "html-css";
+  if (lower === "web" || lower.includes("dom") || lower.includes("browser")) return "web";
+  if (lower === "mysql") return "mysql";
+  if (lower === "postgresql" || lower.includes("postgres")) return "postgresql";
+  if (lower === "oracle" || lower.includes("plsql")) return "oracle";
+  if (lower === "linux-terminal" || lower.includes("linux") || lower.includes("terminal")) {
     return "linux-terminal";
   }
-  if (s === "devops" || s.includes("docker") || s.includes("git") || s.includes("ci")) {
+  if (lower === "devops" || lower.includes("docker") || lower.includes("git") || lower.includes("ci")) {
     return "devops";
   }
-  if (s === "seguranca" || s.includes("security") || s.includes("owasp")) {
+  if (lower === "seguranca" || lower.includes("security") || lower.includes("owasp")) {
     return "seguranca";
   }
-  if (s === "system-design" || s.includes("system") || s.includes("escala")) {
+  if (lower === "system-design" || lower.includes("system") || lower.includes("escala")) {
     return "system-design";
   }
   return null;
@@ -242,7 +242,10 @@ export function SmartReviewWidget() {
       : 0;
 
   return (
-    <SpotlightCard className="rounded-2xl border-brand/25 p-5">
+    <div
+      className={`${s.root} ${s.card} !min-h-0 !flex-none p-5`}
+      style={{ borderColor: "color-mix(in oklab, var(--brand) 30%, var(--iso-line))" }}
+    >
       <AnimatePresence mode="wait" initial={false}>
         {mode === "idle" && (
           <motion.div
@@ -255,35 +258,36 @@ export function SmartReviewWidget() {
           >
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-brand/15 text-brand">
+                <span
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-xl border"
+                  style={{
+                    color: "var(--iso-brand-left)",
+                    borderColor: "color-mix(in oklab, var(--brand) 32%, var(--iso-line))",
+                    background: "color-mix(in oklab, var(--brand) 12%, var(--iso-paper))",
+                  }}
+                >
                   <Brain className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <h2 className="text-base sm:text-lg font-bold text-foreground">
+                <h2 className="text-base font-extrabold tracking-tight sm:text-lg">
                   Sessão de Reforço
                 </h2>
-                <Badge variant="primary" className="px-2.5 py-0.5 text-[11px]">
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="h-3 w-3" aria-hidden="true" />
-                    3 min · +{SESSION_XP_BONUS} XP
-                  </span>
-                </Badge>
+                <span className={s.pillBrand}>
+                  <Clock className="h-3 w-3" aria-hidden="true" />
+                  <span>3 min · +{SESSION_XP_BONUS} XP</span>
+                </span>
               </div>
 
-              <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl">
+              <p className={`${s.muted} max-w-2xl text-xs leading-relaxed sm:text-sm`}>
                 {previewSession.reason}
               </p>
 
               {previewTracks.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                  <span className="text-[11px] text-muted-foreground">Foco de hoje:</span>
+                  <span className={`${s.muted} text-[11px]`}>Foco de hoje:</span>
                   {previewTracks.map((track) => (
-                    <Badge
-                      key={track}
-                      variant="neutral"
-                      className="px-2 py-0.5 text-[10px]"
-                    >
+                    <span key={track} className={s.pill}>
                       {TRACK_LABELS[track]}
-                    </Badge>
+                    </span>
                   ))}
                 </div>
               )}
@@ -292,7 +296,7 @@ export function SmartReviewWidget() {
             <button
               type="button"
               onClick={() => startSession()}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-90 transition-opacity cursor-pointer"
+              className={`${s.btnBrand} shrink-0 cursor-pointer`}
             >
               <Sparkles className="h-4 w-4" aria-hidden="true" />
               <span>Iniciar Reforço</span>
@@ -312,23 +316,21 @@ export function SmartReviewWidget() {
             {/* Top Bar */}
             <div className="flex items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand">
-                  <Brain className="h-4 w-4" aria-hidden="true" />
-                  Reforço Inteligente
+                <span className={s.pillBrand}>
+                  <Brain className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Reforço Inteligente</span>
                 </span>
-                <Badge variant="neutral" className="px-2 py-0.5 text-[10px]">
+                <span className={s.pill}>
                   Questão {currentIndex + 1} de {sessionQuestions.length}
-                </Badge>
-                <Badge variant="neutral" className="px-2 py-0.5 text-[10px] uppercase">
-                  {TRACK_LABELS[currentQuestion.track]}
-                </Badge>
+                </span>
+                <span className={s.pill}>{TRACK_LABELS[currentQuestion.track]}</span>
               </div>
 
               <button
                 type="button"
                 onClick={() => setMode("idle")}
                 aria-label="Fechar sessão de reforço"
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-muted-foreground hover:bg-surface-hover hover:text-foreground transition-colors cursor-pointer"
+                className={`${s.btn} cursor-pointer !px-2.5 !py-1 !text-xs`}
               >
                 <X className="h-4 w-4" aria-hidden="true" />
                 <span className="hidden sm:inline">Fechar</span>
@@ -336,11 +338,11 @@ export function SmartReviewWidget() {
             </div>
 
             {/* Progress Bar */}
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
+            <div className={s.step}>
               <motion.div
-                className="h-full rounded-full bg-brand"
+                className={s.stepFill}
                 initial={false}
-                animate={{ width: `${progressPercent}%` }}
+                animate={{ scaleX: progressPercent / 100 }}
                 transition={{ duration: 0.3, ease: "easeOut" }}
               />
             </div>
@@ -348,47 +350,50 @@ export function SmartReviewWidget() {
             {/* Question Body */}
             <div className="space-y-3">
               <div>
-                <h3 className="text-base font-bold text-foreground">
+                <h3 className="text-base font-extrabold leading-snug tracking-tight">
                   {currentQuestion.title}
                 </h3>
-                <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
+                <p className={`${s.muted} mt-1 text-xs leading-relaxed sm:text-sm`}>
                   {currentQuestion.prompt}
                 </p>
               </div>
 
               {currentQuestion.code && (
-                <pre className="overflow-x-auto rounded-xl border border-border bg-surface-muted/80 dark:bg-background p-3.5 font-mono text-xs leading-relaxed text-foreground">
-                  <code>
-                    {BLANK_SPLIT_REGEX.test(currentQuestion.code)
-                      ? currentQuestion.code.split(BLANK_SPLIT_REGEX).map((part, idx) => {
-                          if (!BLANK_TEST_REGEX.test(part)) {
-                            return <span key={idx}>{part}</span>;
-                          }
-                          const isAnswered = selectedOption !== undefined;
-                          const isCorrect =
-                            isAnswered && selectedOption === currentQuestion.correctIndex;
-                          const filled = isAnswered
-                            ? currentQuestion.options[selectedOption]
-                            : "___";
+                <div className={`${s.stage} p-3.5`}>
+                  <pre className={`${s.mono} overflow-x-auto text-xs leading-relaxed`}>
+                    <code>
+                      {BLANK_SPLIT_REGEX.test(currentQuestion.code)
+                        ? currentQuestion.code.split(BLANK_SPLIT_REGEX).map((part, idx) => {
+                            if (!BLANK_TEST_REGEX.test(part)) {
+                              return <span key={idx}>{part}</span>;
+                            }
+                            const isAnswered = selectedOption !== undefined;
+                            const isCorrect =
+                              isAnswered && selectedOption === currentQuestion.correctIndex;
+                            const filled = isAnswered
+                              ? currentQuestion.options[selectedOption]
+                              : "___";
 
-                          return (
-                            <span
-                              key={idx}
-                              className={`mx-0.5 inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-xs font-semibold ${
-                                !isAnswered
-                                  ? "border-dashed border-brand/70 bg-brand/10 text-brand"
-                                  : isCorrect
-                                    ? "border-success bg-success-soft text-success-soft-foreground"
-                                    : "border-danger bg-danger-soft text-danger-soft-foreground"
-                              }`}
-                            >
-                              {filled}
-                            </span>
-                          );
-                        })
-                      : currentQuestion.code}
-                  </code>
-                </pre>
+                            return (
+                              <span
+                                key={idx}
+                                className={`${s.opt} ${s.mono} mx-0.5 inline-flex items-center !px-2 !py-0.5 !text-xs ${
+                                  !isAnswered
+                                    ? s.optOn
+                                    : isCorrect
+                                      ? s.optOk
+                                      : s.optBad
+                                }`}
+                                style={!isAnswered ? { borderStyle: "dashed" } : undefined}
+                              >
+                                {filled}
+                              </span>
+                            );
+                          })
+                        : currentQuestion.code}
+                    </code>
+                  </pre>
+                </div>
               )}
 
               <div className="grid gap-2 sm:grid-cols-1">
@@ -397,19 +402,13 @@ export function SmartReviewWidget() {
                   const isSelected = selectedOption === idx;
                   const isOptionCorrect = idx === currentQuestion.correctIndex;
 
-                  let stateClass =
-                    "border-border bg-surface hover:bg-surface-hover text-foreground";
-                  if (isAnswered) {
-                    if (isOptionCorrect) {
-                      stateClass =
-                        "border-success bg-success-soft text-success-soft-foreground font-medium";
-                    } else if (isSelected) {
-                      stateClass =
-                        "border-danger bg-danger-soft text-danger-soft-foreground font-medium";
-                    } else {
-                      stateClass = "border-border bg-surface/60 text-muted-foreground opacity-70";
-                    }
-                  }
+                  const stateClass = !isAnswered
+                    ? ""
+                    : isOptionCorrect
+                      ? s.optOk
+                      : isSelected
+                        ? s.optBad
+                        : "opacity-65";
 
                   return (
                     <motion.button
@@ -418,16 +417,24 @@ export function SmartReviewWidget() {
                       disabled={isAnswered}
                       whileTap={!isAnswered ? { scale: 0.99 } : undefined}
                       onClick={() => handleAnswer(idx)}
-                      className={`flex w-full items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-left text-xs sm:text-sm transition-colors ${
+                      className={`${s.opt} ${s.optBlock} ${stateClass} !flex items-center justify-between gap-3 !px-3.5 !py-2.5 !text-xs sm:!text-sm ${
                         isAnswered ? "cursor-default" : "cursor-pointer"
-                      } ${stateClass}`}
+                      }`}
                     >
                       <span className="leading-snug">{opt}</span>
                       {isAnswered && isOptionCorrect && (
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-success" />
+                        <CheckCircle2
+                          className="h-4 w-4 shrink-0"
+                          style={{ color: "var(--iso-ok-left)" }}
+                          aria-hidden="true"
+                        />
                       )}
                       {isAnswered && isSelected && !isOptionCorrect && (
-                        <XCircle className="h-4 w-4 shrink-0 text-danger" />
+                        <XCircle
+                          className="h-4 w-4 shrink-0"
+                          style={{ color: "#d2453d" }}
+                          aria-hidden="true"
+                        />
                       )}
                     </motion.button>
                   );
@@ -443,16 +450,16 @@ export function SmartReviewWidget() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
                   transition={{ duration: 0.2 }}
-                  className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-xl border border-border bg-surface-muted/60 p-3.5"
+                  className={`${s.note} flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between`}
                 >
-                  <p className="text-xs leading-relaxed text-muted-foreground">
-                    <strong className="text-foreground">Explicação: </strong>
-                    {currentQuestion.explanation}
+                  <p className="text-xs leading-relaxed">
+                    <strong>Explicação: </strong>
+                    <span className={s.muted}>{currentQuestion.explanation}</span>
                   </p>
                   <button
                     type="button"
                     onClick={handleNext}
-                    className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-xs font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
+                    className={`${s.btnBrand} shrink-0 cursor-pointer !px-4 !py-2 !text-xs`}
                   >
                     <span>
                       {currentIndex + 1 < sessionQuestions.length
@@ -477,21 +484,34 @@ export function SmartReviewWidget() {
             className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="flex items-start gap-3">
-              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-success-soft text-success">
+              <span
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
+                style={{
+                  color: "var(--iso-ok-left)",
+                  borderColor: "color-mix(in oklab, var(--iso-ok-left) 40%, var(--iso-line))",
+                  background: "color-mix(in oklab, var(--iso-ok-left) 13%, var(--iso-paper))",
+                }}
+              >
                 <Trophy className="h-5 w-5" aria-hidden="true" />
               </span>
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-base font-bold text-foreground">
+                  <h2 className="text-base font-extrabold tracking-tight">
                     Revisão concluída!
                   </h2>
-                  <Badge variant="success" className="px-2 py-0.5 text-[11px]">
+                  <span
+                    className={s.pill}
+                    style={{
+                      color: "var(--iso-ok-left)",
+                      borderColor: "color-mix(in oklab, var(--iso-ok-left) 40%, var(--iso-line))",
+                    }}
+                  >
                     +{SESSION_XP_BONUS} XP
-                  </Badge>
+                  </span>
                 </div>
-                <p className="text-xs sm:text-sm text-muted-foreground">
-                  Você acertou <strong>{correctCount}</strong> de{" "}
-                  <strong>{sessionQuestions.length}</strong> questões nesta sessão de
+                <p className={`${s.muted} text-xs sm:text-sm`}>
+                  Você acertou <strong style={{ color: "var(--iso-text)" }}>{correctCount}</strong> de{" "}
+                  <strong style={{ color: "var(--iso-text)" }}>{sessionQuestions.length}</strong> questões nesta sessão de
                   reforço rápido.
                 </p>
               </div>
@@ -501,7 +521,7 @@ export function SmartReviewWidget() {
               <button
                 type="button"
                 onClick={handleRestart}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
+                className={`${s.btnBrand} cursor-pointer !px-3.5 !py-2 !text-xs`}
               >
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Nova revisão</span>
@@ -509,7 +529,7 @@ export function SmartReviewWidget() {
               <button
                 type="button"
                 onClick={() => setMode("idle")}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-medium text-foreground hover:bg-surface-hover transition-colors cursor-pointer"
+                className={`${s.btn} cursor-pointer !px-3.5 !py-2 !text-xs`}
               >
                 <span>Fechar</span>
               </button>
@@ -517,6 +537,6 @@ export function SmartReviewWidget() {
           </motion.div>
         )}
       </AnimatePresence>
-    </SpotlightCard>
+    </div>
   );
 }

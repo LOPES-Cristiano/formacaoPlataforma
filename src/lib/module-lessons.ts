@@ -7,7 +7,9 @@ export type VisualDemoId =
   | "intro-http"
   | "intro-algorithm"
   | "java-variables"
+  | "java-wrappers-memory"
   | "java-conditionals"
+  | "java-oop-pillars"
   | "java-loops"
   | "html-structure"
   | "css-boxmodel";
@@ -353,10 +355,10 @@ java Main         # executa na JVM usando a RAM`,
   },
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // TRILHA: JAVA 25 (PILOTO — MÓDULOS 1, 2 E 3)
+  // TRILHA: JAVA 25 (FUNDAMENTOS PROFUNDOS, WRAPPERS, CONDICIONAIS, POO E LAÇOS)
   // ═══════════════════════════════════════════════════════════════════════════
-  "java:primeiros-passos": {
-    estimatedMinutes: 6,
+  "java:primitivos-fundamentos": {
+    estimatedMinutes: 8,
     heroTag: "Java 25 · Módulo 01",
     cards: [
       {
@@ -364,56 +366,58 @@ java Main         # executa na JVM usando a RAM`,
         badge: "Card 01",
         stageNumber: "01",
         stageLabel: "ETAPA INICIAL",
-        title: "O que são Variáveis e Tipos em Java?",
+        title: "Os 8 Tipos Primitivos do Java (sem pular etapas!)",
         paragraphs: [
-          "Imagine a memória do computador como uma estante cheia de **caixas etiquetadas**. Em Java, cada caixa tem um **tipo fixo**: uma caixa de `int` só aceita números inteiros, e uma caixa de `String` só aceita textos.",
-          "Clique nos passos abaixo para ver o Java executando linha por linha e criando cada caixa na memória RAM ao vivo:",
+          "Em Java, cada variável é uma caixa com **tamanho em bits e formato fixos** na memória Stack. Antes de criar sistemas grandes, você precisa conhecer de verdade as **4 famílias (8 tipos primitivos)** da linguagem.",
+          "Clique nos passos abaixo para acompanhar o Java alocando variáveis na memória RAM e imprimindo no console:",
         ],
         visualDemo: "java-variables",
-        visualCaption: "Animação interativa 1 — Avance as linhas do programa e observe a memória RAM + Console atualizando.",
+        visualCaption: "Animação interativa — Avance as linhas do programa e observe a memória RAM + Console atualizando.",
         takeaway:
-          "Java é fortemente tipado: declarar `tipo nome = valor;` protege seu código contra erros bobos antes mesmo de executar.",
+          "Tipos primitivos começam sempre com letra minúscula (`byte`, `short`, `int`, `long`, `float`, `double`, `char`, `boolean`). Já `String` começa com maiúscula porque é uma Classe!",
       },
       {
         id: "card-2",
         badge: "Card 02",
         stageNumber: "02",
-        stageLabel: "OS 4 TIPOS QUE VOCÊ MAIS VAI USAR",
-        title: "Escolhendo a caixa certa para cada dado",
+        stageLabel: "MAPA COMPLETO DOS 8 PRIMITIVOS",
+        title: "Inteiros, Decimais, Caractere Único e Booleano",
         paragraphs: [
-          "Você não precisa decorar dezenas de tipos no primeiro dia. Dominando estes 4, você já resolve quase todos os exercícios iniciais:",
+          "Navegue pelas 4 famílias para entender quando usar cada tipo e quais sufixos (`L`, `f`) o compilador exige:",
         ],
         flowSteps: [
           {
-            badge: "int · Inteiros",
-            title: "Números sem vírgula",
-            caption: "Ideal para idades, quantidades em estoque, pontuação e contadores.",
-            code: `int idade = 22;
-int estoque = 15;`,
+            badge: "Inteiros · 4 tamanhos",
+            title: "byte (8b), short (16b), int (32b) e long (64b)",
+            caption: "`int` vai até ~2,1 bilhões. Passou disso (CPF numérico, IDs globais, milissegundos)? Use `long` com `L` no final!",
+            code: `byte ddd = 11;               // -128 até 127
+short ano = 2026;            // -32.768 até 32.767
+int visualizacoes = 950_000; // padrão para inteiros
+long populacao = 8_100_000_000L; // exige sufixo L!`,
+            highlightLines: [3, 4],
+          },
+          {
+            badge: "Decimais · 2 precisões",
+            title: "float (32b, sufixo f) vs double (64b, padrão)",
+            caption: "Use ponto decimal (`.`). Para dinheiro exato, veremos que `double` tem imprecisão binária (`0.1 + 0.2`) e pede `BigDecimal`.",
+            code: `float taxa = 3.5f;     // exige sufixo f
+double preco = 149.90; // dupla precisão (padrão)`,
             highlightLines: [1, 2],
           },
           {
-            badge: "double · Decimais",
-            title: "Números com ponto decimal",
-            caption: "Em Java usamos PONTO (`.`), nunca vírgula (`,`), para casas decimais.",
-            code: `double altura = 1.75;
-double preco = 49.90;`,
+            badge: "Texto unitário · char",
+            title: "char usa ASPAS SIMPLES ('A') e guarda 1 caractere Unicode",
+            caption: "Não confunda `'A'` (`char` de 16 bits) com `\"A\"` (`String`, objeto de texto com vários métodos).",
+            code: `char conceito = 'A';
+char simbolo = '\u0041'; // também é 'A' na tabela Unicode!`,
             highlightLines: [1, 2],
           },
           {
-            badge: "String · Textos",
-            title: "Sempre entre aspas duplas",
-            caption: "Note o `S` maiúsculo em `String` — ela representa textos como nomes e mensagens.",
-            code: `String nome = "Ana Silva";
-System.out.println("Olá, " + nome);`,
-            highlightLines: [1, 2],
-          },
-          {
-            badge: "boolean · Verdadeiro ou Falso",
-            title: "Apenas `true` ou `false`",
-            caption: "A base para todas as decisões de um sistema (usuário ativo? pedido pago?).",
-            code: `boolean ativo = true;
-boolean temDesconto = false;`,
+            badge: "Lógico · boolean",
+            title: "Apenas `true` ou `false` (sem 0 ou 1!)",
+            caption: "Diferente de C ou JavaScript, o Java não aceita números como verdadeiro/falso em um `if`.",
+            code: `boolean emailConfirmado = true;
+boolean contaBloqueada = false;`,
             highlightLines: [1, 2],
           },
         ],
@@ -422,51 +426,91 @@ boolean temDesconto = false;`,
         id: "card-3",
         badge: "Card 03",
         stageNumber: "03",
-        stageLabel: "EXEMPLO COMPLETO",
-        title: "Anatomia do seu primeiro programa Java",
+        stageLabel: "PRIMEIRAS PEGADINHAS",
+        title: "Divisão Inteira, Overflow e Concatenação Acidental",
         paragraphs: [
-          "Todo programa Java executável começa pelo método `main`. Observe a estrutura mínima — você vai vê-la nos primeiros 8 exercícios:",
+          "Neste primeiro módulo você também já vai vacinar seu código contra três bugs clássicos que derrubam iniciantes e até plenos:",
         ],
-        codeBlock: {
-          title: "Exercicio01.java",
-          language: "java",
-          code: `public class Exercicio01 {
-    public static void main(String[] args) {
-        String aluno = "Lucas";
-        int exercicios = 8;
-        double progresso = 100.0;
-
-        System.out.println("Aluno: " + aluno);
-        System.out.printf("Concluiu %d exercícios (%.0f%%)%n", exercicios, progresso);
-    }
-}`,
-          highlightLines: [2, 3, 4, 7],
-        },
         compare: {
-          avoidLabel: "Erro clássico de iniciante",
-          avoid: `int preco = 19,90;       // vírgula e tipo errado
-String nome = 'Lucas';   // aspas simples`,
-          preferLabel: "Correto em Java",
-          prefer: `double preco = 19.90;    // ponto decimal + double
-String nome = "Lucas";   // aspas duplas`,
+          avoidLabel: "3 Pegadinhas Clássicas",
+          avoid: `double metade = 5 / 2;              // dá 2.0 (divisão int/int!)
+System.out.println("Soma: " + 10 + 5); // imprime "Soma: 105"
+int estouro = Integer.MAX_VALUE + 1;   // vira -2147483648!`,
+          preferLabel: "Código Consciente em Java",
+          prefer: `double metade = 5.0 / 2;               // dá 2.5
+System.out.println("Soma: " + (10 + 5)); // imprime "Soma: 15"
+long seguro = (long) Integer.MAX_VALUE + 1; // 2147483648L`,
         },
       },
     ],
     microCheck: {
-      question: "Qual declaração em Java está 100% correta para armazenar o preço de um produto (R$ 29,90)?",
+      question: "O que acontece ao executar `double resultado = 5 / 2;` em Java?",
       options: [
-        `double preco = 29.90;`,
-        `int preco = 29,90;`,
-        `String preco = '29.90';`,
+        "Armazena `2.0`, pois `5` e `2` são `int` e a divisão inteira descarta o `.5` antes de converter",
+        "Armazena `2.5` automaticamente",
+        "Não compila porque falta o sufixo `L`",
       ],
       correctIndex: 0,
-      explanation: "Números decimais usam `double` (ou `BigDecimal` em sistemas financeiros) e ponto `.` como separador decimal.",
+      explanation: "Em Java, `int / int` produz sempre um `int` (`2`), que só depois vira `2.0`. Use `5.0 / 2` ou `(double) 5 / 2` para obter `2.5`.",
+    },
+  },
+
+  "java:wrappers-pegadinhas": {
+    estimatedMinutes: 8,
+    heroTag: "Java 25 · Módulo 02",
+    cards: [
+      {
+        id: "card-1",
+        badge: "Card 01",
+        stageNumber: "01",
+        stageLabel: "PRIMITIVOS VS WRAPPERS",
+        title: "Por que existem `int` e `Integer` ao mesmo tempo?",
+        paragraphs: [
+          "Cada um dos 8 tipos primitivos tem uma **Classe Wrapper** espelho (`Byte`, `Short`, `Integer`, `Long`, `Float`, `Double`, `Character`, `Boolean`). Enquanto primitivos guardam o valor bruto direto na **Stack** (rápidos e nunca nulos), Wrappers são **objetos na Heap**.",
+          "Teste os **3 cenários interativos** abaixo para ver na prática o *Integer Cache* (`-128..127`) e o perigo do `null`:",
+        ],
+        visualDemo: "java-wrappers-memory",
+        visualCaption: "Simulador Stack vs Heap — Alterne entre Integer 100, Integer 128 e Unboxing de null.",
+        takeaway:
+          "Use tipos primitivos (`int`, `double`, `boolean`) para variáveis locais e contas rápidas; use Wrappers (`Integer`, `Long`) quando `null` significar 'ausência de dado' (ex.: banco de dados/DTO) ou dentro de Generics (`List<Integer>`).",
+      },
+      {
+        id: "card-2",
+        badge: "Card 02",
+        stageNumber: "02",
+        stageLabel: "REGRAS DE OURO ANTI-BUG",
+        title: "Como nunca cair em pegadinhas de Wrapper ou BigDecimal",
+        paragraphs: [
+          "Compare lado a lado os erros silenciosos que mais caem em provas técnicas e quebram sistemas financeiros:",
+        ],
+        compare: {
+          avoidLabel: "Armadilhas Perigosas",
+          avoid: `Integer a = 128, b = 128;
+if (a == b) { ... } // false! Compara endereço na Heap
+BigDecimal taxa = new BigDecimal(0.1); // leva lixo binário!`,
+          preferLabel: "Padrão Profissional",
+          prefer: `Integer a = 128, b = 128;
+if (a.equals(b)) { ... } // true! Compara valor numérico
+BigDecimal taxa = new BigDecimal("0.10"); // exatidão total`,
+        },
+        takeaway: "Objetos (`String`, `Integer`, `Long`) comparam valor com `.equals()`. E em `BigDecimal`, compare valor numérico com `.compareTo(...) == 0`!",
+      },
+    ],
+    microCheck: {
+      question: "Por que `Integer x = 100; Integer y = 100; (x == y)` dá `true`, mas com `128` dá `false`?",
+      options: [
+        "Porque o Java mantém um cache interno de objetos `Integer` apenas de `-128` a `127`; fora dessa faixa cria novos objetos na Heap",
+        "Porque `Integer` só suporta números até 127",
+        "Porque `==` em Java sempre falha para números pares",
+      ],
+      correctIndex: 0,
+      explanation: "O *Integer Cache* reutiliza a mesma referência entre `-128` e `127`. Acima disso cada autoboxing aloca um novo objeto, exigindo `.equals()`.",
     },
   },
 
   "java:decisoes-condicionais": {
-    estimatedMinutes: 5,
-    heroTag: "Java 25 · Módulo 02",
+    estimatedMinutes: 6,
+    heroTag: "Java 25 · Módulo 03",
     cards: [
       {
         id: "card-1",
@@ -475,85 +519,140 @@ String nome = "Lucas";   // aspas duplas`,
         stageLabel: "ETAPA INICIAL",
         title: "Ensinando o programa a tomar decisões (if / else)",
         paragraphs: [
-          "Um sistema útil não faz sempre a mesma coisa — ele reage aos dados. Com `if`, `else if` e `else`, o Java testa condições de cima para baixo e executa **apenas o primeiro bloco verdadeiro**.",
+          "Um sistema útil reage aos dados. Com `if`, `else if` e `else`, o Java testa condições de cima para baixo e executa **apenas o primeiro bloco verdadeiro**.",
           "Arraste a nota abaixo de 0 a 10 e veja em tempo real qual caminho do `if / else if / else` acende:",
         ],
         visualDemo: "java-conditionals",
-        visualCaption: "Animação interativa 1 — Altere a nota do aluno para ver o fluxo de decisão em tempo real.",
+        visualCaption: "Animação interativa — Altere a nota do aluno para ver o fluxo de decisão em tempo real.",
         takeaway:
-          "Em uma cadeia `if / else if / else`, assim que uma condição dá `true`, as demais abaixo dela são ignoradas.",
+          "Em uma cadeia `if / else if / else`, assim que uma condição dá `true`, todas as demais abaixo dela são ignoradas.",
       },
       {
         id: "card-2",
         badge: "Card 02",
         stageNumber: "02",
-        stageLabel: "CUIDADO COM TEXTOS",
-        title: "Comparando números (`==`) vs Strings (`.equals()`)",
+        stageLabel: "CURTO-CIRCUITO & SWITCH MODERNO",
+        title: "Protegendo contra `null` com `&&` e usando `switch ->`",
         paragraphs: [
-          "Para números (`int`, `double`), `==` compara valores normalmente. Mas para `String` (textos), use **sempre `.equals()`**!",
+          "O operador `&&` avalia da esquerda para a direita e **para imediatamente** se o primeiro lado for `false` (curto-circuito). Já o `switch` moderno com seta (`->`) elimina o bug clássico de esquecer o `break`!",
         ],
         compare: {
-          avoidLabel: "Armadilha em Java",
-          avoid: `if (status == "PAGO") {
-    // Pode falhar com textos vindos do usuário!
+          avoidLabel: "Quebra se texto for null / vaza case",
+          avoid: `if (!texto.isBlank() && texto != null) { ... }
+switch (plano) {
+    case 1: taxa = 10; // esqueceu break!
+    case 2: taxa = 20;
 }`,
-          preferLabel: "Seguro em Java",
-          prefer: `if ("PAGO".equals(status)) {
-    // Compara conteúdo e evita NullPointerException!
-}`,
+          preferLabel: "Curto-circuito seguro + Switch Expression",
+          prefer: `if (texto != null && !texto.isBlank()) { ... }
+int taxa = switch (plano) {
+    case 1 -> 10;
+    case 2 -> 20;
+    default -> 30;
+};`,
         },
-        takeaway: "Números → `==`, `!=`, `>=`, `<=`. Textos (`String`) → sempre `.equals()`.",
+        takeaway: "Sempre cheque `variavel != null` ANTES de chamar métodos nela dentro de um `&&`.",
       },
     ],
     microCheck: {
-      question: "Qual é a forma segura de verificar se uma `String perfil` contém exatamente o texto `\"ADMIN\"` em Java?",
+      question: "Por que `if (nome != null && !nome.isBlank())` não lança `NullPointerException` quando `nome` é `null`?",
       options: [
-        `"ADMIN".equals(perfil)`,
-        `perfil == "ADMIN"`,
-        `perfil = "ADMIN"`,
+        "Porque o operador `&&` faz curto-circuito: vendo que `nome != null` é `false`, nem executa o lado direito",
+        "Porque `isBlank()` aceita `null` nativamente",
+        "Porque o `if` captura exceções automaticamente",
       ],
       correctIndex: 0,
-      explanation: "`.equals()` compara o conteúdo dos caracteres, e colocar a constante primeiro (`\"ADMIN\".equals(perfil)`) evita erro mesmo se `perfil` for `null`.",
+      explanation: "No curto-circuito do `&&`, se a primeira expressão já é `false`, o resultado final nunca poderá ser `true`, então o Java pula a segunda expressão.",
+    },
+  },
+
+  "java:classes-pilares-poo": {
+    estimatedMinutes: 9,
+    heroTag: "Java 25 · Módulo 04",
+    cards: [
+      {
+        id: "card-1",
+        badge: "Card 01",
+        stageNumber: "01",
+        stageLabel: "MODELANDO O MUNDO REAL",
+        title: "Classes, Objetos e os 4 Pilares da POO — antes das Coleções!",
+        paragraphs: [
+          "Uma **Classe** é a planta baixa (molde); um **Objeto** (`new Produto(...)`) é a casa construída na memória Heap com estado e comportamento próprios.",
+          "Explore cada um dos **4 Pilares de POO** no palco interativo abaixo antes de escrever suas próprias classes do zero:",
+        ],
+        visualDemo: "java-oop-pillars",
+        visualCaption: "Palco Interativo — Clique em Abstração, Encapsulamento, Herança e Polimorfismo.",
+        takeaway:
+          "Dominar Classes e POO agora fará total sentido quando chegarmos em Estruturas de Dados (`List<Produto>`, `Map<String, Cliente>`).",
+      },
+      {
+        id: "card-2",
+        badge: "Card 02",
+        stageNumber: "02",
+        stageLabel: "ENCAPSULAMENTO DE VERDADE",
+        title: "Mais do que Getters e Setters: protegendo invariantes",
+        paragraphs: [
+          "Criar `setSaldo(double s)` que aceita qualquer valor negativo quebra o encapsulamento! Objetos profissionais validam regras no construtor e oferecem métodos de negócio claros (`depositar`, `sacar`):",
+        ],
+        compare: {
+          avoidLabel: "Modelo Anêmico / Desprotegido",
+          avoid: `Conta c = new Conta();
+c.saldo = -5000.0; // estado inválido permitido!`,
+          preferLabel: "Objeto Rico e Encapsulado",
+          prefer: `Conta c = new Conta("Ana", BigDecimal.ZERO);
+c.depositar(new BigDecimal("250.00"));
+c.sacar(new BigDecimal("100.00")); // valida saldo antes!`,
+        },
+      },
+    ],
+    microCheck: {
+      question: "Qual pilar da POO permite que `PagamentoPix` e `PagamentoCartao` implementem a mesma interface `MeioPagamento`, executando regras diferentes ao chamar `meio.pagar(valor)`?",
+      options: ["Polimorfismo", "Unboxing", "Casting primitivo"],
+      correctIndex: 0,
+      explanation: "O Polimorfismo permite tratar objetos de tipos distintos através de um contrato comum, despachando a implementação específica em tempo de execução.",
     },
   },
 
   "java:lacos-repeticao": {
     estimatedMinutes: 5,
-    heroTag: "Java 25 · Módulo 03",
+    heroTag: "Java 25 · Módulo 05",
     cards: [
       {
         id: "card-1",
         badge: "Card 01",
         stageNumber: "01",
         stageLabel: "ETAPA INICIAL",
-        title: "Repetindo tarefas sem copiar e colar código (`for` e `while`)",
+        title: "Repetindo tarefas sobre números e objetos (`for` e `while`)",
         paragraphs: [
-          "Precisa somar 100 vendas ou imprimir uma tabuada? Em vez de repetir 100 linhas, usamos um **laço de repetição**. O `for` tem 3 partes claras: **início**, **condição de parada** e **incremento**.",
-          "Clique em **Próximo passo** ou **Play** abaixo para ver cada volta do laço `for` atualizando `i` e `soma`:",
+          "Com classes e condicionais na mão, agora automatizamos repetições! O `for` tem 3 partes claras: **início**, **condição de continuidade** e **passo**.",
+          "Clique em **Rodar laço** ou **Próxima volta** para inspecionar `i` e `soma` a cada iteração:",
         ],
         visualDemo: "java-loops",
-        visualCaption: "Animação interativa 1 — Acompanhe cada iteração do laço `for` acumulando a soma passo a passo.",
+        visualCaption: "Animação interativa — Acompanhe cada iteração do laço `for` acumulando a soma passo a passo.",
         takeaway:
-          "Use `for` quando souber quantas repetições quer fazer; use `while` quando repetir até uma condição mudar.",
+          "Use `for` quando souber quantas voltas dar; use `while` quando repetir até uma condição de estado mudar.",
       },
       {
         id: "card-2",
         badge: "Card 02",
         stageNumber: "02",
-        stageLabel: "EXEMPLO PRÁTICO",
-        title: "Acumulador clássico em Java",
+        stageLabel: "PEGADINHA EM LOOPS",
+        title: "Evite concatenar `String` com `+` dentro de laços grandes",
         paragraphs: [
-          "Um padrão que aparece em centenas de problemas reais é criar uma variável acumuladora fora do laço (`int soma = 0;`) e ir somando dentro de cada volta:",
+          "Como `String` é imutável, fazer `relatorio += linha` 10.000 vezes cria 10.000 objetos descartáveis na Heap! Prefira `StringBuilder`:",
         ],
-        codeBlock: {
-          title: "SomaAcumulada.java",
-          language: "java",
-          code: `int soma = 0;
-for (int i = 1; i <= 5; i++) {
-    soma += i; // soma = soma + i
+        compare: {
+          avoidLabel: "Lento na memória (O(n²))",
+          avoid: `String csv = "";
+for (int i = 1; i <= 1000; i++) {
+    csv += i + ","; // recria String inteira a cada volta
+}`,
+          preferLabel: "Rápido com StringBuilder (O(n))",
+          prefer: `StringBuilder sb = new StringBuilder();
+for (int i = 1; i <= 1000; i++) {
+    sb.append(i).append(",");
 }
-System.out.println("Total: " + soma); // Total: 15`,
-          highlightLines: [1, 2, 3],
+String csv = sb.toString();`,
         },
       },
     ],
@@ -562,6 +661,99 @@ System.out.println("Total: " + soma); // Total: 15`,
       options: ["5 vezes (i = 1, 2, 3, 4, 5)", "4 vezes (i = 1, 2, 3, 4)", "6 vezes"],
       correctIndex: 0,
       explanation: "Começa em 1 e continua enquanto `i <= 5`, executando para os valores 1, 2, 3, 4 e 5 (total: 5 voltas).",
+    },
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // TRILHA: JAVASCRIPT (PRIMITIVOS, COERÇÃO & POO)
+  // ═══════════════════════════════════════════════════════════════════════════
+  "js:primitivos-fundamentos": {
+    estimatedMinutes: 6,
+    heroTag: "Node.js · Módulo 01",
+    cards: [
+      {
+        id: "card-1",
+        badge: "Card 01",
+        stageNumber: "01",
+        stageLabel: "OS 7 PRIMITIVOS DO JS",
+        title: "Conhecendo os tipos reais antes de criar objetos",
+        paragraphs: [
+          "Mesmo tendo tipagem dinâmica, todo valor em JavaScript tem um tipo bem definido na memória. São **7 tipos primitivos imutáveis**: `number`, `bigint`, `string`, `boolean`, `undefined`, `null` e `symbol`.",
+        ],
+        flowSteps: [
+          {
+            badge: "const vs let",
+            title: "Regra nº 1: `const` por padrão, `let` quando reatribuir",
+            caption: "Aposente o `var`: ele vaza de blocos `if/for` e sofre hoisting confuso.",
+            code: `const taxa = 0.15;
+let tentativas = 0;
+tentativas += 1;`,
+          },
+          {
+            badge: "number & bigint",
+            title: "De centavos a inteiros astronômicos",
+            caption: "`number` guarda inteiros seguros até `9_007_199_254_740_991`. Acima disso, use `BigInt` com `n`!",
+            code: `const preco = 49.9;
+const idSnowflake = 9007199254740993n;`,
+          },
+          {
+            badge: "undefined vs null",
+            title: "Não inicializado vs Vazio intencional",
+            caption: "`undefined` diz que nada foi atribuído ainda; `null` diz explicitamente 'este campo está vazio'.",
+            code: `let cupom;               // undefined
+const padrinho = null;   // vazio intencional`,
+          },
+        ],
+        takeaway: "Comece dominando primitivos, operadores e `Number()`/`String()` explícitos antes de tocar em objetos.",
+      },
+    ],
+    microCheck: {
+      question: "Qual é a diferença semântica recomendada entre `undefined` e `null` em JavaScript?",
+      options: [
+        "`undefined` indica variável/propriedade ainda não definida; `null` representa ausência intencional de valor",
+        "`null` só funciona para números e `undefined` só para textos",
+        "São sinônimos idênticos inclusive no `===`",
+      ],
+      correctIndex: 0,
+      explanation: "No JavaScript, `undefined === null` é `false`; usamos `null` quando queremos representar intencionalmente 'sem valor'.",
+    },
+  },
+
+  "js:coercao-wrappers-pegadinhas": {
+    estimatedMinutes: 7,
+    heroTag: "Node.js · Módulo 02",
+    cards: [
+      {
+        id: "card-1",
+        badge: "Card 01",
+        stageNumber: "01",
+        stageLabel: "PEGADINHAS FAMOSAS DO MOTOR JS",
+        title: "Coerção Implícita, Wrappers (`Boolean` vs `new Boolean`) e `NaN`",
+        paragraphs: [
+          "Quando você chama `'oi'.toUpperCase()`, o JS cria um **Wrapper temporário** por um instante e o descarta. Mas se você usar `new Boolean(false)`, cria um **Objeto** — e em JS todo objeto é *truthy*!",
+        ],
+        compare: {
+          avoidLabel: "Armadilhas Clássicas de JS",
+          avoid: `"10" + 5;                  // "105" (concatena!)
+if (new Boolean(false)) {} // ENTRA no if! (é objeto)
+if (valor == NaN) {}       // sempre false!`,
+          preferLabel: "Código Blindado",
+          prefer: `Number("10") + 5;          // 15 (soma real)
+const ativo = Boolean(0);  // false (primitivo puro)
+if (Number.isNaN(valor)) {} // checagem confiável`,
+        },
+        takeaway: "Use sempre `===`, converta entradas com `Number()` / `Boolean()` (sem `new`!) e cheque `NaN` com `Number.isNaN()`.",
+      },
+    ],
+    microCheck: {
+      question: "Por que `if (new Boolean(false))` executa o bloco verdadeiro em JavaScript?",
+      options: [
+        "Porque `new Boolean(...)` cria um objeto Wrapper na memória, e todo objeto em JS é avaliado como truthy",
+        "Porque `false` em JavaScript equivale a `1`",
+        "Porque `if` ignora booleanos",
+      ],
+      correctIndex: 0,
+      explanation: "Nunca use `new` com `Boolean`, `Number` ou `String`! Chame `Boolean(valor)` como função simples para obter um booleano primitivo.",
     },
   },
 

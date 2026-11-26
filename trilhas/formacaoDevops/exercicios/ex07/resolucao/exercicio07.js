@@ -1,29 +1,14 @@
-function ehMultiStage(dockerfile) {
-  const linhas = dockerfile.split("\n").map((l) => l.trim());
-  const qtdFrom = linhas.filter((l) => l.startsWith("FROM ")).length;
-  const temCopyFrom = linhas.some((l) => l.includes("COPY --from="));
-  return qtdFrom >= 2 && temCopyFrom;
+const obrigatorias = ["PORT", "DATABASE_URL", "JWT_SECRET"];
+
+function validarEnv(env, lista) {
+  return lista.filter((chave) => !env[chave] || String(env[chave]).trim() === "");
 }
 
-const simples = `
-FROM node:22
-WORKDIR /app
-COPY . .
-RUN npm run build
-CMD ["node", "dist/app.js"]
-`;
+const envValido = { PORT: "8080", DATABASE_URL: "postgres://db", JWT_SECRET: "segredo" };
+const envIncompleto = { PORT: "8080", DATABASE_URL: "" };
 
-const producao = `
-FROM node:22-alpine AS builder
-WORKDIR /app
-COPY . .
-RUN npm run build
+const faltando1 = validarEnv(envValido, obrigatorias);
+const faltando2 = validarEnv(envIncompleto, obrigatorias);
 
-FROM node:22-alpine
-WORKDIR /app
-COPY --from=builder /app/dist ./dist
-CMD ["node", "dist/app.js"]
-`;
-
-console.log("Build simples:", ehMultiStage(simples) ? "MULTI-STAGE" : "SINGLE-STAGE");
-console.log("Build producao:", ehMultiStage(producao) ? "MULTI-STAGE" : "SINGLE-STAGE");
+console.log("Cenário 1:", faltando1.length === 0 ? "OK" : "FALTANDO -> " + faltando1.join(", "));
+console.log("Cenário 2:", faltando2.length === 0 ? "OK" : "FALTANDO -> " + faltando2.join(", "));

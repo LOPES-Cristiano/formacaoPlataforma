@@ -1,0 +1,187 @@
+:root {
+  color-scheme: dark;
+  --bg: #080c14;
+  --card: #111827;
+  --border: #334155;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --cyan: #38bdf8;
+  --emerald: #10b981;
+  --rose: #f43f5e;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Inter, system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding: 24px 18px;
+}
+
+.checkout-shell {
+  max-width: 1020px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.hero {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.tag {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--cyan);
+  background: rgba(56, 189, 248, 0.14);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+h1 { margin: 10px 0 6px; font-size: 1.32rem; }
+.hero p { margin: 0; color: var(--muted); font-size: 0.88rem; max-width: 560px; }
+
+.stepper {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.step-pill {
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #1e293b;
+  color: var(--muted);
+  border: 1px solid #334155;
+}
+.step-pill[aria-current="step"] {
+  background: rgba(56, 189, 248, 0.18);
+  color: #bae6fd;
+  border-color: var(--cyan);
+}
+
+.checkout-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 18px;
+}
+
+@media (max-width: 780px) {
+  .checkout-grid { grid-template-columns: 1fr; }
+}
+
+.wizard-card, .summary-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.step-pane { display: flex; flex-direction: column; gap: 14px; }
+.step-pane[hidden] { display: none; }
+.step-pane h2, .summary-card h2 { margin: 0; font-size: 1.08rem; }
+
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: 0.86rem; font-weight: 700; }
+.hint { font-size: 0.76rem; color: var(--muted); }
+.field input[type="text"], .field input[type="email"] {
+  background: #060913;
+  color: var(--text);
+  border: 1px solid #475569;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.field input[aria-invalid="true"] { border-color: var(--rose); }
+.err-text { font-size: 0.8rem; color: #fda4af; }
+
+.plan-choices { display: grid; gap: 10px; }
+.plan-option, .addon-check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #0b1120;
+  border: 1px solid #1e293b;
+  border-radius: 12px;
+  padding: 12px 14px;
+  cursor: pointer;
+}
+.plan-option div { display: flex; flex-direction: column; }
+.plan-option span { font-size: 0.8rem; color: var(--muted); }
+
+.review-box {
+  background: #0b1120;
+  border: 1px solid #1e293b;
+  border-radius: 12px;
+  padding: 16px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.confirmed-banner {
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid var(--emerald);
+  color: #a7f3d0;
+  border-radius: 12px;
+  padding: 14px;
+  font-weight: 700;
+}
+
+.wizard-nav {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #1e293b;
+}
+.btn-primary {
+  margin-left: auto;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 11px 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-secondary {
+  background: #1e293b;
+  color: var(--text);
+  border: 1px solid #475569;
+  border-radius: 10px;
+  padding: 11px 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.summary-list { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.summary-list div {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #1e293b;
+  font-size: 0.9rem;
+}
+.summary-list dd { margin: 0; font-weight: 700; }
+.disc-row { color: #6ee7b7; }
+.tot-row { border-bottom: none !important; font-size: 1.18rem !important; color: #fff; }

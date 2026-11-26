@@ -3,21 +3,20 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CheckCircle2, Puzzle, RotateCcw, Sparkles, XCircle } from "lucide-react";
-import { Badge } from "lopes-ui";
 import type { ChallengeDifficulty, ChallengeItem } from "@/lib/challenges-bank";
-import { SpotlightCard } from "@/components/tech/SpotlightCard";
+import s from "@/components/iso/IsoHome.module.css";
 
 const BLANK_SPLIT_REGEX = /(_{3,}|\/\*\s*\?\s*\*\/)/;
 const BLANK_TEST_REGEX = /^(?:_{3,}|\/\*\s*\?\s*\*\/)$/;
 
 const DIFFICULTY_META: Record<
   ChallengeDifficulty,
-  { label: string; variant: "success" | "info" | "warning" | "primary" }
+  { label: string; colorVar: string }
 > = {
-  facil: { label: "Fácil", variant: "success" },
-  medio: { label: "Médio", variant: "info" },
-  dificil: { label: "Difícil", variant: "warning" },
-  especialista: { label: "Especialista", variant: "primary" },
+  facil: { label: "Fácil", colorVar: "var(--iso-ok-left)" },
+  medio: { label: "Médio", colorVar: "var(--iso-brand-left)" },
+  dificil: { label: "Difícil", colorVar: "var(--iso-warn-left)" },
+  especialista: { label: "Especialista", colorVar: "var(--iso-brand-left)" },
 };
 
 export interface InlineCodeChallengeCardProps {
@@ -76,192 +75,229 @@ export function InlineCodeChallengeCard({
   }
 
   return (
-    <SpotlightCard
-      className={`scroll-reveal-card rounded-2xl p-5 ${
-        isSolved ? "border-success-border/70" : ""
-      }`}
+    <div
+      className={`${s.root} ${s.card} scroll-reveal-card !min-h-0 justify-between gap-4 p-5`}
+      style={
+        isSolved
+          ? { borderColor: "color-mix(in oklab, var(--iso-ok-left) 45%, var(--iso-line))" }
+          : undefined
+      }
     >
-      <div className="flex h-full flex-col justify-between gap-4">
-        <div className="space-y-3">
-          {/* Header */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand">
-              <Puzzle className="h-4 w-4" aria-hidden="true" />
-              <span>Complete o Código</span>
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <Badge variant={diffMeta.variant} className="px-2 py-0.5 text-[10px]">
-                {diffMeta.label}
-              </Badge>
-              <Badge variant="neutral" className="px-2 py-0.5 text-[10px] uppercase">
-                {item.track}
-              </Badge>
-              <Badge
-                variant={isSolved ? "success" : "primary"}
-                className="px-2 py-0.5 text-[10px]"
-              >
-                {isSolved ? "Concluído ✓" : `+${item.xp} XP`}
-              </Badge>
-            </div>
+      <div className="space-y-3">
+        {/* Header */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div
+            className={`${s.mono} inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em]`}
+            style={{ color: "var(--iso-brand-left)" }}
+          >
+            <Puzzle className="h-4 w-4" aria-hidden="true" />
+            <span>Complete o Código</span>
           </div>
-
-          {/* Title & Prompt */}
-          <div>
-            <h2 className="text-base font-bold text-foreground">{item.title}</h2>
-            <p className="mt-1 text-xs sm:text-sm text-muted-foreground">{item.prompt}</p>
-          </div>
-
-          {/* Code Block with Interactive Inline Slot */}
-          {item.code && codeParts && (
-            <div className="relative">
-              <pre className="overflow-x-auto rounded-xl border border-border bg-surface-muted/80 dark:bg-background p-3.5 font-mono text-xs leading-relaxed text-foreground">
-                <code>
-                  {codeParts.hasBlank
-                    ? codeParts.parts.map((part, i) => {
-                        if (!BLANK_TEST_REGEX.test(part)) {
-                          return <span key={i}>{part}</span>;
-                        }
-
-                        const filledText =
-                          effectiveSelected !== undefined
-                            ? item.options[effectiveSelected]
-                            : undefined;
-
-                        return (
-                          <motion.button
-                            key={`${i}-${effectiveSelected ?? "empty"}`}
-                            type="button"
-                            onClick={handleSlotClick}
-                            initial={isAnswered ? { scale: 0.92, opacity: 0.7 } : false}
-                            animate={
-                              isCorrect
-                                ? { scale: [0.94, 1.06, 1], opacity: 1 }
-                                : isWrong
-                                  ? { x: [0, -4, 4, -2, 0], opacity: 1 }
-                                  : { scale: 1, opacity: 1 }
-                            }
-                            transition={{ duration: 0.24 }}
-                            title={
-                              isAnswered
-                                ? "Clique para limpar a lacuna"
-                                : "Escolha um token abaixo para preencher"
-                            }
-                            className={`mx-0.5 inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-xs align-baseline transition-colors cursor-pointer ${
-                              isCorrect
-                                ? "border-success bg-success-soft text-success-soft-foreground font-semibold"
-                                : isWrong
-                                  ? "border-danger bg-danger-soft text-danger-soft-foreground font-semibold"
-                                  : "border-dashed border-brand/70 bg-brand/10 text-brand hover:bg-brand/15 font-medium"
-                            }`}
-                          >
-                            <span>{filledText ?? "___"}</span>
-                            {isCorrect && (
-                              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-success" />
-                            )}
-                            {isWrong && (
-                              <XCircle className="h-3.5 w-3.5 shrink-0 text-danger" />
-                            )}
-                          </motion.button>
-                        );
-                      })
-                    : item.code}
-                </code>
-              </pre>
-            </div>
-          )}
-
-          {/* Token Bank */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-                <Sparkles className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-                {codeParts?.hasBlank
-                  ? "Clique em um token para preencher a lacuna:"
-                  : "Escolha o token correto:"}
-              </span>
-
-              {isAnswered && (
-                <button
-                  type="button"
-                  onClick={handleClearSlot}
-                  className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium text-muted-foreground hover:bg-surface-hover hover:text-foreground transition-colors cursor-pointer"
-                >
-                  <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                  <span>Limpar lacuna</span>
-                </button>
-              )}
-            </div>
-
-            <motion.div
-              animate={pulseBank ? { scale: [1, 1.02, 1] } : { scale: 1 }}
-              transition={{ duration: 0.3 }}
-              className="flex flex-wrap gap-2"
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span
+              className={s.pill}
+              style={{
+                color: diffMeta.colorVar,
+                borderColor: `color-mix(in oklab, ${diffMeta.colorVar} 38%, var(--iso-line))`,
+              }}
             >
-              {item.options.map((opt, idx) => {
-                const isSelected = effectiveSelected === idx;
-                const isOptionCorrect = idx === item.correctIndex;
-
-                return (
-                  <motion.button
-                    key={opt}
-                    type="button"
-                    whileTap={{ scale: 0.96 }}
-                    animate={
-                      isSelected
-                        ? isOptionCorrect
-                          ? { scale: [1, 1.04, 1] }
-                          : { x: [0, -3, 3, -2, 0] }
-                        : { x: 0, scale: 1 }
-                    }
-                    transition={{ duration: 0.22 }}
-                    onClick={() => handleSelectToken(idx)}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-xs sm:text-sm transition-colors cursor-pointer ${
-                      isSelected
-                        ? isOptionCorrect
-                          ? "border-success bg-success-soft text-success-soft-foreground font-semibold"
-                          : "border-danger bg-danger-soft text-danger-soft-foreground font-semibold"
-                        : "border-border bg-surface hover:border-brand/50 hover:bg-surface-hover text-foreground"
-                    }`}
-                  >
-                    <span>{opt}</span>
-                    {isSelected &&
-                      (isOptionCorrect ? (
-                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-success" />
-                      ) : (
-                        <XCircle className="h-3.5 w-3.5 shrink-0 text-danger" />
-                      ))}
-                  </motion.button>
-                );
-              })}
-            </motion.div>
+              {diffMeta.label}
+            </span>
+            <span className={s.pill}>{item.track}</span>
+            {isSolved ? (
+              <span
+                className={s.pill}
+                style={{
+                  color: "var(--iso-ok-left)",
+                  borderColor: "color-mix(in oklab, var(--iso-ok-left) 42%, var(--iso-line))",
+                }}
+              >
+                Concluído ✓
+              </span>
+            ) : (
+              <span className={s.pillBrand}>+{item.xp} XP</span>
+            )}
           </div>
         </div>
 
-        {/* Feedback & Explanation */}
-        <AnimatePresence initial={false}>
-          {isAnswered && (
-            <motion.div
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.22, ease: "easeOut" }}
-              className={`rounded-lg border p-3 text-xs leading-relaxed ${
-                isCorrect
-                  ? "border-success/40 bg-success-soft/40 text-muted-foreground"
-                  : "border-danger/40 bg-danger-soft/30 text-muted-foreground"
-              }`}
-            >
+        {/* Title & Prompt */}
+        <div>
+          <h2 className="text-base font-extrabold leading-snug tracking-tight">{item.title}</h2>
+          <p className={`${s.muted} mt-1 text-xs leading-relaxed sm:text-sm`}>{item.prompt}</p>
+        </div>
+
+        {/* Code Block with Interactive Inline Slot */}
+        {item.code && codeParts && (
+          <div className={`${s.stage} p-3.5`}>
+            <pre className={`${s.mono} overflow-x-auto text-xs leading-relaxed`}>
+              <code>
+                {codeParts.hasBlank
+                  ? codeParts.parts.map((part, i) => {
+                      if (!BLANK_TEST_REGEX.test(part)) {
+                        return <span key={i}>{part}</span>;
+                      }
+
+                      const filledText =
+                        effectiveSelected !== undefined
+                          ? item.options[effectiveSelected]
+                          : undefined;
+
+                      return (
+                        <motion.button
+                          key={`${i}-${effectiveSelected ?? "empty"}`}
+                          type="button"
+                          onClick={handleSlotClick}
+                          initial={isAnswered ? { scale: 0.92, opacity: 0.7 } : false}
+                          animate={
+                            isCorrect
+                              ? { scale: [0.94, 1.06, 1], opacity: 1 }
+                              : isWrong
+                                ? { x: [0, -4, 4, -2, 0], opacity: 1 }
+                                : { scale: 1, opacity: 1 }
+                          }
+                          transition={{ duration: 0.24 }}
+                          title={
+                            isAnswered
+                              ? "Clique para limpar a lacuna"
+                              : "Escolha um token abaixo para preencher"
+                          }
+                          className={`${s.opt} ${s.mono} mx-0.5 inline-flex cursor-pointer items-center gap-1 !px-2 !py-0.5 align-baseline !text-xs ${
+                            isCorrect ? s.optOk : isWrong ? s.optBad : s.optOn
+                          }`}
+                          style={
+                            !isAnswered
+                              ? { borderStyle: "dashed" }
+                              : undefined
+                          }
+                        >
+                          <span>{filledText ?? "___"}</span>
+                          {isCorrect && (
+                            <CheckCircle2
+                              className="h-3.5 w-3.5 shrink-0"
+                              style={{ color: "var(--iso-ok-left)" }}
+                              aria-hidden="true"
+                            />
+                          )}
+                          {isWrong && (
+                            <XCircle
+                              className="h-3.5 w-3.5 shrink-0"
+                              style={{ color: "#d2453d" }}
+                              aria-hidden="true"
+                            />
+                          )}
+                        </motion.button>
+                      );
+                    })
+                  : item.code}
+              </code>
+            </pre>
+          </div>
+        )}
+
+        {/* Token Bank */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className={`${s.muted} inline-flex items-center gap-1.5 text-[11px] font-medium`}>
+              <Sparkles
+                className="h-3.5 w-3.5"
+                style={{ color: "var(--iso-brand-left)" }}
+                aria-hidden="true"
+              />
+              {codeParts?.hasBlank
+                ? "Clique em um token para preencher a lacuna:"
+                : "Escolha o token correto:"}
+            </span>
+
+            {isAnswered && (
+              <button
+                type="button"
+                onClick={handleClearSlot}
+                className={`${s.btn} cursor-pointer !px-2 !py-0.5 !text-[11px]`}
+              >
+                <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                <span>Limpar lacuna</span>
+              </button>
+            )}
+          </div>
+
+          <motion.div
+            animate={pulseBank ? { scale: [1, 1.02, 1] } : { scale: 1 }}
+            transition={{ duration: 0.3 }}
+            className="flex flex-wrap gap-2"
+          >
+            {item.options.map((opt, idx) => {
+              const isSelected = effectiveSelected === idx;
+              const isOptionCorrect = idx === item.correctIndex;
+
+              return (
+                <motion.button
+                  key={opt}
+                  type="button"
+                  whileTap={{ scale: 0.96 }}
+                  animate={
+                    isSelected
+                      ? isOptionCorrect
+                        ? { scale: [1, 1.04, 1] }
+                        : { x: [0, -3, 3, -2, 0] }
+                      : { x: 0, scale: 1 }
+                  }
+                  transition={{ duration: 0.22 }}
+                  onClick={() => handleSelectToken(idx)}
+                  className={`${s.opt} ${s.mono} inline-flex cursor-pointer items-center gap-1.5 !rounded-full !px-3.5 !py-1.5 !text-xs sm:!text-sm ${
+                    isSelected ? (isOptionCorrect ? s.optOk : s.optBad) : ""
+                  }`}
+                >
+                  <span>{opt}</span>
+                  {isSelected &&
+                    (isOptionCorrect ? (
+                      <CheckCircle2
+                        className="h-3.5 w-3.5 shrink-0"
+                        style={{ color: "var(--iso-ok-left)" }}
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <XCircle
+                        className="h-3.5 w-3.5 shrink-0"
+                        style={{ color: "#d2453d" }}
+                        aria-hidden="true"
+                      />
+                    ))}
+                </motion.button>
+              );
+            })}
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Feedback & Explanation */}
+      <AnimatePresence initial={false}>
+        {isAnswered && (
+          <motion.div
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+            className={isCorrect ? s.good : s.bad}
+          >
+            {isCorrect ? (
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            ) : (
+              <XCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            )}
+            <div className="space-y-1 text-xs leading-relaxed">
               {isWrong && (
-                <p className="mb-1.5 font-medium text-danger">
+                <p className="font-bold">
                   Quase lá! Tente outro token ou clique em &ldquo;Limpar lacuna&rdquo;.
                 </p>
               )}
-              <strong className="text-foreground">Explicação: </strong>
-              {item.explanation}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </SpotlightCard>
+              <p style={{ color: "var(--iso-text)" }}>
+                <strong>Explicação: </strong>
+                <span className={s.muted}>{item.explanation}</span>
+              </p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }

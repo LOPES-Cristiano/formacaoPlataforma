@@ -1,16 +1,17 @@
-// Exercício 14 — Corrigindo IDOR (BOLA)
-const pedidos = [
-  { id: 101, ownerId: "u1", total: 250 },
-  { id: 102, ownerId: "u2", total: 980 },
-];
-
-function obterPedido(usuario, pedidoId) {
-  const pedido = pedidos.find((p) => p.id === pedidoId);
-  if (!pedido) return "404 NOT_FOUND";
-  // TODO: Bloqueie com "403 FORBIDDEN" se pedido.ownerId !== usuario.id e usuario.role !== "admin"
-  return "200 OK";
+// Exercício 14 — Defesa contra Command Injection
+function validarHostSeguro(host) {
+  // TODO: Permita apenas hostnames/IPs compostos por [a-zA-Z0-9.-]
+  return true;
 }
 
-console.log("Dono acessando proprio pedido:", obterPedido({ id: "u1", role: "user" }, 101));
-console.log("Outro usuario tentando IDOR:", obterPedido({ id: "u1", role: "user" }, 102));
-console.log("Admin acessando pedido:", obterPedido({ id: "adm", role: "admin" }, 102));
+const entradas = [
+  "google.com",
+  "8.8.8.8",
+  "google.com; cat /etc/passwd",
+  "$(whoami).evil.com",
+  "1.1.1.1 | rm -rf /",
+];
+
+for (const e of entradas) {
+  console.log(`${e} -> ${validarHostSeguro(e) ? "PERMITIDO" : "BLOQUEADO"}`);
+}

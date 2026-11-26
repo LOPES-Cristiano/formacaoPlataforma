@@ -1,26 +1,25 @@
-# Exercício 19 — Hardening Linux: Corrigindo Permissões Perigosas (777 → 600/644)
+# Exercício 19 — Validando JWT com Segurança (Rejeitar alg: none e Expirado)
 
 ## 🎯 Objetivo
-Endurecer um servidor corrigindo permissões abertas (`777`) em arquivos críticos de autenticação e configuração.
+Implementar a verificação segura de um JWT HS256 bloqueando o ataque clássico `alg: "none"`, assinatura forjada e token expirado.
 
 ## 📖 Conceito (Aprenda antes de codar)
-Permissão `777` (`rwxrwxrwx`) significa que **qualquer usuário ou processo comprometido** na máquina pode ler e alterar o arquivo!
-Regra de ouro de Hardening:
-- Chaves privadas e `.env` → `600` (`-rw-------`)
-- Configurações públicas de leitura → `644` (`-rw-r--r--`)
+Um **JWT** tem 3 partes separadas por ponto: `header.payload.signature`.
+Vulnerabilidades clássicas:
+1. Aceitar `header.alg === "none"` (sem assinatura!).
+2. Não verificar a assinatura HMAC-SHA256.
+3. Esquecer de checar `payload.exp` (expiração).
 
 ## 📝 O que fazer
-Abra o arquivo `exercicio19.sh` e complete os `# TODO:`:
-1. Aplique `chmod 600` em `.env` e `id_rsa`.
-2. Aplique `chmod 644` em `nginx.conf`.
-3. Valide as novas permissões usando `stat -c "%a %n" .env id_rsa nginx.conf`.
+Abra o arquivo `exercicio19.js` e complete os `// TODO:`:
+1. Complete `validarJwt(token, segredo, agoraSegundos)` verificando: 3 partes, `header.alg === 'HS256'`, assinatura HMAC-SHA256 em `base64url` válida e `payload.exp > agoraSegundos`.
 
 ## 💡 Dica
-Use `chmod 600 .env id_rsa` e `chmod 644 nginx.conf`.
+Calcule a assinatura com `crypto.createHmac('sha256', segredo).update(h + '.' + p).digest('base64url')`.
 
 ## ✅ Resultado esperado
 ```text
-600 .env
-600 id_rsa
-644 nginx.conf
+Token valido: ACEITO
+Token alg=none: REJEITADO
+Token expirado: REJEITADO
 ```

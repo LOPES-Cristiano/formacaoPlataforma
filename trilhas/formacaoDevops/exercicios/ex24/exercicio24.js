@@ -1,23 +1,16 @@
-// Exercício 24 — Rate Limiter de Infraestrutura (Token Bucket)
-class TokenBucket {
-  constructor(capacidade) {
-    this.capacidade = capacidade;
-    this.tokens = capacidade;
-  }
-
-  consumir() {
-    // TODO: Se houver tokens, consuma 1 e retorne 200; senão retorne 429
-    return 429;
-  }
-
-  recarregar(qtd) {
-    // TODO: Adicione qtd tokens sem ultrapassar this.capacidade
-  }
+// Exercício 24 — GitHub Actions Matrix Build
+function expandirMatriz(osList, nodeVersions, exclude = []) {
+  // TODO: Gere todas as combinações { os, node } excluindo as que constam em exclude
+  return [];
 }
 
-const bucket = new TokenBucket(2);
-console.log("Req 1:", bucket.consumir());
-console.log("Req 2:", bucket.consumir());
-console.log("Req 3:", bucket.consumir());
-bucket.recarregar(1);
-console.log("Apos recarga:", bucket.consumir());
+const jobs = expandirMatriz(
+  ["ubuntu-latest", "windows-latest", "macos-latest"],
+  [20, 22],
+  [{ os: "macos-latest", node: 20 }]
+);
+
+console.log("Total de jobs:", jobs.length);
+for (const j of jobs) {
+  console.log(`${j.os} @ Node ${j.node}`);
+}

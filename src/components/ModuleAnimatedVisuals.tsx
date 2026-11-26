@@ -673,6 +673,7 @@ function CssBoxModelDemo() {
             <button
               key={k}
               type="button"
+              aria-pressed={layer === k}
               onClick={() => setLayer(k)}
               className={`rounded-lg border px-3 py-1 font-mono text-xs font-bold transition cursor-pointer ${
                 layer === k
@@ -725,6 +726,258 @@ function CssBoxModelDemo() {
   );
 }
 
+/* 10. JAVA: STACK VS HEAP, INTEGER CACHE & UNBOXING NPE */
+function JavaWrappersMemoryDemo() {
+  const [scenario, setScenario] = useState<"cache" | "heap" | "npe">("cache");
+
+  const scenarios = [
+    {
+      id: "cache" as const,
+      tabId: "wrappers-tab-cache",
+      label: "1. Integer 100 == 100",
+      code: `Integer a = 100;\nInteger b = 100;\nSystem.out.println(a == b);      // true (Cache!)\nSystem.out.println(a.equals(b)); // true`,
+      stackRows: [
+        { name: "a", val: "ref @0xC1" },
+        { name: "b", val: "ref @0xC1" },
+      ],
+      heapRows: [
+        { addr: "@0xC1 (IntegerCache -128..127)", val: "Integer(100) — instância única reaproveitada" },
+      ],
+      verdict: "PEGADINHA ENGANOSA: Entre -128 e 127 o Java reaproveita o mesmo objeto do cache, fazendo `==` parecer funcionar!",
+      tone: "amber",
+    },
+    {
+      id: "heap" as const,
+      tabId: "wrappers-tab-heap",
+      label: "2. Integer 128 == 128",
+      code: `Integer x = 128;\nInteger y = 128;\nSystem.out.println(x == y);      // false (endereços !=)\nSystem.out.println(x.equals(y)); // true  (valores ==)`,
+      stackRows: [
+        { name: "x", val: "ref @0xF4" },
+        { name: "y", val: "ref @0xA9" },
+      ],
+      heapRows: [
+        { addr: "@0xF4 (Nova alocação Heap)", val: "Integer(128)" },
+        { addr: "@0xA9 (Nova alocação Heap)", val: "Integer(128)" },
+      ],
+      verdict: "FORA DO CACHE (> 127): `x` e `y` apontam para endereços diferentes na Heap! `x == y` vira `false`. Sempre compare Wrappers com `.equals()`!",
+      tone: "rose",
+    },
+    {
+      id: "npe" as const,
+      tabId: "wrappers-tab-npe",
+      label: "3. Unboxing de null",
+      code: `Integer desconto = null;\nint padrao = 0;\nint total = 100 - desconto; // 💥 NullPointerException!`,
+      stackRows: [
+        { name: "padrao (int)", val: "0 (valor direto)" },
+        { name: "desconto (Integer)", val: "null (sem endereço)" },
+      ],
+      heapRows: [
+        { addr: "Unboxing invisível", val: "Java tenta rodar desconto.intValue() em null → CRASH!" },
+      ],
+      verdict: "ARMADILHA EM PRODUÇÃO: Primitivo (`int`) nunca é `null`, mas Wrapper (`Integer`) aceita `null`. Misturar os dois sem checar `null` derruba a execução!",
+      tone: "rose",
+    },
+  ];
+
+  return (
+    <InteractiveStage title="Stack vs Heap — Primitivos, Wrappers e Pegadinhas na JVM">
+      <div className="space-y-4">
+        <div
+          role="tablist"
+          aria-label="Cenários de memória com Wrappers em Java"
+          className="flex flex-nowrap gap-1 overflow-x-auto border-b border-border pb-px"
+        >
+          {scenarios.map((sc) => {
+            const selected = scenario === sc.id;
+            return (
+              <button
+                key={sc.id}
+                id={sc.tabId}
+                role="tab"
+                type="button"
+                aria-selected={selected}
+                onClick={() => setScenario(sc.id)}
+                className={`relative flex-none px-3 py-2 font-mono text-xs transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
+                  selected
+                    ? "border-b-2 border-brand text-brand"
+                    : "border-b-2 border-transparent text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {sc.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {scenarios.map((sc) => {
+          const active = scenario === sc.id;
+          return (
+            <div
+              key={sc.id}
+              role="tabpanel"
+              aria-labelledby={sc.tabId}
+              hidden={!active}
+              tabIndex={active ? 0 : undefined}
+            >
+              <div className="space-y-3 pt-1">
+                <pre className="overflow-x-auto rounded-lg border border-border bg-card p-3 font-mono text-xs leading-relaxed text-foreground">
+                  {sc.code}
+                </pre>
+
+                <div className="grid gap-3 md:grid-cols-2">
+                  <div className="rounded-xl border border-border bg-card p-3.5 space-y-2">
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-brand">
+                      Stack (Variáveis Locais &amp; Referências)
+                    </p>
+                    {sc.stackRows.map((row) => (
+                      <div
+                        key={row.name}
+                        className="flex items-center justify-between rounded-md border border-border/80 bg-surface-muted/50 px-2.5 py-1.5 font-mono text-xs"
+                      >
+                        <span className="font-semibold text-foreground">{row.name}</span>
+                        <span className="text-muted-foreground">{row.val}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="rounded-xl border border-border bg-card p-3.5 space-y-2">
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                      Heap (Objetos Alocados na Memória)
+                    </p>
+                    {sc.heapRows.map((row) => (
+                      <div
+                        key={row.addr}
+                        className="rounded-md border border-border/80 bg-surface-muted/50 px-2.5 py-1.5 font-mono text-xs space-y-0.5"
+                      >
+                        <span className="block text-[10px] font-bold text-muted-foreground">
+                          {row.addr}
+                        </span>
+                        <span className="block text-foreground">{row.val}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <p
+                  className={`rounded-lg border px-3 py-2 text-xs font-medium ${
+                    sc.tone === "amber"
+                      ? "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                      : "border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300"
+                  }`}
+                >
+                  {sc.verdict}
+                </p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </InteractiveStage>
+  );
+}
+
+/* 11. JAVA: OS 4 PILARES DE POO INTERATIVOS */
+function JavaOopPillarsDemo() {
+  const [pillar, setPillar] = useState<"abstracao" | "encapsulamento" | "heranca" | "polimorfismo">(
+    "encapsulamento"
+  );
+
+  const items = [
+    {
+      id: "abstracao" as const,
+      tabId: "oop-tab-abstracao",
+      label: "1. Abstração",
+      title: "Modelar apenas o que importa para o domínio",
+      code: `class ContaBancaria {\n    private String titular;\n    private BigDecimal saldo;\n\n    void depositar(BigDecimal valor) { ... }\n    void sacar(BigDecimal valor) { ... }\n}`,
+      summary:
+        "Para um banco digital, uma Pessoa vira `titular` + `saldo` + operações financeiras (ignoramos cor dos olhos ou altura).",
+    },
+    {
+      id: "encapsulamento" as const,
+      tabId: "oop-tab-encapsulamento",
+      label: "2. Encapsulamento",
+      title: "Proteger o estado contra transições ilegais",
+      code: `public void sacar(BigDecimal valor) {\n    if (valor.compareTo(BigDecimal.ZERO) <= 0) {\n        throw new IllegalArgumentException("Valor inválido");\n    }\n    if (valor.compareTo(this.saldo) > 0) {\n        throw new IllegalStateException("Saldo insuficiente");\n    }\n    this.saldo = this.saldo.subtract(valor);\n}`,
+      summary:
+        "Com `private BigDecimal saldo`, ninguém faz `conta.saldo = -9999`. Toda mudança passa pelas regras da própria classe!",
+    },
+    {
+      id: "heranca" as const,
+      tabId: "oop-tab-heranca",
+      label: "3. Herança",
+      title: "Especializar sem copiar e colar atributos base",
+      code: `class Funcionario {\n    protected String nome;\n    protected double salarioBase;\n}\n\nclass Gerente extends Funcionario {\n    private int tamanhoEquipe;\n    // herda nome e salarioBase via super(...)\n}`,
+      summary:
+        "Use `extends` apenas quando existir uma relação verdadeira do tipo 'É-UM' (`Gerente` é um `Funcionario`). Caso contrário, prefira Composição!",
+    },
+    {
+      id: "polimorfismo" as const,
+      tabId: "oop-tab-polimorfismo",
+      label: "4. Polimorfismo",
+      title: "Mesmo contrato, comportamentos específicos em runtime",
+      code: `interface MeioPagamento {\n    String pagar(BigDecimal valor);\n}\n// Pix aplica 5% off; Cartao parcela sem mudar o Checkout!\nfor (MeioPagamento meio : fila) {\n    System.out.println(meio.pagar(total));\n}`,
+      summary:
+        "O `Checkout` chama `meio.pagar(total)` sem precisar de vários `if (tipo.equals(\"PIX\"))` — cada classe sabe executar sua própria regra!",
+    },
+  ];
+
+  return (
+    <InteractiveStage title="Os 4 Pilares da Orientação a Objetos na Prática">
+      <div className="space-y-4">
+        <div
+          role="tablist"
+          aria-label="Pilares da Orientação a Objetos"
+          className="flex flex-nowrap gap-1 overflow-x-auto border-b border-border pb-px"
+        >
+          {items.map((it) => {
+            const selected = pillar === it.id;
+            return (
+              <button
+                key={it.id}
+                id={it.tabId}
+                role="tab"
+                type="button"
+                aria-selected={selected}
+                onClick={() => setPillar(it.id)}
+                className={`relative flex-none px-3 py-2 text-xs transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
+                  selected
+                    ? "border-b-2 border-brand text-brand"
+                    : "border-b-2 border-transparent text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {it.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {items.map((it) => {
+          const active = pillar === it.id;
+          return (
+            <div
+              key={it.id}
+              role="tabpanel"
+              aria-labelledby={it.tabId}
+              hidden={!active}
+              tabIndex={active ? 0 : undefined}
+            >
+              <div className="space-y-3 pt-1">
+                <p className="text-sm font-bold text-foreground">{it.title}</p>
+                <pre className="overflow-x-auto rounded-lg border border-border bg-card p-3 font-mono text-xs leading-relaxed text-foreground">
+                  {it.code}
+                </pre>
+                <p className="rounded-lg border border-brand-border/60 bg-brand-soft/40 px-3 py-2 text-xs text-foreground">
+                  {it.summary}
+                </p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </InteractiveStage>
+  );
+}
+
 export function ModuleAnimatedVisual({ demoId }: { demoId: VisualDemoId }) {
   switch (demoId) {
     case "intro-layers":
@@ -737,8 +990,12 @@ export function ModuleAnimatedVisual({ demoId }: { demoId: VisualDemoId }) {
       return <IntroAlgorithmDemo />;
     case "java-variables":
       return <JavaVariablesDemo />;
+    case "java-wrappers-memory":
+      return <JavaWrappersMemoryDemo />;
     case "java-conditionals":
       return <JavaConditionalsDemo />;
+    case "java-oop-pillars":
+      return <JavaOopPillarsDemo />;
     case "java-loops":
       return <JavaLoopsDemo />;
     case "html-structure":

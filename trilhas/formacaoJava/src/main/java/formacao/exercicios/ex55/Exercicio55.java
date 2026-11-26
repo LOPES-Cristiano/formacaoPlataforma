@@ -1,20 +1,16 @@
 package formacao.exercicios.ex55;
 
-import java.time.LocalDate;
-import java.time.Period;
-import java.time.format.DateTimeFormatter;
-
 public class Exercicio55 {
 
     public static void main(String[] args) {
-        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-        LocalDate admissao = LocalDate.of(2022, 3, 15);
-        LocalDate hoje = LocalDate.now();
+        int somaProcessada = 0;
+        int aprovadas = 0;
 
-        // TODO: Calcule o Period entre admissao e hoje.
-        // TODO: Imprima a data de admissão formatada e o tempo de casa (anos, meses e dias).
-        // TODO: Calcule e exiba a data do próximo aniversário de empresa.
-        Period periodo = Period.between(admissao, hoje);
-        System.out.println("Admissão: " + admissao.format(fmt) + " | Anos completos: " + periodo.getYears());
+        // TODO: Percorra passo de 1 a 10 com valor = passo * 150.
+        // 1) Se passo % 3 == 0 -> imprima aviso e use continue.
+        // 2) Se somaProcessada + valor > 1500 -> imprima aviso e use break.
+        // 3) Caso contrario, acumule, conte e imprima a aprovacao.
+
+        System.out.println("Transacoes aprovadas ate agora: " + aprovadas);
     }
 }

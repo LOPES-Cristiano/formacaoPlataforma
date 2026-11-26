@@ -1,18 +1,18 @@
-function avaliarProntidao(s) {
-  let score = 0;
-  if (s.temEnvValidado) score += 25;
-  if (s.temHealthcheck) score += 25;
-  if (s.temMultiStage) score += 25;
-  if (s.temLogsJson) score += 25;
-  return { score, status: score === 100 ? "APROVADO" : "BLOQUEADO" };
+function bumpVersao(atual, tipo) {
+  let [major, minor, patch] = atual.split(".").map(Number);
+  if (tipo === "major") {
+    major += 1;
+    minor = 0;
+    patch = 0;
+  } else if (tipo === "minor") {
+    minor += 1;
+    patch = 0;
+  } else if (tipo === "patch") {
+    patch += 1;
+  }
+  return `${major}.${minor}.${patch}`;
 }
 
-const servicos = [
-  { nome: "api-pagamentos", temEnvValidado: true, temHealthcheck: true, temMultiStage: true, temLogsJson: true },
-  { nome: "worker-legado", temEnvValidado: true, temHealthcheck: false, temMultiStage: false, temLogsJson: true },
-];
-
-for (const s of servicos) {
-  const r = avaliarProntidao(s);
-  console.log(`${s.nome}: ${r.score}/100 -> ${r.status}`);
-}
+console.log("patch:", bumpVersao("1.4.2", "patch"));
+console.log("minor:", bumpVersao("1.4.2", "minor"));
+console.log("major:", bumpVersao("1.4.2", "major"));

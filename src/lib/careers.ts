@@ -24,7 +24,7 @@ export const CAREER_PATHS: CareerPath[] = [
     title: "Todas as Trilhas",
     subtitle: "Explore livremente todas as 17 tecnologias e etapas da formação completa.",
     targetRole: "Formação Completa",
-    estimatedHours: 368,
+    estimatedHours: 376,
     badge: "17 trilhas",
     trackSlugs: [
       "introducao",
@@ -52,7 +52,7 @@ export const CAREER_PATHS: CareerPath[] = [
     subtitle:
       "Da Etapa 0 ao Full-Stack profissional: Git, HTTP/APIs, React & Next.js, Java & Spring Boot, PostgreSQL (núcleo SQL), DevOps e System Design.",
     targetRole: "Engenheiro Full-Stack Jr/Pleno",
-    estimatedHours: 260,
+    estimatedHours: 295,
     badge: "Mais popular",
     trackSlugs: [
       "introducao",
@@ -76,7 +76,7 @@ export const CAREER_PATHS: CareerPath[] = [
     subtitle:
       "Domine HTML5, CSS3, JavaScript, Git, consumo de APIs REST e especialização em TypeScript, React & Next.js.",
     targetRole: "Dev Front-End",
-    estimatedHours: 135,
+    estimatedHours: 153,
     badge: "7 trilhas",
     trackSlugs: ["html-css", "css-avancado", "js", "web", "git-github", "http-apis", "react-nextjs"],
   },
@@ -86,7 +86,7 @@ export const CAREER_PATHS: CareerPath[] = [
     subtitle:
       "Base sólida em Java 25, Git, HTTP/APIs, PostgreSQL (núcleo SQL), Spring Boot, Linux, DevOps, AppSec e System Design.",
     targetRole: "Engenheiro Back-End Java",
-    estimatedHours: 185,
+    estimatedHours: 210,
     badge: "9 trilhas",
     trackSlugs: ["java", "git-github", "http-apis", "postgresql", "spring-boot", "linux-terminal", "devops", "seguranca", "system-design"],
   },
@@ -106,7 +106,7 @@ export const CAREER_PATHS: CareerPath[] = [
     subtitle:
       "Automação em Bash, pipelines CI/CD, Docker, hardening e defesa contra OWASP.",
     targetRole: "Engenheiro DevSecOps",
-    estimatedHours: 75,
+    estimatedHours: 100,
     badge: "4 trilhas",
     trackSlugs: ["linux-terminal", "devops", "seguranca", "js"],
   },

@@ -1,22 +1,24 @@
-# Exercício 02 — Separação de Ambientes e Feature Flags
+# Exercício 02 — stdout vs stderr: Separando Saída Padrão de Fluxo de Erros
 
 ## 🎯 Objetivo
-Controlar comportamentos por ambiente (`dev`, `staging`, `prod`) usando feature flags sem precisar de novo deploy.
+Separar mensagens normais de operação (**`stdout`**) de alertas e falhas (**`stderr`**), entendendo por que containers e ferramentas Linux tratam esses dois fluxos de forma independente.
 
 ## 📖 Conceito (Aprenda antes de codar)
-**Feature Flags** permitem ligar/desligar funcionalidades em produção com segurança (ex.: ativar novo checkout em `dev` e `staging`, mantendo desligado em `prod` até validar).
+Todo processo nasce com dois canais de saída separados:
+- **`stdout` (Standard Output / `console.log`)**: fluxo `1`, usado para resultados normais e eventos `INFO`. Quando você faz `node app.js > relatorio.txt`, apenas o `stdout` vai para o arquivo!
+- **`stderr` (Standard Error / `console.error`)**: fluxo `2`, reservado para avisos (`WARN`) e falhas (`ERROR`). Agentes do Docker, Kubernetes e CloudWatch monitoram o `stderr` separadamente para disparar alertas sem sujar a saída de dados.
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio02.js` e complete os `// TODO:`:
-1. Complete `podeAtivarFeature(feature, ambiente)` verificando se a feature existe e se `ambiente` está na lista `ambientesPermitidos`.
-2. Imprima se `novo_checkout` está ativo em `dev`, `staging` e `prod`.
+1. Complete `rotearEventos(eventos)` percorrendo a lista de objetos `{ nivel, mensagem }`.
+2. Se `nivel === "INFO"`, adicione `"[INFO] " + mensagem` no array `stdout`.
+3. Se `nivel === "WARN"` ou `nivel === "ERROR"`, adicione `"[" + nivel + "] " + mensagem` no array `stderr`.
 
 ## 💡 Dica
-Use `config[feature]?.ambientesPermitidos.includes(ambiente)`.
+Formate cada item como `[${ev.nivel}] ${ev.mensagem}` e escolha o destino verificando `ev.nivel === "INFO"`.
 
 ## ✅ Resultado esperado
 ```text
-dev: ATIVA
-staging: ATIVA
-prod: DESATIVADA
+STDOUT (2): [INFO] Servidor iniciado | [INFO] Job concluido
+STDERR (2): [WARN] Memoria em 82% | [ERROR] Timeout no Redis
 ```

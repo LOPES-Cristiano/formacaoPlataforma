@@ -1,13 +1,24 @@
-// Exercício 14 — Blue-Green Deploy
-function promoverDeploy(estadoAtual, greenSaudavel) {
-  // TODO: Se greenSaudavel for true, retorne { ativo: "green", rollback: false }.
-  // Caso contrário, mantenha estadoAtual.ativo e retorne rollback: true.
-  return { ativo: estadoAtual.ativo, rollback: false };
+// Exercício 14 — Ordem de Inicialização (depends_on)
+const compose = {
+  frontend: ["api"],
+  api: ["postgres", "redis"],
+  postgres: [],
+  redis: [],
+};
+
+function ordemDeSubida(servicos) {
+  const visitados = new Set();
+  const ordem = [];
+
+  function visitar(nome) {
+    // TODO: Se já foi visitado, retorne. Senão, marque como visitado,
+    // visite todas as dependências de servicos[nome] e depois dê push em `ordem`.
+  }
+
+  for (const nome of Object.keys(servicos)) {
+    visitar(nome);
+  }
+  return ordem;
 }
 
-const inicial = { ativo: "blue" };
-const t1 = promoverDeploy(inicial, false);
-const t2 = promoverDeploy(inicial, true);
-
-console.log(`Tentativa 1 (falha): ativo=${t1.ativo} rollback=${t1.rollback}`);
-console.log(`Tentativa 2 (ok): ativo=${t2.ativo} rollback=${t2.rollback}`);
+console.log("Ordem de boot:", ordemDeSubida(compose).join(" -> "));

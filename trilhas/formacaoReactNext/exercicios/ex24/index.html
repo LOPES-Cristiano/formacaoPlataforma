@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ex24 — Projeto Final: Dashboard Administrativo Completo</title>
+</head>
+<body>
+  <main class="admin-shell">
+    <header class="exec-header">
+      <div>
+        <span class="tag">Módulo 5 • Projeto Final Integrador</span>
+        <h1>Command Center SaaS (KPIs Derivados, Filtros &amp; CRUD Imutável)</h1>
+        <p>Gerencie contratos corporativos e acompanhe indicadores financeiros recalculados em tempo real a partir de uma fonte única de estado.</p>
+      </div>
+      <div class="goal-box">
+        <div class="goal-labels">
+          <span>Meta MRR Ativo (R$ 100.000)</span>
+          <strong id="goal-pct">0%</strong>
+        </div>
+        <div class="goal-track"><div id="goal-fill" class="goal-fill"></div></div>
+      </div>
+    </header>
+
+    <section class="kpi-grid" aria-label="Indicadores executivos">
+      <article class="kpi-card">
+        <span>MRR Ativo Confirmado</span>
+        <strong id="kpi-mrr">R$ 0</strong>
+      </article>
+      <article class="kpi-card">
+        <span>Contratos Ativos</span>
+        <strong id="kpi-count">0</strong>
+      </article>
+      <article class="kpi-card">
+        <span>Ticket Médio (ARPU)</span>
+        <strong id="kpi-ticket">R$ 0</strong>
+      </article>
+      <article class="kpi-card kpi-risk">
+        <span>Receita em Risco (Churn)</span>
+        <strong id="kpi-risk">R$ 0</strong>
+      </article>
+    </section>
+
+    <section class="crud-panel">
+      <form id="contract-form" class="create-bar">
+        <input
+          type="text"
+          id="new-client"
+          required
+          placeholder="Empresa cliente (ex.: Orbit Sistemas)"
+          aria-label="Empresa cliente"
+        />
+        <input
+          type="text"
+          id="new-owner"
+          required
+          placeholder="Executivo (ex.: Lucas)"
+          aria-label="Executivo responsável"
+        />
+        <input
+          type="number"
+          id="new-mrr"
+          required
+          min="500"
+          step="100"
+          placeholder="MRR (R$)"
+          aria-label="Valor mensal em reais"
+        />
+        <select id="new-status" aria-label="Status inicial">
+          <option value="active">Ativo</option>
+          <option value="trial">Em Trial</option>
+          <option value="risk">Em Risco</option>
+        </select>
+        <button type="submit" class="btn-add">+ Novo Contrato</button>
+      </form>
+
+      <div class="filter-bar">
+        <input
+          type="search"
+          id="search-contracts"
+          placeholder="Filtrar por cliente ou executivo..."
+          aria-label="Buscar contratos"
+        />
+        <div class="filter-pills" role="group" aria-label="Filtrar por status">
+          <button type="button" class="pill-btn active" data-filter="all">Todos</button>
+          <button type="button" class="pill-btn" data-filter="active">Ativos</button>
+          <button type="button" class="pill-btn" data-filter="trial">Trial</button>
+          <button type="button" class="pill-btn" data-filter="risk">Em Risco</button>
+        </div>
+      </div>
+
+      <div class="contracts-list" id="contracts-list"></div>
+    </section>
+  </main>
+</body>
+</html>

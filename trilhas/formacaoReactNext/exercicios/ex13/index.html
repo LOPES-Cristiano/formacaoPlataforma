@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ex13 — Estados Assíncronos: Idle, Skeleton, Error Retry &amp; Empty</title>
+</head>
+<body>
+  <main class="async-lab">
+    <header class="hero">
+      <div>
+        <span class="tag">Módulo 3 • Data Fetching UX</span>
+        <h1>Máquina de Estados Assíncrona (<code>AsyncState&lt;T&gt;</code>)</h1>
+        <p>Teste os 4 estados fundamentais de uma busca real em produção alternando o comportamento simulado da API.</p>
+      </div>
+      <div id="fsm-badge" class="fsm-badge" role="status">status: "idle"</div>
+    </header>
+
+    <section class="search-panel" aria-label="Controles de busca e simulação de rede">
+      <form id="search-form" class="search-bar">
+        <input
+          type="search"
+          id="query-input"
+          value="react"
+          placeholder="Pesquisar biblioteca (ex.: react, next, zod, inexistente)..."
+          aria-label="Pesquisar pacote"
+        />
+        <select id="network-mode" aria-label="Simulador de resposta da rede">
+          <option value="ok">Rede Saudável (200 OK)</option>
+          <option value="empty">Forçar Lista Vazia ([])</option>
+          <option value="error">Simular Queda 503</option>
+        </select>
+        <button type="submit" class="btn-search">Buscar Pacotes</button>
+      </form>
+    </section>
+
+    <section id="results-viewport" class="results-viewport" aria-live="polite"></section>
+  </main>
+</body>
+</html>

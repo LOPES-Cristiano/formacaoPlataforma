@@ -1,23 +1,12 @@
-// Exercício 25 — Blue-Green Deploy Switch
-function alternarTrafego(estado) {
-  // TODO: Identifique o destino oposto ao ativo, valide healthy e faça o switch
-  return { sucesso: false, ativo: estado.ativo, motivo: "NAO_IMPLEMENTADO" };
+// Exercício 25 — Validação Estrita de Secrets e Variáveis de Ambiente
+function validarAmbiente(env) {
+  const erros = [];
+  // TODO: Valide DATABASE_URL (começa com "postgres://") e JWT_SECRET (mínimo 16 caracteres)
+  return { ok: erros.length === 0, erros };
 }
 
-const estado = {
-  ativo: "blue",
-  ambientes: {
-    blue: { versao: "v1.9.0", healthy: true },
-    green: { versao: "v2.0.0", healthy: false },
-  },
-};
+const r1 = validarAmbiente({ DATABASE_URL: "mysql://localhost", JWT_SECRET: "12345" });
+const r2 = validarAmbiente({ DATABASE_URL: "postgres://db:5432/app", JWT_SECRET: "segredo-super-forte-2026" });
 
-const t1 = alternarTrafego(estado);
-console.log(`Tentativa 1: sucesso=${t1.sucesso} ativo=${t1.ativo} motivo=${t1.motivo}`);
-
-estado.ambientes.green.healthy = true;
-const t2 = alternarTrafego(estado);
-console.log(`Tentativa 2: sucesso=${t2.sucesso} ativo=${t2.ativo} versao=${t2.versao}`);
-
-const rb = alternarTrafego(estado);
-console.log(`Rollback: sucesso=${rb.sucesso} ativo=${rb.ativo} versao=${rb.versao}`);
+console.log(`Env invalido: ok=${r1.ok} | erros=${r1.erros.join(", ") || "nenhum"}`);
+console.log(`Env valido: ok=${r2.ok} | erros=${r2.erros.join(", ") || "nenhum"}`);

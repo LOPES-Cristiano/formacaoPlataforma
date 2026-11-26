@@ -1,24 +1,23 @@
-# Exercício 20 — Structured JSON Logging (Observabilidade)
+# Exercício 20 — Estratégia Blue-Green: Promoção Imutável e Rollback Automático
 
 ## 🎯 Objetivo
-Criar um logger estruturado em JSON que padroniza nível, serviço, mensagem, `requestId` e filtra logs abaixo do nível mínimo configurado.
+Simular a virada de tráfego Blue-Green e o rollback imediato caso a nova versão falhe no healthcheck.
 
 ## 📖 Conceito (Aprenda antes de codar)
-Logs em texto livre são difíceis de consultar em ferramentas como Datadog, Grafana Loki ou ELK.
-**Structured Logging** emite cada evento como um JSON em uma única linha com campos fixos (`level`, `service`, `msg`, `requestId`), respeitando a hierarquia de severidade: `debug (10) < info (20) < warn (30) < error (40)`.
+No **Blue-Green Deploy**, mantemos dois ambientes idênticos:
+- **Blue** (versão atual atendendo 100% dos usuários)
+- **Green** (nova versão recém-publicada)
+Só viramos o roteador para **Green** se o healthcheck passar; se falhar, o tráfego continua em **Blue** com **zero downtime**.
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio20.js` e complete os `// TODO:`:
-1. Complete `criarLogger(service, minLevel)` retornando uma função `log(level, msg, meta = {})`.
-2. Se a severidade de `level` for menor que `minLevel`, retorne `null` (ignorado).
-3. Caso contrário, retorne `JSON.stringify({ level, service, msg, ...meta })`.
+1. Complete `promoverDeploy(estado, greenSaudavel)`: se `greenSaudavel` for `true`, troque `ativo` para `'green'`; senão, mantenha `'blue'` e registre `rollback: true`.
 
 ## 💡 Dica
-Use um mapa de pesos `const PESOS = { debug: 10, info: 20, warn: 30, error: 40 };`.
+Retorne um novo objeto com `{ ativo, rollback }` sem mutar o estado original.
 
 ## ✅ Resultado esperado
 ```text
-DEBUG ignorado: true
-{"level":"info","service":"checkout","msg":"Pedido criado","requestId":"req-01"}
-{"level":"error","service":"checkout","msg":"Falha no gateway","requestId":"req-02","code":502}
+Tentativa 1 (falha): ativo=blue rollback=true
+Tentativa 2 (ok): ativo=green rollback=false
 ```

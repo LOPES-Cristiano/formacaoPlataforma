@@ -1,25 +1,26 @@
-# Exercício 22 — Healthcheck: Liveness vs Readiness
+# Exercício 22 — Multi-Stage Build: Gerador Parametrizado de Dockerfile (Builder + Runtime)
 
 ## 🎯 Objetivo
-Diferenciar **Liveness Probe** (o processo está vivo?) de **Readiness Probe** (o serviço está pronto para receber tráfego?).
+Construir um gerador de `Dockerfile` multi-stage que separa a etapa de compilação (`builder`) da imagem final enxuta (`runtime`).
 
 ## 📖 Conceito (Aprenda antes de codar)
-Em Kubernetes e Load Balancers:
-- `/healthz` (**Liveness**): retorna `200` se o processo não está travado/deadlocked. Se falhar, o orquestrador **reinicia** o container.
-- `/readyz` (**Readiness**): retorna `200` somente se o processo está vivo **e** dependências críticas (ex: banco de dados e cache) estão conectadas e o serviço não está em shutdown. Se falhar, o orquestrador **remove o pod do balanceador** sem reiniciá-lo.
+Um **Multi-Stage Dockerfile** reduz drasticamente o tamanho e a superfície de ataque da imagem de produção:
+- Stage 1 (`AS builder`): instala dependências completas e executa o build.
+- Stage 2 (imagem final): copia apenas os artefatos compilados (`COPY --from=builder`), roda como usuário não-root (`USER node`) e inicia a aplicação.
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio22.js` e complete os `// TODO:`:
-1. Complete `avaliarProbes(estado)` onde `estado` tem `{ processoVivo, dbConectado, cacheConectado, emShutdown }`.
-2. `liveness`: `200` se `processoVivo`, senão `503`.
-3. `readiness`: `200` se `processoVivo && dbConectado && cacheConectado && !emShutdown`, senão `503`.
+1. Complete `gerarMultiStageDockerfile({ nodeVersion, port, entry })` retornando um array de linhas contendo:
+   - Stage builder: `FROM node:<nodeVersion>-alpine AS builder`, `WORKDIR /app`, `COPY package*.json ./`, `RUN npm ci`, `COPY . .`, `RUN npm run build`
+   - Stage final: `FROM node:<nodeVersion>-alpine`, `WORKDIR /app`, `COPY --from=builder /app/dist ./dist`, `USER node`, `EXPOSE <port>`, `CMD ["node", "<entry>"]`
+2. Retorne o texto unido com `\n`.
 
 ## 💡 Dica
-Repare que durante um deploy (`emShutdown: true`), o pod continua vivo (`liveness: 200`), mas deixa de receber novas requisições (`readiness: 503`).
+Use template literals para interpolar `nodeVersion`, `port` e `entry` e valide que existem exatamente 2 instruções `FROM`.
 
 ## ✅ Resultado esperado
 ```text
-Normal: liveness=200 readiness=200
-DB fora: liveness=200 readiness=503
-Em shutdown: liveness=200 readiness=503
+Stages encontrados: 2
+Usa usuario nao-root: true
+Expoe porta 3000: true
 ```

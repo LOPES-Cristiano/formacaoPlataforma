@@ -13,17 +13,53 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { Button, toast } from "lopes-ui";
+import { toast } from "lopes-ui";
 import { TRACKS } from "@/lib/track-meta";
 import {
   buildLinkedInCertUrl,
   getTrackTitle,
   type CertificateRecord,
 } from "@/lib/certificates";
+import { StaticSolid } from "@/components/iso/BenchFigure";
+import { boxCorners, cylinder, fitProjection, slabOf } from "@/components/iso/kit/iso-kit";
+import s from "@/components/iso/IsoHome.module.css";
 
-interface CertificateViewProps {
+export interface CertificateViewProps {
   certificate: CertificateRecord;
   verificationSource?: "remote" | "local";
+}
+
+/* ------------------------------------------------------------------ */
+/* Emblema Isométrico Estático de Autoridade (Segurança para Print)    */
+/* ------------------------------------------------------------------ */
+
+const SEAL_PROJ = fitProjection(
+  boxCorners({ x: 0, y: 0, w: 66, d: 46, r: 0 }, 0, 58),
+  112,
+  98,
+  { pad: 6 },
+);
+
+const SEAL_BASE = slabOf({ x: 0, y: 4, w: 66, d: 38, r: 4 }, 0, 7, SEAL_PROJ, 6, 0.8);
+const SEAL_STEP = slabOf({ x: 6, y: 9, w: 54, d: 28, r: 3 }, 7, 4, SEAL_PROJ, 5, 0.5);
+const SEAL_PLATE = slabOf({ x: 10, y: 14, w: 44, d: 5, r: 1.4 }, 11, 44, SEAL_PROJ, 4, 0.6);
+const SEAL_MEDAL = cylinder(48, 28, 6.5, 11, 5.5, SEAL_PROJ, 28, 0.6);
+
+function CertificateIsoEmblem() {
+  return (
+    <div
+      className="isx shrink-0 select-none"
+      style={{ width: 88, minWidth: 88, aspectRatio: "112 / 98" }}
+      aria-hidden="true"
+    >
+      <svg className="isx-svg" viewBox="0 0 112 98" focusable="false">
+        <StaticSolid paths={SEAL_BASE} tone="base" />
+        <StaticSolid paths={SEAL_STEP} tone="mid" />
+        <StaticSolid paths={SEAL_PLATE} tone="brand" />
+        <StaticSolid paths={SEAL_MEDAL} tone="ok" />
+      </svg>
+    </div>
+  );
 }
 
 function formatEmissionDate(isoDate: string): string {
@@ -54,6 +90,7 @@ export function CertificateView({
   const verifyUrl = `${origin}/certificado/${encodeURIComponent(certificate.codigo)}`;
   const linkedInUrl = buildLinkedInCertUrl(certificate, origin);
   const formattedDate = formatEmissionDate(certificate.data_emissao);
+  const scoreLit = Math.round((Math.min(100, Math.max(0, certificate.nota_pct)) / 100) * 12);
 
   const handleCopyLink = async () => {
     try {
@@ -73,245 +110,326 @@ export function CertificateView({
   };
 
   return (
-    <div className="space-y-6">
-      <style>{`
-        @media print {
-          @page {
-            size: landscape;
-            margin: 10mm;
-          }
-          header, nav, footer, .certificate-no-print {
-            display: none !important;
-          }
-          body {
-            background: #ffffff !important;
-            color: #111827 !important;
-          }
-          .certificate-sheet {
-            box-shadow: none !important;
-            break-inside: avoid;
-            border-color: #1e3a8a !important;
-          }
-        }
-      `}</style>
-
-      {/* Barra de ações (oculta na impressão) */}
-      <div className="certificate-no-print flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <Link href={`/trilha/${certificate.trilha_slug}`}>
-            <Button variant="ghost" size="sm" leftIcon={<ArrowLeft className="h-4 w-4" />}>
-              Voltar para a trilha
-            </Button>
-          </Link>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            leftIcon={
-              copied ? (
-                <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-              ) : (
-                <Copy className="h-4 w-4" />
-              )
+    <div
+      className={s.root}
+      style={{ minHeight: "auto", flex: "none", background: "transparent" }}
+    >
+      <div className="space-y-5">
+        <style>{`
+          @media print {
+            @page {
+              size: landscape;
+              margin: 10mm;
             }
-            onClick={handleCopyLink}
-          >
-            {copied ? "Link copiado!" : "Copiar link"}
-          </Button>
+            header, nav, footer, .certificate-no-print {
+              display: none !important;
+            }
+            body {
+              background: #ffffff !important;
+              color: #0f172a !important;
+              -webkit-print-color-adjust: exact;
+              print-color-adjust: exact;
+            }
+            .certificate-sheet {
+              --iso-paper: #ffffff !important;
+              --iso-stage: #f4f6f9 !important;
+              --iso-line: #cbd5e1 !important;
+              --iso-text: #0f172a !important;
+              --iso-text-muted: #475569 !important;
+              background: #ffffff !important;
+              color: #0f172a !important;
+              box-shadow: none !important;
+              break-inside: avoid;
+              border-color: #1e3a8a !important;
+            }
+            .certificate-sheet .isx [data-c="base"] {
+              --top: #ffffff;
+              --s0: #cdd3dc;
+              --s1: #d8dde5;
+              --s2: #e2e6ec;
+              --s3: #eceff3;
+              --paper: #f1f3f6;
+              --edge: #1f2937;
+            }
+            .certificate-sheet .isx [data-c="mid"] {
+              --top: #eef1f5;
+              --s0: #b6bdc9;
+              --s1: #c3c9d3;
+              --s2: #cfd4dd;
+              --s3: #dadee6;
+              --paper: #d9dee6;
+              --edge: #1f2937;
+            }
+          }
+        `}</style>
 
-          <Button
-            variant="outline"
-            size="sm"
-            leftIcon={<Printer className="h-4 w-4" />}
-            onClick={handlePrint}
-          >
-            Imprimir / PDF
-          </Button>
-
-          <a
-            href={linkedInUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex"
-          >
-            <Button
-              variant="brand"
-              size="sm"
-              leftIcon={<ExternalLink className="h-4 w-4" />}
-            >
-              Adicionar ao LinkedIn
-            </Button>
-          </a>
-        </div>
-      </div>
-
-      {/* Folha do Certificado de Autoridade */}
-      <article className="certificate-sheet relative overflow-hidden rounded-3xl border-2 border-brand/35 bg-card p-3 shadow-xl sm:p-5">
-        {/* Fundo sutil ornamental */}
+        {/* Barra de ações (oculta na impressão) */}
         <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(37,99,235,0.08),transparent_48%),radial-gradient(circle_at_bottom_left,rgba(37,99,235,0.06),transparent_48%)]"
-        />
-
-        {/* Moldura interna dupla */}
-        <div className="relative rounded-2xl border border-border bg-card/95 p-6 sm:p-10 lg:p-12">
-          {/* Cantos ornamentais */}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute left-3 top-3 h-5 w-5 border-l-2 border-t-2 border-brand/60"
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute right-3 top-3 h-5 w-5 border-r-2 border-t-2 border-brand/60"
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-3 left-3 h-5 w-5 border-b-2 border-l-2 border-brand/60"
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-3 right-3 h-5 w-5 border-b-2 border-r-2 border-brand/60"
-          />
-
-          {/* Cabeçalho institucional */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6">
-            <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand text-white shadow-sm">
-                <Award className="h-6 w-6" />
-              </div>
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.22em] text-brand">
-                  Formação Dev
-                </p>
-                <p className="text-sm font-semibold text-foreground">
-                  Certificado de Autoridade Técnica
-                </p>
-              </div>
-            </div>
-
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-              <ShieldCheck className="h-4 w-4" />
-              {verificationSource === "remote"
-                ? "Autenticidade Verificada"
-                : "Registro Local Verificado"}
-            </div>
+          className={`certificate-no-print ${s.card} flex flex-wrap items-center justify-between gap-3 p-3.5 sm:p-4`}
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href={`/trilha/${certificate.trilha_slug}`}
+              className={`${s.btn} !px-3 !py-1.5 !text-xs`}
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <span>Voltar para a trilha</span>
+            </Link>
+            <span className={`${s.mono} ${s.muted} hidden text-xs sm:inline`}>
+              ID {certificate.codigo}
+            </span>
           </div>
 
-          {/* Corpo principal */}
-          <div className="mx-auto max-w-3xl py-8 text-center sm:py-10">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-muted-foreground">
-              Certificamos que
-            </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void handleCopyLink()}
+              className={`${s.btn} !px-3 !py-1.5 !text-xs cursor-pointer`}
+            >
+              {copied ? (
+                <Check
+                  className="h-4 w-4"
+                  style={{ color: "var(--iso-ok-left)" }}
+                  aria-hidden="true"
+                />
+              ) : (
+                <Copy className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span>{copied ? "Link copiado!" : "Copiar link"}</span>
+            </button>
 
-            <h1 className="mt-3 font-serif text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
-              {certificate.nome_aluno}
-            </h1>
+            <button
+              type="button"
+              onClick={handlePrint}
+              className={`${s.btn} !px-3 !py-1.5 !text-xs cursor-pointer`}
+            >
+              <Printer className="h-4 w-4" aria-hidden="true" />
+              <span>Imprimir / PDF</span>
+            </button>
 
-            <p className="mt-5 text-sm leading-relaxed text-muted-foreground sm:text-base">
-              concluiu com aprovação a{" "}
-              <strong className="font-semibold text-foreground">
-                Prova de Proficiência Técnica
-              </strong>{" "}
-              da trilha
-            </p>
-
-            <div className="mt-3 inline-flex items-center gap-2 rounded-2xl border border-brand/25 bg-brand/10 px-5 py-2.5 text-lg font-bold text-brand sm:text-2xl">
-              <Sparkles className="h-5 w-5" />
-              {trackTitle}
-            </div>
-
-            {track?.description && (
-              <p className="mx-auto mt-4 max-w-2xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                Competências avaliadas: {track.description}
-              </p>
-            )}
-          </div>
-
-          {/* Métricas do certificado */}
-          <div className="grid gap-3 border-y border-border py-5 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl bg-surface-muted/60 px-4 py-3 text-center">
-              <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                Aproveitamento
-              </p>
-              <p className="mt-1 text-lg font-bold text-foreground tabular-nums">
-                {certificate.nota_pct}%
-              </p>
-              <p className="text-[11px] text-muted-foreground tabular-nums">
-                {certificate.acertos}/{certificate.total_questoes} questões
-              </p>
-            </div>
-
-            <div className="rounded-xl bg-surface-muted/60 px-4 py-3 text-center">
-              <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                Carga Horária
-              </p>
-              <p className="mt-1 inline-flex items-center gap-1 text-lg font-bold text-foreground tabular-nums">
-                <Clock className="h-4 w-4 text-brand" />
-                {certificate.carga_horaria}h
-              </p>
-              <p className="text-[11px] text-muted-foreground">
-                Prática + avaliação
-              </p>
-            </div>
-
-            <div className="rounded-xl bg-surface-muted/60 px-4 py-3 text-center">
-              <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                Data de Emissão
-              </p>
-              <p className="mt-1 text-sm font-bold text-foreground sm:text-base">
-                {formattedDate}
-              </p>
-              <p className="text-[11px] text-muted-foreground">
-                Validade permanente
-              </p>
-            </div>
-
-            <div className="rounded-xl bg-surface-muted/60 px-4 py-3 text-center">
-              <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                Código Verificável
-              </p>
-              <p className="mt-1 font-mono text-sm font-bold text-brand sm:text-base">
-                {certificate.codigo}
-              </p>
-              <p className="text-[11px] text-muted-foreground">
-                ID único de autenticidade
-              </p>
-            </div>
-          </div>
-
-          {/* Selo e rodapé de assinatura */}
-          <div className="mt-6 flex flex-col items-center justify-between gap-6 sm:flex-row">
-            <div className="text-center sm:text-left">
-              <div className="mb-2 h-px w-48 bg-border" />
-              <p className="text-sm font-semibold text-foreground">
-                Coordenação Acadêmica — Formação Dev
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Plataforma de Formação Prática em Engenharia de Software
-              </p>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <div className="flex h-16 w-16 flex-col items-center justify-center rounded-full border-2 border-dashed border-brand/60 bg-brand/10 text-brand">
-                <Award className="h-6 w-6" />
-                <span className="text-[9px] font-extrabold uppercase tracking-wider">
-                  FDEV
-                </span>
-              </div>
-              <div className="max-w-[260px] text-left">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-foreground">
-                  Verificação Pública
-                </p>
-                <p className="break-all font-mono text-[11px] text-muted-foreground">
-                  {verifyUrl}
-                </p>
-              </div>
-            </div>
+            <a
+              href={linkedInUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${s.btnBrand} !px-3.5 !py-1.5 !text-xs`}
+            >
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              <span>Adicionar ao LinkedIn</span>
+            </a>
           </div>
         </div>
-      </article>
+
+        {/* Folha do Certificado de Autoridade */}
+        <article
+          className={`certificate-sheet ${s.stage} relative overflow-hidden p-3 sm:p-5`}
+          style={{
+            borderColor: "color-mix(in oklab, var(--brand) 38%, var(--iso-line))",
+          }}
+        >
+          {/* Moldura interna em papel técnico */}
+          <div
+            className={`${s.card} relative p-6 sm:p-10 lg:p-12`}
+            style={{ ["--acc" as string]: "var(--iso-ok-left)" }}
+          >
+            {/* Marcadores técnicos nos 4 cantos */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 border-l-2 border-t-2"
+              style={{ borderColor: "var(--iso-brand-left)" }}
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute right-3.5 top-3.5 h-4 w-4 border-r-2 border-t-2"
+              style={{ borderColor: "var(--iso-brand-left)" }}
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-3.5 left-3.5 h-4 w-4 border-b-2 border-l-2"
+              style={{ borderColor: "var(--iso-brand-left)" }}
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-3.5 right-3.5 h-4 w-4 border-b-2 border-r-2"
+              style={{ borderColor: "var(--iso-brand-left)" }}
+            />
+
+            {/* Cabeçalho institucional */}
+            <div
+              className={`flex flex-wrap items-center justify-between gap-4 border-b ${s.line} pb-6`}
+            >
+              <div className="flex items-center gap-3">
+                <span className={s.brandMark} style={{ height: 42, width: 42, borderRadius: 11 }}>
+                  <Award className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <p
+                    className={`${s.mono} text-[11px] font-bold uppercase tracking-[0.2em]`}
+                    style={{ color: "var(--iso-brand-left)" }}
+                  >
+                    Formação Dev
+                  </p>
+                  <p className="text-sm font-bold">
+                    Certificado de Autoridade Técnica
+                  </p>
+                </div>
+              </div>
+
+              <span
+                className={s.pill}
+                style={{
+                  color: "var(--iso-ok-left)",
+                  borderColor:
+                    "color-mix(in oklab, var(--iso-ok-left) 42%, var(--iso-line))",
+                  background:
+                    "color-mix(in oklab, var(--iso-ok-left) 11%, var(--iso-paper))",
+                }}
+              >
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                {verificationSource === "remote"
+                  ? "Autenticidade Verificada"
+                  : "Registro Local Verificado"}
+              </span>
+            </div>
+
+            {/* Corpo principal */}
+            <div className="mx-auto max-w-3xl py-8 text-center sm:py-10">
+              <p
+                className={`${s.mono} ${s.muted} text-[11px] font-bold uppercase tracking-[0.24em]`}
+              >
+                Certificamos que
+              </p>
+
+              <h1 className="mt-3 font-serif text-3xl font-bold tracking-tight sm:text-5xl">
+                {certificate.nome_aluno}
+              </h1>
+
+              <p className={`mt-5 text-sm leading-relaxed sm:text-base ${s.muted}`}>
+                concluiu com aprovação a{" "}
+                <strong className="font-bold" style={{ color: "var(--iso-text)" }}>
+                  Prova de Proficiência Técnica
+                </strong>{" "}
+                da trilha
+              </p>
+
+              <div
+                className="mt-3.5 inline-flex items-center gap-2 rounded-2xl border px-5 py-2.5 text-lg font-extrabold tracking-tight sm:text-2xl"
+                style={{
+                  color: "var(--iso-brand-left)",
+                  borderColor: "color-mix(in oklab, var(--brand) 35%, var(--iso-line))",
+                  background: "color-mix(in oklab, var(--brand) 9%, var(--iso-paper))",
+                }}
+              >
+                <Sparkles className="h-5 w-5" aria-hidden="true" />
+                {trackTitle}
+              </div>
+
+              {track?.description && (
+                <p className={`mx-auto mt-4 max-w-2xl text-xs leading-relaxed sm:text-sm ${s.muted}`}>
+                  Competências avaliadas: {track.description}
+                </p>
+              )}
+            </div>
+
+            {/* Métricas técnicas do certificado */}
+            <div
+              className={`grid gap-3 border-y ${s.line} py-5 sm:grid-cols-2 lg:grid-cols-4`}
+            >
+              <div className={`${s.item} space-y-1.5 text-center`}>
+                <p
+                  className={`${s.mono} ${s.muted} text-[10.5px] font-bold uppercase tracking-[0.12em]`}
+                >
+                  Aproveitamento
+                </p>
+                <p className={`${s.mono} text-lg font-extrabold tabular-nums`}>
+                  {certificate.nota_pct}%
+                </p>
+                <div className={`${s.meter} mx-auto max-w-[132px]`} aria-hidden="true">
+                  {Array.from({ length: 12 }).map((_, k) => (
+                    <span key={k} data-on={k < scoreLit ? "" : undefined} />
+                  ))}
+                </div>
+                <p className={`${s.mono} ${s.muted} text-[10.5px] tabular-nums`}>
+                  {certificate.acertos}/{certificate.total_questoes} questões
+                </p>
+              </div>
+
+              <div className={`${s.item} flex flex-col justify-center text-center`}>
+                <p
+                  className={`${s.mono} ${s.muted} text-[10.5px] font-bold uppercase tracking-[0.12em]`}
+                >
+                  Carga Horária
+                </p>
+                <p className={`${s.mono} mt-1 inline-flex items-center justify-center gap-1 text-lg font-extrabold tabular-nums`}>
+                  <Clock
+                    className="h-4 w-4"
+                    style={{ color: "var(--iso-brand-left)" }}
+                    aria-hidden="true"
+                  />
+                  {certificate.carga_horaria}h
+                </p>
+                <p className={`mt-1 text-[11px] ${s.muted}`}>Prática + avaliação</p>
+              </div>
+
+              <div className={`${s.item} flex flex-col justify-center text-center`}>
+                <p
+                  className={`${s.mono} ${s.muted} text-[10.5px] font-bold uppercase tracking-[0.12em]`}
+                >
+                  Data de Emissão
+                </p>
+                <p className="mt-1 text-sm font-extrabold sm:text-base">
+                  {formattedDate}
+                </p>
+                <p className={`mt-1 text-[11px] ${s.muted}`}>Validade permanente</p>
+              </div>
+
+              <div className={`${s.item} flex flex-col justify-center text-center`}>
+                <p
+                  className={`${s.mono} ${s.muted} text-[10.5px] font-bold uppercase tracking-[0.12em]`}
+                >
+                  Código Verificável
+                </p>
+                <p
+                  className={`${s.mono} mt-1 text-sm font-extrabold sm:text-base`}
+                  style={{ color: "var(--iso-brand-left)" }}
+                >
+                  {certificate.codigo}
+                </p>
+                <p className={`mt-1 text-[11px] ${s.muted}`}>ID único público</p>
+              </div>
+            </div>
+
+            {/* Rodapé de Assinatura + Emblema Isométrico 3D */}
+            <div className="mt-6 flex flex-col items-center justify-between gap-6 sm:flex-row">
+              <div className="text-center sm:text-left">
+                <div
+                  className="mx-auto mb-2.5 h-px w-52 sm:mx-0"
+                  style={{ background: "var(--iso-line)" }}
+                />
+                <p className="text-sm font-bold">
+                  Coordenação Acadêmica — Formação Dev
+                </p>
+                <p className={`text-xs ${s.muted}`}>
+                  Plataforma de Formação Prática em Engenharia de Software
+                </p>
+              </div>
+
+              <div className="flex items-center gap-3.5">
+                <CertificateIsoEmblem />
+                <div className="max-w-[260px] text-left">
+                  <p
+                    className={`${s.mono} text-[10.5px] font-bold uppercase tracking-[0.12em]`}
+                  >
+                    Verificação Pública
+                  </p>
+                  <p className={`${s.mono} ${s.muted} mt-0.5 break-all text-[11px]`}>
+                    {verifyUrl}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
     </div>
   );
 }

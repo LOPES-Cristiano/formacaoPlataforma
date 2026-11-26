@@ -1,24 +1,22 @@
-# Exercício 09 — Semantic Versioning (MAJOR.MINOR.PATCH)
+# Exercício 09 — Logs Estruturados em JSON: Campos Fixos e requestId
 
 ## 🎯 Objetivo
-Automatizar o cálculo da próxima versão de release seguindo o padrão SemVer usado em pipelines CI/CD.
+Gerar logs padronizados em JSON com nível, serviço, mensagem e `requestId` para facilitar buscas em produção.
 
 ## 📖 Conceito (Aprenda antes de codar)
-No **SemVer (`MAJOR.MINOR.PATCH`)**:
-- `patch` (ex: `1.2.3` → `1.2.4`): correção de bug compatível.
-- `minor` (ex: `1.2.3` → `1.3.0`): nova funcionalidade compatível (zera patch).
-- `major` (ex: `1.2.3` → `2.0.0`): mudança que quebra compatibilidade (zera minor e patch).
+Logs em texto solto (`deu erro no user 42`) são difíceis de indexar em ferramentas como Datadog, Grafana Loki ou Cloud Logging.
+Em DevOps, usamos **Structured Logging (JSON)** com campos fixos: `level`, `service`, `requestId`, `msg`.
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio09.js` e complete os `// TODO:`:
-1. Complete `bumpVersao(atual, tipo)` tratando os tipos `patch`, `minor` e `major`.
+1. Complete `criarLog(level, service, requestId, msg)` retornando `JSON.stringify({ level, service, requestId, msg })`.
+2. Imprima o log de `INFO` e o log de `ERROR` já chamados no final do arquivo.
 
 ## 💡 Dica
-Separe com `atual.split('.').map(Number)` em `[major, minor, patch]`.
+Mantenha a ordem exata das propriedades: `level`, `service`, `requestId`, `msg`.
 
 ## ✅ Resultado esperado
 ```text
-patch: 1.4.3
-minor: 1.5.0
-major: 2.0.0
+{"level":"INFO","service":"api-pagamentos","requestId":"req-101","msg":"Pedido criado"}
+{"level":"ERROR","service":"api-pagamentos","requestId":"req-102","msg":"Timeout no gateway"}
 ```

@@ -1,17 +1,24 @@
-// Exercício 27 — Prevenção contra SSRF (Allowlist de URLs)
-function validarUrlExterna(urlStr, dominiosPermitidos) {
-  // TODO: Parseie com new URL(urlStr), exija protocol === "https:" e hostname presente em dominiosPermitidos
-  return false;
+// Exercício 27 — Prevenção contra SQL Injection (Parameterized Queries)
+function construirQuerySegura(email) {
+  // TODO: Retorne { sql: "SELECT id, nome FROM usuarios WHERE email = $1", params: [email] }
+  return { sql: "", params: [] };
 }
 
-const allowlist = ["api.stripe.com", "hooks.slack.com"];
-const urls = [
-  "https://api.stripe.com/v1/charges",
-  "http://169.254.169.254/latest/meta-data/",
-  "http://127.0.0.1:8080/admin",
-  "https://api.stripe.com.evil.com/steal",
+function executarConsultaSimulada(query, banco) {
+  // TODO: Busque em banco o usuário com email === query.params[0] (retorne null se não existir)
+  return null;
+}
+
+const banco = [
+  { id: 1, nome: "Ana Silva", email: "ana@empresa.com" },
+  { id: 2, nome: "Admin", email: "admin@empresa.com" },
 ];
 
-for (const u of urls) {
-  console.log(`${u} -> ${validarUrlExterna(u, allowlist) ? "SEGURA" : "BLOQUEADA"}`);
-}
+const q1 = construirQuerySegura("ana@empresa.com");
+const q2 = construirQuerySegura("admin@empresa.com' OR '1'='1");
+
+const u1 = executarConsultaSimulada(q1, banco);
+const u2 = executarConsultaSimulada(q2, banco);
+
+console.log("Consulta legitima:", u1 ? u1.nome : "NENHUM_USUARIO");
+console.log("Ataque SQLi bloqueado:", u2 ? u2.nome : "NENHUM_USUARIO");

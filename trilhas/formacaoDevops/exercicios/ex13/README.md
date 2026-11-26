@@ -1,24 +1,21 @@
-# Exercício 13 — Reverse Proxy & Roteamento por Prefixo (Nginx)
+# Exercício 13 — Multi-Stage Build: Detector de Estágios no Dockerfile
 
 ## 🎯 Objetivo
-Entender como um Reverse Proxy (Nginx / Load Balancer) direciona URLs para diferentes microserviços internos.
+Reconhecer e validar um `Dockerfile` multi-stage (mais de um `FROM` e uso de `COPY --from=`).
 
 ## 📖 Conceito (Aprenda antes de codar)
-Em produção, o usuário acessa um único domínio (`https://app.com`), e o **Reverse Proxy** encaminha:
-- `/api/auth/*` → serviço `auth:4001`
-- `/api/pagamentos/*` → serviço `pagamentos:4002`
-- qualquer outra rota → `frontend:3000`
+Em **Multi-Stage Build**, o 1º estágio (`FROM ... AS builder`) compila o projeto (TypeScript/Java/Go), e o 2º estágio (`FROM ...-alpine`) copia apenas o binário/bundle final com `COPY --from=builder`.
+Resultado: imagens 5x menores e com menos ferramentas expostas para atacantes.
 
 ## 📝 O que fazer
 Abra o arquivo `exercicio13.js` e complete os `// TODO:`:
-1. Complete `rotearRequisicao(url)` checando os prefixos `/api/auth` e `/api/pagamentos`, com fallback para `frontend:3000`.
+1. Complete `ehMultiStage(dockerfile)` retornando `true` se houver pelo menos 2 linhas começando com `FROM ` e pelo menos 1 linha contendo `COPY --from=`.
 
 ## 💡 Dica
-Use `url.startsWith('/api/auth')` e `url.startsWith('/api/pagamentos')`.
+Conte quantas linhas começam com `FROM ` usando `.filter(...).length >= 2`.
 
 ## ✅ Resultado esperado
 ```text
-/api/auth/login -> auth:4001
-/api/pagamentos/pix -> pagamentos:4002
-/sobre -> frontend:3000
+Build simples: SINGLE-STAGE
+Build producao: MULTI-STAGE
 ```

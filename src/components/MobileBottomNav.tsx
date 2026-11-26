@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Compass, Terminal, Trophy, User, Users } from "lucide-react";
+import s from "@/components/iso/IsoHome.module.css";
 
 const ITEMS = [
   { href: "/", label: "Trilhas", icon: Compass },
@@ -13,7 +14,7 @@ const ITEMS = [
 ];
 
 export function MobileBottomNav() {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "";
 
   // Oculta na tela de exercício (IDE mobile tem barra própria de abas)
   const isExerciseIde = /^\/trilha\/[^/]+\/[^/]+/.test(pathname);
@@ -22,9 +23,18 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="Navegação inferior mobile"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 backdrop-blur-md pb-safe md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 md:hidden"
     >
-      <div className="grid grid-cols-5 h-14">
+      <div
+        className={`${s.root} border-t ${s.line} pb-safe`}
+        style={{
+          flex: "none",
+          minHeight: 0,
+          background: "color-mix(in oklab, var(--iso-page) 88%, transparent)",
+          backdropFilter: "blur(14px) saturate(1.4)",
+        }}
+      >
+        <div className="grid h-14 grid-cols-5">
         {ITEMS.map((item) => {
           const active =
             item.href === "/"
@@ -36,21 +46,24 @@ export function MobileBottomNav() {
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition ${
-                active ? "text-brand font-semibold" : "text-muted-foreground hover:text-foreground"
+              className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] transition ${
+                active ? "font-bold" : s.muted
               }`}
+              style={active ? { color: "var(--iso-brand-left)" } : undefined}
             >
               {active && (
                 <span
                   aria-hidden="true"
-                  className="absolute top-0 h-0.5 w-8 rounded-full bg-brand"
+                  className="absolute top-0 h-[2px] w-8 rounded-full"
+                  style={{ background: "var(--iso-brand-left)" }}
                 />
               )}
               <Icon className="h-4 w-4" aria-hidden="true" />
-              <span>{item.label}</span>
+              <span className={`${s.mono} text-[10px] tracking-tight`}>{item.label}</span>
             </Link>
           );
         })}
+        </div>
       </div>
     </nav>
   );

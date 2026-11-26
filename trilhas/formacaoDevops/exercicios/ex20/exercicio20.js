@@ -1,19 +1,13 @@
-// Exercício 20 — Structured JSON Logging
-const PESOS = { debug: 10, info: 20, warn: 30, error: 40 };
-
-function criarLogger(service, minLevel = "info") {
-  return function log(level, msg, meta = {}) {
-    // TODO: Retorne null se PESOS[level] < PESOS[minLevel]
-    // TODO: Retorne JSON.stringify({ level, service, msg, ...meta })
-    return null;
-  };
+// Exercício 20 — Blue-Green Deploy
+function promoverDeploy(estadoAtual, greenSaudavel) {
+  // TODO: Se greenSaudavel for true, retorne { ativo: "green", rollback: false }.
+  // Caso contrário, mantenha estadoAtual.ativo e retorne rollback: true.
+  return { ativo: estadoAtual.ativo, rollback: false };
 }
 
-const log = criarLogger("checkout", "info");
-const lDebug = log("debug", "Detalhes internos");
-const lInfo = log("info", "Pedido criado", { requestId: "req-01" });
-const lError = log("error", "Falha no gateway", { requestId: "req-02", code: 502 });
+const inicial = { ativo: "blue" };
+const t1 = promoverDeploy(inicial, false);
+const t2 = promoverDeploy(inicial, true);
 
-console.log("DEBUG ignorado:", lDebug === null);
-console.log(lInfo);
-console.log(lError);
+console.log(`Tentativa 1 (falha): ativo=${t1.ativo} rollback=${t1.rollback}`);
+console.log(`Tentativa 2 (ok): ativo=${t2.ativo} rollback=${t2.rollback}`);

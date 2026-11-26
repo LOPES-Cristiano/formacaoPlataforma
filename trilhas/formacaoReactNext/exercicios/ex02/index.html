@@ -1,14 +1,62 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><meta charset="UTF-8" /><title>Componentes Reutilizáveis e Composição</title></head>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ex02 — Contratos de Props Tipadas</title>
+</head>
 <body>
-  <main id="app" class="card">
-    <span class="badge">React & Next.js Lab</span>
-    <h1>Componentes Reutilizáveis e Composição</h1>
-    <p>Dividir uma interface em componentes pequenos e reutilizáveis recebendo dados via Props.</p>
-    <div class="controls">
-      <button id="btn-action">Interagir com Estado</button>
-      <span id="counter">Interações: 0</span>
+  <main class="workspace">
+    <header class="top-banner">
+      <div>
+        <span class="tag">Módulo 1 • TypeScript & Contratos</span>
+        <h1><code>interface DeployCardProps</code> & Type Narrowing</h1>
+        <p>Teste 4 payloads reais de deploy para validar propriedades obrigatórias, opcionais com fallback e uniões literais.</p>
+      </div>
+      <div id="guard-badge" class="guard-badge" role="status">Analisando contrato...</div>
+    </header>
+
+    <section class="payload-selector" aria-label="Cenários de payload de API">
+      <button type="button" class="payload-btn active" data-preset="prodComplete">
+        <span>#1 Produção Válido</span>
+        <small>Props completas</small>
+      </button>
+      <button type="button" class="payload-btn" data-preset="previewMinimal">
+        <span>#2 Preview Mínimo</span>
+        <small>Opcionais omitidas</small>
+      </button>
+      <button type="button" class="payload-btn" data-preset="invalidUnion">
+        <span>#3 União Quebrada</span>
+        <small>status: "crashed"</small>
+      </button>
+      <button type="button" class="payload-btn" data-preset="corruptedMetrics">
+        <span>#4 Payload Corrompido</span>
+        <small>durationMs: -4200</small>
+      </button>
+    </section>
+
+    <div class="split-layout">
+      <section class="inspector-card" aria-labelledby="raw-heading">
+        <div class="section-head">
+          <h2 id="raw-heading">Entrada Bruta (<code>unknown</code>)</h2>
+          <span class="mono-pill">API Response</span>
+        </div>
+        <pre id="raw-json" class="code-block"></pre>
+
+        <div class="section-head">
+          <h2>Diagnóstico do Contrato TypeScript</h2>
+          <span id="validation-pill" class="mono-pill">Verificando</span>
+        </div>
+        <ul id="contract-errors" class="error-list"></ul>
+      </section>
+
+      <section class="preview-card" aria-labelledby="render-heading">
+        <div class="section-head">
+          <h2 id="render-heading">Componente Renderizado: <code>&lt;DeployCard /&gt;</code></h2>
+          <span class="mono-pill">Props Normalizadas</span>
+        </div>
+        <div id="deploy-mount" class="deploy-mount"></div>
+      </section>
     </div>
   </main>
 </body>

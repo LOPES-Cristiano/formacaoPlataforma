@@ -1,15 +1,8 @@
-const ALLOWLIST = ["https://app.formacao.dev", "https://admin.formacao.dev"];
+const crypto = require("node:crypto");
 
-function originPermitida(origin) {
-  return ALLOWLIST.includes(origin);
-}
+const tokenBase64 = "c2VuaGFTdXBlclNlY3JldGExMjM=";
+const decodificado = Buffer.from(tokenBase64, "base64").toString("utf-8");
+const hashHex = crypto.createHash("sha256").update(decodificado).digest("hex");
 
-const testes = [
-  "https://app.formacao.dev",
-  "https://app.formacao.dev.evil.com",
-  "http://localhost:3000",
-];
-
-for (const o of testes) {
-  console.log(`${o} -> ${originPermitida(o) ? "PERMITIDA" : "BLOQUEADA"}`);
-}
+console.log("Base64 decodificado:", decodificado);
+console.log(`SHA-256 (${hashHex.length} chars): ${hashHex.slice(0, 16)}...`);
