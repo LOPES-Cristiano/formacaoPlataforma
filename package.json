@@ -12,7 +12,7 @@
     "@monaco-editor/react": "^4.6.0",
     "@supabase/ssr": "^0.5.2",
     "@supabase/supabase-js": "^2.46.1",
-    "lopes-ui": "file:vendor/lopes-ui-1.2.0.tgz",
+    "lopes-ui": "file:vendor/lopes-ui-1.5.0.tgz",
     "lucide-react": "^0.454.0",
     "motion": "^14.14.0",
     "next": "^16.4.6",
