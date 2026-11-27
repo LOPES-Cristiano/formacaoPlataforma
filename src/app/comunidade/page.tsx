@@ -113,15 +113,15 @@ export default function ComunidadePage() {
 
   return (
     <div className={s.root}>
-      <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-8 px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+      <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-8 px-4 py-6 pb-24 sm:px-6 sm:py-10 md:pb-12 lg:px-8">
         {/* Cabeçalho Isométrico + Métricas */}
         <header className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-          <div className="space-y-4">
+          <div className="min-w-0 space-y-4">
             <span className={s.pillBrand}>
               <MessagesSquare className="h-3.5 w-3.5" aria-hidden="true" />
               Mural da comunidade
             </span>
-            <h1 className="text-3xl font-black leading-[1.08] tracking-tight sm:text-5xl">
+            <h1 className="text-2xl font-black leading-[1.08] tracking-tight sm:text-4xl lg:text-5xl">
               Veja como outros devs{" "}
               <span style={{ color: "var(--iso-brand-left)" }}>resolveram</span>.
             </h1>
@@ -131,10 +131,10 @@ export default function ComunidadePage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <dl className={`${s.card} grid grid-cols-2 divide-x ${s.line} overflow-hidden`}>
-              <div className="px-4 py-2.5">
-                <dt className={`${s.mono} ${s.muted} text-[10px] font-bold uppercase tracking-[0.12em]`}>
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <dl className={`${s.card} grid w-full grid-cols-2 divide-x ${s.line} overflow-hidden sm:w-auto`}>
+              <div className="min-w-0 px-4 py-2.5">
+                <dt className={`${s.mono} ${s.muted} truncate text-[10px] font-bold uppercase tracking-[0.12em]`}>
                   Soluções
                 </dt>
                 <dd
@@ -144,8 +144,8 @@ export default function ComunidadePage() {
                   {carregando ? "—" : solucoes.length}
                 </dd>
               </div>
-              <div className="px-4 py-2.5">
-                <dt className={`${s.mono} ${s.muted} text-[10px] font-bold uppercase tracking-[0.12em]`}>
+              <div className="min-w-0 px-4 py-2.5">
+                <dt className={`${s.mono} ${s.muted} truncate text-[10px] font-bold uppercase tracking-[0.12em]`}>
                   Autores
                 </dt>
                 <dd className={`${s.mono} mt-0.5 text-xl font-extrabold tabular-nums`}>
@@ -154,9 +154,9 @@ export default function ComunidadePage() {
               </div>
             </dl>
 
-            <Link href="/trilha/java/ex01" className={s.btnBrand}>
+            <Link href="/trilha/java/ex01" className={`${s.btnBrand} w-full sm:w-auto`}>
               <Send className="h-4 w-4" aria-hidden="true" />
-              Publicar minha solução
+              <span>Publicar minha solução</span>
             </Link>
           </div>
         </header>
@@ -227,8 +227,8 @@ export default function ComunidadePage() {
                   key={sol.id}
                   className={`${s.trackCard} flex min-w-0 flex-col gap-4 overflow-hidden p-5`}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
                       <Avatar
                         src={sol.autor.avatar_url ?? undefined}
                         name={sol.autor.nome}
@@ -241,7 +241,7 @@ export default function ComunidadePage() {
                         </p>
                       </div>
                     </div>
-                    <span className={`${s.pillBrand} max-w-[46%] truncate`}>
+                    <span className={`${s.pillBrand} max-w-full shrink-0 sm:max-w-[46%]`}>
                       <span className="truncate">{sol.trilha_titulo}</span>
                     </span>
                   </div>
