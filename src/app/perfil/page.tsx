@@ -295,7 +295,7 @@ export default function PerfilPage() {
 
   return (
     <div className={s.root}>
-      <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-10 px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+      <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-10 px-4 py-6 pb-24 sm:px-6 sm:py-10 md:pb-12 lg:px-8">
         {/* Cabeçalho do Perfil + Mini-Bancada Isométrica de Evolução */}
         <section className="grid gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.95fr)]">
           {/* Card Principal do Aluno */}
@@ -339,8 +339,8 @@ export default function PerfilPage() {
                       </button>
                     </form>
                   ) : (
-                    <div className="flex items-center gap-1.5">
-                      <h1 className="text-xl font-black tracking-tight sm:text-2xl">
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <h1 className="min-w-0 break-words text-xl font-black tracking-tight sm:text-2xl">
                         {displayName}
                       </h1>
                       <button
@@ -374,16 +374,16 @@ export default function PerfilPage() {
                     : "Você está praticando sem login. Entre na sua conta para salvar seu XP na nuvem e aparecer no Ranking!"}
                 </p>
 
-                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
                   {!isAuthenticated && (
-                    <Link href="/login" className={s.btnBrand}>
+                    <Link href="/login" className={`${s.btnBrand} w-full sm:w-auto`}>
                       <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
-                      Conectar conta gratuita
+                      <span>Conectar conta gratuita</span>
                     </Link>
                   )}
-                  <Link href={portfolioHref} className={s.btn}>
+                  <Link href={portfolioHref} className={`${s.btn} w-full sm:w-auto`}>
                     <Globe className="h-3.5 w-3.5" aria-hidden="true" />
-                    Ver Portfólio Público
+                    <span>Ver Portfólio Público</span>
                   </Link>
                 </div>
               </div>
@@ -392,7 +392,7 @@ export default function PerfilPage() {
             {/* Barra de evolução de nível + KPIs */}
             <div className="space-y-4">
               <div className={`${s.stage} space-y-2 p-3.5`}>
-                <div className="flex items-center justify-between gap-2 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs">
                   <span className={`${s.mono} ${s.muted} font-bold uppercase tracking-[0.1em]`}>
                     Progresso de Nível · Ofensiva {streak.currentStreak}d
                   </span>
@@ -466,7 +466,7 @@ export default function PerfilPage() {
         {certs.length > 0 && (
           <section className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className={s.pillBrand}>
                   <Award className="h-3.5 w-3.5" aria-hidden="true" />
                   Certificados
