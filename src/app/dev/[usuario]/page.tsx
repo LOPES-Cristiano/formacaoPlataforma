@@ -441,19 +441,19 @@ export default function DevPortfolioPage() {
 
   return (
     <div className={s.root}>
-      <main className="mx-auto flex w-full max-w-[1240px] flex-1 flex-col gap-10 px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+      <main className="mx-auto flex w-full max-w-[1240px] flex-1 flex-col gap-10 px-4 py-6 pb-24 sm:px-6 sm:py-10 md:pb-12 lg:px-8">
         {/* Hero do Portfólio + HUD Numérico */}
         <section className={`${s.card} space-y-6 p-5 sm:p-8`}>
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+            <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center">
               <Avatar
                 src={portfolio.perfil.avatar_url ?? undefined}
                 name={displayName}
                 size="lg"
               />
-              <div className="space-y-2.5">
+              <div className="min-w-0 space-y-2.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-2xl font-black tracking-tight sm:text-3xl">
+                  <h1 className="min-w-0 break-words text-2xl font-black tracking-tight sm:text-3xl">
                     {displayName}
                   </h1>
                   <span className={s.pillBrand}>
@@ -504,21 +504,21 @@ export default function DevPortfolioPage() {
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
                   <button
                     type="button"
                     onClick={handleSharePortfolio}
-                    className={`${s.btnBrand} cursor-pointer`}
+                    className={`${s.btnBrand} w-full cursor-pointer sm:w-auto`}
                   >
                     {copiedShare ? (
                       <Check className="h-4 w-4" aria-hidden="true" />
                     ) : (
                       <Share2 className="h-4 w-4" aria-hidden="true" />
                     )}
-                    {copiedShare ? "Link Copiado!" : "Compartilhar Portfólio"}
+                    <span>{copiedShare ? "Link Copiado!" : "Compartilhar Portfólio"}</span>
                   </button>
                   {portfolio.isLocalPreview && (
-                    <Link href="/perfil" className={s.btn}>
+                    <Link href="/perfil" className={`${s.btn} w-full sm:w-auto`}>
                       Editar Perfil
                     </Link>
                   )}
