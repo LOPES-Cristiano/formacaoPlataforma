@@ -180,11 +180,11 @@ export function CertificateView({
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             <button
               type="button"
               onClick={() => void handleCopyLink()}
-              className={`${s.btn} !px-3 !py-1.5 !text-xs cursor-pointer`}
+              className={`${s.btn} flex-1 !px-3 !py-1.5 !text-xs cursor-pointer sm:flex-none`}
             >
               {copied ? (
                 <Check
@@ -201,7 +201,7 @@ export function CertificateView({
             <button
               type="button"
               onClick={handlePrint}
-              className={`${s.btn} !px-3 !py-1.5 !text-xs cursor-pointer`}
+              className={`${s.btn} flex-1 !px-3 !py-1.5 !text-xs cursor-pointer sm:flex-none`}
             >
               <Printer className="h-4 w-4" aria-hidden="true" />
               <span>Imprimir / PDF</span>
@@ -211,7 +211,7 @@ export function CertificateView({
               href={linkedInUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={`${s.btnBrand} !px-3.5 !py-1.5 !text-xs`}
+              className={`${s.btnBrand} w-full !px-3.5 !py-1.5 !text-xs sm:w-auto`}
             >
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
               <span>Adicionar ao LinkedIn</span>
