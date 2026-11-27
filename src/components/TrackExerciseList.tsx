@@ -236,7 +236,7 @@ export function TrackExerciseList({
     return (
       <Link
         href={`/trilha/${track.slug}/modulo/${topic.id}`}
-        className={`${s.item} group flex items-center justify-between gap-3 transition hover:border-[color-mix(in_oklab,var(--brand)_48%,var(--iso-line))]`}
+        className={`${s.item} group flex flex-wrap items-center justify-between gap-2.5 transition hover:border-[color-mix(in_oklab,var(--brand)_48%,var(--iso-line))] sm:flex-nowrap sm:gap-3`}
         style={
           slidesSeen
             ? {
@@ -423,9 +423,9 @@ export function TrackExerciseList({
         </Link>
 
         {/* ── 1. Header Isométrico & HUD de Progresso ────────────────────────── */}
-        <header className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_390px] lg:items-center">
-          <div className="space-y-5">
-            <div className="flex flex-wrap items-center gap-2.5">
+        <header className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_390px] lg:items-center lg:gap-8">
+          <div className="min-w-0 space-y-4 sm:space-y-5">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
               <span
                 className={s.techTile}
                 style={{ ["--acc" as string]: brandTheme.accent }}
@@ -441,17 +441,17 @@ export function TrackExerciseList({
               <span className={s.pill}>Até {exercises.length * 25} XP</span>
             </div>
 
-            <h1 className="text-4xl font-black leading-[1.06] tracking-tight sm:text-5xl">
+            <h1 className="text-2xl font-black leading-[1.08] tracking-tight sm:text-4xl lg:text-5xl">
               {track.title}
             </h1>
 
-            <p className={`${s.muted} max-w-2xl text-base leading-relaxed`}>
+            <p className={`${s.muted} max-w-2xl text-sm leading-relaxed sm:text-base`}>
               {overview?.headline ?? track.description}
             </p>
 
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
               {nextPending && (
-                <Link href={`/trilha/${track.slug}/${nextPending.slug}`} className={s.btnBrand}>
+                <Link href={`/trilha/${track.slug}/${nextPending.slug}`} className={`${s.btnBrand} w-full sm:w-auto`}>
                   <Play className="h-4 w-4" aria-hidden="true" />
                   <span>
                     {completedCount === 0
@@ -463,18 +463,32 @@ export function TrackExerciseList({
                 </Link>
               )}
 
-              {benchSpec && (
-                <a href="#bancada-trilha" className={s.btn}>
-                  <Box className="h-4 w-4" aria-hidden="true" />
-                  <span>Bancada 3D</span>
-                </a>
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                {benchSpec && (
+                  <a href="#bancada-trilha" className={`${s.btn} flex-1 sm:flex-none`}>
+                    <Box className="h-4 w-4" aria-hidden="true" />
+                    <span>Bancada 3D</span>
+                  </a>
+                )}
 
-              {missionProject && (
-                <a href="#projeto-portfolio" className={s.btn}>
-                  <Rocket className="h-4 w-4" aria-hidden="true" />
-                  <span>Projeto de portfólio</span>
-                  {projectSubmission && (
+                {missionProject && (
+                  <a href="#projeto-portfolio" className={`${s.btn} flex-1 sm:flex-none`}>
+                    <Rocket className="h-4 w-4" aria-hidden="true" />
+                    <span>Projeto de portfólio</span>
+                    {projectSubmission && (
+                      <CheckCircle2
+                        className="h-3.5 w-3.5"
+                        style={{ color: "var(--iso-ok-left)" }}
+                        aria-hidden="true"
+                      />
+                    )}
+                  </a>
+                )}
+
+                <a href="#prova-certificado" className={`${s.btn} flex-1 sm:flex-none`}>
+                  <Award className="h-4 w-4" aria-hidden="true" />
+                  <span>Prova &amp; certificado</span>
+                  {examUnlocked && (
                     <CheckCircle2
                       className="h-3.5 w-3.5"
                       style={{ color: "var(--iso-ok-left)" }}
@@ -482,19 +496,7 @@ export function TrackExerciseList({
                     />
                   )}
                 </a>
-              )}
-
-              <a href="#prova-certificado" className={s.btn}>
-                <Award className="h-4 w-4" aria-hidden="true" />
-                <span>Prova &amp; certificado</span>
-                {examUnlocked && (
-                  <CheckCircle2
-                    className="h-3.5 w-3.5"
-                    style={{ color: "var(--iso-ok-left)" }}
-                    aria-hidden="true"
-                  />
-                )}
-              </a>
+              </div>
             </div>
           </div>
 
@@ -532,7 +534,7 @@ export function TrackExerciseList({
               ))}
             </div>
 
-            <dl className={`grid grid-cols-4 gap-2 border-t border-b ${s.line} py-3`}>
+            <dl className={`grid grid-cols-2 gap-3 border-t border-b ${s.line} py-3 sm:grid-cols-4 sm:gap-2`}>
               {[
                 { k: "Módulos", v: allTopics.length },
                 { k: "Exercícios", v: exercises.length },
@@ -614,8 +616,8 @@ export function TrackExerciseList({
             className={`${s.card} space-y-6 p-5 sm:p-6`}
           >
             <div className={`flex flex-col gap-3 border-b ${s.line} pb-4 sm:flex-row sm:items-center sm:justify-between`}>
-              <div className="flex items-center gap-2.5">
-                <span className={s.pillBrand}>Currículo</span>
+              <div className="flex min-w-0 flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-2.5">
+                <span className={`${s.pillBrand} shrink-0`}>Currículo</span>
                 <h2 id="track-overview-heading" className="text-lg font-extrabold tracking-tight sm:text-xl">
                   O que você vai dominar nesta trilha
                 </h2>
@@ -682,12 +684,12 @@ export function TrackExerciseList({
                       onClick={() => handleSelectTopic(isSelected ? "todos" : topic.id)}
                       className={`${s.opt} ${
                         isSelected ? s.optOn : topicDone ? s.optOk : ""
-                      } inline-flex cursor-pointer items-center gap-1.5`}
+                      } inline-flex max-w-full cursor-pointer items-center gap-1.5`}
                     >
                       <span className={`${s.mono} text-[11px] font-bold opacity-75`}>
                         {String(topic.order).padStart(2, "0")}
                       </span>
-                      <span className="truncate max-w-[200px]">{topic.title}</span>
+                      <span className="min-w-0 truncate max-w-[180px] sm:max-w-[220px]">{topic.title}</span>
                       <span className={`${s.mono} ${s.muted} text-[10.5px] tabular-nums`}>
                         {completed}/{total}
                       </span>
