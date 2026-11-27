@@ -830,11 +830,11 @@ export function DiagnosticClient() {
               />
             </div>
 
-            <ol className={`grid grid-cols-3 gap-2 border-t ${s.line} px-4 py-3`}>
+            <ol className={`grid grid-cols-3 gap-2 border-t ${s.line} px-3.5 py-3 sm:px-4`}>
               {phaseLabels.map((ph) => {
                 const done = ph.idx <= benchStep;
                 return (
-                  <li key={ph.label}>
+                  <li key={ph.label} className="min-w-0">
                     <div className={s.step}>
                       <div
                         className={s.stepFill}
