@@ -337,7 +337,7 @@ export default function ColaDevPage() {
                 <BookOpenCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 Cola Dev · Referência de Bolso
               </span>
-              <h1 className="text-3xl font-black leading-[1.06] tracking-tight sm:text-5xl">
+              <h1 className="text-2xl font-black leading-[1.08] tracking-tight sm:text-4xl lg:text-5xl">
                 Sintaxe na{" "}
                 <span style={{ color: "var(--iso-brand-left)" }}>ponta dos dedos</span>.
               </h1>
@@ -347,28 +347,28 @@ export default function ColaDevPage() {
             </div>
 
             <dl className={`${s.card} grid grid-cols-3 gap-px overflow-hidden`}>
-              <div className="px-4 py-3.5">
-                <dt className={`${s.mono} ${s.muted} text-[10px] font-bold uppercase tracking-[0.12em]`}>
+              <div className="min-w-0 px-2.5 py-3 sm:px-4 sm:py-3.5">
+                <dt className={`${s.mono} ${s.muted} truncate text-[9.5px] font-bold uppercase tracking-[0.06em] sm:text-[10px] sm:tracking-[0.12em]`}>
                   Cartões
                 </dt>
-                <dd className={`${s.mono} mt-1 text-2xl font-extrabold tabular-nums`}>
+                <dd className={`${s.mono} mt-1 text-xl font-extrabold tabular-nums sm:text-2xl`}>
                   {CHEATSHEETS.length}
                 </dd>
               </div>
-              <div className="px-4 py-3.5">
-                <dt className={`${s.mono} ${s.muted} text-[10px] font-bold uppercase tracking-[0.12em]`}>
+              <div className="min-w-0 px-2.5 py-3 sm:px-4 sm:py-3.5">
+                <dt className={`${s.mono} ${s.muted} truncate text-[9.5px] font-bold uppercase tracking-[0.06em] sm:text-[10px] sm:tracking-[0.12em]`}>
                   Tecnologias
                 </dt>
-                <dd className={`${s.mono} mt-1 text-2xl font-extrabold tabular-nums`}>
+                <dd className={`${s.mono} mt-1 text-xl font-extrabold tabular-nums sm:text-2xl`}>
                   {totalTechs}
                 </dd>
               </div>
-              <div className="px-4 py-3.5">
-                <dt className={`${s.mono} ${s.muted} text-[10px] font-bold uppercase tracking-[0.12em]`}>
+              <div className="min-w-0 px-2.5 py-3 sm:px-4 sm:py-3.5">
+                <dt className={`${s.mono} ${s.muted} truncate text-[9.5px] font-bold uppercase tracking-[0.06em] sm:text-[10px] sm:tracking-[0.12em]`}>
                   Exibindo
                 </dt>
                 <dd
-                  className={`${s.mono} mt-1 text-2xl font-extrabold tabular-nums`}
+                  className={`${s.mono} mt-1 text-xl font-extrabold tabular-nums sm:text-2xl`}
                   style={{ color: "var(--iso-brand-left)" }}
                 >
                   {filtrados.length}
