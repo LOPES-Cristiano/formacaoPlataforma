@@ -799,7 +799,7 @@ export function ProLabClient() {
       <div
         role="tablist"
         aria-label="Detalhes da demanda"
-        className={`flex items-center gap-1 border-b ${s.line} px-3 py-1.5 shrink-0`}
+        className={`no-scrollbar flex items-center gap-1 overflow-x-auto border-b ${s.line} px-3 py-1.5 shrink-0`}
         style={{ background: "var(--iso-stage)" }}
       >
         {(
@@ -827,7 +827,7 @@ export function ProLabClient() {
               tabIndex={selected ? 0 : -1}
               onClick={() => setSpecTab(tab.id)}
               onKeyDown={(e) => handleSpecTabKeyDown(e, idx)}
-              className={`${s.topnavItem} ${selected ? s.topnavOn : ""} cursor-pointer`}
+              className={`${s.topnavItem} ${selected ? s.topnavOn : ""} shrink-0 whitespace-nowrap cursor-pointer`}
             >
               <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{tab.label}</span>
