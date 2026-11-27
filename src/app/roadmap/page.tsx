@@ -881,12 +881,17 @@ export default function RoadmapPage() {
         <section className="space-y-5">
           {/* Cabeçalho + Seletor das 7 Rotas */}
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div className="space-y-2.5">
+            <div className="min-w-0 space-y-2.5">
               <span className={s.pillBrand}>
                 <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-                Mapa de Estudos & Carreiras · {globalTotalTracks} trilhas · {globalTotalExercises} exercícios
+                <span>
+                  Mapa de Estudos &amp; Carreiras
+                  <span className="hidden sm:inline">
+                    {" "}· {globalTotalTracks} trilhas · {globalTotalExercises} exercícios
+                  </span>
+                </span>
               </span>
-              <h1 className="text-3xl font-black leading-[1.06] tracking-tight sm:text-5xl">
+              <h1 className="text-2xl font-black leading-[1.08] tracking-tight sm:text-4xl lg:text-5xl">
                 Escolha sua carreira e veja a{" "}
                 <span style={{ color: "var(--iso-brand-left)" }}>arquitetura se conectar</span>.
               </h1>
@@ -896,9 +901,9 @@ export default function RoadmapPage() {
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <Link href="/diagnostico" className={s.btn}>
+              <Link href="/diagnostico" className={`${s.btn} w-full sm:w-auto`}>
                 <Target className="h-4 w-4" aria-hidden="true" />
-                Não sei meu nível
+                <span>Não sei meu nível</span>
               </Link>
             </div>
           </div>
@@ -907,7 +912,7 @@ export default function RoadmapPage() {
           <div
             role="group"
             aria-label="Escolher rota de carreira"
-            className={`${s.card} flex flex-wrap gap-2 p-2.5`}
+            className={`${s.card} no-scrollbar flex items-center gap-2 overflow-x-auto p-2.5 sm:flex-wrap sm:overflow-visible`}
           >
             {routes.map((route) => {
               const active = route.id === activeRoute.id;
@@ -917,7 +922,7 @@ export default function RoadmapPage() {
                   type="button"
                   aria-pressed={active}
                   onClick={() => handleSelectRoute(route.id)}
-                  className={`${s.opt} ${active ? s.optOn : ""} inline-flex items-center gap-2 px-3.5 py-2 text-xs cursor-pointer`}
+                  className={`${s.opt} ${active ? s.optOn : ""} inline-flex shrink-0 items-center gap-2 whitespace-nowrap px-3.5 py-2 text-xs cursor-pointer`}
                 >
                   <span className="font-bold">{route.shortLabel}</span>
                   <span className={`${s.mono} ${s.muted} text-[10px]`}>
@@ -985,30 +990,30 @@ export default function RoadmapPage() {
 
                 {/* Métricas Reais do Aluno na Carreira */}
                 <dl className={`${s.stage} grid grid-cols-3 gap-px overflow-hidden`}>
-                  <div className="px-3 py-2.5">
-                    <dt className={`${s.mono} ${s.muted} text-[10px] font-bold uppercase tracking-[0.1em]`}>
+                  <div className="min-w-0 px-2.5 py-2 sm:px-3 sm:py-2.5">
+                    <dt className={`${s.mono} ${s.muted} truncate text-[9.5px] font-bold uppercase tracking-[0.06em] sm:text-[10px] sm:tracking-[0.1em]`}>
                       Carga
                     </dt>
-                    <dd className={`${s.mono} mt-0.5 text-lg font-extrabold tabular-nums`}>
+                    <dd className={`${s.mono} mt-0.5 text-base font-extrabold tabular-nums sm:text-lg`}>
                       ~{activeRoute.estimatedHours}h
                     </dd>
                   </div>
-                  <div className="px-3 py-2.5">
-                    <dt className={`${s.mono} ${s.muted} text-[10px] font-bold uppercase tracking-[0.1em]`}>
+                  <div className="min-w-0 px-2.5 py-2 sm:px-3 sm:py-2.5">
+                    <dt className={`${s.mono} ${s.muted} truncate text-[9.5px] font-bold uppercase tracking-[0.06em] sm:text-[10px] sm:tracking-[0.1em]`}>
                       Exercícios
                     </dt>
                     <dd
-                      className={`${s.mono} mt-0.5 text-lg font-extrabold tabular-nums`}
+                      className={`${s.mono} mt-0.5 text-base font-extrabold tabular-nums sm:text-lg`}
                       style={{ color: "var(--iso-brand-left)" }}
                     >
                       {routeStats.doneEx}/{routeStats.totalEx}
                     </dd>
                   </div>
-                  <div className="px-3 py-2.5">
-                    <dt className={`${s.mono} ${s.muted} text-[10px] font-bold uppercase tracking-[0.1em]`}>
+                  <div className="min-w-0 px-2.5 py-2 sm:px-3 sm:py-2.5">
+                    <dt className={`${s.mono} ${s.muted} truncate text-[9.5px] font-bold uppercase tracking-[0.06em] sm:text-[10px] sm:tracking-[0.1em]`}>
                       Etapas OK
                     </dt>
-                    <dd className={`${s.mono} mt-0.5 text-lg font-extrabold tabular-nums`}>
+                    <dd className={`${s.mono} mt-0.5 text-base font-extrabold tabular-nums sm:text-lg`}>
                       {routeStats.doneTracks}/{activeStages.length}
                     </dd>
                   </div>
@@ -1034,7 +1039,7 @@ export default function RoadmapPage() {
               {/* Próxima Etapa Recomendada */}
               {recommendedStage && (
                 <div className={`${s.note} space-y-3 p-4`}>
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span
                       className={`${s.mono} text-[10.5px] font-bold uppercase tracking-[0.12em]`}
                       style={{ color: "var(--iso-brand-left)" }}
