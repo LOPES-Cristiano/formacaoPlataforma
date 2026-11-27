@@ -279,7 +279,7 @@ function PlaygroundContent() {
 
   return (
     <div className={`${s.root} lg:h-[calc(100dvh-3.5rem)] lg:overflow-hidden`}>
-      <main className="mx-auto flex w-full flex-1 flex-col gap-3 px-4 py-3 sm:px-6 lg:min-h-0 lg:overflow-hidden lg:px-8">
+      <main className="mx-auto flex w-full flex-1 flex-col gap-3 px-4 py-3 pb-24 sm:px-6 md:pb-4 lg:min-h-0 lg:overflow-hidden lg:px-8">
         {/* Barra de controle superior estilo estúdio isométrico */}
         <section
           aria-label="Controles do estúdio Playground"
@@ -303,7 +303,7 @@ function PlaygroundContent() {
             <div
               role="group"
               aria-label="Linguagem do playground"
-              className={`no-scrollbar flex items-center gap-1 overflow-x-auto rounded-xl border ${s.line} p-1`}
+              className={`no-scrollbar flex w-full items-center gap-1 overflow-x-auto rounded-xl border ${s.line} p-1 xl:w-auto`}
               style={{ background: "var(--iso-stage)" }}
             >
               {MODES.map((m) => {
@@ -427,7 +427,7 @@ function PlaygroundContent() {
               <button
                 type="button"
                 aria-expanded={popoverOpen}
-                className={`${s.btn} !px-3 !py-1.5 !text-xs max-w-[260px] cursor-pointer`}
+                className={`${s.btn} !px-3 !py-1.5 !text-xs w-full sm:w-auto sm:max-w-[260px] cursor-pointer`}
               >
                 <BookOpen className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--iso-brand-left)" }} aria-hidden="true" />
                 <span className="truncate">{activeTemplateLabel}</span>
