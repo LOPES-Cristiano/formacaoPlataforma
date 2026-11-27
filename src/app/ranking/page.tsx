@@ -275,7 +275,7 @@ function PodiumCard({
           : undefined,
       }}
     >
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex flex-wrap items-start justify-between gap-2">
         <span
           className={s.pill}
           style={{
@@ -363,15 +363,15 @@ export default function RankingPage() {
 
   return (
     <div className={s.root}>
-      <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-10 px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+      <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-10 px-4 py-6 pb-24 sm:px-6 sm:py-10 md:pb-12 lg:px-8">
         {/* Cabeçalho + HUD */}
         <header className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-          <div className="space-y-4">
+          <div className="min-w-0 space-y-4">
             <span className={s.pillBrand}>
               <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
               Ranking de alunos
             </span>
-            <h1 className="text-3xl font-black leading-[1.08] tracking-tight sm:text-5xl">
+            <h1 className="text-2xl font-black leading-[1.08] tracking-tight sm:text-4xl lg:text-5xl">
               Quem está{" "}
               <span style={{ color: "var(--iso-brand-left)" }}>no topo</span> da formação?
             </h1>
@@ -497,8 +497,8 @@ export default function RankingPage() {
             {/* Demais colocados */}
             {rest.length > 0 && (
               <section className="space-y-3" aria-labelledby="demais-colocados-heading">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className={s.pill}>Classificação</span>
                     <h2
                       id="demais-colocados-heading"
@@ -519,7 +519,7 @@ export default function RankingPage() {
                     return (
                       <li
                         key={item.id}
-                        className="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors"
+                        className="flex items-center justify-between gap-2.5 px-3 py-3 transition-colors sm:gap-3 sm:px-4 sm:py-3.5"
                         style={
                           isMe
                             ? {
