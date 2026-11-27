@@ -367,42 +367,42 @@ export function IsoHome({ tracks }: { tracks: Array<IsoTrack | TrackMeta> }) {
 
   return (
     <div className={s.root}>
-      <div className="flex w-full flex-1 flex-col px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
+      <div className="flex w-full flex-1 flex-col px-4 py-5 pb-24 sm:px-6 md:pb-10 lg:px-8 lg:py-6">
         {/* ---------------- HERO / WORKBENCH ---------------- */}
         <section className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:min-h-[calc(100dvh-6rem)] xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.7fr)_minmax(0,0.95fr)]">
           {/* Coluna 1: proposta */}
-          <div className="flex min-w-0 flex-col justify-between gap-8 py-2">
-            <div className="space-y-6">
+          <div className="flex min-w-0 flex-col justify-between gap-6 py-1 sm:gap-8 sm:py-2">
+            <div className="min-w-0 space-y-5 sm:space-y-6">
               <span className={s.pillBrand}>100% gratuito · código no navegador</span>
-              <h1 className="text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl">
+              <h1 className="text-[1.75rem] font-black leading-[1.08] tracking-tight sm:text-4xl lg:text-5xl">
                 Aprenda programação vendo cada peça{" "}
                 <span style={{ color: "var(--iso-brand-left)" }}>se encaixar</span>.
               </h1>
-              <p className={`${s.muted} max-w-md text-base leading-relaxed`}>
+              <p className={`${s.muted} max-w-md text-sm leading-relaxed sm:text-base`}>
                 Trilhas práticas do zero até Java 25, React, SQL, DevOps e System Design. Você
                 escreve código real, os testes validam na hora e a sua evolução vira blocos
                 empilhados.
               </p>
-              <div className="flex flex-wrap gap-3">
-                <Link href={continueHref} className={s.btnBrand}>
+              <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-3">
+                <Link href={continueHref} className={`${s.btnBrand} w-full sm:w-auto`}>
                   <Play className="h-4 w-4" aria-hidden="true" />
-                  {hasStarted ? "Continuar estudando" : "Começar agora"}
+                  <span>{hasStarted ? "Continuar estudando" : "Começar agora"}</span>
                 </Link>
-                <Link href="/diagnostico" className={s.btn}>
+                <Link href="/diagnostico" className={`${s.btn} w-full sm:w-auto`}>
                   <Target className="h-4 w-4" aria-hidden="true" />
-                  Não sei por onde começar
+                  <span>Não sei por onde começar</span>
                 </Link>
               </div>
             </div>
 
-            <dl className={`${s.card} grid grid-cols-3 gap-px overflow-hidden sm:grid-cols-6 xl:grid-cols-3`}>
+            <dl className={`${s.card} grid grid-cols-2 gap-px overflow-hidden sm:grid-cols-3 lg:grid-cols-6 xl:grid-cols-3`}>
               {hud.map((h) => (
-                <div key={h.k} className="px-3 py-3">
-                  <dt className={`${s.mono} ${s.muted} text-[10px] font-bold uppercase tracking-[0.12em]`}>
+                <div key={h.k} className="min-w-0 px-3 py-2.5 sm:py-3">
+                  <dt className={`${s.mono} ${s.muted} truncate text-[10px] font-bold uppercase tracking-[0.08em] sm:tracking-[0.12em]`}>
                     {h.k}
                   </dt>
                   <dd
-                    className={`${s.mono} mt-1 text-xl font-extrabold tabular-nums`}
+                    className={`${s.mono} mt-1 text-lg font-extrabold tabular-nums sm:text-xl`}
                     style={
                       h.ok
                         ? { color: "var(--iso-ok-left)" }
@@ -486,14 +486,15 @@ export function IsoHome({ tracks }: { tracks: Array<IsoTrack | TrackMeta> }) {
               />
             </div>
 
-            <ol className={`grid grid-cols-[repeat(5,minmax(0,1fr))] gap-2 border-t ${s.line} px-4 py-3`}>
+            <ol className={`grid grid-cols-[repeat(5,minmax(0,1fr))] gap-1.5 border-t ${s.line} px-3 py-2.5 sm:gap-2 sm:px-4 sm:py-3`}>
               {steps.map((st, i) => (
-                <li key={st.tag}>
+                <li key={st.tag} className="min-w-0">
                   <button
                     type="button"
                     onClick={() => go(i)}
                     className="group w-full text-left"
                     aria-current={i === step ? "step" : undefined}
+                    aria-label={`Passo ${i + 1}: ${st.tag}`}
                   >
                     <div className={s.step}>
                       <div
@@ -511,11 +512,12 @@ export function IsoHome({ tracks }: { tracks: Array<IsoTrack | TrackMeta> }) {
                       />
                     </div>
                     <span
-                      className={`${s.mono} mt-1.5 block truncate text-[10.5px] font-bold uppercase tracking-[0.1em] ${
+                      className={`${s.mono} mt-1.5 block truncate text-[10px] font-bold uppercase tracking-[0.06em] sm:text-[10.5px] sm:tracking-[0.1em] ${
                         i === step ? "" : s.muted
                       }`}
                     >
-                      {String(i + 1).padStart(2, "0")} {st.tag}
+                      {String(i + 1).padStart(2, "0")}
+                      <span className="hidden sm:inline"> {st.tag}</span>
                     </span>
                   </button>
                 </li>
@@ -668,7 +670,11 @@ export function IsoHome({ tracks }: { tracks: Array<IsoTrack | TrackMeta> }) {
             </div>
 
             {/* Filtro de Carreiras em pills isométricas */}
-            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrar trilhas por carreira">
+            <div
+              className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
+              role="group"
+              aria-label="Filtrar trilhas por carreira"
+            >
               {filterOptions.map((opt) => {
                 const active = opt.id === selectedFilter;
                 return (
@@ -677,7 +683,7 @@ export function IsoHome({ tracks }: { tracks: Array<IsoTrack | TrackMeta> }) {
                     type="button"
                     aria-pressed={active}
                     onClick={() => handleFilterChange(opt.id)}
-                    className={`${s.opt} ${active ? s.optOn : ""} inline-flex items-center gap-1.5 cursor-pointer`}
+                    className={`${s.opt} ${active ? s.optOn : ""} inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap cursor-pointer`}
                   >
                     <span>{opt.label}</span>
                     <span className={`${s.mono} ${s.muted} text-[10.5px] tabular-nums`}>
