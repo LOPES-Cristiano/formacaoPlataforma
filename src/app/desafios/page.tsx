@@ -690,7 +690,7 @@ export default function DesafiosPage() {
                 Arena de Desafios Rápidos
               </span>
 
-              <h1 className="text-3xl font-black leading-[1.08] tracking-tight sm:text-4xl lg:text-[2.5rem]">
+              <h1 className="text-2xl font-black leading-[1.08] tracking-tight sm:text-4xl lg:text-[2.5rem]">
                 Treine o raciocínio em{" "}
                 <span style={{ color: "var(--iso-brand-left)" }}>poucos minutos</span>.
               </h1>
@@ -716,10 +716,10 @@ export default function DesafiosPage() {
               className={`${s.card} overflow-hidden`}
               style={{ ["--acc" as string]: "var(--iso-brand-left)" }}
             >
-              <dl className="grid grid-cols-3 divide-x" style={{ borderColor: "var(--iso-line)" }}>
-                <div className="px-3.5 py-3 sm:px-4">
+              <dl className="grid grid-cols-1 divide-y sm:grid-cols-3 sm:divide-x sm:divide-y-0" style={{ borderColor: "var(--iso-line)" }}>
+                <div className="min-w-0 px-3.5 py-2.5 sm:px-4 sm:py-3">
                   <dt
-                    className={`${s.mono} ${s.muted} text-[10px] font-bold uppercase tracking-[0.12em]`}
+                    className={`${s.mono} ${s.muted} truncate text-[10px] font-bold uppercase tracking-[0.12em]`}
                   >
                     Total
                   </dt>
@@ -731,9 +731,9 @@ export default function DesafiosPage() {
                   </span>
                 </div>
 
-                <div className="px-3.5 py-3 sm:px-4">
+                <div className="min-w-0 px-3.5 py-2.5 sm:px-4 sm:py-3">
                   <dt
-                    className={`${s.mono} ${s.muted} text-[10px] font-bold uppercase tracking-[0.12em]`}
+                    className={`${s.mono} ${s.muted} truncate text-[10px] font-bold uppercase tracking-[0.12em]`}
                   >
                     Resolvidos
                   </dt>
@@ -748,9 +748,9 @@ export default function DesafiosPage() {
                   </span>
                 </div>
 
-                <div className="px-3.5 py-3 sm:px-4">
+                <div className="min-w-0 px-3.5 py-2.5 sm:px-4 sm:py-3">
                   <dt
-                    className={`${s.mono} ${s.muted} text-[10px] font-bold uppercase tracking-[0.12em]`}
+                    className={`${s.mono} ${s.muted} truncate text-[10px] font-bold uppercase tracking-[0.12em]`}
                   >
                     Precisão / XP
                   </dt>
@@ -773,7 +773,7 @@ export default function DesafiosPage() {
                     <span key={k} data-on={k < progressLit ? "" : undefined} />
                   ))}
                 </div>
-                <div className={`${s.mono} ${s.muted} flex items-center justify-between text-[10.5px]`}>
+                <div className={`${s.mono} ${s.muted} flex flex-wrap items-center justify-between gap-1 text-[10.5px]`}>
                   <span>Progresso geral na arena</span>
                   <span>
                     {totalAcertos} concluídos · {CHALLENGES_BANK.length - totalAcertos} restantes
@@ -819,17 +819,18 @@ export default function DesafiosPage() {
             </div>
 
             <ol
-              className={`grid grid-cols-5 gap-1.5 border-t ${s.line} px-3.5 py-2.5`}
+              className={`grid grid-cols-5 gap-1.5 border-t ${s.line} px-3 py-2.5 sm:px-3.5`}
               aria-label="Selecionar estação na bancada"
             >
               {categoryChips.map((chip, idx) => {
                 const active = categoria === chip.value;
                 return (
-                  <li key={chip.value}>
+                  <li key={chip.value} className="min-w-0">
                     <button
                       type="button"
                       onClick={() => setCategoria(chip.value)}
                       aria-pressed={active}
+                      aria-label={`Estação ${String(idx).padStart(2, "0")}: ${chip.label}`}
                       className="w-full text-left cursor-pointer"
                     >
                       <div className={s.step}>
@@ -839,11 +840,12 @@ export default function DesafiosPage() {
                         />
                       </div>
                       <span
-                        className={`${s.mono} mt-1 block truncate text-[10px] font-bold uppercase tracking-[0.08em] ${
+                        className={`${s.mono} mt-1 block truncate text-[10px] font-bold uppercase tracking-[0.06em] sm:tracking-[0.08em] ${
                           active ? "" : s.muted
                         }`}
                       >
-                        {String(idx).padStart(2, "0")} {chip.short}
+                        {String(idx).padStart(2, "0")}
+                        <span className="hidden sm:inline"> {chip.short}</span>
                       </span>
                     </button>
                   </li>
@@ -896,7 +898,7 @@ export default function DesafiosPage() {
               value={dificuldade}
               onChange={(e) => setDificuldade(e.target.value as "todas" | ChallengeDifficulty)}
               style={selectStyle}
-              className="rounded-lg border px-3 py-1.5 text-xs font-semibold transition focus:outline-2 focus:outline-brand cursor-pointer sm:text-sm"
+              className="w-full min-w-0 rounded-lg border px-3 py-1.5 text-xs font-semibold transition focus:outline-2 focus:outline-brand cursor-pointer sm:w-auto sm:text-sm"
             >
               {DIFFICULTY_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
@@ -913,7 +915,7 @@ export default function DesafiosPage() {
               value={trilha}
               onChange={(e) => setTrilha(e.target.value)}
               style={selectStyle}
-              className="rounded-lg border px-3 py-1.5 text-xs font-semibold transition focus:outline-2 focus:outline-brand cursor-pointer sm:text-sm"
+              className="w-full min-w-0 rounded-lg border px-3 py-1.5 text-xs font-semibold transition focus:outline-2 focus:outline-brand cursor-pointer sm:w-auto sm:text-sm"
             >
               {trackOptions.map((o) => (
                 <option key={o.value} value={o.value}>
