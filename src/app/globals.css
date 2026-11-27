@@ -139,7 +139,15 @@
   --danger-border: rgba(229, 83, 75, 0.28);
 }
 
-/* Typographic legibility (Modern Web Guidance: form-factor-adaptation) */
+/* Typographic legibility & overflow containment (Modern Web Guidance: form-factor-adaptation) */
+body {
+  overflow-wrap: break-word;
+}
+
+:where(a, code) {
+  overflow-wrap: anywhere;
+}
+
 h1,
 h2,
 h3 {
