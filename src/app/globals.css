@@ -37,46 +37,71 @@
   color-scheme: dark;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 
-  /* Paleta grafite neutra alinhada ao Monaco vs-dark (#1e1e1e) */
-  --background: #181818;
-  --foreground: #e4e4e7;
-  --surface: #1e1e1e;
-  --surface-foreground: #e4e4e7;
-  --surface-hover: #2a2a2d;
-  --surface-muted: #252526;
+  /* Paleta grafite neutra alinhada ao padrão biglar-erp (#1e1e1e / #252526 / #2d2d30) */
+  --background: #1e1e1e;
+  --foreground: #d4d4d4;
+  --surface: #252526;
+  --surface-foreground: #d4d4d4;
+  --surface-hover: #2d2d30;
+  --surface-muted: #2d2d30;
   --surface-muted-foreground: #a1a1aa;
-  --card: #1e1e1e;
-  --header-background: #181818;
-  --header-border: #2e2e32;
-  --border: #2e2e32;
-  --border-strong: #3e3e42;
-  --input-background: #181818;
-  --input-border: #323236;
-  --input-text: #e4e4e7;
-  --input-foreground: #e4e4e7;
-  --input-placeholder: #7a7a82;
-  --status-page-background: #181818;
-  --scrollbar-thumb: #3e3e42;
-  --scrollbar-thumb-hover: #52525b;
+  --card: #252526;
+  --header-background: #252526;
+  --header-foreground: #d4d4d4;
+  --header-border: rgba(255, 255, 255, 0.06);
+  --header-control-background: #2d2d30;
+  --header-control-foreground: #d4d4d4;
+  --header-control-border: rgba(255, 255, 255, 0.08);
+  --header-control-hover-background: #38383d;
+  --header-control-hover-foreground: #ffffff;
+  --header-muted-foreground: #a1a1aa;
+  --header-command-background: rgba(255, 255, 255, 0.06);
+  --header-command-foreground: #d4d4d4;
+  --header-command-placeholder: #9ca3af;
+  --header-command-border: rgba(255, 255, 255, 0.08);
+  --header-command-hover-background: rgba(255, 255, 255, 0.08);
+  --header-command-panel-background: #252526;
+  --header-command-panel-border: #3c3c3c;
+  --header-command-panel-hover: #2d2d30;
+  --header-profile-menu-background: #252526;
+  --header-profile-menu-border: #3c3c3c;
+  --header-profile-menu-hover: #2d2d30;
+  --sidebar-background: #252526;
+  --sidebar-foreground: #d4d4d4;
+  --sidebar-border: rgba(255, 255, 255, 0.06);
+  --sidebar-item-foreground: #d4d4d4;
+  --sidebar-item-hover-background: rgba(255, 255, 255, 0.06);
+  --sidebar-item-active-background: #37373d;
+  --sidebar-item-active-foreground: #ffffff;
+  --border: #3c3c3c;
+  --border-strong: #4b4b4b;
+  --input-background: #2d2d30;
+  --input-border: #3c3c3c;
+  --input-text: #f5f5f5;
+  --input-foreground: #f5f5f5;
+  --input-placeholder: #9ca3af;
+  --status-page-background: #1e1e1e;
+  --scrollbar-thumb: #4b4b4b;
+  --scrollbar-thumb-hover: #6b6b72;
 
-  /* Primário e secundário no tom da paleta grafite + azul-aço (antes: branco/zinc do lopes-ui) */
+  /* Primário e secundário no tom da paleta grafite + azul-aço */
   --primary: #3b82f6;
   --primary-foreground: #ffffff;
   --primary-hover: #2563eb;
   --primary-active: #1d4ed8;
   --primary-soft: rgba(59, 130, 246, 0.1);
   --primary-soft-foreground: #93c5fd;
-  --secondary: #252526;
-  --secondary-foreground: #e4e4e7;
-  --secondary-hover: #2a2a2d;
+  --secondary: #2d2d30;
+  --secondary-foreground: #f4f4f5;
+  --secondary-hover: #3c3c3c;
   --ring: #60a5fa;
   --header-ring: rgba(96, 165, 250, 0.35);
 
-  /* Sombras mais suaves sobre fundo #181818 */
+  /* Sombras mais suaves sobre fundo #1e1e1e */
   --shadow-control: 0 1px 2px 0 rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.03);
-  --shadow-card: 0 2px 6px -1px rgba(0, 0, 0, 0.4), 0 8px 20px -4px rgba(0, 0, 0, 0.32);
-  --shadow-floating: 0 8px 20px -4px rgba(0, 0, 0, 0.48), 0 20px 38px -8px rgba(0, 0, 0, 0.5);
-  --shadow-overlay: 0 12px 28px -6px rgba(0, 0, 0, 0.55), 0 28px 60px -12px rgba(0, 0, 0, 0.65);
+  --shadow-card: 0 2px 6px -1px rgba(0, 0, 0, 0.42), 0 8px 20px -4px rgba(0, 0, 0, 0.35);
+  --shadow-floating: 0 8px 20px -4px rgba(0, 0, 0, 0.50), 0 20px 38px -8px rgba(0, 0, 0, 0.55);
+  --shadow-overlay: 0 12px 28px -6px rgba(0, 0, 0, 0.60), 0 28px 60px -12px rgba(0, 0, 0, 0.72);
 
   /* Azul-aço discreto no lugar do roxo/índigo elétrico */
   --brand: #3b82f6;
@@ -99,7 +124,7 @@
   --warning: #d29922;
   --warning-soft: rgba(210, 153, 34, 0.12);
   --warning-soft-foreground: #e3b341;
-  --warning-foreground: #181818;
+  --warning-foreground: #1e1e1e;
   --warning-hover: #e3b341;
   --warning-border: rgba(210, 153, 34, 0.28);
 
